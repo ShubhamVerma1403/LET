@@ -1,0 +1,162 @@
+﻿@{
+    ViewBag.Title = "IT Training Courses | Corporate Training | Employee Training - Koenig Solutions";
+    ViewBag.MetaDescription = "Koenig Solutions offers corporate it training courses of leading vendors Microsoft, Cisco, Oracle, VMware, EC-Council etc for employee, staff via Classroom, Instructor Led Online, Fly-Me-A-Trainer, 1-on-1, Superior ILT Training modes.";
+    ViewBag.MetaKeyword = "it training, it courses, corporate training, employee training, staff training, information technology training";
+    Layout = "~/Views/Shared/_LayoutAllCourses.cshtml";
+    var ContinentName = Convert.ToString(ViewBag.Continent);
+    string url = Convert.ToString(ViewBag.Url);
+    var country = Convert.ToString(ViewBag.country);
+    string ContinentNameImage = string.Empty;
+}
+
+<script data-cookieconsent="ignore" async src="~/AppJs/AllCourseNewPage.js"></script>
+<link rel="preload" as="style" href="~/Content/NewVendorPage.css" onload="this.rel='stylesheet'" />
+<link rel="preload" as="style" href="~/Content/NewVendorPagefahim.css" onload="this.rel='stylesheet'" />
+
+
+<link href="~/Content/font-awesome.min.css" rel="stylesheet" />
+<link rel="preload" as="style" href="~/Content/font-awesome.min.css" onload="this.rel='stylesheet'" />
+
+<link rel="preload" as="font" type="font/woff2" crossorigin href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0&display=swap" />
+
+
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item IT Training Courses">
+        <a href="#">Corporate IT Training Courses</a>
+    </li>
+}
+
+
+@if (ContinentName.ToLower() == "asia")
+{
+    ContinentNameImage = "koenig-advantage-hjla.png";
+}
+else if (ContinentName.ToLower().Contains("africa") || ContinentName.ToLower().Contains("south america") || ContinentName.ToLower().Contains("Middle East".ToLower()))
+{
+    ContinentNameImage = "koenig-advantage-kmnh.png";
+}
+else
+{
+    ContinentNameImage = "koenig-advantage-ghac.png";
+}
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="main-heading">
+            <h1>
+                Corporate IT Training Courses
+            </h1>
+        </div>
+
+    </div>
+</div>
+
+<div class="">
+    <div class="row justify-content-center mb-3">
+        <div class="col-md-12 usps-image-btn">
+            @Html.Partial(@"~/Views/Home/Partial/_usp.cshtml")
+            @*@if (Request.Browser.IsMobileDevice)
+        {
+
+            <figure id="projectsvg1" class="mobUse">
+                <svg version="1.1" xmlns="" xmlns:xlink="" viewBox="0 0 614 347" preserveAspectRatio="xMinYMin meet">
+
+                    <image width="614" height="347" xlink:href="~/images/koenig-new-usp_mob.jpg">
+                    </image>
+                    <g class="hover_group" opacity="0">
+                        <a xlink:href="https://www.koenig-solutions.com/one-on-one-training">
+                            <rect x="1" y="1" opacity="0.2" fill="#FFFFFF" width="290" height="160"></rect>
+                        </a>
+                    </g>
+
+                </svg>
+            </figure>
+        }
+        else
+        {
+
+            <figure id="projectsvg" class="deskUse">
+                <svg version="1.1" xmlns="" xmlns:xlink="" viewBox="0 0 1110 160" preserveAspectRatio="xMinYMin meet">
+
+                    <image width="1110" height="160" xlink:href="~/images/koenig-new-usp.jpg">
+                    </image>
+                    <g class="hover_group" opacity="0">
+                        <a xlink:href="https://www.koenig-solutions.com/one-on-one-training">
+                            <rect x="1" y="1" opacity="0.2" fill="#FFFFFF" width="275" height="332.8"></rect>
+                        </a>
+                    </g>
+
+                </svg>
+            </figure>
+
+        }*@
+
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top:5px;">
+    <div class="col-lg-12">
+        <div class="row">
+            @*<div class="col-md-9 ml-auto">
+                    @using (Html.BeginForm("GeneratePdfCorporateItTraining", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                    {
+                        @Html.Hidden("PageIndex")
+                        @Html.Hidden("Country")
+                        @Html.Hidden("Currency")
+                        <input type="submit" id="btndwnlod" class="btn btn-secondary dwn-pdf-button" value="Generate PDF" />
+                    }
+                </div>*@
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-3 col-lg-3">
+                @Html.Action("GetTechVendorAsync", "AllCourse", new { })
+            </div>
+            <div class="col-md-9 col-lg-9 course-table">
+                <div class="row" style="margin-bottom:10px;margin-top:35px;">
+                    <div class="col-md-3">
+                        @using (Html.BeginForm("GeneratePdfCorporateItTraining", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                        {
+                            @Html.Hidden("PageIndex")
+                            @Html.Hidden("Country")
+                            @Html.Hidden("Currency")
+                            <input type="submit" id="btndwnlod" class="btn btn-secondary " value="Generate PDF" />
+                        }
+                    </div>
+
+                    <div class="input-group col-lg-8">
+                        @Html.TextBox("txtVCSearch", "", new { @class = "form-control search-input", @required = "required", @placeholder = "Start Search" })
+                        @using (Html.BeginForm("AllCourseFormatPage", "AllCourse", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data", @style = "margin-left:13px;" }))
+                        {
+                            @Html.Hidden("Url", url)                             
+                            @Html.Hidden("AllCourseFormat", "OldFormat")
+
+                            <input type="image" id="customBtn" class="btn btn-secondary" src="~/img/RowFrmat.png" style="height: 38px;" />
+                            <input type="image" id="customBtn" src="~/img/boxFrmat2.png" class="btn " disabled="disabled" style="height: 38px; color: #fff;background-color: #adaeaf;border-color: #adaeaf;" />
+
+                        }
+
+                    </div>
+
+                </div>
+                <div id="CourseListFirstPage">
+                    @Html.Action("GetNewCourseListFirstPage", "AllCourse", new { Cuntry = country })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="dialog-edit-vender" style="display: none"></div>
+<script>
+   var  ACountry = '@country'
+    let VId = "";
+    let TId = "";
+    let NewVendorPopupSchduleUrl= "@Url.Action("ScheduleBookYourSet", "Vendor", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Vendor",Amount="AmountVal",Duration="Duration5"})";//$(this).attr('href');
+    var BuyNow_Url = "@Url.Action("BuyNow", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration="StDuration",Amount="AmountVal"})";
+    var TrialClass_Url = "@Url.Action("RequestTrialClassILO", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType"})";
+
+</script>

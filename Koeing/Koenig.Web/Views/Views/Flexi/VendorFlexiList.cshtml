@@ -1,0 +1,456 @@
+﻿@model List<Koenig.Web.Models.ILORecordingCourseModel>
+@using System.Globalization;
+@{
+    TextInfo textInfo = new CultureInfo("en-US", false).TextInfo;
+    //string Vname = textInfo.ToTitleCase(Convert.ToString(ViewBag.Vendor));
+    string Vname = Convert.ToString(ViewBag.Vendor);
+    string country = Convert.ToString(ViewBag.country);
+    string _Url = Convert.ToString(ViewBag.Url);
+    ViewBag.Title = "Self Paced " + Vname + " Flexi Training Courses | Koenig Solutions";
+    ViewBag.MetaDescription = "Get skilled to earn " + Vname + " certifications with koenig’s On-Demand self-paced Microsoft training courses. Get access to live recorded video, Official Courseware, 110+ tests questions and more";
+    Layout = "~/Views/Shared/_LayoutVT.cshtml";
+    ViewBag.SName = Vname + " Self -Paced Training Courses";
+    ViewBag.SURL = "https://www.koenig-solutions.com/flexi/" + _Url;
+    ViewBag.VName = Vname + " Self-Paced Training Courses";
+    //string CurrencyName = SelectHelper.GetCurrencyName(Model.country);
+
+}
+
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item">
+        <a href="/flexi">Flexi</a>
+    </li>
+}
+
+<style>
+    .main-heading {
+        background: #008dd1 !important;
+        padding: 10px 20px;
+        margin-bottom: 20px;
+        color: #fff;
+        font-size: 1.16rem !important;
+        font-weight: 500;
+        line-height: 24px;
+    }
+
+        .main-heading span {
+            display: inline-block;
+        }
+
+        .main-heading h1, h1.main-heading {
+            display: inline-block;
+            padding: 0;
+            margin-bottom: 0;
+        }
+</style>
+
+<style>
+
+
+
+    input[type="search"] {
+        padding: 5px;
+        padding-right: 40px;
+        outline: none;
+        border: 2px solid #999999;
+        border-radius: 5px;
+        background-color: #FBFBFB;
+        font-family: Cambria, Cochin, Georgia, serif;
+        font-size: 16px;
+        background-position: 200px 2px;
+        background-image: url('../../assets/media/img/searcg-icon.png');
+        background-repeat: no-repeat;
+    }
+
+    .column_search {
+        padding: 5px;
+        padding-right: 40px;
+        outline: none;
+        border: 2px solid #999999;
+        border-radius: 5px;
+        background-color: #FBFBFB;
+        font-family: Cambria, Cochin, Georgia, serif;
+        font-size: 16px;
+        background-position: 210px 2px;
+        background-image: url('../../assets/media/img/searcg-icon.png');
+        background-repeat: no-repeat;
+    }
+
+    .pills-section a {
+        background: none !important;
+        color: black !important;
+    }
+
+
+    .head-cc {
+        display: flex;
+        align-items: center;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+    }
+
+    .head-cus {
+        display: flex;
+        justify-content: space-between;
+        background: #008dd1 !important;
+        padding: 10px 20px;
+        margin-bottom: 20px;
+    }
+
+    .bg-light {
+        padding: 20px;
+        background-color: #e7e7e7;
+    }
+
+    .blog-post h4 {
+        padding-top: 20px;
+    }
+
+    .marbt {
+        padding-bottom: 15px;
+    }
+
+        .marbt label span {
+            color: #FF0004;
+        }
+
+
+    .applynowForm .titleBar {
+        margin-left: 15px;
+        margin-top: 0;
+    }
+
+    .btn-warning {
+        background-color: #0094ff;
+        color: #ffffff;
+        font-weight: bold;
+        border-color: #0094ff;
+    }
+
+    .setFit {
+        width: 100%;
+        height: 200px;
+        padding: .375rem .75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+    }
+
+    .h4, h4 {
+        font-size: 1.1rem;
+    }
+
+    .caption-text {
+        background-color: rgba(0, 0, 0, 0.7);
+        position: absolute;
+        bottom: 7px;
+        width: 83%;
+        margin: 0 auto;
+        text-align: center;
+        left: -18px;
+        right: 0;
+    }
+
+        .caption-text h4 {
+            font-size: 16px;
+            color: #ffffff;
+            font-weight: normal;
+            padding-top: 8px;
+            padding-bottom: 4px;
+        }
+
+    .mar15 {
+        margin: 15px 15px;
+        border: 1px solid #eaeaea;
+        padding: 10px;
+        background-color: #fbfbfb;
+        text-align: center;
+        border-radius: 5px;
+        width: 30%;
+    }
+
+    .mar16 {
+        width: 63%;
+    }
+
+    ul.wintext {
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    .wintext li {
+        padding: 5px 10px;
+        list-style: none;
+    }
+
+    .btn {
+        padding: 3px 8px;
+        font-size: 12px !important;
+    }
+
+    .fontcoda span {
+        display: inline-block;
+    }
+
+    .btn-primary {
+        background-color: #ced4da;
+        border-color: #ced4da;
+        color: rgba(0, 0, 0, 0.7);
+    }
+
+    .pad17 {
+        padding-top: 17px;
+        padding-bottom: 0;
+    }
+
+    .pad25 {
+        padding-top: 25px;
+        padding-bottom: 0;
+    }
+
+    .pad30 {
+        padding-top: 30px;
+        padding-bottom: 0;
+    }
+
+    .color-green {
+        color: green;
+    }
+
+    .color-red {
+        color: red;
+    }
+
+    @@media only screen and (min-device-width :320px) and (max-device-width :480px) {
+        .gp .col {
+            flex-basis: auto;
+        }
+
+        .mar15 {
+            width: 100%;
+        }
+    }
+
+    @@media only screen and (min-device-width :481px) and (max-device-width :768px) {
+        .mar15 {
+            width: 100%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :996px) {
+        .mar15 {
+            width: 45%;
+        }
+    }
+</style>
+<style>
+    .capatalise {
+        text-transform: capitalize;
+    }
+
+    .table td i.fa-info-circle {
+        font-size: 16px;
+        font-weight: normal;
+        color: #008dd1;
+        position: relative;
+        left: 20px;
+        margin-left: -16px;
+        cursor: pointer;
+    }
+
+    .table tr, table thead, table tbody {
+        width: 100%;
+    }
+
+    .table td, table th {
+        width: 20%;
+    }
+
+    .content-heading {
+        font-size: 24px;
+    }
+
+    p, li {
+        font-size: 16px;
+    }
+
+    .leading-brands {
+        font-size: 16px;
+    }
+
+    .leading-brands img {
+        width: auto;
+    }
+
+    .dataTables_length {
+        display: none !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter {
+        float: left !important;
+    }
+
+    input[type="search"] {
+        width: 233px;
+    }
+
+    .highlight-text {
+        font-size: 20px;
+        text-align: center;
+        padding: 11px;
+        margin: 0 auto 40px;
+    }
+
+    .aprox-sign {
+        font-size: 18px;
+    }
+
+    .video-modal .modal-header .modal-title span > span {
+        display: block;
+        font-size: 14px;
+        font-weight: normal;
+    }
+
+    .dataTables_wrapper .btn-warning:hover,
+    .dataTables_wrapper .btn-warning {
+        color: #212529;
+        background-color: #ffd44f;
+        border-color: #ffd44f;
+    }
+    .instant-text {
+        margin: -10px 0 15px;
+        text-align: center;
+    }
+    @@media(max-width: 992px) {
+        .table td, table th {
+            width: 25%;
+        }
+    }
+    .mx-1100 {
+        max-width: 1100px !important;
+    }
+    .tooltip-drop {
+        display: inline-block;
+        white-space: nowrap;
+    }
+    @@media(max-width: 767px) {
+        .table thead {
+            display: none;
+        }
+
+        .table tr td {
+            display: flex !important;
+            justify-content: space-between;
+            text-align: left !important;
+            padding: 5px 10px !important;
+            width: 100%;
+            word-break: break-word;
+            @* overflow: hidden; *@
+            box-sizing: border-box !important;
+        }
+
+        .aprox-sign {
+            margin-left: auto;
+            margin-top: -3px;
+            margin-right: 5px;
+        }
+
+        .table tr td:first-child:not([data-title]) {
+            text-align: center !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .table td[data-title]::before {
+            content: attr(data-title);
+            display: inline-block;
+            font-weight: bold;
+            max-width: 50%;
+            flex: 0 0 50%;
+            text-align: left;
+            color: #212529 !important;
+        }
+
+        .table tr, table thead, table tbody {
+            display: block;
+        }
+
+
+        input[type="search"] {
+            width: 270px;
+        }
+
+        .dataTables_wrapper .dataTables_filter {
+            float: left;
+        }
+    }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css" />
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="main-heading">
+            <h1>
+                @Vname Self-Paced Training Courses
+            </h1>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+
+
+        <div class="row">
+            <div class="col-lg-12">
+
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12">
+                @*@Html.Action("GetVendorFlexiCourseList", "Flexi", new { Country = country, Vname = Vname })*@
+                @*@Html.Partial(@"~/Views/Comman/pv_ILORecordingCourseList.cshtml", Model)*@
+
+                @Html.Partial("pv_CourseFlexiList", Model)
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+<input type="button" id="frmenquery" data-toggle="modal" data-target="#IloRecordingEnqueryModel" value="submit" style="display:none" />
+<div id="IloRecordingEnqueryModel" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+    <div class="modal-dialog">
+        <div class="modal-content" id="_IloRecordingEnquery">
+
+        </div>
+    </div>
+</div>
+<div id="divStrip">
+
+</div>
+<div class="w-100">&nbsp;</div>
+<script async src="@Url.Content("~/Scripts/jquery-2.2.4.js")"></script>
+<link   href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+<script defer src="~/Scripts/app/Comman/DataTable/jquery.dataTables.min.js"></script>
+<script defer src="~/Scripts/app/Comman/DataTable/KoenigDataTables.js"></script>
+<script src="~/AppJs/VendorflexiListPage_v1.js" defer></script>
+<script>
+
+    let _Country = '@country';
+</script>

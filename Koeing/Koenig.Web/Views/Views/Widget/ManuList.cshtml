@@ -1,0 +1,18 @@
+﻿
+@model List<Koenig.Web.Models.MenuViewModel>
+
+@foreach (var menuItem in Model)
+{
+    <li class="drop-down">
+        <a href="@Url.Action("Details","Course",new {courseUrl= @menuItem.VendorUrl })">@menuItem.VendorName </a>
+        <ul>
+            @foreach (var cMenu in menuItem.CourseUrl)
+            {
+                <li>
+                    <a href="@Url.Action("Details","Course",new {courseUrl= @cMenu.CourseUrl })" target="_blank">@cMenu.CourseName</a>
+                    @*<a href="#">Deep Drop Down 1</a>*@
+                </li>
+            }
+        </ul>
+    </li>
+}

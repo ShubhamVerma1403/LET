@@ -1,0 +1,410 @@
+﻿@model Koenig.Web.Models.StudentBuyExam
+@{
+    ViewBag.Title = "10% Discount Code for Microsoft Certification Exam Vouchers| Koenig Solutions";
+    ViewBag.MetaDescription = "10% Discount Code for  Microsoft Certification Exam Vouchers| Koenig Solutions";
+    //Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@{
+
+    string country = string.Empty;
+
+    if (Request.UrlReferrer != null)
+    {
+        if (!string.IsNullOrEmpty(Request.UrlReferrer.Query))
+        {
+
+            var Query = Request.UrlReferrer.Query.Replace("?", "");
+            var Queryarr = Query.Split('&');
+            var QueryValue = Queryarr.Where(x => x.ToLower().Contains("country")).FirstOrDefault();
+            if (!string.IsNullOrEmpty(QueryValue))
+            {
+                country = QueryValue.Split('=')[1];
+
+            }
+        }
+    }
+
+    if (Request.QueryString != null)
+    {
+        country = Request.QueryString["country"];
+    }
+
+    var quer = Request.QueryString;
+
+    if (string.IsNullOrEmpty(country))
+    {
+        country = SelectHelper.GetCountryName().ToLower();
+    }
+    if (string.IsNullOrEmpty(country))
+    {
+        country = "india";
+    }
+    if (new string[] { "bangladesh", "bhutan", "burma (myanmar)", "burma", "sri lanka", "nepal", "myanmar", "india" }.Contains(country.ToLower()))
+    {
+        country = "india";
+    }
+
+    country = country.Replace("%20", " ");
+
+    if (country.ToLower() == "uk")
+    {
+        country = "united kingdom";
+    }
+    else if (country.ToLower() == "nz")
+    { country = "new zealand"; }
+    else if (country.ToLower() == "us")
+    { country = "united states"; }
+    else if (country.ToLower() == "usa")
+    { country = "united states"; }
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+    Model.country = country;
+
+}
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Microsoft Exam Vouchers</a></li>
+}
+
+
+
+<style>
+    #form0 {
+        width: 100%;
+    }
+</style>
+<section id="contact" class="main-section">
+    <div class="container">
+        <div class="main-heading">
+            <h1>
+                Microsoft Exam Vouchers
+
+            </h1>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-12">
+                        <img style="width:100%" src="@Url.Content("~/images/microsoft-exam-v1.jpg")" alt="campus-image" class="img-fluid img-thumbnail mt-2 mx-auto d-block">
+                    </div>
+                </div>
+                <br />
+                <div class="panel panel-primary" style="border: 1px solid lightgray;">
+                    <div class="panel-heading text-center" style="font-size: 18px;">
+                        <u>Buy Microsoft Exam Vouchers</u>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            @using (Ajax.BeginForm("Post_BuyExam", "Course",
+new AjaxOptions
+{
+OnSuccess = "BuyExamSuccess",
+OnFailure = "BuyExamFailure",
+HttpMethod = "POST",
+InsertionMode = InsertionMode.Replace,
+OnBegin = "ShowLoader",
+
+}))
+                            {
+                                <div class="modal-body" id="buyexambody">
+                                    @Html.AntiForgeryToken()
+                                    @Html.HiddenFor(m => m.MRP_Amount)
+                                    @*@Html.HiddenFor(m => m.CurrencySymbol)*@
+                                    @Html.HiddenFor(m => m.country)
+                                    @Html.HiddenFor(m => m.ExamName)
+                                    @Html.HiddenFor(m => m.VoucherNo)
+                                    @Html.HiddenFor(m => m.VoucherId)
+                                    @Html.HiddenFor(m => m.ValidDate)
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, "Your Country", new { @onchange = "GetExam(this)", @class = "form-control js-example-basic-single" })
+                                                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(x => x.CurrencySymbol, Model.ddlCurrency, "Select Currency", new { @onchange = "GetExamFee('#ExamId')", @class = "form-control js-example-basic-single" })
+                                                    @Html.ValidationMessageFor(m => m.CurrencySymbol1, "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(x => x.ExamId, Enumerable.Empty<SelectListItem>(), "Select Exam Code", new { @onchange = "GetExamFee(this)", @class = "form-control js-example-basic-single" })
+                                                    @Html.ValidationMessageFor(m => m.ExamId, "", new { @class = "text-danger" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 form-group">
+                                                <input type="text" class="form-control" id="ename" name="ename" required placeholder="Name" />
+                                            </div>
+                                            <div class="col-md-6 form-group">
+                                                <input type="email" id="eemail" class="form-control" name="eemail" required placeholder="Email" />
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group" id="lblexamFee" style="display:none">
+                                                    <label>Exam Fee:</label>
+                                                    <label id="lblfee"></label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <button type="submit" id="btnsubmit"  style="background-color:#F15A29; border:none;color: white;padding: 15px 32px;" class="btn btn-primary">Buy Exam Voucher Now</button>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="form-group" id="lblviche" style="display:none">
+                                                    <label>Voucher:</label>
+                                                    <label id="lblvicheNo"></label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<!-- #about -->
+<section id="tab7" class="main-section enquire-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+
+                    <div class="careerform">
+                        <div class="applynowForm" style="
+        margin-top: 0px;
+    ">
+
+                            <div class="titleBar" style="margin-top:0px">Enquire Now</div>
+
+                            <div class="col-md-12">
+                                @Html.Partial(@"~\Views\Widget\BottomEnquiry.cshtml", new Koenig.Web.Models.EnquireModel())
+                                <div>
+                                </div>
+                            </div>
+
+                            <div id="ctl00_ContentPlaceHolder1_progressBar" style="display:none;" role="status" aria-hidden="true">
+
+                                <div class="pleaseWait">
+                                    <img src="Training-Calendar/images/loader.gif" alt="Loading" class="bind">
+                                </div>
+                                <div class="bgBox"></div>
+                            </div>
+                            <div class="overlay1">
+                            </div>
+                        </div>
+
+                        <div class="overlay1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<div id="divStrip">
+
+</div>
+<style>
+    .stripe-button-el {
+        display: none !important;
+    }
+</style>
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.6/dist/loadingoverlay.min.js" defer></script>
+
+<script>
+    $(document).ready(function () {
+        GetExam($("#CountryId"));
+    });
+
+</script>
+<script>
+    function GetExam(input) {
+        $.ajax({
+            type: "GET",
+            url: '/Course/GetMSExamByVendorId',
+            data: { Id: 1, Id2: $(input).val() },
+            success: function (data) {
+                $('#ExamId').empty();
+                $('#ExamId').append($('<option/>', {
+                    value: "",
+                    text: "Select Exam Code"
+                }));
+                
+                $.each(data.Exam, function (i, item) {
+                    $('#ExamId').append($('<option/>', {
+                        value: item.ExamId,
+                        text: item.Code
+                    }));
+                });
+                $("#ExamId option").filter(function () {
+                    return this.text == 'Select Exam Code';
+                }).attr('selected', true);
+
+                $("#CurrencySymbol option").filter(function () {
+                    return this.text == data.csymbol;
+                }).attr('selected', true);
+                
+                $("#select2-CurrencySymbol-container").text(data.csymbol);
+                $("MRP_Amount").val("");
+                $("#lblexamFee").hide();
+
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+    }
+
+    function GetExamFee(input) {
+        
+        if ($('#ExamId').val() == "") {
+            alert("Please Select Exam");
+        } else {
+            $.ajax({
+                type: "GET",
+                url: '/Course/GetExamFee',
+                data: { ExamId: $(input).val(), CountryId: $("#CountryId").val(), VId: 1, Currency: $("#CurrencySymbol").val() },
+                success: function (data) {
+                   
+                    if (data.Voucher.Voucher_No) {
+                        if (data.ExamFee.MRP_Amount) {
+                            $("#MRP_Amount").val(data.ExamFee.ExamCost.replace(",", ""));
+                            $("#lblexamFee").show();
+                            $("#lblfee").html($("#CurrencySymbol").val() + " " + data.ExamFee.ExamCost);
+                            $("#country").val($("#CountryId").find("option:selected").text());
+                            $("#ExamName").val($(input).find("option:selected").text());
+
+                        } else {
+                            $("#lblexamFee").hide();
+                        }
+                        $("#VoucherNo").val(data.Voucher.Voucher_No);
+                        $("#VoucherId").val(data.Voucher.Id);
+                        $("#ValidDate").val(data.Voucher.ValidateDate);
+
+                    } else {
+                        $("#lblviche").hide();
+                        $("#ExamId").val("");
+                        bootbox.alert("Voucher Not found");
+                    }
+
+
+                }
+                , error: function (data) {
+                    console.log(data)
+
+                }
+            });
+        }
+    }
+
+</script>
+
+<script>
+    function BuyExamSuccess(response) {
+
+        if (response.status) {
+            if (response.Payment.PaymentType == "Rozor") {
+                $(".close").click();
+                $.LoadingOverlay("hide");
+                razorpay(response.Payment);
+            }
+            else if (response.Payment.PaymentType == "Strip") {
+                $("#divStrip").html(response.Payment.StripHTMLString)
+
+                setTimeout(
+                    function () {
+                        $(".stripe-button-el").click();
+                        $.LoadingOverlay("hide");
+                    }, 2000);
+            }
+        } else {
+            bootbox.alert("Thanks for your request. You will receive a reply within 2 hours, barring exceptional circumstances.");
+            $(".close").click();
+
+        }
+    }
+
+</script>
+<script>
+    function razorpay(Payment) {
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/logo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            //"callback_url": "http://kspl.net/Student/Paymentsuccess",
+            "callback_url": "https://www.koenig-solutions.com/Course/Paymentsuccess",
+            "prefill": {
+                @*"name": "@Name",
+                "email": "@Email"*@
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": "9999999999"
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+        $('.js-example-basic-single').select2({
+            width: '100%'
+        });
+    });
+</script>
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+</script>
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            maxSize: 80
+        });
+    }
+</script>

@@ -1,0 +1,419 @@
+﻿@model Koenig.Web.Models.MicroTrainingModel
+@{
+    ViewBag.Title = "Micro Training - Koenig Solutions";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Micro Training</a></li>
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+    body {
+        font-family: 'Montserrat', sans-serif !important;
+    }
+
+    a {
+        text-decoration: none;
+        color: #2e2e38;
+    }
+
+    #breadcrumb, .main-header, #footer {
+        display: none;
+    }
+
+    .align-items-center {
+        align-items: center;
+    }
+
+    .d-flex {
+        display: flex;
+    }
+
+    .inner-banner {
+        background: #ebecee;
+    }
+
+    .inner-banner {
+        position: relative;
+        width: 100%;
+        float: left;
+        padding: 100px 0 60px;
+    }
+
+    .top-head {
+        font-weight: 400 !important;
+        font-size: 38px !important;
+    }
+
+    .src {
+        font-size: 28px;
+        font-weight: 400;
+    }
+
+    .inner-banner .banner-text .form-area {
+        background: rgb(0 120 212 / 82%);
+        padding: 20px;
+        color: white;
+    }
+
+        .inner-banner .banner-text .form-area .form-group .form-control {
+            border-radius: 0;
+            background: rgba(90, 89, 89, 0.4392156863);
+            font-size: 14px;
+            margin-bottom: 4px;
+            height: 37px;
+            color: #fff;
+        }
+
+    /* all */
+    ::-webkit-input-placeholder {
+        color: white;
+    }
+
+    ::-moz-placeholder {
+        color: white;
+    }
+    /* firefox 19+ */
+    :-ms-input-placeholder {
+        color: white;
+    }
+    /* ie */
+    input:-moz-placeholder {
+        color: white;
+    }
+
+    .checkbox a {
+        color: yellow;
+    }
+
+    .inner-banner .banner-text .form-area .form-group .btn-custom {
+        cursor: pointer;
+        border: 1px solid #fff;
+        background: transparent;
+        border-radius: 1px;
+        padding: 12px 17px;
+        color: #fff;
+    }
+
+    .nav-link {
+        font-weight: 600 !important;
+        font-size: 18px !important;
+    }
+
+    #myTab .active {
+        color: black !important;
+        background-color: #f5f5dc00 !important;
+        border-color: #ff000000 !important;
+        border-bottom: 2px solid #0078d4 !important
+    }
+
+    .nav-item a {
+        color: black !important;
+    }
+
+    p {
+        font-size: 15px;
+        line-height: 27px;
+        text-align: justify
+    }
+
+    .webinar-right .add-info {
+        background: #f3f3f3;
+    }
+
+    .webinar-right .add-info {
+        border: 1px solid #c1c1c1;
+        padding: 32px 40px;
+        transition: all 0.7s ease 0s;
+        margin-bottom: 20px;
+    }
+
+    .side-text {
+        font-size: 16px;
+        font-weight: 400;
+    }
+
+    .download-link {
+        background: #0078d4;
+        padding: 25px;
+        text-align: center;
+    }
+
+        .download-link a {
+            color: white;
+        }
+
+    .query-bg {
+        background: #0078d4;
+        padding: 40px;
+    }
+
+        .query-bg h3, .query-bg h5, .query-bg h6 {
+            color: white;
+        }
+
+    .bbc {
+        border: 1px solid white;
+        padding: 10px;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .digital-download {
+        position: relative;
+        width: 100%;
+        float: left;
+        padding: 55px 0;
+        text-align: center;
+    }
+
+    .digi-footer {
+        background: #f2f2f2;
+    }
+
+    footer .footer-top .footer-links {
+        text-align: right;
+    }
+
+    .digi-footer .footer-top .footer-links ul {
+        padding-top: 12px;
+    }
+
+    footer .footer-top .footer-links ul {
+        padding-left: 0;
+    }
+
+    .digi-footer .footer-top .footer-links ul li {
+        color: #6b6b6b;
+        font-weight: 400;
+        font-size: 12px;
+    }
+
+    footer .footer-top .footer-links ul li {
+        display: inline-block;
+        list-style-type: none;
+        margin-left: 12px;
+        text-align: left;
+        margin-right: 5px;
+    }
+
+    .footer-links ul li a {
+        color: black
+    }
+
+    footer .footer-bottom p {
+        font-size: 10.5pt;
+        line-height: 23px;
+        margin-bottom: 0;
+        color: #686872;
+        margin-top: 2px;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css" integrity="sha384-zCbKRCUGaJDkqS1kPbPd7TveP5iyJE0EjAuZQTgFLD2ylzuqKfdKlfG/eSrtxUkn" crossorigin="anonymous">
+<div class="home-v2-header">
+    <div class="container-fluid" style="padding: 5px 40px 5px 40px;">
+        <div class="menu-area">
+            @*<div class="menu_item">
+            <a href="" class="index-logo" title="Microsoft" aria-label="Microsoft">
+                <img src="https://eylearningsolutions.com/frontend-assets/img/micro-logo.png" alt="Microsoft Logo" width="150">
+            </a>
+        </div>*@
+            <div class="menu_item row">
+                <a href="" class="index-logo col-md-6 " title="Microsoft" aria-label="Microsoft">
+                    <img src="https://eylearningsolutions.com/frontend-assets/img/micro-logo.png" alt="Microsoft Logo" width="150">
+
+                </a>
+                <a href="https://www.koenig-solutions.com/" target="_blank" class="col-md-6 d-flex justify-content-end">
+                    <img src="/img/logo.png" alt="" width="135" height="39" class="img-fluid cursor-pointer">
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="inner-banner detail-banner" style="background-image: url('../../assets/media/mico-banner.jpg');">
+    @*<div class="inner-banner detail-banner">*@
+    <div class="container-fluid" style="padding: 5px 40px 5px 40px;">
+        <div class="banner-text text-left">
+            <div class="row">
+                <div class="col-md-7 d-flex align-items-center">
+                    <div>
+                        <h2 class="top-head mb-5">@Html.Raw(Model.TopHeading)</h2>
+
+                        <h1 class="src mb-5">@Html.Raw(Model.SubHeading)</h1>
+
+                        <h1 class="src mb-5">@Html.Raw(Model.TrainingDate)</h1>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-area">
+                        <h4>Register Now</h4>
+                        @Html.Partial(@"~/Views/MicroTraining/pv_RegiMicroTraining.cshtml", new Koenig.Web.Models.MicroTrainingRegisterModel() {CourseName=Model.TopHeading,  BatchId = Model.BatchId, Date = Model.TrainingDate,StartDate=Convert.ToDateTime(Model.Cname),CloseRegistration=Model.CloseRegistration})
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+</div>
+
+
+<div class="container-fluid" style="background: #f6f6fa; padding: 30px 40px 5px 40px;">
+    <div class="row " style="padding-top: 100px;">
+        <div class="col-md-8">
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link active" id="home-tab" data-toggle="tab" href="#home" role="tab" aria-controls="home" aria-selected="true">About Course</a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link" id="profile-tab" data-toggle="tab" href="#profile" role="tab" aria-controls="profile" aria-selected="false">
+                        Course outline
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link" id="contact-tab" data-toggle="tab" href="#contact" role="tab" aria-controls="contact" aria-selected="false">
+                        Deliverables
+                    </a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link" id="Schedule-tab" data-toggle="tab" href="#Schedule" role="tab" aria-controls="Schedule" aria-selected="false">
+
+                        Schedule
+                    </a>
+                </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+                    <p class="mt-3">
+                        @Html.Raw(Model.AboutCourse)
+                    </p>
+                </div>
+                <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                    <div class="info-content">
+                        <div class="item-block">
+                            <h3 style="margin-top:50px;margin-bottom:50px;"><strong>Course Outline:</strong></h3>
+                            @Html.Raw(Model.CourseOutline)
+                        </div>
+                    </div>
+                  
+                </div>
+                <div class="tab-pane fade pt-4" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+                    @Html.Raw(Model.Deliverables)
+                </div>
+                <div class="tab-pane fade pt-4" id="Schedule" role="tabpanel" aria-labelledby="Schedule-tab">
+                    <div class="item-block">
+                        <h4>Schedule</h4>
+                        @Html.Raw(Model.Schedule)
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="right-content webinar-right">
+                <div class="add-info">
+                    @Html.Raw(Model.JobRole)
+
+                </div>
+                <div class="add-info">
+                    <h5 class="side-text mb-4" style="font-size:20px!important;">  Prerequisites </h5>
+                    @Html.Raw(Model.Prerequisites)
+
+                    @*<ul class="course_benifit side-text p-0">
+            <li>Creating cloud resources in Microsoft Azure.</li>
+            <li>Using Python to explore and visualize data.</li>
+            <li>Training and validating machine learning models using common frameworks like Scikit-Learn, PyTorch, and TensorFlow.</li>
+            <li>Working with containers</li>
+
+        </ul>*@
+
+                </div>
+
+                <div class="download-link">
+                    <a target="_blank" href="https://www.koenig-solutions.com/CourseContent/custom/@Model.DownloadCourseOutline">
+                        Download Course Outline
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="query-tag " style="padding-top: 45px; background: #f6f6fa; ">
+    <div class="container-fluid">
+        <div class="query-bg">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="text-area">
+                        <h5>For queries, feedback or assistance</h5>
+                        <h5>Contact Support</h5>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="contact-text">
+                        <h6 class="bbc">Call:  +91 8800443035</h6>
+                        <h6 class="bbc">Email:  emily@koenig-solutions.com</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="digital-download">
+    <div class="container">
+        <p>If you choose to participate in this session using Microsoft Teams, your name, email address, phone number, and/or title may be viewable by other session participants.</p>
+
+    </div>
+</div>
+
+<footer class="digi-footer">
+    <div class="footer-top">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-2">
+                    <img src="https://eylearningsolutions.com/frontend-assets/img/micro-logo.png" alt="">
+                </div>
+                <div class="col-md-10 footer-links">
+                    <ul>
+
+                        <li><a href="https://privacy.microsoft.com/en-us/privacystatement" target="_blank">Privacy &amp; Cookies</a></li>
+                        <li><a href="https://www.microsoft.com/en-us/legal/terms-of-use" target="_blank"> Terms and Conditions</a></li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom" style="padding:10px 0px 30px 0px">
+        <div class="container">
+            <div class="row pt-4">
+                <div class="col-md-8">
+                    <p>This site is hosted for Microsoft by Koenig.</p>
+                </div>
+                <div class="col-md-4 ">
+                    <p class="text-right">  © Microsoft 2021  </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-fQybjgWLrvvRgtW6bFlB7jaZrFsaBXjsOMm/tB9LTS58ONXgqbR9W8oWht/amnpF" crossorigin="anonymous"></script>

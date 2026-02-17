@@ -1,0 +1,87 @@
+﻿@model Koenig.Web.Utility.RazorpayOrder
+@{
+    var DataKey = "";
+
+    string country = SelectHelper.GetCountryName();
+
+    //var BankId = Koenig.Web.Helpers.clsCourseHelper.GetBankId(country);
+    var BankId = Koenig.Web.Helpers.clsCourseHelper.GetBankId(Model.currency);
+    if (BankId != null && !string.IsNullOrEmpty(BankId.BankName))
+    {
+        if (BankId.BankId == 67)
+        {
+
+            DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 60)
+        {
+            DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 57)
+        {
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 58)
+        {
+            DataKey = "STRIPE_PK_UK_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 62)
+        {
+            DataKey = "STRIPE_PK_AUSTRALIA_PLACEHOLDER";
+            Model.amount = Model.amount + (Model.amount * 10 / 100);
+        }
+        else
+        {
+            //  DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+
+        }
+    }
+    else
+    {
+
+        if (Model.currency.ToLower() == "eur" || Model.currency.ToLower() == "gbp" || Model.currency.ToLower() == "aud" || Model.currency.ToLower() == "sgd" || Model.currency.ToLower() == "cad")
+        {
+            DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+
+        }
+        else if (Model.currency.ToLower() == "aed")
+        {
+            //singapore Key
+            DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+        }
+        else
+        {
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+            //Usa
+        }
+    }
+
+}
+
+
+
+<form action="/Payment/Charge" method="POST">
+    <input type="hidden" name="IsFromLET" id="IsFromLET" value="@(ViewBag.RedirectMethod == "IsFromLET" ? "true" : "false")">
+    <article style="display:none">
+        <label>Amount: @Model.currency @Model.amount</label>
+    </article>
+    <script src="//checkout.stripe.com/v2/checkout.js"
+            class="stripe-button"
+            data-key="@DataKey"
+            data-locale="auto"
+            data-description="Koenig Solutions Pvt. Ltd."
+            data-amount="@Model.amount"
+            data-currency="@Model.currency"
+            data-image="https://www.koenig-solutions.com/img/kologo.png">
+    </script>
+    @*<script src="//checkout.stripe.com/v2/checkout.js"
+                class="stripe-button"
+                data-key="STRIPE_PK_TEST_PLACEHOLDER"
+                data-locale="auto"
+                data-description="Koenig Solutions Pvt. Ltd."
+                data-amount="@Model.amount"
+                data-image="https://www.koenig-solutions.com/img/logo.png">
+        </script>*@
+</form>
+

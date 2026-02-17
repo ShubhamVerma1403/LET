@@ -1,0 +1,88 @@
+﻿@model List<Koenig.Web.Models.CourseFileModel>
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>File Details</title>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+
+</head>
+<body>
+    @using (Html.BeginForm("add", "Account", FormMethod.Post, new { id = "form-aboutlist", enctype = "multipart/form-data" }))
+    {
+        <input type="submit" value="Submit" id="btnsave" class="btn btn-primary" />
+    }
+    <div>
+        <div>
+            @ViewBag.count
+        </div>
+        <br />
+        <br />
+        <table class="table">
+
+            <tr>
+                <td>Sr.No.</td>
+                <td>Course Name</td>
+                <td>Course ID</td>
+                <td>Course Website Url</td>
+                <td>Course DataBase Path</td>
+            </tr>
+
+
+            @*@{int count = 0;}
+                @foreach (var item in Model)
+                {
+                    count = count + 1;
+                    <tr>
+                        <td>@count</td>
+                        <td>@item.CourseId</td>
+                        <td>@item.CourseName</td>
+                        <td>@item.CourseUrl</td>
+                        <td>@item.DatabaseCourseUrl</td>
+                    </tr>
+                }*@
+
+        </table>
+
+
+        @if (TempData["country1"] != null)
+        {
+            <div>
+                @Convert.ToString(TempData["country1"])
+            </div>
+        }
+        @if (TempData["country"] != null)
+        {
+            <div>
+                @Convert.ToString(TempData["country"])
+            </div>
+        }
+        <div>
+            @Koenig.Web.Helpers.SelectHelper.GetIP()
+        </div>
+
+        @if (TempData["EX"] != null)
+        {
+            <div>
+                @Convert.ToString(TempData["EX"])
+            </div>
+            <div>
+                @Convert.ToString(TempData["EX1"])
+            </div>
+            <div>
+                @Convert.ToString(TempData["EX2"])
+            </div>
+            <div>
+                @Convert.ToString(TempData["EX3"])
+            </div>
+        }
+
+
+    </div>
+</body>
+</html>

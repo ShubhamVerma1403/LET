@@ -1,0 +1,54 @@
+﻿
+@model List<Koenig.Web.Models.BlogRecentPostModel>
+
+@{
+    var i = 0;
+    var cnt = Model.Count();
+    
+}
+
+@{
+    var imageBaseUrl = "https://rms.koenig-solutions.com/Sync_data/CCE_Logo/";
+}
+
+<h4 class="td-related-title td-block-title"><a id="tdi_14_0b3" class="td-related-left td-cur-simple-item" data-td_filter_value="" data-td_block_id="tdi_13_b33" href="#">RELATED ARTICLES</a>
+    @*<a id="tdi_15_449" class="td-related-right" data-td_filter_value="td_related_more_from_author" data-td_block_id="tdi_13_b33" href="#">MORE FROM AUTHOR</a>*@
+    </h4>
+
+
+<div id=tdi_13_b33 class="td_block_inner">
+
+    @{
+        <div class="td-related-row">
+            @foreach(var lst in Model)
+            {
+              <div class="td-related-span4">
+                <div class="td_module_related_posts td-animation-stack td_mod_related_posts">
+                    <div class="td-module-image">
+                        <div class="td-module-thumb">
+                            <a  href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = lst.Url.Replace(".aspx", "")})" rel="bookmark" class="td-image-wrap " title="@lst.Heading">
+                                <img class="entry-thumb" src="@imageBaseUrl/@lst.ImageMUrl" alt="" title="@Model[i].CategoryHeading" data-type="image_tag" data-img-url="" width="218" height="150" />
+                            </a>
+                        </div>
+                        <a  href="@Url.Action("CategoryDetails", "Blogs", new { categoryName = lst.CategoryName.Replace(".aspx", "")})" class="td-post-category">@lst.CategoryName</a>
+                    </div>
+                    <div class="item-details">
+                        <h3 class="entry-title td-module-title">
+                            <a  href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = lst.Url.Replace(".aspx", "")})" rel="bookmark" title="@lst.Heading">@lst.Heading</a>
+                        </h3>
+                    </div>
+                 </div>
+               </div>
+            }
+        </div>
+
+
+
+
+            }
+
+
+        </div>
+
+
+     

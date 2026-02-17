@@ -1,0 +1,282 @@
+﻿@using Newtonsoft.Json.Linq
+@model List<Koenig.Web.Models.CourseDetailViewModel>
+@{
+    string Cuntry = "";
+
+    int VendorId = ViewBag.VendorId;
+    bool Display_Fee_From_SS3 = false;
+
+    string Currency = "";
+    string ContinentName = "";
+    if (ViewBag.Cuntry != null)
+    {
+        Cuntry = ViewBag.Cuntry;
+    }
+
+
+
+
+    Display_Fee_From_SS3 = SelectHelper.GeturCountryNameAsync(Cuntry);
+    Currency = SelectHelper.GetCurrencyName(Cuntry);
+    List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+}
+@if (Model.Count > 0)
+{
+    DateTime Date = DateTime.Now;
+
+    if (ViewBag.Date != null)
+    {
+        Date = ViewBag.Date;
+    }
+    foreach (var item in Model)
+    {
+
+        var _content = "";
+        var fee = "";
+        var Online_fee = "";
+
+        string NewFee = "";
+        string ILTIndiaUSD = "0";
+        string ILTIDubaiUSD = "0";
+        string DestinationFee = "0";
+        bool IsGTR = false;
+
+        if (string.IsNullOrEmpty(item.Online_fee) == false)
+        {
+
+            Online_fee = item.Online_fee.Replace("INR", "₹").Replace("(Includes Taxes)", "").Replace("(Only for Delivery In India)", "").Replace("IncludesExam", "").Replace(",", "").Replace(" ", "").Replace("IncludesExam", "");
+            fee = Online_fee.Replace(Currency, "");
+            if (item.AutoFeeForSS3 != null)
+            {
+                var ttFee = clsCourseHelper.GetautoFeeForSS3(item.CourseId, 209);
+                if (item.AutoFeeForSS3.Show_domestic_or_international == "Domestic")
+                {
+
+                    if (!item.IsMO)
+                    {
+                        NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("INR", item.AutoFeeForSS3.Ps_Fee_1On1_Domestic.ToString(), Currency);
+                    }
+                    else
+                    {
+                        NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("INR", item.AutoFeeForSS3.Ps_Fee_Domestic_GT.ToString(), Currency);
+
+                    }
+
+
+
+                    DestinationFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", Convert.ToString(ttFee.ILO_Fee_1On1), Currency);
+                    ILTIndiaUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIndiaUSD.ToString(), Currency);
+                    ILTIDubaiUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIDubaiUSD.ToString(), Currency);
+
+
+                }
+                else
+                {
+                    NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILO_Fee_GT.ToString(), Currency);
+                    DestinationFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", Convert.ToString(ttFee.ILO_Fee_1On1), Currency);
+                    ILTIndiaUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIndiaUSD.ToString(), Currency);
+                    ILTIDubaiUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIDubaiUSD.ToString(), Currency);
+
+
+                }
+
+            }
+        }
+        else
+        {
+
+
+            if (item.AutoFeeForSS3 != null)
+            {
+                var ttFee = clsCourseHelper.GetautoFeeForSS3(item.CourseId, 209);
+                if (item.AutoFeeForSS3.Show_domestic_or_international == "Domestic")
+                {
+
+                    if (!item.IsMO)
+                    {
+                        NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("INR", item.AutoFeeForSS3.Ps_Fee_1On1_Domestic.ToString(), Currency);
+                    }
+                    else
+                    {
+                        NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("INR", item.AutoFeeForSS3.Ps_Fee_Domestic_GT.ToString(), Currency);
+
+                    }
+
+
+
+                    DestinationFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", Convert.ToString(ttFee.ILO_Fee_1On1), Currency);
+                    ILTIndiaUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIndiaUSD.ToString(), Currency);
+                    ILTIDubaiUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIDubaiUSD.ToString(), Currency);
+
+                }
+                else
+                {
+                    NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILO_Fee_GT.ToString(), Currency);
+
+                    DestinationFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", Convert.ToString(ttFee.ILO_Fee_1On1), Currency);
+                    ILTIndiaUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIndiaUSD.ToString(), Currency);
+                    ILTIDubaiUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIDubaiUSD.ToString(), Currency);
+
+
+                }
+            }
+
+        }
+
+
+
+
+        if (item.SsTable1 != null)
+        {
+
+            var _Month1 = item.SsTable1.OrderBy(x => x.StartDate).GroupBy(g => new { g.Month }).Select(x => x.FirstOrDefault()).FirstOrDefault().Month;
+            Date = item.SsTable1.OrderBy(x => x.StartDate).GroupBy(g => new { g.Month }).Select(x => x.FirstOrDefault()).FirstOrDefault().StartDate;
+            var Sedule = item.SsTable1.Where(x => x.Month == _Month1).ToList();
+            IsGTR = item.SsTable1.Where(x => x.IsGTR == 1).Any();
+
+            if (item.SsTable1 != null)
+            {
+                var SDate = item.SsTable1.Select(x => new { x.StartDate, x.EndDate }).Distinct().ToList();
+                int IsDate = 1;
+
+                foreach (var item1 in Sedule)
+                {
+                    if (item1.StartDate.ToString("ddMMyyyy") == item1.EndDate.ToString("ddMMyyyy"))
+                    {
+
+                        if (IsDate == 1)
+                        {
+                            Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item1.StartDate.Date, EndDate = item1.EndDate.Date, CourseName = item.CourseName, Price = NewFee, Url = item.CourseURL, MetaDescription = item.MetaDescription, Duration = item.StDuration ?? 0 };
+                            DateSheduleList.Add(obj);
+                        }
+                    }
+                    else
+                    {
+                        if (item1.StartDate.ToString("MMM") == item1.EndDate.ToString("MMM"))
+                        {
+                            if (IsDate == 1)
+                            {
+                                Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item1.StartDate.Date, EndDate = item1.EndDate.Date, CourseName = item.CourseName, Price = NewFee, Url = item.CourseURL, MetaDescription = item.MetaDescription, Duration = item.StDuration ?? 0 };
+                                DateSheduleList.Add(obj);
+                            }
+
+                        }
+                        else
+                        {
+                            if (IsDate == 1)
+                            {
+                                Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item1.StartDate.Date, EndDate = item1.EndDate.Date, CourseName = item.CourseName, Price = NewFee, Url = item.CourseURL, MetaDescription = item.MetaDescription, Duration = item.StDuration ?? 0 };
+                                DateSheduleList.Add(obj);
+                            }
+
+                        }
+                    }
+
+                    IsDate = 2;
+                }
+            }
+
+        }
+
+    }
+
+}
+
+
+
+@if (DateSheduleList != null)
+{
+    if (VendorId == 1)
+    {
+        int count = 0;
+        <script type="application/ld+json">
+                @{
+
+
+                    var structuredData = new JObject(
+                           new JProperty("@context", "https://schema.org"),
+                           new JProperty("@type", "ItemList"),
+                           new JProperty("itemListElement",
+                           new JArray(
+                           from item in DateSheduleList
+                           select new JObject(
+                           new JProperty("@type", "ListItem"),
+                            new JProperty("position", (++count).ToString()),
+                             new JProperty("item",
+                               new JObject(
+                                 new JProperty("@type", "Course"),
+                                 new JProperty("url", "https://www.koenig-solutions.com/"+ item.Url),
+                                 new JProperty("name", item.CourseName),
+                                 new JProperty("description", item.MetaDescription),
+                                    new JProperty("provider",
+                                    new JObject(
+                                    new JProperty("@type", "Organization"),
+                                    new JProperty("name", "Microsoft"),
+                                    new JProperty("url", "https://www.koenig-solutions.com/microsoft-training-certification-courses"),
+                                    new JProperty("sameAs", "https://docs.microsoft.com/en-us/")
+                                    ))
+                                )
+                             )
+
+
+                       )
+                       )
+                       )
+                       );
+                    @Html.Raw(structuredData.ToString())
+                    }
+        </script>
+    }
+    else
+    {
+        foreach (var item in DateSheduleList)
+        {
+            if (item.StartDate != null && item.EndDate != null && item.Price != null)
+            {
+
+
+                <script type="application/ld+json">
+    {
+                    "@@context": "https://schema.org",
+                    "@@type": "EducationEvent",
+                    "name": "@item.CourseName",
+                    "description": "@item.MetaDescription",
+                    "performer": "Koenig Solutions",
+                    "organizer": {
+                        "name":"Koenig Solutions",
+                        "url":"https://www.koenig-solutions.com/"
+                    },
+                    "image": "https://www.koenig-solutions.com/img/logo.png",
+                   "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+                    "eventStatus": "https://schema.org/EventScheduled",
+                    "location": [
+                            {
+                        "@@type": "VirtualLocation",
+                                "url": "https://www.koenig-solutions.com/@item.Url"
+                            }],
+                    "offers": {
+                        "@@type": "AggregateOffer",
+                        "lowPrice": "@item.Price.Replace(",", "").Trim()",
+                        "highPrice": "@item.Price.Replace(",", "").Trim()",
+                        "url": "https://www.koenig-solutions.com/@item.Url",
+                        "availability": "https://schema.org/InStock",
+                        "validFrom": "@item.StartDate.ToString("yyyy-MM-dd")",
+                        "price": "@item.Price.Replace(",", "").Trim()",
+                        "priceCurrency": "@Currency"
+                    },
+                    "startDate": "@item.StartDate.ToString("yyyy-MM-dd")",
+                    "endDate": "@item.EndDate.ToString("yyyy-MM-dd")",
+                    "url": "https://www.koenig-solutions.com/@item.Url",
+
+                    "duration": "@(item.Duration * 8) Hours"
+                    }
+                </script>
+
+
+
+
+
+            }
+        }
+    }
+}

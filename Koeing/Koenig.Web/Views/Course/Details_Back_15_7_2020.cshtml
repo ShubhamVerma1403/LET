@@ -1,0 +1,1711 @@
+﻿@model Koenig.Web.Models.CourseDetailViewModel
+@using System.Text.RegularExpressions
+
+@{
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeyword;
+
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeyword;
+    ViewBag.NewCourseURL = @Model.CourseURL;
+    ViewBag.NewCourseName = @Model.CourseName;
+    ViewBag.NewOnlinefee = @Model.Online_fee;
+    string _Price = string.Empty;
+    string Currency = string.Empty;
+
+    //<------------------------------------>//
+
+    Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+
+    var StartDate = System.DateTime.Now.AddDays(0).ToString("yyyy-MM-dd");
+    var EndDate = System.DateTime.Now.AddDays(2).ToString("yyyy-MM-dd");
+    var ILOFee = "";
+    var IndiaFee = "";
+    var EditCourseUrl = "";
+    var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.CourseName;
+    ViewBag.Sdescription = Model.MetaDescription;
+    ViewBag.SURL = "https://www.koenig-solutions.com/" + Model.CourseURL;
+
+    string examCode = string.IsNullOrEmpty(Model.AllExamCode) == true ? "" : "/" + Model.AllExamCode;
+    string courseCode = string.IsNullOrEmpty(Model.CourseCode) == true ? "" : "/" + Model.CourseCode;
+    Model.CourseCode = string.IsNullOrEmpty(Model.CourseCode) ? "" : Model.CourseCode;
+
+
+
+}
+@if (!string.IsNullOrEmpty(Model.Online_fee))
+{
+    var _priceList = Model.Online_fee.Split(' ');
+
+    _Price = (_priceList.Length > 1 ? _priceList[1] : _priceList[0]).Replace(",", "") + ".0000";
+    ViewBag.Price = _Price;
+    Currency = _priceList.Length > 1 ? _priceList[0] : _priceList[0];
+    ViewBag.Currency = Currency;
+}
+
+@{
+    List<Koenig.Web.Models.SEOCalendorModel> calendorList = new List<Koenig.Web.Models.SEOCalendorModel>();
+
+    int CountDays(DayOfWeek day, DateTime start, DateTime end)
+    {
+        TimeSpan ts = end - start;                       // Total duration
+        int count1 = (int)Math.Floor(ts.TotalDays / 7);   // Number of whole weeks
+        int remainder = (int)(ts.TotalDays % 7);         // Number of remaining days
+        int sinceLastDay = (int)(end.DayOfWeek - day);   // Number of days since last [day]
+        if (sinceLastDay < 0) sinceLastDay += 7;         // Adjust for negative days since last [day]
+
+        // If the days in excess of an even week are greater than or equal to the number days since the last [day], then count this one, too.
+        if (remainder >= sinceLastDay) count1++;
+        return count1;
+    }
+}
+
+@if (Model.SsTable1.Count > 0)
+{
+    //StartDate = @Model.SsTable1.OrderBy(y => y.StartDate).Select(y => y.StartDate).Take(1).FirstOrDefault().ToString("yyyy-MM-dd");
+    //EndDate = @Model.SsTable1.OrderBy(y => y.StartDate).Select(y => y.EndDate).Take(1).FirstOrDefault().ToString("yyyy-MM-dd");
+}
+
+
+@*@if (Model.PriceWithExam_Result.Count > 0)
+    {
+        ILOFee = @Model.PriceWithExam_Result.Select(y => y.ILO_Fee).Take(1).FirstOrDefault().ToString();
+        IndiaFee = @Model.PriceWithExam_Result.Select(y => y.India_Fee).Take(1).FirstOrDefault().ToString();
+    }*@
+
+
+@*<script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>*@
+
+@section BreadCrumb
+{
+
+    @foreach (var CourseBread in Model.CourseBreadCrumbs)
+    {
+        <li class="breadcrumb-item">
+            <a href="@CourseBread.url">@CourseBread.name</a>
+        </li>
+    }
+    <li class="breadcrumb-item">
+        <a href="@Model.CourseURL">@Model.CourseName</a>
+    </li>
+}
+
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-12">
+
+            <div class="main-heading">
+
+                @if (Model.CourseName.Contains(Model.VendorName))
+                {
+                    if (Model.CourseName.Contains(Model.CourseCode))
+                    {
+                        if (Model.CourseCode == Model.AllExamCode)
+                        {
+                            <h1 style="font-size: 1.16rem !important;">@string.Concat(Model.CourseName)</h1>
+                        }
+                        else
+                        {
+                            if (Model.CourseName.Contains(Model.AllExamCode))
+                            {
+                                <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.CourseName)</h1>
+                            }
+                            else
+                            {
+                                <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.CourseName, examCode)</h1>
+
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.CourseName, courseCode, examCode)</h1>
+                    }
+                }
+                else
+                {
+                    if (Model.CourseName.Contains(Model.CourseCode))
+                    {
+                        if (Model.CourseCode == Model.AllExamCode)
+                        {
+                            <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.VendorName, "/", Model.CourseName)</h1>
+                        }
+                        else
+                        {
+                            if (Model.CourseName.Contains(Model.AllExamCode))
+                            {
+                                <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.VendorName, "/", Model.CourseName)</h1>
+                            }
+                            else
+                            {
+                                <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.VendorName, "/", Model.CourseName, examCode)</h1>
+                            }
+
+                        }
+                    }
+                    else
+                    {
+                        <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.VendorName, "/", Model.CourseName, courseCode, examCode)</h1>
+                    }
+                }
+
+
+            </div>
+
+            <ul class="nav" id="main-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="#overviewc">Overview</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#schedulec">Schedule &amp; Fees</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#benefitsc">Course Benefits</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#student-feedback">Student Feedback</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#faqc">FAQ</a>
+                </li>
+            </ul>
+
+
+            @*<div style="width:100%;padding:2px 15px 4px 15px;background-color:#008DD1;">
+                    <h4 style="color: #fff;font-weight: 400;line-height: 24px;margin-bottom: 5px;margin-top:0px;">@Model.CourseName</h4>
+                </div>*@
+        </div>
+    </div>
+    <section id="overviewc">
+        <div class="row">
+            <div class="col-lg-12">
+                <div>
+                    <div>
+                        <br />
+                        <h2 style="font-size: 1.10rem;">
+                            @Model.CourseName  Certification Training Course Overview
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.NewVersionCourseName) && !string.IsNullOrEmpty(Model.NewVersionCourseURL))
+                {
+                    <div class="clearfix" />
+                    <div class="row">
+                        <div class="col-lg-12">
+                            New version <a href="/@Model.NewVersionCourseURL">@Model.NewVersionCourseName</a> is now available.
+                        </div>
+                    </div>
+                    <br />
+                }
+
+
+                <div class="clearfix" />
+                <div class="row">
+                    <div class="col-lg-12">
+
+                        <div class="ven-cour-logo" id="div_logo"></div>
+
+                        @MvcHtmlString.Create(@Model.CourseIntro)
+
+                        @{
+                            string[] Vendorids = new string[]
+                            {
+"Microsoft",
+"Oracle",
+"VMware",
+"PMI",
+//"Citrix",
+"Adobe",
+"SCRUMstudy",
+"CompTIA",
+"EC-Council",
+"Android ATC",
+"Cloudera",
+"AWS",
+"ISACA",
+"Scrumstudy",
+"DevOps",
+"SUSE",
+"The Open Group",
+"Cloud Security Alliance",
+"Cloud Native Computing Foundation (CNCF)"
+
+
+};
+                        }
+
+
+                        @if (Vendorids.Contains(Model.VendorName))
+                        {
+                            @MvcHtmlString.Create("<br/>" + Model.VendorName + " exam can be taken from home.");
+                        }
+
+
+
+                        @*<div id="divCourseIntro"></div>*@
+                    </div>
+                </div>
+
+                @*<div class="row justify-content-center">
+                        <div class="col-md-6">
+                            <div class="ven-cour-logo" id="div_logo"></div>
+                        </div>
+                    </div>*@
+            </div>
+
+            <div class="col-lg-12 mt-3">
+                @if (!string.IsNullOrWhiteSpace(Model.ExamCode))
+                {
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <span style="font-weight:bold;"> This course prepares you for Exam @Model.ExamCode.</span>
+                            @if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+                            {
+                                <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", Model.UploadFilePath))' target="_blank">
+                                    <span class="glyphicon glyphicon-download-alt" title="Download Course Content"></span>Download Course Contents
+                                </a>
+                            }
+
+                            @if (Model.QuestionCount >= 20)
+                            {
+                                <span> Test your current knowledge </span> <a href="https://qubits42.com/course/@Model.CourseURL?id=@Model.CourseId" target="_blank"> Qubits</a>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+                    {
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", Model.UploadFilePath))' target="_blank">
+                                    <span class="glyphicon glyphicon-download-alt" title="Download Course Content"></span>Download Course Contents
+                                </a>
+                                @if (Model.QuestionCount >= 20)
+                                {
+                                    <span> Test your current knowledge </span> <a href="https://qubits42.com/course/@Model.CourseURL?id=@Model.CourseId" target="_blank"> Qubits</a>
+                                }
+
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+    </section>
+
+
+    <section id="schedulec">
+        <div class="row" style="margin-top:3px;margin-left: -32px!important">
+            <div class="col-lg-12">
+                <br />
+                <h3 style="font-size: 1rem;">
+                    @Model.CourseName Course schedule & Prices
+                </h3>
+                @*<h5>Schedule & Prices</h5>*@
+                <table class="table table-condensed table-striped table-bordered">
+                    <thead>
+                        <tr style="background-color:#39494d;color:#fff;font-size:14px">
+                            <th>Course Details</th>
+                            @*<th>Course Duration</th>
+                                <th>Fees</th>*@
+                            <th>Schedule</th>
+                        </tr>
+                    </thead>
+                    <tbody class="tbl-body" id="tablejobs">
+
+                        @*@if(string.IsNullOrWhiteSpace(Model.Online_fee))
+                            {*@
+                        <tr class="tr1">
+                            <td style="width:30%;text-align:left; vertical-align:middle;">
+                                @*<div>Instructor-Led Online Training</div>*@
+                                @*<div>Live Online Training (Instructor-Led)</div>*@
+                                <div>Live Virtual Classroom (Instructor-Led)</div>
+                                @*@if (@Model.Formated_fee != null)
+                                    {*@
+                                <b>Duration : </b>
+                                @if (Model.StDuration == null)
+                                {
+                                    <span>On Request</span>
+                                }
+                                else if (Model.StDuration == 0)
+                                {
+                                    <span> @Model.StDuration Day</span>
+                                }
+                                else if (Model.StDuration == 1)
+                                {
+                                    <span> 1 Day</span>
+                                }
+                                else if (Model.StDuration != 1)
+                                {
+                                    <span> @Model.StDuration Days</span>
+                                }
+                                @if (Model.StDuration > 0)
+                                {
+                                    <span>(@(2 * Model.StDuration) Days for 4 Hours/Day)</span>
+                                }
+                                <br />
+                                @*}
+                                    else
+                                    {
+                                        <b>Duration : </b> <span>On Request</span><br />
+                                    }*@
+                                <input type="hidden" id="_CurrencyId" value="@Model.CurrencyId" />
+
+                                @if (!string.IsNullOrWhiteSpace(Model.Online_fee))
+                                {
+                                    <b>Fee : </b><span id="ChangePrice">@MvcHtmlString.Create(Model.Online_fee.Replace("INR", "₹"))</span><span>&nbsp;</span>
+                                    @Html.DropDownListFor(x => x.CurrencyId, Model.ddlCurrency, new { @onchange = "ChangeCurrency(this)" })
+                                    <br />
+                                }
+                                else
+                                {
+                                    <b>Fee : </b> <span>On Request</span>
+                                    <br />
+                                }
+                                <br />
+
+                                <button type="button" class="btn btn-warning btn-sm" onclick="openVendorPopupSchdule(@Model.CourseId,'@Model.country','co','ILO');">Check Availability of Seat</button>
+                                <br />
+                                <br />
+                                @if (!string.IsNullOrWhiteSpace(Model.Online_fee))
+                                {
+                                    <button type="button" class="btn btn-warning btn-sm" onclick="openRequestTrialClass(@Model.CourseId,'@Model.country','co','ILO');">Request a Demo</button>
+                                }
+
+
+                            </td>
+                            <td style="width:70%;text-align:left;vertical-align: top!important;" class="td1">
+                                @*@foreach (var item3 in Model.SsTable1.GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                                    {
+                                        if (item3.StartDate == item3.EndDate)
+                                        {
+                                            @MvcHtmlString.Create(string.Format("{0}  ({1})", item3.StartDate.ToString("dd"), item3.Month))
+                                        }
+                                        else
+                                        {
+                                            @MvcHtmlString.Create(string.Format("{0}-{1}  ({2})", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd"), item3.Month))
+                                        }
+                                        <br />
+                                    }*@
+
+                                @{int count = 1;}
+                                @foreach (var item2 in Model.SsTable1.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct())
+                                {
+                                    var coun1 = Model.SsTable1.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct().ToList().Count;
+
+                                    string border = "border-right: 2px solid #39494d;";
+                                    if (coun1 == 1)
+                                    {
+                                        border = string.Empty;
+
+                                    }
+                                    else if (coun1 == count)
+                                    {
+                                        border = string.Empty;
+                                    }
+                                    else
+                                    {
+                                        border = "border-right: 2px solid #39494d;";
+
+                                    }
+                                    count++;
+                                    if (Request.Browser.IsMobileDevice)
+                                    {
+                                        border = string.Empty;
+
+                                    }
+
+
+
+                                    @*<div style="float:left;margin:0 5px 0 5px;">*@
+                                    <div class="div_1 course-class" style="@border">
+                                        <h6>@MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString()))</h6>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                8 Hours/Day
+                                            </div>
+                                            <div class="col-6">
+                                                <a href="javascript:void(0)" onclick="CoursealertPopup()">4 Hours/Day</a>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-6">
+                                                @foreach (var item3 in Model.SsTable1.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                                                {
+
+                                                    if (item2 == item3.Month)
+                                                    {
+                                                        if (item3.StartDate == item3.EndDate)
+                                                        {
+                                                            calendorList.Add(new Koenig.Web.Models.SEOCalendorModel { StartDate = item3.StartDate.ToString("yyyy-MM-dd"), EndDate = item3.StartDate.ToString("yyyy-MM-dd") });
+
+                                                            @MvcHtmlString.Create(string.Format("{0}", item3.StartDate.ToString("dd")))
+                                                        }
+                                                        else
+                                                        {
+                                                            calendorList.Add(new Koenig.Web.Models.SEOCalendorModel { StartDate = item3.StartDate.ToString("yyyy-MM-dd"), EndDate = item3.EndDate.ToString("yyyy-MM-dd") });
+                                                            @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd")))
+                                                        }
+                                                        <br />
+
+                                                    }
+                                                }
+                                            </div>
+                                            <div class="col-6">
+                                                @foreach (var item3 in Model.SsTable1.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                                                {
+
+                                                    if (item2 == item3.Month)
+                                                    {
+                                                        if (item3.StartDate == item3.EndDate)
+                                                        {
+
+
+                                                            //int Duration = 2;
+                                                            var endDate = item3.StartDate.AddDays(1);
+                                                            var _CountSunday = CountDays(DayOfWeek.Sunday, item3.StartDate, endDate);
+                                                            var _CountSaturday = CountDays(DayOfWeek.Saturday, item3.StartDate, endDate);
+                                                            if (item3.StartDate.DayOfWeek == DayOfWeek.Sunday)
+                                                            {
+                                                                _CountSunday = 0;
+                                                            }
+                                                            if (item3.StartDate.DayOfWeek == DayOfWeek.Saturday)
+                                                            {
+                                                                _CountSaturday = 0;
+                                                            }
+
+                                                            item3.EndDate = endDate.AddDays((_CountSunday + _CountSaturday));
+                                                            @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd")))
+                                                        }
+                                                        else
+                                                        {
+
+                                                            var Duration = Convert.ToDouble(Model.StDuration * 2);
+                                                            var endDate = item3.StartDate.AddDays(Duration);
+                                                            var _CountSunday = CountDays(DayOfWeek.Sunday, item3.StartDate, endDate);
+                                                            var _CountSaturday = CountDays(DayOfWeek.Saturday, item3.StartDate, endDate);
+                                                            if (item3.StartDate.DayOfWeek == DayOfWeek.Sunday)
+                                                            {
+                                                                _CountSunday = _CountSunday > 0 ? _CountSunday - 1 : _CountSunday;
+                                                            }
+                                                            if (item3.StartDate.DayOfWeek == DayOfWeek.Saturday)
+                                                            {
+                                                                _CountSaturday = _CountSaturday > 0 ? _CountSaturday - 1 : _CountSaturday;
+                                                            }
+
+                                                            item3.EndDate = endDate.AddDays(((_CountSunday + _CountSaturday) - 1));
+
+                                                            @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd")))
+                                                        }
+                                                        <br />
+
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+
+
+
+
+
+
+                                    </div>
+                                }
+
+                                <div class="clearfix"></div>
+                                @if (Model.WeekEndDate.Count() > 0)
+                                {
+                                    <div style="float:left;margin:0 5px 0 5px;">
+                                        @foreach (var item in Model.WeekEndDate.OrderBy(y => y.StartDate).GroupBy(u => u.Lot))
+                                        {
+                                            <b style="color:#008dd1;font-style:italic">WeekEnd-</b>
+                                            foreach (var t3 in item.Distinct().GroupBy(v => v.Lot).ToList())
+                                            {
+                                                foreach (var item2 in t3)
+                                                {
+                                                    @MvcHtmlString.Create(string.Format("{0} ", item2.StartDate.ToString("dd-MMM")))
+                                                }
+
+                                                <br />
+                                            }
+                                            @*@MvcHtmlString.Create(string.Format("Weekend {0}", item.StartDate.ToString("dd"), item.EndDate.ToString("dd")))*@
+                                        }
+
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                        @*//}*@
+
+
+                        @if (Model.country != "india" && Model.IsAuthorized == 1)
+                        {
+                            <tr>
+                                <td>
+                                    Fly-Me-a-Trainer <br />
+                                    <b>Duration : </b>
+                                    @foreach (var item2 in Model.vCouserCertificatePrice)
+                                    {
+
+                                        if (item2.Duraion == 0)
+                                        {
+                                            <span> @item2.Duraion Day</span>
+                                        }
+                                        else if (item2.Duraion == 1)
+                                        {
+                                            <span> 1 Day</span>
+                                        }
+                                        else if (item2.Duraion != 1)
+                                        {
+                                            <span> @item2.Duraion Days</span>
+                                        }
+                                        <br />
+                                        <b>Fee : </b> <span> On Request</span>
+                                    }
+                                </td>
+                                <td>
+                                    Client's Location<br />
+                                    As per mutual convenience
+                                </td>
+                            </tr>
+                        }
+                        <tr>
+                            <td style="width:50%;text-align:left; vertical-align:middle;">
+
+                                <div>Classroom Training<span style="color:red;"></span> (Available: London, Dubai, India, Sydney, Vancouver)</div>
+
+                                @if (@Model.Formated_fee != null)
+                                {
+                                    <b>Duration : </b>
+
+
+                                    if (Model.StDuration == null)
+                                    {
+                                        <span>On Request</span>
+                                    }
+
+                                    else if (Model.StDuration == 0)
+                                    {
+                                        <span> @Model.StDuration Day</span>
+                                    }
+                                    else if (Model.StDuration == 1)
+                                    {
+                                        <span> 1 Day</span>
+                                    }
+                                    else if (Model.StDuration != 1)
+                                    {
+                                        <span> @Model.StDuration Days</span>
+                                    }
+                                    <br />
+                                }
+                                else
+                                {
+                                    <b>Duration : </b> <span>On Request</span><br />
+                                }
+
+
+
+                                @*@if (!string.IsNullOrWhiteSpace(Model.Formated_fee))
+                                    {
+
+                                        if (!string.IsNullOrWhiteSpace(Model.Online_fee))
+                                        {
+                                            //var _fee = Model.Formated_fee.Replace(Model.Online_fee, "").Replace("Online : ", "");
+
+                                            <b>Fee : </b>@MvcHtmlString.Create(Model.Formated_fee.Replace("INR", "₹"))
+
+                                            <br />
+                                        }
+                                        else
+                                        {
+                                            <b>Fee : </b>@MvcHtmlString.Create(Model.Formated_fee.Replace("INR", "₹"))
+                                        }
+
+
+                                    }
+                                    else
+                                    {
+                                        <b>Fee : </b> <span>On Request</span>
+                                        <br />
+                                    }*@
+
+                                <b>Fee : </b> <span>On Request</span>
+                                <br />
+                                <button type="button" style="display:none!important;" class="btn btn-warning btn-sm" onclick="openVendorPopupSchdule(@Model.CourseId,'@Model.country','co','ILT');">Check Availability of Seat</button>
+
+
+
+                            </td>
+                            <td style="width:50%;text-align:left">
+
+                                @*@if (Model.SsTable1.Where(y => y.Location.ToLower() != "online" && y.Location.ToLower() != "weekend").Count() > 0)
+                                    {
+                                        var count = 1;
+
+                                        foreach (var item2 in Model.SsTable1.Where(y => y.Location.ToLower() != "online" && y.Location.ToLower() != "weekend" && y.StartDate.Date <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct())
+                                        {
+
+
+                                            var coun1 = Model.SsTable1.Where(y => y.Location.ToLower() != "online" && y.Location.ToLower() != "weekend" && y.StartDate.Date <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct().ToList().Count;
+
+                                            string border = "border-right: 2px solid #39494d;";
+                                            if (coun1 == 1)
+                                            {
+                                                border = string.Empty;
+
+                                            }
+                                            else if (coun1 == count)
+                                            {
+                                                border = string.Empty;
+                                            }
+                                            else
+                                            {
+                                                border = "border-right: 2px solid #39494d;";
+
+                                            }
+                                            count++;
+                                            if (Request.Browser.IsMobileDevice)
+                                            {
+                                                border = string.Empty;
+
+                                            }
+
+
+                                            <div style="padding-right: 4px;float:left;margin:0 5px 0 5px;@border">
+                                                @MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString())) <br />
+
+                                                @foreach (var item3 in Model.SsTable1.Where(y => y.Location.ToLower() != "online" && y.Location.ToLower() != "weekend" && y.StartDate.Date <= System.DateTime.Now.Date.AddDays(90)).Distinct())
+                                                {
+
+                                                    if (item2 == item3.Month)
+                                                    {
+                                                        if (item3.StartDate == item3.EndDate)
+                                                        {
+                                                            @MvcHtmlString.Create(string.Format("{0}  ({1})", item3.StartDate.ToString("dd"), item3.Location))
+                                                            <a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@item3.Location.Trim()');">(Venue)</a>
+                                                        }
+                                                        else
+                                                        {
+                                                            @MvcHtmlString.Create(string.Format("{0}-{1}  ({2})", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd"), item3.Location))
+                                                            <a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@item3.Location.Trim()');">(Venue)</a>
+                                                        }
+                                                        <br />
+                                                    }
+
+                                                }
+                                            </div>
+
+                                        }
+                                        <div class="clearfix"></div>
+                                        if (Model.WeekEndDate.Count() > 0)
+                                        {
+                                            <div style="float:left;margin:0 5px 0 5px;">
+                                                @foreach (var item in Model.WeekEndDate.OrderBy(y => y.StartDate).GroupBy(u => u.Lot))
+                                                {
+                                                    <b style="color:#008dd1;font-style:italic">WeekEnd-</b>
+
+                                                    foreach (var t3 in item.GroupBy(v => v.CityName))
+                                                    {
+                                                        foreach (var item2 in t3)
+                                                        {
+                                                            @MvcHtmlString.Create(string.Format("{0} ", item2.StartDate.ToString("dd-MMM")))
+
+                                                            if (item2.FullyBooked == 1)
+                                                            {
+                                                                <span>(Fully Booked) </span>
+                                                            }
+                                                        }
+                                                        <span>
+                                                            @MvcHtmlString.Create(string.Format("{0} ", t3.Key))
+                                                            <a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@t3.Key.Trim()');">(Venue)</a>
+
+                                                        </span>
+                                                        <br />
+                                                    }
+                                                    <!--@MvcHtmlString.Create(string.Format("Weekend {0}", item.StartDate.ToString("dd"), item.EndDate.ToString("dd")))-->
+                                                }
+
+                                            </div>
+                                        }
+
+                                        //-------
+                                        <div class="clearfix"></div>
+
+
+                                        if (Model.SsTable1.Count(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) && a.Location != "weekend") > 0)
+                                        {
+                                            var count2 = 1;
+
+                                            <div id="dots_dots"></div>
+                                            <div id="more_more" style="display:none">
+                                                @foreach (var item2 in Model.SsTable1.Where(y => y.Location.ToLower() != "online" && y.Location.ToLower() != "weekend" && y.StartDate.Date > System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct())
+                                                {
+
+                                                    var coun1 = Model.SsTable1.Where(y => y.Location.ToLower() != "online" && y.Location.ToLower() != "weekend" && y.StartDate.Date > System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct().ToList().Count;
+
+                                                    string border = "border-right: 2px solid #39494d;";
+                                                    if (coun1 == 1)
+                                                    {
+                                                        border = string.Empty;
+
+                                                    }
+                                                    else if (coun1 == count2)
+                                                    {
+                                                        border = string.Empty;
+                                                    }
+                                                    else
+                                                    {
+                                                        border = "border-right: 2px solid #39494d;";
+
+                                                    }
+                                                    count2++;
+                                                    if (Request.Browser.IsMobileDevice)
+                                                    {
+                                                        border = string.Empty;
+
+                                                    }
+
+
+                                                    <div style="padding-right: 4px;float:left;margin:0 5px 0 5px;@border">
+                                                        @MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString())) <br />
+
+                                                        @foreach (var item3 in Model.SsTable1.Where(y => y.Location.ToLower() != "online" && y.Location.ToLower() != "weekend" && y.StartDate.Date > System.DateTime.Now.Date.AddDays(90)).Distinct())
+                                                        {
+
+                                                            if (item2 == item3.Month)
+                                                            {
+                                                                if (item3.StartDate == item3.EndDate)
+                                                                {
+                                                                    @MvcHtmlString.Create(string.Format("{0}  ({1})", item3.StartDate.ToString("dd"), item3.Location))
+                                                                }
+                                                                else
+                                                                {
+                                                                    @MvcHtmlString.Create(string.Format("{0}-{1}  ({2})", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd"), item3.Location))
+                                                                }
+                                                                <br />
+                                                            }
+
+                                                        }
+                                                    </div>
+                                                }
+
+                                            </div>
+                                            <input type="button" class="btn btn-success float-right mb-2" value="view more" id="myBtn_myBtn" onclick="myviewmorecourse()" />
+                                        }
+
+
+                                        //-------
+                                    }
+                                    else
+                                    {
+                                        <span>On Request</span>
+                                    }*@
+                                <span>On Request</span>
+
+                            </td>
+                        </tr>
+                    </tbody>
+                    @if (Model.country == "india")
+                    {
+                        <tfoot>
+                            <tr>
+                                <td colspan="2" style="text-align:left;">
+                                    <span style="color:#e44848">*</span> Prices applicable only for Indian residents with residency proof. 18% GST additional.
+                                </td>
+                            </tr>
+                        </tfoot>
+                    }
+                </table>
+            </div>
+        </div>
+    </section>
+
+
+    @if (!string.IsNullOrEmpty(Model.UploadFilePath))
+    {
+        <div class="row" style="margin-top:10px!important; margin-bottom:10px!important">
+            <div class="col-12">
+                @if (Request.Browser.IsMobileDevice)
+                {
+                    @*<button id="show-pdf-button" style="display:none!important">Show PDF</button>
+                        <div id="pdf-main-container">
+                            <div id="pdf-loader">Loading document ...</div>
+                            <div id="pdf-contents">
+                                <div id="pdf-meta">
+                                    <div id="pdf-buttons">
+                                        <button id="pdf-prev" class="btn btn-primary">Previous</button>
+                                        <button id="pdf-next" class="btn btn-primary">Next</button>
+                                    </div>
+                                    <div id="page-count-container">Page <div id="pdf-current-page"></div> of <div id="pdf-total-pages"></div></div>
+                                </div>
+                                <canvas id="pdf-canvas" style="width:100%"></canvas>
+                                <div id="page-loader">Loading page ...</div>
+                            </div>
+                        </div>*@
+
+
+                    <canvas id="the-canvas" style="width:100%"></canvas>
+                    <div>
+                        <button id="prev" class="btn btn-primary">Previous</button>
+                        <button id="next" class="btn btn-primary">Next</button>
+                        &nbsp; &nbsp;
+                        <span>Page: <span id="page_num"></span> / <span id="page_count"></span></span>
+                    </div>
+                }
+                else
+                {
+
+
+                    <div id="_iframe"></div>
+                }
+            </div>
+        </div>
+    }
+    <div class="row">
+        <div class="col-12">
+            <h3>
+                Enquire Now
+            </h3>
+            <div class="enq-right enq-popup" id="frmeeq">
+                @Html.Partial(@"~\Views\Widget\BottomEnquiry.cshtml", new Koenig.Web.Models.EnquireModel())
+            </div>
+        </div>
+    </div>
+
+    <section id="benefitsc">
+        <div class="row">
+            <div class="col-lg-12">
+                @if (!string.IsNullOrEmpty(Model.CoursePreRequisites))
+                {
+                    <h5> Course Prerequisites </h5><br />
+                    @MvcHtmlString.Create(@Model.CoursePreRequisites)
+                    <br /><br />
+                }
+                else
+                {
+                    <h5> Course Prerequisites </h5>
+                    <ul>
+                        <li>No formal pre-requisites for this course.</li>
+                    </ul>
+                    <br />
+
+                }
+                @MvcHtmlString.Create(@Model.CouseAudience)
+            </div>
+        </div>
+    </section>
+
+    @*<section id="Possible-Trainer" style="margin-bottom: 20px;">
+            <div id="PossibleTrainer"></div>
+        </section>*@
+    <section id="student-feedback">
+        <div class="row">
+            <div class="col-lg-12">
+                <div id="div-Feedback"></div>
+            </div>
+        </div>
+    </section>
+
+    <div id="div-job"></div>
+    <section id="faqc">
+        <div class="row">
+            <div class="col-lg-12">
+                @if (Model.FaqQusAnsList.Count() > 0 || Model.AutoFQAList.Count > 0)
+                {
+                    <div>
+                        <h3>FAQ's</h3>
+                    </div>
+                    <hr />
+
+                    <div class="bs-example" @(Model.FaqQusAnsList.Count() == 0 ? "style=margin-bottom:24px" : "")>
+                        <div class="accordion" id="accordionExample">
+
+                            @if (Model.country.ToLower() != "india".ToLower())
+                            {
+                                <div class="card">
+                                    <div class="card-header" id="headingOne0">
+                                        <h2 class="mb-0">
+                                            <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                                                <i class="fa fa-plus"></i>
+                                                Is GST/ VAT applicable on the published fee?
+                                            </button>
+                                        </h2>
+                                    </div>
+                                    <div id="collapse0" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                        <div class="card-body">
+                                            <p>
+                                                No, the published fee includes all applicable taxes.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @{int Count = 1;}
+                            @foreach (var item in Model.AutoFQAList)
+                            {
+                                var _count = Count++;
+
+                                if (item.QuestionId == 3 && ViewBag.Cost != null)
+                                {
+
+                                    <div class="card">
+                                        <div class="card-header" id="headingOne@(_count)">
+                                            <h2 class="mb-0">
+                                                <button type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @_count)">
+                                                    <i class="fa fa-plus"></i>
+                                                    @item.Question
+                                                </button>
+                                            </h2>
+                                        </div>
+                                        <div id="@MvcHtmlString.Create("collapse" + @_count)" class="collapse" aria-labelledby="headingOne@(_count)" data-parent="#accordionExample">
+                                            <div class="card-body">
+                                                <p>
+                                                    The cost is
+                                                    <span>
+                                                        @if (ViewBag.CurrencyId != null)
+                                                        {
+                                                            if (ViewBag.CurrencyId == 1)
+                                                            {
+
+                                                                string Price = string.Format(Indian, "{0:C0}", ViewBag.Cost);
+                                                                Price = Price + ".";
+                                                                <ins style='text-decoration: none!important;'>@Price.Replace("₹", "₹ ").Trim()</ins>
+                                                            }
+                                                            else if (ViewBag.CurrencyId == 2)
+                                                            {
+                                                                string Price = string.Format(Indian, "{0:C0}", ViewBag.Cost);
+                                                                Price = Price + ".";
+                                                                <ins style='text-decoration: none!important;'>@Price.Replace("₹", "USD ").Trim()</ins>
+                                                            }
+                                                            else
+                                                            {
+                                                                string Price = string.Format(Indian, "{0:C0}", ViewBag.Cost);
+                                                                Price = Price + ".";
+                                                                <ins style='text-decoration: none!important;'>@Price.Replace("₹", "GBP ").Trim()</ins>
+                                                            }
+                                                        }
+                                                    </span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                }
+                                else if (item.QuestionId == 1)
+                                {
+                                    <div class="card">
+                                        <div class="card-header" id="headingOne@(_count)">
+                                            <h2 class="mb-0">
+                                                <button type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @_count)">
+                                                    <i class="fa fa-plus"></i>
+                                                    @*@item.Question*@
+                                                    Which other courses do you offer in <a href="@Url.Action("Details","Course",new {courseUrl= @item.TechnologyUrl.Replace(".aspx","")})">@item.Answer</a>?
+                                                </button>
+                                            </h2>
+                                        </div>
+                                        <div id="@MvcHtmlString.Create("collapse" + @_count)" class="collapse" aria-labelledby="headingOne@(_count)" data-parent="#accordionExample">
+                                            <div class="card-body">
+                                                <p id="pid">
+                                                    @*@MvcHtmlString.Create(@item.Answer)*@
+
+                                                    @*We offer <a href="@Url.Action("Details","Course",new {courseUrl= @item.TechnologyUrl.Replace(".aspx","")})">@item.Answer</a>.*@
+                                                    We offer below courses:<br />
+
+                                                    @foreach (var item1 in item.CourseListByTech)
+                                                    {
+                                                        if (item1.cType.ToLower() == "co")
+                                                        {
+                                                            <a href='@Url.Action("Details", "Course", new { courseUrl = item1.CourseURL.Replace(".aspx", "") })'> @item1.CName</a>
+                                                            <br />
+                                                        }
+                                                        else
+                                                        {
+                                                            <a href='@Url.Action("Details", "Course", new { courseUrl = item1.CourseURL.Replace(".aspx", "") })'> @item1.CName</a>
+                                                            <br />
+                                                        }
+                                                    }
+                                                </p>
+                                                <div id="loadingdiv_fqa" style="text-align:left;display:none;margin-bottom:20px;">
+                                                    <img src="~/img/ajax-loader.gif" />
+                                                </div>
+                                                <input type="button" class="btn btn-primary" value="View More" id="btnviewmore" onclick="viewmore();" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (item.QuestionId == 2)
+                                {
+                                    <div class="card">
+                                        <div class="card-header" id="headingOne@(_count)">
+                                            <h2 class="mb-0">
+                                                <button type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @_count)">
+                                                    <i class="fa fa-plus"></i>
+                                                    @*@item.Question*@
+                                                    Which courses are recommended before/after this course?
+                                                </button>
+                                            </h2>
+                                        </div>
+                                        <div id="@MvcHtmlString.Create("collapse" + @_count)" class="collapse" aria-labelledby="headingOne@(_count)" data-parent="#accordionExample">
+                                            <div class="card-body">
+                                                <p>
+                                                    <a href="@Url.Action("Details","Course",new {courseUrl= @item.BeforeCourseURL.Replace(".aspx","")})">@item.BeforeName is recommended before.</a>
+                                                    <br />
+                                                    <a href="@Url.Action("Details","Course",new {courseUrl= @item.AfterCourseURL.Replace(".aspx","")})">@item.AfterName is recommended after.</a>
+                                                    @*@MvcHtmlString.Create(@item.Answer)*@
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            @foreach (var item in Model.FaqQusAnsList)
+                            {
+                                var count1 = Count++;
+
+                                <div class="card">
+                                    <div class="card-header" id="headingOne@(count1)">
+                                        <h2 class="mb-0">
+                                            <button type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse"+@item.QuestionId)">
+                                                <i class="fa fa-plus"></i>
+                                                @item.Question
+                                            </button>
+                                        </h2>
+                                    </div>
+                                    <div id="@MvcHtmlString.Create("collapse"+@item.QuestionId)" class="collapse" aria-labelledby="headingOne@(count1)" data-parent="#accordionExample">
+                                        <div class="card-body">
+                                            <p>
+                                                @MvcHtmlString.Create(@item.Answer)
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<div id="dialog-edit" style="display: none"></div>
+<div id="led-dialog" style="display: none"></div>
+
+<div id="dialog-edit-vender" style="display: none"></div>
+<script>
+      var BookYourUrl = '@Url.Action("BookYourSet", "Course",new {id=Model.CourseId})';
+</script>
+
+<script>
+
+    $(document).ready(function () {
+        $('#main-nav li a').click(function (e) {
+
+            var targetHref = $(this).attr('href');
+
+            $('html, body').animate({
+                scrollTop: $(targetHref).offset().top
+            }, 1000);
+
+
+            e.preventDefault();
+        });
+    });
+
+    function CoursealertPopup() {
+        bootbox.alert("As per various studies, spaced learning is said to be  more effective. Forgetting and re-learning aids memorization.");
+    }
+
+</script>
+
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+@*<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>*@
+
+<script type="text/javascript">
+    function OnSuccess(response) {
+        //alert('test');
+        //var message = "PaymentUrl: " + response.PaymentUrl;
+        //alert(message);
+
+        window.location.href = response.PaymentUrl;
+    }
+
+    function validateForm() {
+        $.validator.unobtrusive.parse('form');
+        //  return $('form').validate().form();
+    }
+
+    function OnEnqSuccess(response)
+    {
+         if (response == true)
+         {
+            window.location.href = '@Url.Action("Thankyou", "Home")';
+         }
+    }
+
+</script>
+<script src="@Url.Content("~/Scripts/App/CourseJs.js")"></script>
+@if (Request.Browser.IsMobileDevice)
+{
+    <script src="//mozilla.github.io/pdf.js/build/pdf.js"></script>
+    <script src="@Url.Content("~/Scripts/App/pdfjs/pdf.js")"></script>
+}
+@using (Ajax.BeginForm("Enquire", "Home", new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "frmEnq", OnSuccess = "OnEnqSuccess" }))
+{
+    <div id="enqueryModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                @*<div class="modal-header">
+                        <h3>Enquire Now</h3>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body" id="frmEnq">
+                        @Html.Partial(@"~\Views\Shared\_Enquire.cshtml", new Koenig.Web.Models.EnquireModel())
+                    </div>*@
+                @Html.Partial(@"~\Views\Shared\_Enquire.cshtml", new Koenig.Web.Models.EnquireModel() { CourseId = Model.CourseId, VendorId = Model.VendorId.GetValueOrDefault() })
+            </div>
+        </div>
+    </div>
+}
+<div id="VenueDetail">
+    <div id="tblVenueDetail">
+    </div>
+</div>
+<script>
+        @*$(document).ready(function () {
+
+            $(window).load(function () {
+
+
+                            // $('#div-result') -> div in the main view
+                alert(@Model.CourseIntro);
+
+                $("#divCourseIntro").html(@Model.CourseIntro);
+
+
+
+            });
+
+        });
+
+    </script>*@
+     function  fnGetVenue(input){
+
+        $("#VenueDetail").dialog({
+                title: 'Venue Detail',
+                autoOpen: false,
+                resizable: false,
+                height: 250,
+                width: 500,
+               show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                  $.ajax({
+            url: '@Url.Action("GetVenue","Course")',
+            type: 'POST',
+            data: {Id:input},
+                      success: function (data) {
+                          debugger;
+                          $("#tblVenueDetail").html(data);
+
+
+            },
+            error: function (data) {
+                        bootbox.alert(data.statusText);
+                    }
+                });
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+        });
+        $("#VenueDetail").dialog('open');
+       return false;
+    }
+    $(document).ready(function () {
+       $(window).load(function() {
+    $.ajax(
+          {
+              url: '/Widget/Feedback',
+              data: { CourseId:'@Model.CourseId',Type: 'Course',Country:'@Model.country' }, //input parameters to action
+              async:false,
+            beforeSend: function () {
+                  $('#div-Feedback').show();
+                  var img = '<img src="../img/ajax-loader.gif" />';
+                  $('#div-Feedback').html(img);
+              },
+              success: function (data) {
+
+                  // $('#div-result') -> div in the main view
+
+                  $('#div-Feedback').html(data);
+              }
+        });
+
+
+         @*$.ajax(
+          {
+              url: '/Widget/PossibleTrainer',
+            data: { CourseId: '@Model.CourseId' }, //input parameters to action
+              async:false,
+              beforeSend: function () {
+                  var img = '<img src="../img/ajax-loader.gif" />';
+                  $('#PossibleTrainer').html(img);
+              },
+              success: function (data) {
+                  // $('#div-result') -> div in the main view
+                  $('#PossibleTrainer').html(data);
+              }
+             });*@
+
+            });
+         });
+</script>
+
+@if (Model.country.ToLower() == "12345")
+{
+
+    <script>
+    $(document).ready(function () {
+       $(window).load(function() {
+    $.ajax(
+          {
+              url: '/Widget/WidgetJob',
+              data: { type: '3',id: '@Model.CourseId' }, //input parameters to action
+              beforeSend: function () {
+                  $('#div-job').show();
+                  var img = '<img src="../img/ajax-loader.gif" />';
+                  $('#div-job').html(img);
+              },
+              success: function (data) {
+
+                  // $('#div-result') -> div in the main view
+
+                  $('#div-job').html(data);
+              }
+        });
+            });
+         });
+    </script>
+}
+<script>
+            function openVendorPopupSchdule(courseId, Country, cType,TType)
+            {
+               // var IsCurr = $("#CurrencyId").val() == $("#_CurrencyId").val() ? false : true;
+
+                 var IsCurr = false;
+                if (typeof ($("#CurrencyId").val()) != "undefined") {
+                    if ($("#CurrencyId").val() == $("#_CurrencyId").val()) {
+                        IsCurr = false;
+                    } else {
+                        IsCurr = true;
+                    }
+                } else {
+                    IsCurr = false;
+                }
+
+                var url = "@Url.Action("ScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Course"})";
+        url = url.replace("-16",courseId);
+       url = url.replace("indiaa",Country.replace(/ /g,"_"));
+        url = url.replace("typeCC", cType);
+                url = url.replace("TType", TType);
+                url = url.replace("ChangeCurrencyVal", $("#CurrencyId").val());
+                url = url.replace("IsChangeCurrencyVal", IsCurr);
+                url = url.replace(/&amp;/g, "&");
+
+
+        //alert(url);
+                $("#dialog-edit-vender").html("");
+            $("#dialog-edit-vender").dialog({
+                title: 'Reserve Your Seat',
+                autoOpen: false,
+                resizable: true,
+                height: 480,
+                width: 720,
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    $(this).load(url);
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+            });
+                //$("body").on("click",".ui-widget-overlay",function() {
+                  // $('#dialog-edit-vender').dialog( "close" );
+                  //});
+                var EmailIcon = 'Check Availability of Seat &nbsp;&nbsp; <i class="fa fa-envelope-o" style="color:white;"></i> <a href="mailto:info@koenig-solutions.com" style="color:white;">info@koenig-solutions.com</a>';
+                $(".ui-dialog-title").html("");
+                $(".ui-dialog-title").append(EmailIcon);
+
+                $("#dialog-edit-vender").dialog('open');
+
+
+            return false;
+    }
+
+  function openRequestTrialClass(courseId, Country, cType,TType)
+            {
+        var url = "@Url.Action("RequestTrialClassILO", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType"})";
+        url = url.replace("-16",courseId);
+       url = url.replace("indiaa",Country.replace(/ /g,"_"));
+        url = url.replace("typeCC", cType);
+        url = url.replace("TType", TType);
+        url = url.replace(/&amp;/g, "&");
+
+        //alert(url);
+      $("#dialog-edit-vender").html("");
+            $("#dialog-edit-vender").dialog({
+                title: 'Request a Demo Class in ILO section',
+                autoOpen: false,
+                resizable: true,
+                height: 480,
+                width: 700,
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    $(this).load(url);
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+            });
+
+              //  let  ContinentPhone = '<i class="fa fa-phone"></i><a href="tel:'+$("#hdndemoContinentPhone").val()+'">' +$("#hdndemoContinentPhone").val()+'</a>';
+                var EmailIcon = 'Request a Demo Class &nbsp;&nbsp; <i class="fa fa-envelope-o" style="color:white;"></i> <a href="mailto:info@koenig-solutions.com" style="color:white;">info@koenig-solutions.com</a> ';
+                $(".ui-dialog-title").html("");
+                $(".ui-dialog-title").append(EmailIcon);
+                $("#dialog-edit-vender").dialog('open');
+                 return false;
+
+    }
+
+
+
+</script>
+
+
+@*
+    <script type="text/javascript">
+         $(function () {
+             $('#btnEnquire').click(function () {
+                 var url = $('#enqueryModal').data('url');
+                 $.get(url, function (data) {
+                     $('.modal-body').html(data);
+                     $('#enqueryModal').modal('show');
+                 });
+             });
+         });
+     </script>
+*@
+
+
+<script>
+    $(document).ready(function () {
+        // Add minus icon for collapse element which is open by default
+        $(".collapse.show").each(function () {
+            $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+        });
+
+        // Toggle plus minus icon on show hide of collapse element
+        $(".collapse").on('show.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+        }).on('hide.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+        });
+    });
+</script>
+
+<script type="text/javascript">
+
+
+
+    $(document).ready(function (e) {
+
+        $(function () {
+            $(".renderaction").each(function (i, n) {
+                var $n = $(n),
+                    url = $n.attr('data-actionurl'),
+                    $this = $(this);
+                $.get(url, function (data) {
+                    $this.html(data);
+                });
+            });
+        });
+
+        $(function () {
+            $(".renderactionFeedback").each(function (i, n) {
+                var $n = $(n),
+                    url = $n.attr('data-actionurl'),
+                    $this = $(this);
+                $.get(url, function (data) {
+                    $this.html(data);
+                });
+            });
+        });
+
+
+
+
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+
+         $(window).load(function() {
+    $.ajax(
+        {
+
+            type: "POST",
+              url: '/Course/GetLogo',
+              data: {Type:'3',Id:'@Model.CourseId'}, //input parameters to action
+              beforeSend: function () {
+               var img = '<img src="../img/ajax-loader.gif" />';
+                  $('#div_logo').html(img);
+            },
+
+              success: function (data) {
+
+                  // $('#div-result') -> div in the main view
+
+                  $("#div_logo").html(data);
+
+              }
+        });
+
+             });
+
+     });
+
+</script>
+
+<style>
+
+    #myBtn {
+        background: none !important;
+        border: none;
+        padding: 0 !important;
+        /*optional*/
+        font-family: arial, sans-serif;
+        /*input has OS specific font-family*/
+        color: #069;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    #myBtn_myBtn {
+        background: none !important;
+        border: none;
+        padding: 0 !important;
+        /*optional*/
+        font-family: arial, sans-serif;
+        /*input has OS specific font-family*/
+        color: #069;
+        text-decoration: none;
+        cursor: pointer;
+    }
+</style>
+<script>
+    function myviewmorecourse() {
+        var dots = document.getElementById("dots_dots");
+        var moreText = document.getElementById("more_more");
+        var btnText = document.getElementById("myBtn_myBtn");
+
+        if (dots.style.display === "none") {
+            //alert('hello');
+            dots.style.display = "inline";
+            //btnText.innerHTML = "Read more";
+            btnText.value = "view more";
+            moreText.style.display = "none";
+
+        }
+        else {
+            // alert('hi');
+            dots.style.display = "none";
+            //btnText.innerHTML = "Read less";
+            btnText.value = "view less";
+            moreText.style.display = "inline";
+
+        }
+    }
+</script>
+
+@if (!string.IsNullOrEmpty(Model.UploadFilePath))
+{
+    <script>
+
+    var $window = $(window), scrollLock = true;
+    $window.scroll(function (event) {
+
+        var req = '@Request.Browser.IsMobileDevice';
+        var file = '@Convert.ToString(Model.UploadFilePath)';
+        var extention= '@Convert.ToString(Model.UploadFilePath).Split('.').Select(x => x).LastOrDefault()';
+
+
+
+        if (file !== "") {
+            if (scrollLock) {
+                if (req == "True" && extention=="pdf") {
+                    var url_pdf = "https://www.koenig-solutions.com/" + file;
+               //     showPDF(url_pdf);
+
+                     pdfjsLib.getDocument(url_pdf).promise.then(function (pdfDoc_) {
+                        debugger;
+    pdfDoc = pdfDoc_;
+    document.getElementById('page_count').textContent = pdfDoc.numPages;
+
+    // Initial/first page rendering
+    renderPage(pageNum);
+            });
+
+
+                } else {
+
+
+
+                    $.ajax({
+                        type: "POST",
+                        url: '/Course/GetPDf',
+                        data: { Id: '@Model.UploadFilePath' },
+                        async: false,
+                        success: function (data) {
+                            $("#_iframe").html(data);
+                        }
+                    });
+                }
+                scrollLock = false;
+            }
+        }
+    });
+
+
+    </script>
+}
+<script>
+        var pageindex = 2;
+        var NoMoredata = false;
+
+    function viewmore() {
+        $("#loadingdiv_fqa").show();
+        $.post("@Url.Action("CoustListByTech","Course")", { "pageindex": pageindex,"TECHID": @Model.TECHID ,"country": "@Model.country","CId":@Model.CourseId },
+                    function (data) {
+                        pageindex = pageindex + 1;
+                        NoMoredata = data.NoMoredata;
+                        $("#pid").append(data.HTMLString);
+                        $("#loadingdiv_fqa").hide();
+                        if (NoMoredata) {
+                            $("#loadingdiv_fqa").hide();
+                            $("#btnviewmore").hide();
+                        }
+                    }
+                    );
+    }
+    function ChangeCurrency(input){
+        $.get("@Url.Action("ChangeCurrency","Course")", {CourseId:@Model.CourseId,Currency:$(input).val(),Country:"@Model.country"}, function (data) {
+            if (data) {
+                $("#ChangePrice").html(data);
+            }
+        })
+    }
+
+</script>
+
+
+@if (Model.CourseURL == "xyz")
+{
+
+}
+else
+{
+    string logoPath = string.Empty;
+
+    string logo = ((Koenig.Web.Controllers.CourseController)this.ViewContext.Controller).GetSEOLogo(3, Model.CourseId);
+    if (!string.IsNullOrEmpty(logo))
+    {
+        logoPath = "https://www.koenig-solutions.com" + logo.Replace("../course_logolp/", "/vendor_logo/").Replace("../vendor_logo/", "/vendor_logo/");
+    }
+    else
+    {
+        logoPath = "https://www.koenig-solutions.com/img/logo.png";
+    }
+
+    var MetaDescription = string.IsNullOrEmpty(Model.MetaDescription) == true ? Model.CourseName : Model.MetaDescription;
+
+    if (!string.IsNullOrEmpty(_Price) && !string.IsNullOrEmpty(logoPath) && !string.IsNullOrEmpty(MetaDescription))
+    {
+        foreach (var item in calendorList)
+        {
+
+            <script type="application/ld+json">
+                {
+                "@@context":"http://schema.org",
+                "@@type":"EducationEvent",
+                "name":"@MvcHtmlString.Create(Model.CourseName)",
+                "description": "@MvcHtmlString.Create(MetaDescription)",
+                "performer":"Koenig Solutions",
+                "image":"@logoPath",
+                "eventStatus": "https://schema.org/EventScheduled",
+                "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+                "location":
+                {
+                "@@type": "Place",
+                "name" : "Koenig Campus B-39, Plot No. 70",
+                "address":{
+                "@@type": "PostalAddress",
+                "name" : "New Delhi,India"
+                }
+                },
+                "offers":
+                {
+                "@@type": "AggregateOffer",
+                "lowPrice": "@_Price",
+                "url" : "https://www.koenig-solutions.com/@Model.CourseURL",
+                "availability": "http://schema.org/InStock",
+                "validFrom": "2020-05-01",
+                "price": "@_Price",
+                "priceCurrency": "@Currency"
+                },
+                "startDate": "@item.StartDate",
+                "endDate":"@item.EndDate",
+                "url":"https://www.koenig-solutions.com/@Model.CourseURL",
+                "duration":"@Model.StDuration",
+                "organizer": {
+                "@@type": "Organization",
+                "name": "Koenig Solutions Pvt. Ltd.",
+                "url": "https://www.koenig-solutions.com/@Model.CourseURL"
+                }
+                }
+            </script>
+
+        }
+    }
+}

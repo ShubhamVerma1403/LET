@@ -1,0 +1,2417 @@
+﻿@model Koenig.Web.Models.ContactUsModel
+@using reCAPTCHA.MVC
+@{
+    ViewBag.Title = "Contact Us (24x7) - Koenig Solutions";
+    ViewBag.MetaKeyword = "Koenig solutions, Koenig India, contact Koenig solutions, contact for Microsoft courses, contact for cisco courses, contact for vmware courses, contact for ccna training";
+    ViewBag.MetaDescription = "Reach Koenig at info@koenig-solutions.com for any queries or details. You can contact us via any of the available options as per your location.";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+
+    string country = Convert.ToString(ViewBag.country);
+    string ContinentName = Convert.ToString(ViewBag.Continent);
+    string gclid = Convert.ToString(Session["gclid"]);
+    string referenceNumber = DateTime.Now.ToString("ddMMyyhhmmss");
+    string referenceNumber1 = "info" + DateTime.Now.ToString("ddMMyyhhmmss");
+    string referenceNumber2 = "hr" + DateTime.Now.ToString("ddMMyyhhmmss");
+    string referenceNumber3 = "ap" + DateTime.Now.ToString("ddMMyyhhmmss");
+    string referenceNumber4 = "ar" + DateTime.Now.ToString("ddMMyyhhmmss");
+    string referenceNumber5 = "ks" + DateTime.Now.ToString("ddMMyyhhmmss");
+    string referenceNumber6 = "" + DateTime.Now.ToString("ddMMyyhhmmssf");
+    string referenceNumberPaul = "Paul" + DateTime.Now.ToString("ddMMyyhhmmssf");
+}
+
+@if (string.IsNullOrEmpty(gclid))
+{
+
+    gclid = Convert.ToString(Session["IsNotGclid"]); ;
+}
+
+@{
+
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var CId = SelectHelper.ListCountry().Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+
+    Model.CountryId = CId != null ? Convert.ToInt32(CId) : 0;
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.CityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.CityName = cityName;
+
+    var Zone = SessionHelper.GetZoneByIdbyCountryName(country);
+    var TimeZoneList = _unitOfWork.KoenigDB.tblTimeZoneAbbreviations.Select(x => new { x.Id, x.TimeZoneAbbreviation }).ToList();
+    Model.ddlTimeZone = new SelectList(TimeZoneList, "Id", "TimeZoneAbbreviation");
+    Model.ZoneId = Zone.ZoneById;
+
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Contact</a></li>
+}
+
+<link href="~/Content/ionicons/css/ionicons.min.css" rel="stylesheet" />
+
+@if (TempData["Message"] != null)
+{
+    <script>
+
+        $(document).ready(function () {
+            bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        });
+    </script>
+}
+<style>
+    .main-heading h3 {
+        padding: 0px 20px !important;
+    }
+
+    .ul-topbar li a, i {
+        color: white;
+    }
+
+    .contact-p {
+        float: left;
+        font-weight: 400;
+        margin-right: 11px;
+        padding-top: 2px;
+        color: #008dd1;
+        font-size: 15px;
+    }
+
+    @@media (min-width: 400px) {
+        .contact-info .ul-topbar li {
+            border-right: 1px solid #e9e9e9;
+            padding-right: 15px;
+            margin-right: 10px;
+        }
+
+            .contact-info .ul-topbar li:last-child {
+                border-right: 0px solid #e9e9e9;
+                padding-right: 15px;
+                margin-right: 0px;
+            }
+    }
+
+    .icon-bg {
+        background: #f3f3fe;
+        border-radius: 50%;
+        width: fit-content;
+        padding: 15px;
+    }
+
+    .text-Center {
+        text-align: center !important;
+        border: 1px solid #dcbafd;
+        border-radius: 10px;
+        box-shadow: 1px 4px 20px -9px #49358196;
+        padding: 15px;
+        height: 100%;
+    }
+
+    .email {
+        color: black;
+        text-decoration: underline;
+        font-weight: 600;
+        font-size: 15px;
+    }
+</style>
+
+<section id="contact" class="main-section">
+
+    <div class="container px-0">
+
+        <div class="main-heading mb-4" style="background: #008dd1 !important;">
+            <div class="row justify-content-between m-0 p-2" style="justify-content:space-between;">
+                <h3 class="mb-0">Contact Us</h3>
+
+                <div class="contact-info" style="display:flex; align-items:center;">
+                    <ul class="ul-topbar">
+                        <li>
+
+                            @if (ContinentName.ToLower() == "asia" && country == "india")
+                            {
+                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=917042593729&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                    <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                                </a>
+                            }
+                            else if (ContinentName.ToLower() == "asia" && country == "singapore")
+                            {
+                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=6581007960&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                    <img class="whatsap-icon" src="~/images/whatsapp.svg" />+65 81007960
+                                </a>
+                            }
+                            else if (ContinentName.ToLower().Contains("europe"))
+                            {
+                                if (country.ToLower().Contains("united kingdom"))
+                                {
+                                    <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=+447723051585&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                        <img class="whatsap-icon" src="~/images/whatsapp.svg" />+44 7723 051585
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=+447723051585&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                        <img class="whatsap-icon" src="~/images/whatsapp.svg" />+44 7723 051585
+                                    </a>
+                                }
+
+                            }
+                            else if (ContinentName.ToLower().Contains("oceania"))
+                            {
+                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=+61416190484&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                    <img class="whatsap-icon" src="~/images/whatsapp.svg" />+61 416190484
+                                </a>
+
+                            }
+                            else if (ContinentName.ToLower().Contains("north america"))
+                            {
+
+                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=+12105048191&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                    <img class="whatsap-icon" src="~/images/whatsapp.svg" />+1 210-504-8191
+                                </a>
+
+                            }
+                            else if (country.ToLower() == "dubai".ToLower())
+                            {
+
+                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=917042593729&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                    <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                                </a>
+                            }
+                            else if (ContinentName.ToLower().Contains("Middle East".ToLower()))
+                            {
+                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=917042593729&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                    <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                                </a>
+                            }
+                            else
+                            {
+                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=917042593729&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                    <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                                </a>
+                            }
+                            <span style="color: white;"> (WhatsApp Only)</span>
+                        </li>
+                        @*<li>
+                                <i class="fa fa-envelope-o"></i>
+
+                                <a href="mailto:info@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')" style="color:white!important">info@koenig-solutions.com</a>
+                            </li>*@
+                        @*@if (ContinentName.ToLower() == "asia" && country == "india")
+                            {
+                                <li>
+                                    <i class="fa fa-phone"></i>
+                                    <a href="tel:+918095073333"> +91 80950 73333 (24x7)</a>
+                                </li>
+                            }
+                            else if (ContinentName.ToLower() == "asia" && country == "singapore")
+                            {
+                                <li>
+                                    <i class="top-head-text-contact" style="color: white !important;">Singapore</i>
+                                    <a href="tel:+6581007960">+65 81007960</a>
+                                </li>
+                            }
+                            else if (ContinentName.ToLower().Contains("europe"))
+                            {
+
+                                <li>
+                                    <i class="top-head-text-contact" style="color: white !important;">London</i>
+                                    <a href="tel:+447786378779"> +44 7723 051585</a>
+                                </li>
+                            }
+                            else if (ContinentName.ToLower().Contains("oceania"))
+                            {
+                                <li>
+                                    <i class="top-head-text-contact" style="color: white !important;">Sydney</i>
+                                    <a href="tel:+61416190484"> +61 416190484,</a>
+                                    <a href="tel:+61423059782"> +61 423059782</a>
+                                </li>
+                            }
+                            else if (ContinentName.ToLower() == "north america")
+                            {
+                                if (country.ToLower() == "canada")
+                                {
+                                    <li>
+                                        <i class="top-head-text-contact" style="color: white !important;">Canada</i>
+                                        <a href="tel:+14167315508"> +1 416 731 5508  </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <i class="top-head-text-contact" style="color: white !important;">USA</i>
+                                        <a href="tel:+14042207461"> +1 210-504-8191  </a>
+                                    </li>
+
+                                }
+
+                            }
+                            else if (country.ToLower().Contains("dubai".ToLower()))
+                            {
+
+                                <li>
+                                    <i class="fa fa-phone"></i>
+                                    <a href="tel:+971505024568"> +971 505024568,</a>
+                                    <a href="tel:+971586338289"> +971 586338289</a>
+                                </li>
+                            }
+                            else if (ContinentName.ToLower().Contains("Middle East".ToLower()))
+                            {
+                                <li>
+                                    <i class="fa fa-phone"></i>
+                                    <a href="tel:+971505024568"> +971 505024568</a>
+                                    <a href="tel:+971586338289"> +971 586338289</a>
+                                </li>
+
+                            }
+
+                            else if (country.ToLower() == "South Africa".ToLower())
+                            {
+                                <li>
+                                    <i class="fa fa-phone"></i>
+                                    <a href="tel:+27784230022"> +27 784230022 </a>
+                                </li>
+
+                            }
+                            else
+                            {
+                                <li>
+                                    <i class="fa fa-phone"></i>
+                                    <a href="tel:+918095073333"> +91 80950 73333 (24x7)</a>
+                                </li>
+                            }*@
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row mb-3 justify-content-center">
+            @*<div class="col-md-12">
+                    <p class="mb-4" style=" font-size: 16px; font-weight: 500; text-align:center;">
+                        Kustomers (Koenig customers) and Kites (Koenig-ites) are everywhere where there is internet.
+                        Kites enjoy permanent work from home. <br />
+                        Addresses mentioned below are for official purposes e.g. billing and hosting of classroom training.
+                    </p>
+                </div>*@
+            <div class="col-md-4 mb-4">
+                <div class="text-Center ">
+                    <img src="~/assets/media/img/contact-us/icons/08.svg" width="65" class="mb-1" />
+                    <h6 class="mb-0">Customer Support</h6>
+                    @*<a href="malto:info@koenig-solutions.com?body=@("Reference Number : " +referenceNumber1)" class="email" onclick="addInfoGCLReference('@gclid','@referenceNumber1')">info@koenig-solutions.com</a>*@
+                    <a href="mailto:info@koenig-solutions.com?body=@("Reference Number : " +referenceNumber1)" onclick="addInfoGCLReference('@gclid','@referenceNumber1')" class="email">info@koenig-solutions.com</a>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="text-Center ">
+                    <img src="~/assets/media/img/contact-us/icons/01.svg" width="65" class="mb-1" />
+                    <h6 class="mb-0"> Human Resources</h6>
+                    <a href="mailto:hr@koenig-solutions.com?body=@("Reference Number : " +referenceNumber2)" class="email" onclick="addInfoGCLReference('@gclid','@referenceNumber2')">hr@koenig-solutions.com</a>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-Center ">
+                    <img src="~/assets/media/img/contact-us/icons/02.svg" width="65" class="mb-1" />
+                    <h6 class="mb-0"> Accounts Payable</h6>
+                    <a href="mailto:ap@koenig-solutions.com?body=@("Reference Number : " +referenceNumber3)" class="email" onclick="addInfoGCLReference('@gclid','@referenceNumber3')">ap@koenig-solutions.com</a>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-Center ">
+                    <img src="~/assets/media/img/contact-us/icons/03.svg" width="65" class="mb-1" />
+                    <h6 class="mb-0"> Accounts Receivable</h6>
+                    <a href="mailto:ar@koenig-solutions.com?body=@("Reference Number : " +referenceNumber4)" class="email" onclick="addInfoGCLReference('@gclid','@referenceNumber4')">ar@koenig-solutions.com</a>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-Center ">
+                    <img src="~/assets/media/img/contact-us/icons/04.svg" width="65" class="mb-1" />
+                    <h6 class="mb-0"> Partnering</h6>
+                    <a href="mailto:Partner@koenig-solutions.com?body=@("Reference Number : " +referenceNumber5)" class="email" onclick="addInfoGCLReference('@gclid','@referenceNumber5')">Partner@koenig-solutions.com</a>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="text-Center ">
+                    <img src="~/assets/media/img/contact-us/icons/05.svg" width="65" class="mb-1" />
+                    <h6 class="mb-0"> Website</h6>
+                    <a href="mailto:webmaster@koenig-solutions.com?body=@("Reference Number : " +referenceNumber6)" class="email" onclick="addInfoGCLReference('@gclid','@referenceNumber6')">webmaster@koenig-solutions.com</a>
+                </div>
+            </div>
+
+        </div><hr />
+        <h4>Local Sales Office:-</h4>
+        <div class="row m-0">
+
+            <div class="col-md-7">
+
+                @if (ContinentName.ToLower().Contains("asia") && !ContinentName.ToLower().Contains("australasia"))
+                {
+                    if (country.ToLower() == "india")
+                    {
+
+                        <div class="contact-content">
+                            <h4>Gurugram</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>Unit 202, Second Floor,</span>
+                                    <span>Emaar The Palm Spring Plaza,</span>
+                                    <span>DLF Phase 5, Sector 54,</span>
+                                    <span>Gurugram (Delhi Metropolis) Haryana - 122022 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Delhi</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>DSM-640-641, 6th Floor,</span>
+                                    <span>DLF Tower, Shivaji Marg,</span>
+                                    <span>Moti Nagar,</span>
+                                    <span>New Delhi-110015(India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Bangalore (Bengaluru)</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig bangalore Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>12th floor SKAV (Rockline Seethalaxmi) Building C-39,</span>
+                                    <span>Kasturba Rd, Shanthala Nagar, Sampangi Rama Nagar,</span>
+                                    <span>Bengaluru, Karnataka-560001 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Chennai</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.com/maps/place/Koenig+Solutions+Pvt.+Ltd./@13.0138572,80.1990217,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x6c08ef5563208e37!8m2!3d13.0138572!4d80.2012104?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Chennai Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th Floor, Olympia Teknos</span>
+                                    <span>Plot No. 28, South Phase,</span>
+                                    <span>Sidco Industrial Estate, Guindy</span>
+                                    <span>Chennai-600032, Tamil Nadu (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Goa</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Pvt.+Ltd./@15.493561,73.8171273,17z/data=!3m1!4b1!4m5!3m4!1s0x3bbfc08d44deecf1:0x851ac902a3ec02ef!8m2!3d15.493561!4d73.819316")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Goa Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th floor, Kamat Grand behind the Caculo Mall,</span>
+                                    <span>St.Inez, Panjim, Goa-403001 (India)</span>
+                                    @*<span>Call :- +91 9910965544</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Dubai</h4>
+                            <div class="content">
+                                @*<address>
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd/@25.1045793,55.1624232,17z/data=!3m1!4b1!4m5!3m4!1s0x3e5f6b6b50449419:0x7377736eb7145766!8m2!3d25.1045793!4d55.1646119")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                        </a>
+                                        <span><strong>Koenig Solutions FZ LLC</strong></span>
+                                        <span>Dubai Knowledge Park (DKP) </span>
+                                        <span>G-16, Block – 2B, Al Bourooj St</span>
+                                        <span>Dubai - United Arab Emirates</span>
+                                        <span>P.O Box # 503220</span>
+                                        <span>Call :- Ashraf +971 586338289 (ashraf.ahmed@koenig-solutions.com)</span>
+                                            <span>Call :- Abdul +971 505024568 (abdul.mohammed@koenig-solutions.com)</span>
+                                        <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                        <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                                    </address>*@
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/u57A6zGGQMtDcpqd6")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions DMCC</strong></span>
+                                    <span>Mazaya Business Avenue BB1, First Floor,</span>
+                                    <span>Office no#107 Plot No. 847,</span>
+                                    <span>AL Thanyah Fifth, JLT,</span>
+                                    <span>Dubai - United Arab Emirates</span>
+                                    <span>Landline: <a href="tel:045689151">045689151</a></span>
+                                    <span>Call: <a href="tel:+971525856717">+971 525856717</a></span>
+                                    <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                    <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Singapore</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                        <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                        <span>SINGAPORE 049712</span>*@
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                    <span>10 Marina Boulevard</span>
+                                    <span>Singapore 018983</span>
+                                    <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                    <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+
+
+                    }
+                    else if (country.ToLower() == "united arab emirates")
+                    {
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Dubai</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/u57A6zGGQMtDcpqd6")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions DMCC</strong></span>
+                                    <span>Mazaya Business Avenue BB1, First Floor,</span>
+                                    <span>Office no#107 Plot No. 847,</span>
+                                    <span>AL Thanyah Fifth, JLT,</span>
+                                    <span>Dubai - United Arab Emirates</span>
+                                    <span>Landline: <a href="tel:045689151">045689151</a></span>
+                                    <span>Call: <a href="tel:+971525856717">+971 525856717</a></span>
+                                    <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                    <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Gurugram</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>Unit 202, Second Floor,</span>
+                                    <span>Emaar The Palm Spring Plaza,</span>
+                                    <span>DLF Phase 5,</span>
+                                    <span>Sector 54,</span>
+                                    <span>Gurugram Haryana - 122022 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Delhi</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>DSM-640-641, 6th Floor,</span>
+                                    <span>DLF Tower, Shivaji Marg,</span>
+                                    <span>Moti Nagar,</span>
+                                    <span>New Delhi-110015(India)</span>
+                                    <!--<span style="float:left;">Phone : +91 44 800 0885 477(24x7)</span>-->
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Bangalore (Bengaluru)</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig bangalore Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>12th floor SKAV (Rockline Seethalaxmi) Building C-39,</span>
+                                    <span>Kasturba Rd, Shanthala Nagar, Sampangi Rama Nagar,</span>
+                                    <span>Bengaluru, Karnataka-560001 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Chennai</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.com/maps/place/Koenig+Solutions+Pvt.+Ltd./@13.0138572,80.1990217,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x6c08ef5563208e37!8m2!3d13.0138572!4d80.2012104?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Chennai Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th Floor, Olympia Teknos</span>
+                                    <span>Plot No. 28, South Phase,</span>
+                                    <span>Sidco Industrial Estate, Guindy</span>
+                                    <span>Chennai-600032, Tamil Nadu (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Goa</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Pvt.+Ltd./@15.493561,73.8171273,17z/data=!3m1!4b1!4m5!3m4!1s0x3bbfc08d44deecf1:0x851ac902a3ec02ef!8m2!3d15.493561!4d73.819316")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Goa Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th floor, Kamat Grand behind the Caculo Mall,</span>
+                                    <span>St.Inez, Panjim, Goa-403001 (India)</span>
+                                    @*<span>Call :- +91 8322430792</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Singapore</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                        <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                        <span>SINGAPORE 049712</span>*@
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                    <span>10 Marina Boulevard</span>
+                                    <span>Singapore 018983</span>
+                                    <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                    <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>South Africa</h4>
+                            <div class="content">
+                                <address>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>18 Lakeview Crescent,</span>
+                                    <span>Kleinfontein Lake,</span>
+                                    <span>Benoni,</span>
+                                    <span>Gauteng 1501,</span>
+                                    <span>Regn No: 2021 / 804064 / 07</span>
+                                    <span>Email:-<a href="mailto:mandisi.dabula@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">mandisi.dabula@koenig-solutions.com</a></span>
+
+                                </address>
+                            </div>
+                        </div>
+
+                    }
+                    else if (country.ToLower() == "dubai")
+                    {
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Dubai</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/u57A6zGGQMtDcpqd6")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions DMCC</strong></span>
+                                    <span>Mazaya Business Avenue BB1, First Floor,</span>
+                                    <span>Office no#107 Plot No. 847,</span>
+                                    <span>AL Thanyah Fifth, JLT,</span>
+                                    <span>Dubai - United Arab Emirates</span>
+                                    <span>Landline: <a href="tel:045689151">045689151</a></span>
+                                    <span>Call: <a href="tel:+971525856717">+971 525856717</a></span>
+                                    <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                    <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Gurugram</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>Unit 202, Second Floor,</span>
+                                    <span>Emaar The Palm Spring Plaza,</span>
+                                    <span>DLF Phase 5,</span>
+                                    <span>Sector 54,</span>
+                                    <span>Gurugram Haryana - 122022 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Delhi</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>DSM-640-641, 6th Floor,</span>
+                                    <span>DLF Tower, Shivaji Marg,</span>
+                                    <span>Moti Nagar,</span>
+                                    <span>New Delhi-110015(India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Bangalore (Bengaluru)</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig bangalore Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>12th floor SKAV (Rockline Seethalaxmi) Building C-39,</span>
+                                    <span>Kasturba Rd, Shanthala Nagar, Sampangi Rama Nagar,</span>
+                                    <span>Bengaluru, Karnataka-560001 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Chennai</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.com/maps/place/Koenig+Solutions+Pvt.+Ltd./@13.0138572,80.1990217,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x6c08ef5563208e37!8m2!3d13.0138572!4d80.2012104?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th Floor, Olympia Teknos</span>
+                                    <span>Plot No. 28, South Phase,</span>
+                                    <span>Sidco Industrial Estate, Guindy</span>
+                                    <span>Chennai-600032, Tamil Nadu (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Goa</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Pvt.+Ltd./@15.493561,73.8171273,17z/data=!3m1!4b1!4m5!3m4!1s0x3bbfc08d44deecf1:0x851ac902a3ec02ef!8m2!3d15.493561!4d73.819316")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th floor, Kamat Grand behind the Caculo Mall,</span>
+                                    <span>St.Inez, Panjim, Goa-403001 (India)</span>
+                                    @*<span>Call :- +91 8322430792</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Singapore</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                        <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                        <span>SINGAPORE 049712</span>*@
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                    <span>10 Marina Boulevard</span>
+                                    <span>Singapore 018983</span>
+                                    <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                    <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>South Africa</h4>
+                            <div class="content">
+                                <address>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>18 Lakeview Crescent,</span>
+                                    <span>Kleinfontein Lake,</span>
+                                    <span>Benoni,</span>
+                                    <span>Gauteng 1501,</span>
+                                    <span>Regn No: 2021 / 804064 / 07</span>
+                                    @*<span>Call :- Mandisi +27 784230022 (mandisi.dabula@koenig-solutions.com)</span>*@
+                                    <span>Email:-<a href="mailto:mandisi.dabula@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">mandisi.dabula@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+
+                    }
+                    else if (country.ToLower() == "singapore")
+                    {
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Singapore</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                        <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                        <span>SINGAPORE 049712</span>*@
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                    <span>10 Marina Boulevard</span>
+                                    <span>Singapore 018983</span>
+                                    <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                    <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Gurugram</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>Unit 202, Second Floor,</span>
+                                    <span>Emaar The Palm Spring Plaza,</span>
+                                    <span>DLF Phase 5,</span>
+                                    <span>Sector 54,</span>
+                                    <span>Gurugram Haryana - 122022 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Delhi</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>DSM-640-641, 6th Floor,</span>
+                                    <span>DLF Tower, Shivaji Marg,</span>
+                                    <span>Moti Nagar,</span>
+                                    <span>New Delhi-110015(India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Bangalore (Bengaluru)</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig bangalore Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>12th floor SKAV (Rockline Seethalaxmi) Building C-39,</span>
+                                    <span>Kasturba Rd, Shanthala Nagar, Sampangi Rama Nagar,</span>
+                                    <span>Bengaluru, Karnataka-560001 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Chennai</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.com/maps/place/Koenig+Solutions+Pvt.+Ltd./@13.0138572,80.1990217,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x6c08ef5563208e37!8m2!3d13.0138572!4d80.2012104?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th Floor, Olympia Teknos</span>
+                                    <span>Plot No. 28, South Phase,</span>
+                                    <span>Sidco Industrial Estate, Guindy</span>
+                                    <span>Chennai-600032, Tamil Nadu (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Goa</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Pvt.+Ltd./@15.493561,73.8171273,17z/data=!3m1!4b1!4m5!3m4!1s0x3bbfc08d44deecf1:0x851ac902a3ec02ef!8m2!3d15.493561!4d73.819316")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th floor, Kamat Grand behind the Caculo Mall,</span>
+                                    <span>St.Inez, Panjim, Goa-403001 (India)</span>
+                                    @*<span>Call :- +91 8322430792</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+
+                    }
+                    else
+                    {
+
+                        <div class="contact-content">
+                            <h4>Gurugram</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>Unit 202, Second Floor,</span>
+                                    <span>Emaar The Palm Spring Plaza,</span>
+                                    <span>DLF Phase 5,</span>
+                                    <span>Sector 54,</span>
+                                    <span>Gurugram Haryana - 122022 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Delhi</h4>
+                            <div class="content">
+                                <address>
+                                    <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                        <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                        <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                            <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                        </a>
+                                    </span>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>DSM-640-641, 6th Floor,</span>
+                                    <span>DLF Tower, Shivaji Marg,</span>
+                                    <span>Moti Nagar,</span>
+                                    <span>New Delhi-110015(India)</span>
+                                    <!--<span style="float:left;">Phone : +91 44 800 0885 477(24x7)</span>-->
+                                </address>
+                            </div>
+                        </div>
+                        <div class="contact-content">
+                            <h4>Bangalore (Bengaluru)</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig bangalore Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>12th floor SKAV (Rockline Seethalaxmi) Building C-39,</span>
+                                    <span>Kasturba Rd, Shanthala Nagar, Sampangi Rama Nagar,</span>
+                                    <span>Bengaluru, Karnataka-560001 (India)</span>
+                                    @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Chennai</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.com/maps/place/Koenig+Solutions+Pvt.+Ltd./@13.0138572,80.1990217,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x6c08ef5563208e37!8m2!3d13.0138572!4d80.2012104?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th Floor, Olympia Teknos</span>
+                                    <span>Plot No. 28, South Phase,</span>
+                                    <span>Sidco Industrial Estate, Guindy</span>
+                                    <span>Chennai-600032, Tamil Nadu (India)</span>
+                                    <!-- <span>Phone : +91 76761 77077 (24x7)</span>-->
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>Goa</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Pvt.+Ltd./@15.493561,73.8171273,17z/data=!3m1!4b1!4m5!3m4!1s0x3bbfc08d44deecf1:0x851ac902a3ec02ef!8m2!3d15.493561!4d73.819316")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+                                    <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                    <span>5th floor, Kamat Grand behind the Caculo Mall,</span>
+                                    <span>St.Inez, Panjim, Goa-403001 (India)</span>
+                                    @*<span>Contact Number +91 8322430792</span>*@
+                                </address>
+                            </div>
+                        </div>
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Dubai</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/u57A6zGGQMtDcpqd6")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    <span><strong>Koenig Solutions DMCC</strong></span>
+                                    <span>Mazaya Business Avenue BB1, First Floor,</span>
+                                    <span>Office no#107 Plot No. 847,</span>
+                                    <span>AL Thanyah Fifth, JLT,</span>
+                                    <span>Dubai - United Arab Emirates</span>
+                                    <span>Landline: <a href="tel:045689151">045689151</a></span>
+                                    <span>Call: <a href="tel:+971525856717">+971 525856717</a></span>
+                                    <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                    <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+                        <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                            <h4>Singapore</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                    </a>
+                                    @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                        <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                        <span>SINGAPORE 049712</span>*@
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                    <span>10 Marina Boulevard</span>
+                                    <span>Singapore 018983</span>
+                                    <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                    <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+
+                    }
+
+
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>UK</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/ZsjfxAhmFNUY7QfB6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+
+                                <span><strong>Koenig Solutions Limited</strong></span>
+                                <span>Level 17, Dashwood House,</span>
+                                <span>69 Old Broad St,</span>
+                                <span>London EC2M 1QS, United Kingdom </span>
+                                @*<span>Call :- Gurpal Bhogal +44 7743 109778 (gurpal.bhogal@koenig-solutions.com)</span>*@
+                                <span>Call :- Gurpal Bhogal <a href="tel:+447743109778">+44 7743 109778</a></span>
+                                <span>Email:-<a href="mailto:gurpal.bhogal@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">gurpal.bhogal@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>Netherlands</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="https://goo.gl/maps/xRFvrrtbbsks2tzf9" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+                                @*<span><strong>Koenig Solutions B.V.</strong></span>
+                                    <span>Wilhelmina van Pruisenweg 35,</span>
+                                    <span>2595AN 's-Gravenhage</span>*@
+                                <span><strong>Koenig Solutions B.V.</strong></span>
+                                <span>Slenkstraat 201-7, 1441MN Purmerend</span>
+                                <span>Netherlands </span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>USA</h4>
+                        <div class="content">
+                            <address>
+                                @*<a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/cmjP6LRzLPYw6x9t8")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>*@
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/s7wxtpNmSnxjQaGc9")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>1330 6th Ave, Suite 23A</span>
+                                <span>New York, NY 10019</span>
+                                <span>United States</span>
+
+                                @*<span>23rd floor, New York,</span>
+                                    <span>NY 10019, United States</span>*@
+                                @*<span>100 Ring Road Suite 300 (PH) Garden City,</span>
+                                    <span>NY 11530,</span>
+                                    <span>United States of America</span>*@
+                                @*<span>Call :David +1 210 504 8191 (david.vela@koenig-solutions.com)</span>
+                                    <span>Call :Lawrence +1 210 790 3434 (lawrence.andrew@koenig-solutions.com)</span>
+                                    <span>Call :Justin +1 210 672 8759 (justin.thibert@koenig-solutions.com)</span>*@
+                                <span>Call:-David <a href="tel:+12105048191">+1 210 504 8191</a></span>
+                                <span>Email:-<a href="mailto:david.vela@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.vela@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:lawrence.andrew@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">lawrence.andrew@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:justin.thibert@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">justin.thibert@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:paul@koenig-solutions.com?body=@("Reference Number : " +referenceNumberPaul)" onclick="addInfoGCLReference('@gclid','@referenceNumberPaul')">paul@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>Canada</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/UMCD3y3ZxzHcXnbg6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+
+
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>#21-22810 113 Avenue</span>
+                                <span>Maple Ridge</span>
+                                <span>Canada, V2X3N2.</span>
+                                @*<span>Call :- Frank +1 416 731 5508 (frank.kontgen@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto: frank.kontgen@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> frank.kontgen@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Australia</h4>
+                        <div class="content">
+                            <address>
+
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/a6vgxqbMi8SFgGVi9")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Australia Centre">
+                                    </a>
+                                </span>
+
+                                <strong>Koenig Solutions Pty Ltd</strong>
+                                <span> Westfield,</span>
+                                <span>Tower 2 Level 22/101 Grafton St,</span>
+                                <span>Bondi Junction NSW 2022.</span>
+                                @*<span> Call :- Kunal +61 416190484 (kunal.singh@koenig-solutions.com)</span>
+                                    <span> Call :- Chris +61 423059782 (chris.tzalabiras@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto:kunal.singh@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">kunal.singh@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:chris.tzalabiras@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">chris.tzalabiras@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>South Africa</h4>
+                        <div class="content">
+                            <address>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>18 Lakeview Crescent,</span>
+                                <span>Kleinfontein Lake,</span>
+                                <span>Benoni,</span>
+                                <span>Gauteng 1501,</span>
+                                <span>Regn No: 2021 / 804064 / 07</span>
+                                @*<span>Call :- Mandisi +27 784230022 (mandisi.dabula@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto:mandisi.dabula@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">mandisi.dabula@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                }
+                else if (ContinentName.ToLower().Contains("europe"))
+                {
+
+                    if (country.ToLower() == "netherlands")
+                    {
+                        <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                            <h4>Netherlands</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="https://goo.gl/maps/xRFvrrtbbsks2tzf9" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+                                    @*<span><strong>Koenig Solutions B.V.</strong></span>
+                                        <span>Wilhelmina van Pruisenweg 35,</span>
+                                        <span>2595AN 's-Gravenhage</span>*@
+                                    <span><strong>Koenig Solutions B.V.</strong></span>
+                                    <span>Slenkstraat 201-7, 1441MN Purmerend</span>
+                                    <span>Netherlands </span>
+                                </address>
+                            </div>
+                        </div>
+
+                        <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                            <h4>UK</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/ZsjfxAhmFNUY7QfB6")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+
+                                    <span><strong>Koenig Solutions Limited</strong></span>
+                                    <span>Level 17, Dashwood House,</span>
+                                    <span>69 Old Broad St,</span>
+                                    <span>London EC2M 1QS, United Kingdom </span>
+                                    <span>Call :- Gurpal Bhogal <a href="tel:+447743109778">+44 7743 109778</a></span>
+                                    <span>Email:-<a href="mailto:gurpal.bhogal@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">gurpal.bhogal@koenig-solutions.com</a></span>
+
+                                </address>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                            <h4>UK</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/ZsjfxAhmFNUY7QfB6")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+
+                                    <span><strong>Koenig Solutions Limited</strong></span>
+                                    <span>Level 17, Dashwood House,</span>
+                                    <span>69 Old Broad St,</span>
+                                    <span>London EC2M 1QS, United Kingdom </span>
+                                    <span>Call :- Gurpal Bhogal <a href="tel:+447743109778">+44 7743 109778</a></span>
+                                    <span>Email:-<a href="mailto:gurpal.bhogal@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">gurpal.bhogal@koenig-solutions.com</a></span>
+
+                                </address>
+                            </div>
+                        </div>
+                        <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                            <h4>Netherlands</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" href="https://goo.gl/maps/xRFvrrtbbsks2tzf9" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+                                    @*<span><strong>Koenig Solutions B.V.</strong></span>
+                                        <span>Wilhelmina van Pruisenweg 35,</span>
+                                        <span>2595AN 's-Gravenhage</span>*@
+                                    <span><strong>Koenig Solutions B.V.</strong></span>
+                                    <span>Slenkstraat 201-7, 1441MN Purmerend</span>
+                                    <span>Netherlands </span>
+                                </address>
+                            </div>
+                        </div>
+
+                    }
+
+
+                    <div class="contact-content">
+                        <h4>USA</h4>
+                        <div class="content">
+                            <address>
+                                @*<a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/cmjP6LRzLPYw6x9t8")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>*@
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/s7wxtpNmSnxjQaGc9")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>1330 6th Ave, Suite 23A</span>
+                                <span>New York, NY 10019</span>
+                                <span>United States</span>
+                                @*<span>100 Ring Road Suite 300 (PH) Garden City,</span>
+                                    <span>NY 11530,</span>
+                                    <span>United States of America</span>*@
+                                @*<span>Call :David +1 210 504 8191 (david.vela@koenig-solutions.com)</span>
+                                    <span>Call :Lawrence +1 210 790 3434 (lawrence.andrew@koenig-solutions.com)</span>
+                                    <span>Call :Justin +1 210 672 8759 (justin.thibert@koenig-solutions.com)</span>*@
+                                <span>Call:-David <a href="tel:+12105048191">+1 210 504 8191</a></span>
+                                <span>Email:-<a href="mailto:david.vela@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.vela@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:lawrence.andrew@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">lawrence.andrew@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:justin.thibert@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">justin.thibert@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:paul@koenig-solutions.com?body=@("Reference Number : " +referenceNumberPaul)" onclick="addInfoGCLReference('@gclid','@referenceNumberPaul')">paul@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>Canada</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" target="_blank" href="@Html.Encode("https://goo.gl/maps/UMCD3y3ZxzHcXnbg6")" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>#21-22810 113 Avenue</span>
+                                <span>Maple Ridge</span>
+                                <span>Canada, V2X3N2.</span>
+                                @*<span>Call :- Frank +1 416 731 5508 (frank.kontgen@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto: frank.kontgen@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> frank.kontgen@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Australia</h4>
+                        <div class="content">
+                            <address>
+
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/a6vgxqbMi8SFgGVi9")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Australia Centre">
+                                    </a>
+                                </span>
+
+                                <strong>Koenig Solutions Pty Ltd</strong>
+                                <span> Westfield,</span>
+                                <span>Tower 2 Level 22/101 Grafton St,</span>
+                                <span>Bondi Junction NSW 2022.</span>
+                                @*<span> Call :- Kunal +61 416190484 (kunal.singh@koenig-solutions.com)</span>
+                                    <span> Call :- Chris +61 423059782 (chris.tzalabiras@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto:kunal.singh@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">kunal.singh@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:chris.tzalabiras@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">chris.tzalabiras@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                        <h4>Singapore</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                </a>
+                                @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                    <span>SINGAPORE 049712</span>*@
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                <span>10 Marina Boulevard</span>
+                                <span>Singapore 018983</span>
+                                <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                        <h4>Dubai</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/u57A6zGGQMtDcpqd6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                </a>
+                                <span><strong>Koenig Solutions DMCC</strong></span>
+                                <span>Mazaya Business Avenue BB1, First Floor,</span>
+                                <span>Office no#107 Plot No. 847,</span>
+                                <span>AL Thanyah Fifth, JLT,</span>
+                                <span>Dubai - United Arab Emirates</span>
+                                <span>Landline: <a href="tel:045689151">045689151</a></span>
+                                <span>Call: <a href="tel:+971525856717">+971 525856717</a></span>
+                                <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Gurugram</h4>
+                        <div class="content">
+                            <address>
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                    </a>
+                                </span>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>Unit 202, Second Floor,</span>
+                                <span>Emaar The Palm Spring Plaza,</span>
+                                <span>DLF Phase 5,</span>
+                                <span>Sector 54,</span>
+                                <span>Gurugram Haryana - 122022 (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>Delhi</h4>
+                        <div class="content">
+                            <address>
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                    </a>
+                                </span>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>DSM-640-641, 6th Floor,</span>
+                                <span>DLF Tower, Shivaji Marg,</span>
+                                <span>Moti Nagar,</span>
+                                <span>New Delhi-110015(India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>Bangalore (Bengaluru)</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig bangalore Centre">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>12th floor SKAV (Rockline Seethalaxmi) Building C-39,</span>
+                                <span>Kasturba Rd, Shanthala Nagar, Sampangi Rama Nagar,</span>
+                                <span>Bengaluru, Karnataka-560001 (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Chennai</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.com/maps/place/Koenig+Solutions+Pvt.+Ltd./@13.0138572,80.1990217,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x6c08ef5563208e37!8m2!3d13.0138572!4d80.2012104?hl=en")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>5th Floor, Olympia Teknos</span>
+                                <span>Plot No. 28, South Phase,</span>
+                                <span>Sidco Industrial Estate, Guindy</span>
+                                <span>Chennai-600032, Tamil Nadu (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Goa</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Pvt.+Ltd./@15.493561,73.8171273,17z/data=!3m1!4b1!4m5!3m4!1s0x3bbfc08d44deecf1:0x851ac902a3ec02ef!8m2!3d15.493561!4d73.819316")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>5th floor, Kamat Grand behind the Caculo Mall,</span>
+                                <span>St.Inez, Panjim, Goa-403001 (India)</span>
+                                @*<span>Call :- +91 8322430792</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+
+                }
+                else if (ContinentName.ToLower().Contains("oceania"))
+                {
+                    <div class="contact-content">
+                        <h4>Australia</h4>
+                        <div class="content">
+                            <address>
+
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/a6vgxqbMi8SFgGVi9")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Australia Centre">
+                                    </a>
+                                </span>
+
+                                <strong>Koenig Solutions Pty Ltd</strong>
+                                <span> Westfield,</span>
+                                <span>Tower 2 Level 22/101 Grafton St,</span>
+                                <span>Bondi Junction NSW 2022.</span>
+                                @*<span> Call :- Kunal +61 416190484 (kunal.singh@koenig-solutions.com)</span>
+                                    <span> Call :- Chris +61 423059782 (chris.tzalabiras@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto:kunal.singh@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">kunal.singh@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:chris.tzalabiras@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">chris.tzalabiras@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>USA</h4>
+                        <div class="content">
+                            <address>
+                                @*<a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/cmjP6LRzLPYw6x9t8")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>*@
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/s7wxtpNmSnxjQaGc9")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>1330 6th Ave, Suite 23A</span>
+                                <span>New York, NY 10019</span>
+                                <span>United States</span>
+                                @*<span>100 Ring Road Suite 300 (PH) Garden City,</span>
+                                    <span>NY 11530,</span>
+                                    <span>United States of America</span>*@
+                                @*<span>Call :David +1 210 504 8191 (david.vela@koenig-solutions.com)</span>
+                                    <span>Call :Lawrence +1 210 790 3434 (lawrence.andrew@koenig-solutions.com)</span>
+                                    <span>Call :Justin +1 210 672 8759 (justin.thibert@koenig-solutions.com)</span>*@
+                                <span>Call:-David <a href="tel:+12105048191">+1 210 504 8191</a></span>
+                                <span>Email:-<a href="mailto:david.vela@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.vela@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:lawrence.andrew@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">lawrence.andrew@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:justin.thibert@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">justin.thibert@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:paul@koenig-solutions.com?body=@("Reference Number : " +referenceNumberPaul)" onclick="addInfoGCLReference('@gclid','@referenceNumberPaul')">paul@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>UK</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/ZsjfxAhmFNUY7QfB6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+
+                                <span><strong>Koenig Solutions Limited</strong></span>
+                                <span>Level 17, Dashwood House,</span>
+                                <span>69 Old Broad St,</span>
+                                <span>London EC2M 1QS, United Kingdom </span>
+                                <span>Call :- Gurpal Bhogal <a href="tel:+447743109778">+44 7743 109778</a></span>
+                                <span>Email:-<a href="mailto:gurpal.bhogal@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">gurpal.bhogal@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>Netherlands</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="https://goo.gl/maps/xRFvrrtbbsks2tzf9" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+                                @*<span><strong>Koenig Solutions B.V.</strong></span>
+                                    <span>Wilhelmina van Pruisenweg 35,</span>
+                                    <span>2595AN 's-Gravenhage</span>*@
+                                <span><strong>Koenig Solutions B.V.</strong></span>
+                                <span>Slenkstraat 201-7, 1441MN Purmerend</span>
+                                <span>Netherlands </span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>Canada</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" target="_blank" href="@Html.Encode("https://goo.gl/maps/UMCD3y3ZxzHcXnbg6")" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>#21-22810 113 Avenue</span>
+                                <span>Maple Ridge</span>
+                                <span>Canada, V2X3N2.</span>
+                                @*<span>Call :- Frank +1 416 731 5508 (frank.kontgen@koenig-solutions.com)</span>>*@
+                                <span>Email:-<a href="mailto: frank.kontgen@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> frank.kontgen@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                        <h4>Singapore</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                </a>
+                                @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                    <span>SINGAPORE 049712</span>*@
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                <span>10 Marina Boulevard</span>
+                                <span>Singapore 018983</span>
+                                <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                        <h4>Dubai</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/u57A6zGGQMtDcpqd6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                </a>
+                                <span><strong>Koenig Solutions DMCC</strong></span>
+                                <span>Mazaya Business Avenue BB1, First Floor,</span>
+                                <span>Office no#107 Plot No. 847,</span>
+                                <span>AL Thanyah Fifth, JLT,</span>
+                                <span>Dubai - United Arab Emirates</span>
+                                <span>Landline: <a href="tel:045689151">045689151</a></span>
+                                <span>Call: <a href="tel:+971525856717">+971 525856717</a></span>
+                                <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Gurugram</h4>
+                        <div class="content">
+                            <address>
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                    </a>
+                                </span>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>Unit 202, Second Floor,</span>
+                                <span>Emaar The Palm Spring Plaza,</span>
+                                <span>DLF Phase 5,</span>
+                                <span>Sector 54,</span>
+                                <span>Gurugram Haryana - 122022 (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>Delhi</h4>
+                        <div class="content">
+                            <address>
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                    </a>
+                                </span>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>DSM-640-641, 6th Floor,</span>
+                                <span>DLF Tower, Shivaji Marg,</span>
+                                <span>Moti Nagar,</span>
+                                <span>New Delhi-110015(India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>India (Bengaluru)</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>2nd &amp; 3rd Floor, No. 39, 8th Main</span>
+                                <span>Koramangala 4th Block, Bengaluru-560034, (India)</span>
+                                @*<span>Call :-  +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>South Africa</h4>
+                        <div class="content">
+                            <address>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>18 Lakeview Crescent,</span>
+                                <span>Kleinfontein Lake,</span>
+                                <span>Benoni,</span>
+                                <span>Gauteng 1501,</span>
+                                <span>Regn No: 2021 / 804064 / 07</span>
+                                @*<span>Call :- Mandisi +27 784230022 (mandisi.dabula@koenig-solutions.com)</span>*@
+
+                                <span>Email:-<a href="mailto:mandisi.dabula@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">mandisi.dabula@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                }
+                else if (ContinentName.ToLower().Contains("north america"))
+                {
+                    if (country.ToLower() == "canada")
+                    {
+                        <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                            <h4>Canada</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" target="_blank" href="@Html.Encode("https://goo.gl/maps/UMCD3y3ZxzHcXnbg6")" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>#21-22810 113 Avenue</span>
+                                    <span>Maple Ridge</span>
+                                    <span>Canada, V2X3N2.</span>
+                                    @*<span>Call :- Frank +1 416 731 5508 (frank.kontgen@koenig-solutions.com)</span>*@
+                                    <span>Email:-<a href="mailto: frank.kontgen@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> frank.kontgen@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+
+                        <div class="contact-content">
+                            <h4>USA</h4>
+                            <div class="content">
+                                <address>
+                                    @*<a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/cmjP6LRzLPYw6x9t8")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>*@
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/s7wxtpNmSnxjQaGc9")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>1330 6th Ave, Suite 23A</span>
+                                    <span>New York, NY 10019</span>
+                                    <span>United States</span>
+                                    @*<span>100 Ring Road Suite 300 (PH) Garden City,</span>
+                                        <span>NY 11530,</span>
+                                        <span>United States of America</span>*@
+                                    @*<span>Call :David +1 210 504 8191 (david.vela@koenig-solutions.com)</span>
+                                        <span>Call :Lawrence +1 210 790 3434 (lawrence.andrew@koenig-solutions.com)</span>
+                                        <span>Call :Justin +1 210 672 8759 (justin.thibert@koenig-solutions.com)</span>*@
+                                    <span>Call:-David <a href="tel:+12105048191">+1 210 504 8191</a></span>
+                                    <span>Email:-<a href="mailto:david.vela@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.vela@koenig-solutions.com</a></span>
+                                    <span>Email:-<a href="mailto:lawrence.andrew@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">lawrence.andrew@koenig-solutions.com</a></span>
+                                    <span>Email:-<a href="mailto:justin.thibert@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">justin.thibert@koenig-solutions.com</a></span>
+                                    <span>Email:-<a href="mailto:paul@koenig-solutions.com?body=@("Reference Number : " +referenceNumberPaul)" onclick="addInfoGCLReference('@gclid','@referenceNumberPaul')">paul@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+
+
+                    }
+                    else
+                    {
+                        <div class="contact-content">
+                            <h4>USA</h4>
+                            <div class="content">
+                                <address>
+                                    @*<a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/cmjP6LRzLPYw6x9t8")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>*@
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/s7wxtpNmSnxjQaGc9")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>1330 6th Ave, Suite 23A</span>
+                                    <span>New York, NY 10019</span>
+                                    <span>United States</span>
+                                    @*<span>100 Ring Road Suite 300 (PH) Garden City,</span>
+                                        <span>NY 11530,</span>
+                                        <span>United States of America</span>*@
+                                    @*<span>Call :David +1 210 504 8191 (david.vela@koenig-solutions.com)</span>
+                                        <span>Call :Lawrence +1 210 790 3434 (lawrence.andrew@koenig-solutions.com)</span>
+                                        <span>Call :Justin +1 210 672 8759 (justin.thibert@koenig-solutions.com)</span>*@
+                                    <span>Call:-David <a href="tel:+12105048191">+1 210 504 8191</a></span>
+                                    <span>Email:-<a href="mailto:david.vela@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.vela@koenig-solutions.com</a></span>
+                                    <span>Email:-<a href="mailto:lawrence.andrew@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">lawrence.andrew@koenig-solutions.com</a></span>
+                                    <span>Email:-<a href="mailto:justin.thibert@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">justin.thibert@koenig-solutions.com</a></span>
+                                    <span>Email:-<a href="mailto:paul@koenig-solutions.com?body=@("Reference Number : " +referenceNumberPaul)" onclick="addInfoGCLReference('@gclid','@referenceNumberPaul')">paul@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+
+                        <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                            <h4>Canada</h4>
+                            <div class="content">
+                                <address>
+                                    <a rel="nofollow" target="_blank" href="@Html.Encode("https://goo.gl/maps/UMCD3y3ZxzHcXnbg6")" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                    </a>
+
+
+                                    <span><strong>Koenig Solutions Ltd.</strong></span>
+                                    @*<span>Registered Office Address (Administrative)</span>*@
+                                    <span>#21-22810 113 Avenue</span>
+                                    <span>Maple Ridge</span>
+                                    <span>Canada, V2X3N2.</span>
+                                    @*<span>Call :- Frank +1 416 731 5508 (frank.kontgen@koenig-solutions.com)</span>*@
+                                    <span>Email:-<a href="mailto: frank.kontgen@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> frank.kontgen@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+
+
+
+                    }
+
+
+
+
+                    <div class="contact-content">
+                        <h4>Australia</h4>
+                        <div class="content">
+                            <address>
+
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/a6vgxqbMi8SFgGVi9")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Australia Centre">
+                                    </a>
+                                </span>
+
+                                <strong>Koenig Solutions Pty Ltd</strong>
+                                <span> Westfield,</span>
+                                <span>Tower 2 Level 22/101 Grafton St,</span>
+                                <span>Bondi Junction NSW 2022.</span>
+                                @*<span> Call :- Kunal +61 416190484 (kunal.singh@koenig-solutions.com)</span>
+                                    <span> Call :- Chris +61 423059782 (chris.tzalabiras@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto:kunal.singh@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">kunal.singh@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:chris.tzalabiras@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">chris.tzalabiras@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>UK</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/ZsjfxAhmFNUY7QfB6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig UK Centre">
+                                </a>
+
+                                <span><strong>Koenig Solutions Limited</strong></span>
+                                <span>Level 17, Dashwood House,</span>
+                                <span>69 Old Broad St,</span>
+                                <span>London EC2M 1QS, United Kingdom </span>
+                                <span>Call :- Gurpal Bhogal <a href="tel:+447743109778">+44 7743 109778</a></span>
+                                <span>Email:-<a href="mailto:gurpal.bhogal@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">gurpal.bhogal@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>Netherlands</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="https://goo.gl/maps/xRFvrrtbbsks2tzf9" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+                                @*<span><strong>Koenig Solutions B.V.</strong></span>
+                                    <span>Wilhelmina van Pruisenweg 35,</span>
+                                    <span>2595AN 's-Gravenhage</span>*@
+                                <span><strong>Koenig Solutions B.V.</strong></span>
+                                <span>Slenkstraat 201-7, 1441MN Purmerend</span>
+                                <span>Netherlands </span>
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                        <h4>Singapore</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                </a>
+                                @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                    <span>SINGAPORE 049712</span>*@
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                <span>10 Marina Boulevard</span>
+                                <span>Singapore 018983</span>
+                                <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                        <h4>Dubai</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/u57A6zGGQMtDcpqd6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                </a>
+                                <span><strong>Koenig Solutions DMCC</strong></span>
+                                <span>Mazaya Business Avenue BB1, First Floor,</span>
+                                <span>Office no#107 Plot No. 847,</span>
+                                <span>AL Thanyah Fifth, JLT,</span>
+                                <span>Dubai - United Arab Emirates</span>
+                                <span>Landline: <a href="tel:045689151">045689151</a></span>
+                                <span>Call: <a href="tel:+971525856717">+971 525856717</a></span>
+                                <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>Gurugram</h4>
+                        <div class="content">
+                            <address>
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                    </a>
+                                </span>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>Unit 202, Second Floor,</span>
+                                <span>Emaar The Palm Spring Plaza,</span>
+                                <span>DLF Phase 5,</span>
+                                <span>Sector 54,</span>
+                                <span>Gurugram Haryana - 122022 (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>Delhi</h4>
+                        <div class="content">
+                            <address>
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                    </a>
+                                </span>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>Koenig Campus B-39, Plot No. 70,</span>
+                                <span>KLJ Complex-1,</span>
+                                <span>Shivaji Marg, Moti Nagar,</span>
+                                <span>New Delhi-110015 (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Bangalore (Bengaluru)</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig bangalore Centre">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>12th floor SKAV (Rockline Seethalaxmi) Building C-39,</span>
+                                <span>Kasturba Rd, Shanthala Nagar, Sampangi Rama Nagar,</span>
+                                <span>Bengaluru, Karnataka-560001 (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Chennai</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.com/maps/place/Koenig+Solutions+Pvt.+Ltd./@13.0138572,80.1990217,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x6c08ef5563208e37!8m2!3d13.0138572!4d80.2012104?hl=en")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Chennai Centre">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>5th Floor, Olympia Teknos</span>
+                                <span>Plot No. 28, South Phase,</span>
+                                <span>Sidco Industrial Estate, Guindy</span>
+                                <span>Chennai-600032, Tamil Nadu (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Goa</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Pvt.+Ltd./@15.493561,73.8171273,17z/data=!3m1!4b1!4m5!3m4!1s0x3bbfc08d44deecf1:0x851ac902a3ec02ef!8m2!3d15.493561!4d73.819316")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Goa Centre">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>5th floor, Kamat Grand behind the Caculo Mall,</span>
+                                <span>St.Inez, Panjim, Goa-403001 (India)</span>
+                                @*<span>Call :- +91 8322430792</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>South Africa</h4>
+                        <div class="content">
+                            <address>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>18 Lakeview Crescent,</span>
+                                <span>Kleinfontein Lake,</span>
+                                <span>Benoni,</span>
+                                <span>Gauteng 1501,</span>
+                                <span>Regn No: 2021 / 804064 / 07</span>
+                                @*<span>Call :- Mandisi +27 784230022 (mandisi.dabula@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto:mandisi.dabula@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">mandisi.dabula@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                }
+                else
+                {
+                    if (country.ToLower() == "South Africa".ToLower())
+                    {
+                        <div class="contact-content">
+                            <h4>South Africa</h4>
+                            <div class="content">
+                                <address>
+                                    <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                    <span>18 Lakeview Crescent,</span>
+                                    <span>Kleinfontein Lake,</span>
+                                    <span>Benoni,</span>
+                                    <span>Gauteng 1501,</span>
+                                    <span>Regn No: 2021 / 804064 / 07</span>
+                                    @*<span>Call :- Mandisi +27 784230022 (mandisi.dabula@koenig-solutions.com)</span>*@
+                                    <span>Email:-<a href="mailto:mandisi.dabula@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">mandisi.dabula@koenig-solutions.com</a></span>
+                                </address>
+                            </div>
+                        </div>
+                    }
+
+
+                    <div class="contact-content">
+                        <h4>Gurugram</h4>
+                        <div class="content">
+                            <address>
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                    </a>
+                                </span>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>Unit 202, Second Floor,</span>
+                                <span>Emaar The Palm Spring Plaza,</span>
+                                <span>DLF Phase 5,</span>
+                                <span>Sector 54,</span>
+                                <span>Gurugram Haryana - 122022 (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>Delhi</h4>
+                        <div class="content">
+                            <address>
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                    <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Ltd./@28.665136,77.149687,14z/data=!4m8!1m2!2m1!1skoenig+campus!3m4!1s0x0:0x4917d059de0b7d88!8m2!3d28.6598025!4d77.1473908?hl=en")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Delhi Centre">
+                                    </a>
+                                </span>
+                                <strong>Koenig Solutions Pvt. Ltd.</strong>
+                                <span>DSM-640-641, 6th Floor,</span>
+                                <span>DLF Tower, Shivaji Marg,</span>
+                                <span>Moti Nagar,</span>
+                                <span>New Delhi-110015(India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div class="contact-content">
+                        <h4>Bangalore (Bengaluru)</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Campus+Bangalore/@12.931512,77.630034,15z/data=!4m2!3m1!1s0x0:0x1deff863cff176c4")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig bangalore Centre">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>12th floor SKAV (Rockline Seethalaxmi) Building C-39,</span>
+                                <span>Kasturba Rd, Shanthala Nagar, Sampangi Rama Nagar,</span>
+                                <span>Bengaluru, Karnataka-560001 (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Chennai</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.com/maps/place/Koenig+Solutions+Pvt.+Ltd./@13.0138572,80.1990217,17z/data=!3m1!4b1!4m5!3m4!1s0x0:0x6c08ef5563208e37!8m2!3d13.0138572!4d80.2012104?hl=en")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Chennai Centre">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>5th Floor, Olympia Teknos</span>
+                                <span>Plot No. 28, South Phase,</span>
+                                <span>Sidco Industrial Estate, Guindy</span>
+                                <span>Chennai-600032, Tamil Nadu (India)</span>
+                                @*<span>Call :- +91 80950 73333 (24x7)</span>*@
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Goa</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://www.google.co.in/maps/place/Koenig+Solutions+Pvt.+Ltd./@15.493561,73.8171273,17z/data=!3m1!4b1!4m5!3m4!1s0x3bbfc08d44deecf1:0x851ac902a3ec02ef!8m2!3d15.493561!4d73.819316")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Goa Centre">
+                                </a>
+                                <span><strong>Koenig Solutions Pvt. Ltd.</strong></span>
+                                <span>5th floor, Kamat Grand behind the Caculo Mall,</span>
+                                <span>St.Inez, Panjim, Goa-403001 (India)</span>
+                                @*<span>Call :- +91 8322430792</span>*@
+                            </address>
+                        </div>
+                    </div>
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>UK</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/ZsjfxAhmFNUY7QfB6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig UK Centre">
+                                </a>
+                                <span><strong>Koenig Solutions Limited</strong></span>
+                                <span>Level 17, Dashwood House,</span>
+                                <span>69 Old Broad St,</span>
+                                <span>London EC2M 1QS, United Kingdom </span>
+                                <span>Call :- Gurpal Bhogal <a href="tel:+447743109778">+44 7743 109778</a></span>
+                                <span>Email:-<a href="mailto:gurpal.bhogal@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">gurpal.bhogal@koenig-solutions.com</a></span>
+
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>Netherlands</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="https://goo.gl/maps/xRFvrrtbbsks2tzf9" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Map">
+                                </a>
+                                @*<span><strong>Koenig Solutions B.V.</strong></span>
+                                    <span>Wilhelmina van Pruisenweg 35,</span>
+                                    <span>2595AN 's-Gravenhage</span>*@
+                                <span><strong>Koenig Solutions B.V.</strong></span>
+                                <span>Slenkstraat 201-7, 1441MN Purmerend</span>
+                                <span>Netherlands </span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>USA</h4>
+                        <div class="content">
+                            <address>
+                                @*<a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/cmjP6LRzLPYw6x9t8")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>*@
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/s7wxtpNmSnxjQaGc9")" target="_blank" class="map_icon"><img src="img/map_icon1.png" alt="Map"></a>
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>1330 6th Ave, Suite 23A</span>
+                                <span>New York, NY 10019</span>
+                                <span>United States</span>
+                                @*<span>100 Ring Road Suite 300 (PH) Garden City,</span>
+                                    <span>NY 11530,</span>
+                                    <span>United States of America</span>*@
+                                @*<span>Call :David +1 210 504 8191 (david.vela@koenig-solutions.com)</span>
+                                    <span>Call :Lawrence +1 210 790 3434 (lawrence.andrew@koenig-solutions.com)</span>
+                                    <span>Call :Justin +1 210 672 8759 (justin.thibert@koenig-solutions.com)</span>*@
+                                <span>Call:-David <a href="tel:+12105048191">+1 210 504 8191</a></span>
+                                <span>Email:-<a href="mailto:david.vela@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.vela@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:lawrence.andrew@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">lawrence.andrew@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:justin.thibert@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">justin.thibert@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:paul@koenig-solutions.com?body=@("Reference Number : " +referenceNumberPaul)" onclick="addInfoGCLReference('@gclid','@referenceNumberPaul')">paul@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                        <h4>Singapore</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="https://g.page/ServcorpSG?share" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                </a>
+                                @*<span><strong>Koenig Solutions Ltd.</strong></span>
+                                    <span>30 CECIL STREET #19-08 PRUDENTIAL TOWER </span>
+                                    <span>SINGAPORE 049712</span>*@
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                <span>Level 39, Marina Bay Financial Centre Tower 2 </span>
+                                <span>10 Marina Boulevard</span>
+                                <span>Singapore 018983</span>
+                                <span>Call :- David <a href="tel:+6581007960">+65 81007960</a></span>
+                                <span>Email:- <a href="mailto:david.shadrach@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">david.shadrach@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_londondown" class="contact-content">
+                        <h4>Canada</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" target="_blank" href="@Html.Encode("https://goo.gl/maps/UMCD3y3ZxzHcXnbg6")" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Canada Centre">
+                                </a>
+
+
+                                <span><strong>Koenig Solutions Ltd.</strong></span>
+                                @*<span>Registered Office Address (Administrative)</span>*@
+                                <span>#21-22810 113 Avenue</span>
+                                <span>Maple Ridge</span>
+                                <span>Canada, V2X3N2.</span>
+                                @*<span>Call :- Frank +1 416 731 5508 (frank.kontgen@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto: frank.kontgen@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> frank.kontgen@koenig-solutions.com</a></span>
+
+                            </address>
+                        </div>
+                    </div>
+
+                    <div class="contact-content">
+                        <h4>Australia</h4>
+                        <div class="content">
+                            <address>
+
+                                <span itemscope="" itemprop="hasMap" itemtype="http://schema.org/Map">
+                                    <link itemprop="mapType" href="http://schema.org/VenueMap">
+
+                                    <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/a6vgxqbMi8SFgGVi9")" target="_blank" class="map_icon">
+                                        <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Australia Centre">
+                                    </a>
+                                </span>
+
+                                <strong>Koenig Solutions Pty Ltd</strong>
+                                <span> Westfield,</span>
+                                <span>Tower 2 Level 22/101 Grafton St,</span>
+                                <span>Bondi Junction NSW 2022.</span>
+                                @*<span> Call :- Kunal +61 416190484 (kunal.singh@koenig-solutions.com)</span>
+                                    <span> Call :- Chris +61 423059782 (chris.tzalabiras@koenig-solutions.com)</span>*@
+                                <span>Email:-<a href="mailto:kunal.singh@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">kunal.singh@koenig-solutions.com</a></span>
+                                <span>Email:-<a href="mailto:chris.tzalabiras@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">chris.tzalabiras@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+                    <div id="ctl00_ContentPlaceHolder1_dubaidown" class="contact-content">
+                        <h4>Dubai</h4>
+                        <div class="content">
+                            <address>
+                                <a rel="nofollow" href="@Html.Encode("https://goo.gl/maps/u57A6zGGQMtDcpqd6")" target="_blank" class="map_icon">
+                                    <img src="@Url.Content("~/img/map_icon1.png")" alt="Koenig Dubai Centre">
+                                </a>
+                                <span><strong>Koenig Solutions DMCC</strong></span>
+                                <span>Mazaya Business Avenue BB1, First Floor,</span>
+                                <span>Office no#107 Plot No. 847,</span>
+                                <span>AL Thanyah Fifth, JLT,</span>
+                                <span>Dubai - United Arab Emirates</span>
+                                <span>Landline: <a href="tel:045689151">045689151</a></span>
+                                <span>Call: <a href="tel:+971525856717">+971 525856717</a></span>
+                                <span>Email:-<a href="mailto:ashraf.ahmed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')"> ashraf.ahmed@koenig-solutions.com</a></span>
+                                <span>Email:- <a href="mailto:abdul.mohammed@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">abdul.mohammed@koenig-solutions.com</a></span>
+                            </address>
+                        </div>
+                    </div>
+
+
+                }
+
+
+            </div>
+
+            <div class="col-md-5">
+                <div class="contact-us-form" id="_Contact">
+                    <h3>
+                        Enquire Now
+                    </h3>
+                    @using (Html.BeginForm("Contact", "Home", FormMethod.Post, new { @class = "contactForm" }))
+                    {
+                        @Html.AntiForgeryToken();
+                        @Html.HiddenFor(x => x.CountryName, new { Value = country })
+                        @Html.HiddenFor(x => x.CityName, new { Value = Model.CityName })
+                        @Html.HiddenFor(x => x.FormId, new { Value = 10 })
+                        @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })
+                        <div class="form-group">
+                            @Html.TextBoxFor(model => model.Name, new { @class = "form-control", @placeholder = "Name" })
+                            @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.TextBoxFor(model => model.Email, new { @class = "form-control", @placeholder = "Email" })
+                            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.TextBoxFor(model => model.Subject, new { @class = "form-control", @placeholder = "Subject" })
+                            @Html.ValidationMessageFor(model => model.Subject, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @*<label>Phone</label>*@
+                            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Enter Phone" })
+                            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.DropDownListFor(model => model.CountryId, Model.ddlCoutry, "Country", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CountryId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group" id="_CityID">
+                            @Html.DropDownListFor(model => model.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.CityId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Select Zone", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.TextAreaFor(model => model.Message, new { @class = "form-control", @placeholder = "Message", @row = "5" })
+                            @Html.ValidationMessageFor(m => m.Message, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            <label>Language Preference</label>
+                            @Html.DropDownListFor(x => x.LangId, Model.ddlLang, "Select Language", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.LangId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.CheckBoxFor(x => x.IsCallBack, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin:0 0 0 31px;">Call Back Requested ?</label>
+                        </div>
+
+
+                        <div class="form-group col-lg-6 col-md-12 col-sm-12 cap-div">
+
+                            @Html.Recaptcha(theme: CaptchaTheme.Light)
+                            <span style="color:red;"> @Html.ValidationMessage("ReCaptcha")</span>
+                            @if (TempData["ErrMessage"] != null)
+                            {
+                                <span style="color:red;"> @TempData["ErrMessage"]</span>
+                            }
+                        </div>
+
+
+
+                        <div class="form-group">
+                            @*<p style="color:red;">  @ViewBag.ErrMessage </p>*@
+                            <button type="submit" title="Send Message" class="btn btn-warning">Submit</button>
+                        </div>
+                        <div class="form-group">
+                            <p style="font-size: 17px;margin-bottom: 0.5rem !important;">
+                                @{
+                                    string lang = "";
+                                }
+                                @if (Model.ddlLang != null)
+                                {
+                                    lang = string.Join(", ", Model.ddlLang.Where(x => x.Value != "47").Select(i => i.Text).ToArray());
+                                }
+                                Our Learning Facilitators speak @MvcHtmlString.Create(lang).
+
+                            </p>
+                            <p style="font-size: 17px;">
+                                Specify your preference above and we will try our best to meet it.
+                            </p>
+                            @*<p style="font-size: 17px;">
+                                    Specify your preference above and we will try our best to meet it. Please note that we only offer training in English.
+
+                                </p>*@
+
+                        </div>
+                        @*if (CountryName == "india")
+                            {
+                                <div class="form-group">
+                                    <p style="font-size: 17px;">
+                                        Contact Details For Placement & Scholarship Assistance:- <br />
+                                        Name: Nidhi Kumra <br />
+                                        Email: <a href="mailto:Placements@Koenig-solutions.com">Placements@Koenig-solutions.com</a>
+                                    </p>
+
+                                </div>
+                            }*@
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="row row-eq-height justify-content-center">
+        </div>
+    </div>
+</section><!-- #about -->
+
+<script>
+
+    function addInfoGCLReference(_GCLId,_ReferenceNumber) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/InfoGCLReference',
+                data: { ReferenceNumber: _ReferenceNumber, GCLId: _GCLId },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+    function addWhatsappReference(_ReferenceNumber) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/WhatsappReference',
+                data: { ReferenceNumber: _ReferenceNumber},
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+    $(document).ready(function () {
+
+        if ('@Model.CountryId' == "93") {
+            $("#_CityID").show();
+
+        } else {
+            $("#_CityID").hide();
+        }
+
+        $('#CountryId').change(function () {
+            var value = $(this).val();
+            $("#CountryName").val($("#CountryEnquiryform option:selected").text());
+
+
+            if (value == '93') {
+                $('#CityId').show();
+            } else if (value != '93') {
+
+                $('#CityId').hide();
+            }
+        });
+
+        $('#CityId').change(function () {
+            $("#CityName").val($("#CityId option:selected").text());
+        });
+    });
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val().trim() == "") {
+                    $(this).val("");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+        $('#Message').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val().trim() == "") {
+                    $(this).val("");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+
+
+    });
+
+
+    setTimeout(
+        function () {
+            AzureWhatsappReference()
+        }, 10000);
+
+    function AzureWhatsappReference() {
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/AzureWhatsappReference',
+                data: { ReferenceNumber: '@referenceNumber' },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+</script>

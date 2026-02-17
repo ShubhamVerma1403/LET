@@ -1,0 +1,79 @@
+﻿@model List<Koenig.Web.Models.coStudentDetailModel>
+@if (Model != null && Model.Count > 1)
+{
+    var countryList = Model.Select(x => x.Country).Distinct().ToList();
+    string countryData = string.Join(",", countryList);
+   
+    <span>Your batch has @Model.Count students. They are from @countryData.
+       @*co-students(@Model.Count) are from @countryData*@
+    </span>
+    @*
+        <div class="row">
+        <div class="col-lg-12" style="text-align:center">
+            <b class="display-block w-100">
+    *@
+
+    <div class="modal fade" id="popupCoStudent" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"></h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+
+                </div>
+                <div class="modal-body mb-20">
+                    <div class="col-md-12 form-group" style="text-align:center;color:black;">
+                        Co-Students(@Model.Count) are from @countryData
+                    </div>
+                </div>               
+            </div>
+        </div>
+    </div>
+
+    if (Model[0].scType != 2)
+    {
+    <div class="modal fade" id="popupCoStudentList" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"></h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Country</th>                                  
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in Model)
+                                {
+                                <tr>
+                                    <td>
+                                        @v.StudentName
+                                    </td>
+                                    <td>
+                                        @v.Email
+                                    </td>
+                                    <td>
+                                        @v.Country
+                                    </td>
+                                </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+               
+            </div>
+        </div>
+    </div>
+    }
+}

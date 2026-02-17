@@ -1,0 +1,503 @@
+@model Koenig.Web.Models.LoginViewModel
+@{
+    ViewBag.Title = "LEARNING ENHANCEMENT TOOL - Koenig Solutions";
+    ViewBag.MetaDescription = "LEARNING ENHANCEMENT TOOL - Koenig Solutions";
+    Layout = "~/Views/Shared/_LayoutStudentLogin1.cshtml";
+}
+
+@*@{
+        Response.Redirect("https://www.mykoenig.com");
+    }*@
+<link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+
+<style>
+
+    @@font-face {
+        font-family: GTWalsheimPro-Medium;
+        src: url(../../assets/fonts/GTWalsheimPro-Medium.woff2) format("woff2");
+        font-display: swap;
+    }
+
+    @@font-face {
+        font-family: GTWalsheimPro;
+        src: url(../../assets/fonts/GTWalsheimPro-Regular.woff2) format("woff2");
+        font-display: swap;
+    }
+
+
+    .form-container {
+        background-color: #fff;
+        border-bottom-left-radius: 16px;
+        border-bottom-right-radius: 16px;
+        overflow: hidden;
+        padding: 35px 70px;
+        width: 100%;
+    }
+
+        .form-container form input[type='text'], .form-container form input[type='number'], .form-container form input[type='email'], .form-container form input[type='password'], .form-container form select {
+            height: 48px;
+            border-radius: 4px;
+            width: 100%;
+            border: 1px solid #DEDEDE;
+        }
+
+        .form-container form label {
+            margin-top: 25px;
+            font-weight: 400;
+            color: #22262A;
+        }
+
+    .Mainontainer {
+        width: 700px;
+        margin: auto;
+    }
+
+    .form-container form p {
+        margin-top: 12px;
+    }
+
+    .form-container form button {
+        margin-top: 30px;
+        margin-bottom: 30px;
+        font-family: GTWalsheimPro-Medium;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-family: GTWalsheimPro-Medium;
+        font-weight: 500 !important
+    }
+
+    .mtop {
+        margin-top: 25px;
+    }
+
+    .btnContainer {
+        background-color: transparent;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        justify-content: center;
+    }
+
+        .btnContainer button {
+            padding: 25px;
+            width: 50%;
+            display: block;
+            border: none;
+            background-color: transparent;
+            color: #7A8C96;
+            font-size: 22px;
+            font-family: GTWalsheimPro-Medium;
+            background-color: #F0FAFF
+        }
+
+            .btnContainer button:nth-child(1) {
+                border-top-right-radius: 16px;
+            }
+
+            .btnContainer button:nth-child(2) {
+                border-top-left-radius: 16px;
+            }
+
+    .blueWeb {
+        background-color: #0694D1;
+        border: 1px solid #0694D1;
+        border-radius: 50px;
+        cursor: pointer;
+        position: relative;
+        padding: 12px 60px;
+        color: #fff;
+        font-size: 18px;
+        transition: 0.3s;
+        font-family: GTWalsheimPro-Medium;
+    }
+
+        .blueWeb:hover {
+            color: #fff;
+            background-color: #093148;
+        }
+
+    .PopupRegistraationMain {
+        background-color: rgba(0,0,0,.5);
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%;
+        z-index: 999;
+        display: none;
+    }
+
+    .popDiv {
+        width: 50%;
+        height: auto;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%,-50%);
+        background-color: #fff;
+        border-radius: 25px;
+        overflow: hidden;
+    }
+
+    .popHeader {
+        padding: 10px 20px;
+        background: #0694D1;
+        color: #fff;
+        position: relative;
+    }
+
+        .popHeader h3 {
+            color: #fff;
+            font-size: 22px;
+            font-family: GTWalsheimPro !important;
+        }
+
+        .popHeader img {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+        }
+
+    #loginForm {
+        overflow: hidden;
+    }
+
+
+    .popBody {
+        padding: 15px;
+        text-align: center;
+    }
+
+    input[placeholder] {
+        padding: 0 15px;
+    }
+
+    .popBody input {
+        margin-top: 5px;
+        height: 42px;
+    }
+
+    .popBody button {
+        margin-top: 20px;
+    }
+
+    .linksdivs {
+        width: 100%;
+        display: block;
+        padding: 10px 0px;
+    }
+
+    p, a {
+        color: #5D6265;
+        text-decoration: none;
+    }
+
+    .linksdivs a:hover {
+        color: #0694D1;
+    }
+
+    .blueBg {
+        border: none;
+        background-color: #fff !important;
+        color: #0694D1 !important;
+    }
+
+    #signupForm {
+        display: none;
+    }
+
+    .headingDiv {
+        text-align: center;
+        margin: 40px 0px;
+    }
+
+    .passwrdDiv {
+        display: block;
+        position: relative;
+    }
+
+        .passwrdDiv input[type='password'], .passwrdDiv select {
+            display: block;
+            position: relative;
+        }
+
+        .passwrdDiv i {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            right: 10px;
+            cursor: pointer;
+        }
+
+    .formHeading {
+        text-align: center;
+    }
+
+        .formHeading h3 {
+            font-size: 32px;
+        }
+
+    .headingDiv h2 {
+        font-size: 40px;
+    }
+
+    @@media(max-width: 1025px) {
+        .Mainontainer {
+            width: 100%
+        }
+
+        .popHeader h3 {
+            color: #fff;
+            font-size: 18px;
+        }
+    }
+</style>
+
+<body style="background-color: #F0FAFF">
+    <div class="Mainontainer">
+      
+
+        <div id="g_id_onload"
+             data-client_id="28879998533-hrctvq8r3am5ngqij8c8u2gg0pf536rh.apps.googleusercontent.com"
+             data-context="signin"
+             data-login_uri="https://www.mykoenig.com/"
+             data-itp_support="true"
+             data-callback="handleGoogleSignIn">
+        </div>
+
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="headingDiv">
+                        <h2>Learning Enhancement Tool (LET)</h2>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="btnContainer">
+                        <button id="loginBtn">Login</button>
+                        <button id="signUpBtn">Sign Up</button>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-container" id="loginForm">
+                        @using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-validate", role = "form", id = "frmlogin" }))
+                        {
+                            @*<form id="loginFormAjax">*@
+                            <div class="formHeading">
+                                <h3> Login to Your Account</h3>
+                            </div>
+                            <div class="row">
+                                @Html.ValidationSummary(true)
+                                <div class="col-md-12">
+                                    @*<input type="email" placeholder="Email Address" class="form-control " />*@
+                                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control  mtop", placeholder = "Your Email", @maxlength = "100" })
+                                    @Html.ValidationMessageFor(m => m.Email)
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="passwrdDiv">
+                                        @Html.PasswordFor(m => m.Password, new { value = Model.Password, @class = "form-control mtop", id = "pswrdfield", placeholder = "Password", @maxlength = "50" })
+                                        <i class="fa-solid fa-eye-slash" onclick="showhidePasswrd();" id="passwrd"></i>
+                                        @Html.ValidationMessageFor(m => m.Password)
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <input class="mtop" data-color="blue" data-skin="square"
+                                           data-val="true" data-val-required="The Remember me? field is required."
+                                           id="RememberMe" name="RememberMe" type="checkbox" value="true" checked="checked">
+                                    <input name="RememberMe" type="hidden" value="false"> <label for="RememberMe"> Keep me signed in</label>
+                                </div>
+                                <input type="text" value="1" hidden name="IsFromGoogleSignIn" id="IsFromGoogleSignIn" />
+                                <div class="col-md-12 text-center">
+                                    <button class="blueWeb" id="LET-Login-btn">Sign In</button>
+                                </div>
+                                @*<div class="col-md-12 text-center">
+                    <div class="linksdivs">
+                        <a class="pt-3" onclick="openEmailPop();"><i class="fa-regular fa-envelope"></i> Email me my password!</a>
+                    </div>
+                </div>*@
+                                <div class="col-md-12 text-center">
+                                    <div class="linksdivs">
+                                        <a class="pt-3" onclick="openEmailPop();" style="cursor:pointer;"> Forgot your Password ?</a>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 text-center">
+                                    <div class="linksdivs" style="border-top: 0.5px solid #DEDEDE">
+                                        @*<a href="#"><i class="fa-solid fa-video"></i> LET Portal Video Guide</a>*@
+                                        @if (!string.IsNullOrEmpty(Model.VideoUrl))
+                                        {
+                                            <a onclick="commonLOG1('LET Portal Video Guide', 'LET Portal Video Guide Link Clicked', 'LET LOGIN')" href="@Model.VideoUrl" target="_blank"><span><i class="fa-solid fa-video"></i> LET Portal Video Guide</span></a>
+                                        }
+                                    </div>
+                                </div>
+
+
+                            </div>
+                            @*</form>*@
+                           
+                        }
+                    </div>
+
+
+                    <div class="form-container" id="signupForm">
+                        @Html.Partial("~/Views/Student/pv_EnquiryForm.cshtml", new Koenig.Web.Models.LETEnquiryFormModel())
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    @*-------------to show and hide password start-------------------*@
+
+   
+    <script>
+
+          @*$('#loginFormAjax').submit(function(e) {
+            e.preventDefault(); 
+            $.ajax({
+                url: $(this).attr('action'), 
+                type: $(this).attr('method'), 
+                data: $(this).serialize(), 
+                success: function(response) {
+                    if ('@ViewBag.ParameterValue' === '1') {
+                        alert('Alert message');
+                    }
+                },
+                error: function(xhr, status, error) {
+                }
+            });
+        });*@
+
+        function handleGoogleSignIn(response) {
+            try {
+                const token = response.credential;
+                var decodedToken = atob(token.split('.')[1]);
+                var responseObject = JSON.parse(decodedToken);
+                try {
+                    if (responseObject != null && responseObject.email != null) {
+                        $("#IsFromGoogleSignIn").val("2");
+                        $("#Email").val(responseObject.email);
+                        $("#pswrdfield").val('123');
+                        $("#LET-Login-btn").click();
+                    }
+                } catch {
+                }
+                console.log(responseObject);
+            } catch { }
+        }
+
+        //function onSignIn(googleUser) {
+        //    var profile = googleUser.getBasicProfile();
+        //    console.log('ID: ' + profile.getId()); // Do not send to your backend! Use an ID token instead.
+        //    console.log('Name: ' + profile.getName());
+        //    console.log('Image URL: ' + profile.getImageUrl());
+        //    console.log('Email: ' + profile.getEmail()); // This is null if the 'email' scope is not present.
+        //    // Here you can display the user's name, image, etc. on your page
+        //}
+        function showhidePasswrd() {
+            let passwrdShow = document.getElementById('passwrd');
+            let pasField = document.getElementById('pswrdfield');
+            if (passwrdShow.classList.contains('fa-eye-slash')) {
+                passwrdShow.classList.remove('fa-eye-slash');
+                passwrdShow.classList.add('fa-eye');
+                pasField.type = 'text';
+            } else {
+                passwrdShow.classList.remove('fa-eye');
+                passwrdShow.classList.add('fa-eye-slash');
+                pasField.type = 'password';
+            }
+        }
+    </script>
+    @*-------------to show and hide password end-------------------*@
+
+  
+
+    @*-------------to toggle login and signup start-------------------*@
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let loginFormDiv = document.getElementById('loginForm');
+            let signupFormDiv = document.getElementById('signupForm');
+            let loginBtn = document.getElementById('loginBtn');
+            let signUpBtn = document.getElementById('signUpBtn');
+
+            // Add 'blueBg' class to loginFormDiv on page load
+            loginBtn.classList.add('blueBg');
+            loginFormDiv.style.borderTopRightRadius = "16px";
+
+            loginBtn.addEventListener('click', function () {
+                signupFormDiv.style.display = 'none';
+                loginFormDiv.style.display = 'block';
+                loginBtn.classList.add('blueBg');
+                signUpBtn.classList.remove('blueBg');
+                loginFormDiv.style.borderTopRightRadius = "16px";
+                signupFormDiv.style.borderTopLeftRadius = "0px";
+            });
+
+            signUpBtn.addEventListener('click', function () {
+                signupFormDiv.style.display = 'block';
+                loginFormDiv.style.display = 'none';
+                loginBtn.classList.remove('blueBg');
+                signUpBtn.classList.add('blueBg');
+                signupFormDiv.style.borderTopLeftRadius = "16px";
+                loginFormDiv.style.borderTopRightRadius = "0px";
+            });
+        });
+    </script>
+    @*-------------to toggle login and signup end-------------------*@
+
+
+    @*---------------------------email me popup starts-------------------------*@
+    <div class="PopupRegistraationMain" id="emlPopup" style="display:none">
+        @Html.Partial("~/Views/Account/pv_ForgotPassword.cshtml", new Koenig.Web.Models.ForgotViewModel())
+    </div>
+
+
+    <script>
+        function openEmailPop() {
+            document.getElementById('emlPopup').style.display = 'block';
+            if ($("#Email").val() != null && $("#Email").val() != '' && $("#Email").val() != undefined) {
+                $("#ForgotEmail").val($.trim($("#Email").val()));
+            }
+        }
+        function closEmailPop() {
+            document.getElementById('emlPopup').style.display = 'none';
+            $("#ForgotEmail").val('');
+        }
+
+    </script>
+    @*---------------------------email me popup end-------------------------*@
+
+
+
+
+</body>
+
+<script>
+   
+
+    $(document).ready(function () {
+         var parameterValue = '@ViewBag.ParameterValue';
+        if (parameterValue == '1')
+        {
+            event.preventDefault();
+            alert('Your this Google account is not currently associated with our records. To proceed, please login using the email address provided to you for accessing LET.');
+        }
+    });
+</script>
+
+<script type="text/javascript">
+    try {
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "lk2ogvcvsb");
+    } catch (error) {
+        console.error("Error loading Clarity script:", error);
+    }
+</script>

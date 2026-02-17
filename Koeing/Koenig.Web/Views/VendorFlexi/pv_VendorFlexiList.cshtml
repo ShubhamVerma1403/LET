@@ -1,0 +1,313 @@
+﻿@model List<Koenig.Web.Models.ILORecordingCourseModel>
+<style>
+    .table.dataTable th, .table.dataTable td {
+        width: auto !important;
+    }
+
+    .instant-btn {
+        border: none !important;
+        color: #dc3545;
+        padding: 0;
+    }
+
+        .instant-btn:hover, .instant-btn:focus {
+            box-shadow: none !important;
+            outline: none !important;
+            color: #dc3545;
+        }
+
+        .instant-btn.rare-btn {
+            border: none !important;
+            color: #007bff;
+        }
+
+            .instant-btn.rare-btn:hover, .instant-btn.rare-btn:focus {
+                box-shadow: none !important;
+                outline: none !important;
+                color: #007bff;
+            }
+
+    .flexi-table-filter {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 auto 20px;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+        .flexi-table-filter > .form-control {
+            min-width: 300px;
+            max-width: 300px;
+            margin-right: 15px;
+        }
+
+        .flexi-table-filter label {
+            display: flex;
+            flex-direction: row-reverse;
+            margin-right: 15px;
+            align-items: center;
+            margin-bottom: 0;
+        }
+
+            .flexi-table-filter label span {
+                margin-right: 10px;
+                padding-top: 4px;
+            }
+
+        .flexi-table-filter .btn-primary {
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+            font-size: 14px !important;
+            padding: 5px 25px;
+        }
+
+    .dataTables_wrapper .dataTables_filter {
+        font-size: 0px;
+        color: rgba(0, 0, 0, 0);
+        margin-left: 0;
+        position: relative;
+        z-index: 3;
+        width: 100%;
+    }
+
+        .dataTables_wrapper .dataTables_filter input {
+            font-size: 14px;
+            margin-left: 0 !important;
+        }
+
+    @@media (min-width: 768px) {
+        .flexi-table-filter {
+            width: 100%;
+        }
+
+        .dataTables_wrapper .dataTables_filter {
+            margin-left: 0;
+            width: 300px;
+        }
+    }
+
+
+    @@media (max-width: 767px) {
+        .flexi-table-filter > .form-control {
+            min-width: 100%;
+            max-width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            width: 100%;
+        }
+
+        .flexi-table-filter {
+            margin: 33px auto 20px;
+            justify-content: space-between;
+        }
+    }
+
+    @@media (max-width: 355px) {
+        .flexi-table-filter label {
+            font-size: 12px !important;
+            margin-right: 5px;
+        }
+
+        .flexi-table-filter .btn-primary {
+            padding: 5px 15px;
+        }
+
+        .flexi-table-filter label span {
+            margin-right: 5px;
+        }
+    }
+
+    .btn-warning_l {
+        color: #fff;
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .btn-warning_b {
+        color: #fff;
+        background-color: #f15a29;
+        border-color: #f15a29;
+    }
+
+    .btn:hover {
+        color: #fff !important;
+        text-decoration: none;
+    }
+</style>
+@if (Model != null && Model.Count > 0)
+{
+    int count = 0;
+    string url = Convert.ToString(ViewBag.PageUrl);
+    TempData["PageUrl"] = url;
+
+
+    <input style="display:none;" type="text" class="form-control" onkeyup="fnSearchFilter()" id="myInput" value="@url">
+
+    <table id="myTable" class="table table-condensed table-striped table-bordered  dataTable no-footer">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Vendor</th>
+                <th style="max-width:410px !important;">Course Name</th>
+                <th style="min-width: 100px;">
+                    Video
+                </th>
+                <th>
+                    Courseware
+                </th>
+                <th>
+                    Hands-On-Labs
+                </th>
+                <th style="min-width: 103px;"></th>
+                <th style="min-width: 110px;"></th>
+            </tr>
+        </thead>
+        <tbody id="BodyTable">
+            @foreach (var item in Model)
+            {
+
+                string display = "";
+                int Fee = item.FlexiCost + item.Cost + item.RemotLabCost;
+                string plusign = (item.Assignment_ID_For_Video > 0 && item.IsFreelancer == true) ? "+" : "";
+
+                <tr class="cls">
+                    <td data-title="#">@(++count)</td>
+                    <td data-title="Vendor">@item.VName</td>
+                    <td data-title="Course Name" style="max-width:410px !important;">
+
+                        @item.CName
+
+                        @if (item.UploadFilePath != null)
+                        {
+                            string _UploadFilePath = item.UploadFilePath.Split('/').LastOrDefault();
+
+                            <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                                <i class="fa fa-download" aria-hidden="true"></i>
+                            </a>
+                        }
+
+                        @if (item.Assignment_ID_For_Video > 0)
+                        {
+                            <span class="tooltip-drop">
+                                <a href="javascript:void(0);" class="btn btn-sm instant-btn" style="border: 1px solid #0094ff;">
+                                    Instant
+                                </a>
+                                <span class="tooltip-drop-data">Instant Delivery Available For This Course</span>
+                            </span>
+
+                        }
+                        @if (item.IsFreelancer)
+                        {
+                            <span class="tooltip-drop">
+                                <a href="javascript:void(0);" style="color: #dc3545" class="btn btn-sm instant-btn rare-btn" style="border: 1px solid #0094ff;">
+                                    @plusign Rare
+                                </a>
+
+                            </span>
+                        }
+
+
+
+                    </td>
+                    <td data-title="Video">
+                        <input type="hidden" value="@item.VendorId" />
+                        <input onchange="CalculteCost(this)" type="checkbox" name="" value="@item.FlexiCost" checked>
+                        @item.Currency @item.FlexiCost
+                    </td>
+                    <td data-title="C/W">
+
+                        @if (item.Cost > 0)
+                        {
+
+
+                            <input type="checkbox" onchange="CalculteCost(this)" name="" value="@item.Cost" checked>
+                            <span>@item.Currency @item.Cost</span>
+                        }
+                        else
+                        {
+                            <input type="checkbox" name="" style="display:none" value="0">
+                            <span>NA</span>
+                        }
+
+                    </td>
+                    <td data-title="Hands-On-Labs">
+
+
+                        @if (item.RemotLabCost > 0)
+                        {
+
+
+                            <input type="checkbox" onchange="CalculteCost(this)" name="" value="@item.RemotLabCost" checked>
+                            <span>@item.Currency @item.RemotLabCost</span>
+                        }
+                        else
+                        {
+                            <input type="checkbox" name="" style="display:none" value="0">
+                            <span>NA</span>
+                        }
+
+                    </td>
+                    <td data-title="&nbsp;">
+                        <a class="btn btn-warning_b btn-sm" style="font-size: 16px !important" onclick="GetIloEnqueryForm('@item.CName',@item.CId, '@Fee', '@item.Currency', this,@item.Assignment_ID_For_Video,@item.VendorId,@item.StDuration,@item.DCId,@item.CWId, '@item.VName')" href="javascript:void(0)">Buy Now</a>
+
+                    </td>
+                    <td data-title="&nbsp;">
+                        <a style="font-size: 16px !important" class="btn btn-warning_l btn-sm" href="/flexi/@item.CourseURL">Learn More</a>
+
+                    </td>
+
+                </tr>
+
+            }
+        </tbody>
+
+    </table>
+    <div class="row" style="margin-top:-43px !important;">
+        <div class="col-5 px-0 mb-2 mt-2">
+            <input class="column_search" type="text" placeholder="Course Name / Course Code / Vendor" style="width:100%;" />
+        </div>
+    </div>
+
+}
+
+<script>
+    function CalculteCost(input) {
+
+        var TotalCost = 0;//Number($(input).parent().parent().find("td:nth-child(7) .total").html());
+        var flexiCost = Number($(input).parent().parent().find("td:nth-child(4) input[type='checkbox']").val());
+        var flexiCM = Number($(input).parent().parent().find("td:nth-child(5) input[type='checkbox']").val());
+        var flexiRL = Number($(input).parent().parent().find("td:nth-child(6) input[type='checkbox']").val());
+
+        if ($(input).parent().parent().find("td:nth-child(4) input[type='checkbox']").is(":checked")) {
+            TotalCost = TotalCost + flexiCost;
+        }
+        //else {
+        //    TotalCost = TotalCost - flexiCost;
+        //}
+
+        if ($(input).parent().parent().find("td:nth-child(5) input[type='checkbox']").is(":checked")) {
+            TotalCost = TotalCost + flexiCM;
+        }
+
+        //else {
+        //    TotalCost = TotalCost - flexiCM;
+        //}
+
+        if ($(input).parent().parent().find("td:nth-child(6) input[type='checkbox']").is(":checked")) {
+            TotalCost = TotalCost + flexiRL;
+        }
+
+        //else {
+        //    TotalCost = TotalCost - flexiRL;
+        //}
+
+        $(input).parent().parent().find("td:nth-child(7) .total").html(TotalCost);
+
+    }
+</script>

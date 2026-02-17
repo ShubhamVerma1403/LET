@@ -1,0 +1,121 @@
+﻿@model Koenig.Web.Models.HomeListViewModel
+@{
+    TempData["TechList"] = Model.TechnologyList;
+
+}
+
+<style>
+    .btnSch {
+        background-color: #495057;
+        border: 0;
+        color: #fff;
+        font-size: 12px;
+        padding: 5px;
+        margin-top: -3px;
+        float: right;
+    }
+
+    .btnschText {
+        height: 24px;
+        padding: 5px;
+        margin-top: -3px;
+        border: 0;
+        float: right;
+    }
+
+    span > form {
+        display: inherit;
+    }
+  
+
+    @@media only screen and (min-device-width :320px) and (max-device-width :480px) {
+        span .bfix {
+            display: block;
+            margin-top: 10px;
+        }
+
+        .btnSch {margin-top: 7px;}
+        .btnschText {
+            margin-top: 7px;
+            padding: 4px;
+            width: calc(100% - 77px);
+        }
+
+        span > form {
+            width: 98%;
+            display: block;
+        }
+
+        .h-top {
+            height: 70px;
+        }
+    }
+
+    @@media only screen and (min-device-width :768px) and (max-device-width :1023px) {
+
+        span.bfix {
+            display: inline;
+        }
+
+        .btnschText {
+            width: 24%;
+        }
+
+        span > form {
+            width: 98%;
+            display: inherit;
+        }
+    }
+    @@media only screen and (min-device-width :769px) and (max-device-width :1199px) {
+        .btnschText {
+            width: 24%; padding:4px;
+        }
+    }
+</style>
+
+
+<div class="row">
+    <div class="col-sm-12 col-md-6 top-cour-tech">
+        <h3 class="h-top-title t-mtop">
+            @*Top Vendors / Technologies*@
+            Popular  Vendors / Technologies
+            <span class="tooltip-drop">
+                <span class="tooltip-drop-data">
+                    The figure on the right denotes the number of batches in the last three months
+                </span>
+            </span>
+        </h3>
+
+
+        <div class="row serviceBox no-gutters mb-vendor-mobile" id="topVendor">
+            @Html.Partial(@"~\Views\Home\Partial\_TopVendor.cshtml", Model.VendorList)
+
+        </div>
+    </div>
+    <div class="col-sm-12 col-md-6 top-cour-tech">
+        <h3 class="h-top-title h-top" style="text-align: left; padding-left: 10px;  padding-right: 10px;">
+            Popular  Courses
+            <span class="tooltip-drop">
+                <span class="tooltip-drop-data">
+                    The figure on the right denotes the number of batches in the last three months
+                </span>
+            </span>
+
+            <a href="javascript:void(0)" id="dwn" onclick="dvalidation()" title="Download Calendar">
+                <img src='/images/downloadW.png' width="14" height="14" style="margin-top: -4px; margin-left: 5px;" />
+            </a>
+            <span class="bfix">
+                <form role="search" action="/search">
+                    <button class="btnSch" type="submit">Start Search</button>
+                    @Html.TextBox("tag", "", new { @minlength = "2", @class = "btnschText", @required = "required" })
+                    @Html.Hidden("q", "1")
+                </form>
+            </span>
+        </h3>
+
+        <div class="serviceBox" id="topCourse">
+
+            @Html.Partial(@"~\Views\Home\Partial\_TopCourse.cshtml", Model.CourseList)
+        </div>
+    </div>
+</div>

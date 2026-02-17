@@ -1,0 +1,302 @@
+﻿@* new layout code *@
+<!DOCTYPE html>
+@using System.Configuration
+
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+    @*<META NAME="ROBOTS" CONTENT="NOINDEX, NOFOLLOW">*@
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="@ViewBag.MetaDescription">
+    <meta name='keywords' content='@ViewBag.MetaKeyword' />
+    <meta name="author" content="">
+
+    <title>@ViewBag.Title</title>
+    @{
+        var Koenigsolutions = "@Koenigsolutions";
+        var koenigsolutions = "@koenigsolutions";
+        string _url = "";
+        System.Globalization.TextInfo _textInfo1 = new System.Globalization.CultureInfo("en-US", false).TextInfo;
+
+        var newUrl = Request.Url.ToString();
+        var _NewUrl = newUrl.Split('/').LastOrDefault();
+        var Pname = _NewUrl.Replace("-", " ");
+        string url = string.Empty;
+
+
+    }
+    @if (@ViewBag.SURL == null)
+    {
+        var CUrl = Request.Url.AbsoluteUri.Split('?').FirstOrDefault().Split('/').LastOrDefault();
+        ViewBag.SURL = "https://www.koenig-solutions.com/" + CUrl;//.TrimEnd('/');
+    }
+
+    @if (@ViewBag.SURL != null)
+    {
+        url = Convert.ToString(ViewBag.SURL);
+        if (!url.Contains("https:"))
+        {
+            url = url.Replace("http:", "https:");
+        }
+
+    }
+
+    @if (ViewBag.NoIndex != null && Convert.ToString(ViewBag.NoIndex) == "Noindex")
+    {
+        <meta name="robots" content="noindex">
+    }
+    <!--New Add-->
+    <meta property="og:locale" content="en-US" />
+    <meta property="og:site_name" content="Koenig-solutions.com" />
+    <meta property="og:url" content="@url">
+    <meta property="og:title" content="@ViewBag.Title">
+    <meta property="og:description" content="@ViewBag.MetaDescription">
+    <meta property="og:image" content="https://www.koenig-solutions.com/img/logo.png">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="app" />
+    <meta name="twitter:site:id" content="@Koenigsolutions" />
+    <meta name="twitter:creator" content="@Koenigsolutions" />
+    <meta property="twitter:app:name:iphone" content="Koenigsolutions" />
+    <meta property="twitter:app:id:iphone" content="437090598" />
+    <meta property="twitter:app:name:ipad" content="Koenig" />
+    <meta property="twitter:app:id:ipad" content="437090598" />
+    <meta property="twitter:app:name:googleplay" content="Koenig" />
+    <meta property="twitter:app:id:googleplay" content="com.koenigapp_react" />
+    <meta name="twitter:url" content="@url">
+    <meta name="twitter:site" content="@koenigsolutions" />
+    <meta name="twitter:title" content="@ViewBag.Title">
+    <meta name="twitter:description" content="@ViewBag.MetaDescription">
+    <meta name="twitter:image" content="https://www.koenig-solutions.com/img/logo.png">
+    @if (!string.IsNullOrEmpty(url))
+    {
+        <link rel="canonical" href="@url" />
+    }
+    <!-- -->
+    @{
+
+        var actionName = ViewContext.Controller.ValueProvider.GetValue("action").RawValue.ToString();
+    }
+
+    @if (actionName.ToLower() == "thankyou")
+    {
+        <script>
+            gtag('event', 'conversion', { 'send_to': 'AW-983012827/nQNvCM3prQgQ26ve1AM' });
+        </script>
+
+        <!-- DSP PIXEL TAG -->
+        <script type="text/javascript">
+            var dspconfig = { "aid": "2eb69eb26233470dbfc3fe6c7967d4a6", "trackingPartner": "ipixel", "eventName": "dsp_pixel_pv" };
+        </script>
+        <script src="https://i.l.inmobicdn.net/helix-cors/custom/js/idspPixel/min.pixel.js"></script>
+        <!--END OF DSP PIXEL TAG -->
+    }
+
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/favicon-16x16.png">
+
+    @*<link rel="manifest" href="/images/site.webmanifest">*@
+
+
+    <link rel="preload" as="font" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,700,700i|Montserrat:300,400,500,700&display=swap">
+
+    <link rel="preload" href="~/Content/styleclient.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" href="~/Content/bootstrap/bootstrap.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+
+    <!-- Overriding CSS -->
+    @RenderSection("header", required: false)
+
+    <!-- Google Tag Manager -->
+    <!-- Google Tag Manager -->
+
+    @if (_NewUrl.Split('?').FirstOrDefault().ToLower() != "oracle-exam-voucher" && _NewUrl.Split('?').FirstOrDefault().ToLower() != "microsoft-exam-voucher")
+    {
+        <script>
+            function Zendexcode() {
+                window.$zopim || (function (d, s) {
+                    var z = $zopim = function (c) { z._.push(c) }, $ = z.s =
+                        d.createElement(s), e = d.getElementsByTagName(s)[0]; z.set = function (o) {
+                            z.set.
+                                _.push(o)
+                        }; z._ = []; z.set._ = []; $.async = !0; $.setAttribute("charset", "utf-8");
+                    $.src = "https://v2.zopim.com/?1xiPESBYT85KPvavXmGz8j2LfQR2owx8"; z.t = +new Date; $.
+                        type = "text/javascript"; e.parentNode.insertBefore($, e)
+                })(document, "script");
+            }
+
+        </script>
+    }
+    else
+    {
+        <script>
+            function Zendexcode() {
+            }
+        </script>
+    }
+    <!-- End Google Tag Manager -->
+    <!-- End Google Tag Manager -->
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-983012827"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'AW-983012827');
+    </script>
+    @*<script>var clicky_site_ids = clicky_site_ids || []; clicky_site_ids.push(101288175);</script>
+        <script async src="//static.getclicky.com/js"></script>*@
+
+    @if (@ViewBag.SName != null)
+    {
+        <script type="application/ld+json">
+            {
+            "@@context": "https://schema.org/",
+            "@@type": "WebPage",
+            "name": "@ViewBag.SName",
+            "description": "@ViewBag.Sdescription",
+            "url": "@ViewBag.SURL"
+            }
+        </script>
+
+
+    }
+
+
+
+
+    @*<script>
+
+            document.addEventListener('contextmenu', event => event.preventDefault());
+        </script>*@
+
+
+    <!.............*************************************** Organization  Schema Code**********************************************.....>
+
+
+
+
+
+
+    <link rel="preload" as="style" href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css&display=swap" onload="this.rel='stylesheet'" />
+
+</head>
+<body>
+    <noscript>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NFLVMQ" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+
+    @Html.Partial("~/Views/Shared/_Header.cshtml")
+    <section id="breadcrumb">
+        <div class="container clearfix">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb px-0">
+                    <li class="breadcrumb-item home-icon">
+                        <a href="@Url.Action("Index","Home")">
+                            <img width="20" height="20" src="@Url.Content("~/img/home_icon.png")" alt="Koenig-logo">
+                        </a>
+                    </li>
+                    @RenderSection("BreadCrumb", true)
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <section class=" ">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </section>
+    <div id="div-Footer">
+        @Html.Partial(@"~\Views\Shared\_FooterCourse.cshtml")
+    </div>
+
+
+    <script src="~/Scripts/main.js" defer></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <script>
+        $(document).ready(function () {
+        $('#menuList').load('@Url.Action("MenuDropDownList", "Widget")');
+        });
+    </script>
+
+
+    @RenderSection("scripts", required: false)
+
+    <script>
+        $(window).load(function () {
+            $.ajax(
+                {
+                    type: "POST",
+                    url: '/Home/FooterCourse',
+                    //data: {}, //input parameters to action
+                    beforeSend: function () {
+                        $('#div-Footer').show();
+                        var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                        $('#div-Footer').html(img);
+                    },
+                    success: function (data) {
+
+                        // $('#div-result') -> div in the main view
+
+                        $('#div-Footer').html(data);
+                    }
+                });
+        });
+    </script>
+
+    <script>
+           $(document).ready(function () {
+            checkReferrer();
+        })
+      function checkReferrer() {
+            var ref = document.referrer;
+             $.ajax({
+            type: 'Get',
+            url: '@Url.Action("ReferrerUrl", "Home")',
+             data: {Url:ref }, //input parameters to action
+                 async: true,
+                 success: function (data) {
+
+
+            }
+                });
+        }
+    </script>
+
+</body>
+</html>

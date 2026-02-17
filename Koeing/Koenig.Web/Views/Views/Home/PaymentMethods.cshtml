@@ -1,0 +1,841 @@
+﻿@{
+    ViewBag.Title = "Payment Methods - Koenig Solutions";
+    ViewBag.MetaDescription = "Read the different methods to pay Koenig Solutions course fees. Choose from credit card, bank transfer or payment via Paypal.";
+    Layout = "~/Views/Shared/_LayoutClient.cshtml";
+    string HtmlContent = Convert.ToString(ViewBag.HtmlContent);
+
+    string Coutry = Convert.ToString(ViewBag.country);
+    string Continent = Convert.ToString(ViewBag.Continent);
+    var curency = Koenig.Web.Helpers.SelectHelper.GetCurency(Coutry);
+
+    string _curency = "";
+    if (Coutry == "india")
+    {
+        _curency = "INR";
+    }
+    else if (Coutry == "united kingdom")
+    {
+        _curency = "£";
+
+    }
+    else if (Coutry == "united states")
+    {
+        _curency = "$";
+    }
+    else if (Coutry == "canada")
+    {
+        _curency = "C$";
+    }
+    else if (Coutry == "singapore")
+    {
+        _curency = "S$";
+    }
+    else
+    {
+        _curency = curency;
+    }
+
+}
+
+
+@section BreadCrumb
+            {
+    <li class="breadcrumb-item">
+        <a href="#">Payment Methods</a>
+    </li>
+}
+
+<style>
+    .asset a {
+        color: #008dd1;
+    }
+
+        .asset a:hover {
+            text-decoration: underline;
+        }
+
+    .withgreybg p a.blue_link {
+        background: none;
+        padding: 2px 2px;
+        color: #008dd1;
+    }
+</style>
+
+<section id="contact" class="main-section">
+
+    <div class="container px-0">
+
+        <div class="main-heading">
+            <h3>Payment Methods</h3>
+        </div>
+
+        <div class="row">
+
+            <div class="col-md-12">
+
+                <div class="withgreybg">
+
+
+
+
+                    <div class="">
+                        <div class="row d-block px-md-0 px-3">
+                            <h2 class="content-heading">Purchase Order</h2>
+                            <p class="margin-top-5">
+                                We accept Purchase Orders to book a seat. Refer to <a href="/contact" class="blue_link">Contact Us</a> page for addressing the PO.
+                            </p>
+                            <h2 class="content-heading">Credit Card</h2>
+                            <p class="margin-top-5">
+                                Online secure payment gateway -
+                                @if (curency == "INR")
+                                {<a rel="nofollow" href="https://rms.koenig-solutions.com/KoenigPaymentLink.aspx?currency=INR&amp;Status=0" class="blue_link" target="_blank">Pay Now</a> }
+                                else
+                                {
+                                    <a rel="nofollow" href="https://rms.koenig-solutions.com/KoenigPaymentLink.aspx?currency=@curency&amp;Status=2" class="blue_link" target="_blank">@*@_curency*@ Pay Now</a>
+                                }
+                                (You have option of Buy-Now Pay Later)
+
+                            </p>
+
+
+
+                            <br />
+
+                            <h2 class="content-heading">
+                                Bank Wire Transfer
+                            </h2>
+                        </div>
+                        @if (Coutry.ToLower() == "india")
+                        {
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>Koenig Solutions Private Limited</strong>
+                                        </p>
+                                        <p>
+                                            DSM-640-641, 6th Floor,
+                                        </p>
+                                        <p>
+                                            DLF Tower, Shivaji Marg,
+                                        </p>
+                                        <p>
+                                            Moti Nagar,
+                                        </p>
+                                        <p>
+                                            New Delhi-110015(India)
+                                        </p>
+
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>For India Remittance</strong>
+                                        </p>
+                                        <p>
+                                            <strong>Kotak Mahindra Bank Ltd</strong>
+                                        </p>
+                                        <p>
+                                            Account Name: Koenig Solutions Private Limited
+                                        </p>
+                                        <p>
+                                            East Patel Nagar
+                                        </p>
+                                        <p>
+                                            New Delhi, 110008 (India)
+                                        </p>
+
+                                        <p>
+                                            A/C # 0211560317
+                                        </p>
+                                        @*<p>
+                                                Swift Code: DEUTINBBPBC
+                                            </p>*@
+                                        <p>
+                                            IFSC Code: KKBK0000220
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>For Foreign Remittance</strong>
+                                        </p>
+                                        <p>
+                                            <strong>Kotak Mahindra Bank Ltd</strong>
+                                        </p>
+
+                                        <p>
+                                            Account Name: Koenig Solutions Private Limited
+                                        </p>
+                                        <p>
+                                            East Patel Nagar
+                                        </p>
+                                        <p>
+                                            New Delhi, 110008 (India)
+                                        </p>
+                                        @*<p>
+                                                (India) 201301
+                                            </p>*@
+                                        <p>
+                                            A/C # 5647576802
+                                        </p>
+                                        <p>
+                                            @*Swift Code: KKBKINBBCPC*@
+                                            Swift Code: KKBKINBB
+                                        </p>
+                                        @*<p>
+                                                IFSC Code: DEUT0278PBC
+                                            </p>*@
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Coutry.ToLower() == "south africa")
+                        {
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>Koenig Solutions Private Limited</strong>
+                                        </p>
+                                        <p>
+                                            18 Lakeview Crescent,
+                                        </p>
+                                        <p>
+                                            Kleinfontein Lake,
+                                        </p>
+                                        <p>
+                                            Benoni,
+                                        </p>
+                                        <p>
+                                            Gauteng 1501,
+                                        </p>
+                                        <p>
+                                            Regn No: 2021 / 804064 / 07
+                                        </p>
+
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>Standard Bank</strong>
+                                        </p>
+
+                                        <p>
+                                            A/C # 002637324
+                                        </p>
+                                        <p>
+                                            Type: Business Current Account.
+                                        </p>
+                                        <p>
+                                            Branch: Bedford Garden
+                                        </p>
+                                        <p>
+                                            Branch Code: 018305
+                                        </p>
+                                        <p>
+                                            Swift Code: 051001
+                                        </p>
+                                        <p>
+                                            IFSC Code: SBZAZAJJ
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Coutry.ToLower() == "United Arab Emirates".ToLower() || Continent.ToLower().Contains("Middle East".ToLower()))
+                        {
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>Koenig Solutions FZ LLC.</strong>
+                                        </p>
+                                        <p>
+                                            Ground Floor, G-10 Block No 03,
+                                        </p>
+                                        <p>
+                                            Dubai Knowledge Village
+                                        </p>
+                                        <p>
+                                            Dubai, UAE
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>Emirates NBD Bank</strong>
+                                        </p>
+                                        <p>
+                                            Dubai Media City Branch,
+                                        </p>
+                                        <p>
+                                            Po Box 777, Dubai, UAE
+                                        </p>
+                                        <p>
+                                            <strong>Account Name:</strong>
+                                        </p>
+                                        <p>
+                                            Koenig Solutions FZ LLC
+                                        </p>
+                                        <p>
+                                            <strong>Account Number:</strong>
+                                        </p>
+                                        <p>
+                                            1015256284601 (AED)
+                                        </p>
+                                        <p>
+                                            1025256284602 (USD)
+                                        </p>
+                                        <!--<p>
+                                        1025256284603 (GBP)</p>
+                                            <p>
+                                        1025256284604 (EUR)</p>-->
+                                        <p>
+                                            <strong>IBAN Number:</strong>
+                                        </p>
+                                        <p>
+                                            AE270260001015256284601 (AED)
+                                        </p>
+                                        <p>
+                                            AE350260001025256284602 (USD)
+                                        </p>
+                                        <!--<p>
+                                            AE080260001025256284603 (GBP)</p>
+                                        <p>
+                                            AE780260001025256284604 (EUR)</p>-->
+                                        <p>
+                                            <strong>Swift Code:</strong>
+                                        </p>
+                                        <p>
+                                            EBILAEAD
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Coutry.ToLower() == "united kingdom" || Continent.ToLower().Contains("Europe".ToLower()))
+                        {
+
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>Koenig Solutions Limited</strong>
+                                        </p>
+                                        <p>
+                                            Pennine House Office 3A
+                                        </p>
+                                        <p>
+                                            28 Leman St, Whitechapel,
+                                        </p>
+                                        <p>
+                                            London E1 8ER, UK
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>ICICI Bank UK PLC</strong>
+                                        </p>
+                                        <p>
+                                            One Thomas More Square,<br>
+                                            London E1W 1YN
+                                        </p>
+                                        <p>
+                                            A/c:- 76305760
+                                        </p>
+                                        <p>
+                                            Type of Account: Current Account
+                                        </p>
+                                        <p>
+                                            Sort Code: 300081
+                                        </p>
+                                        <p>
+                                            IBAN:- GB07ICIC30008176305760
+                                        </p>
+                                        <p>
+                                            SWIFT:- ICICGB2LXXX
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Coutry.ToLower() == "canada")
+                        {
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>KOENIG SOLUTIONS LTD</strong>
+                                        </p>
+                                        <p>
+                                            SUITE 1608 271 FRANCIS WAY
+                                        </p>
+                                        <p>
+                                            NEW WESTMINSTER BC V3L0H2
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>ROYAL BANK OF CANADA</strong>
+                                        </p>
+                                        <p>
+                                            NEW WEST MAIN BRANCH 626 6TH AVE.
+                                        </p>
+                                        <p>
+                                            NEW WESTMINSTER BC V3M 6Z2
+                                        </p>
+                                        <p>
+                                            A/C NO. 1042365
+                                        </p>
+                                        <p>
+                                            SWIFT:-ROYCCAT2VIC
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Coutry.ToLower() == "singapore")
+                        {
+                            <style>
+                                .table td, .table th {
+                                    padding: 0.40rem;
+                                }
+                            </style>
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-8">
+                                    <h2 class="content-heading">
+                                        OCBC Bank Singapore
+                                    </h2>
+                                    <div class="bankp">
+                                        <table border="0" cellpadding="0" cellspacing="0" class="table table-condensed table-bordered">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Beneficiary Name
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            KOENIG SOLUTIONS PVT LTD
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Beneficiary Bank Name
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            OCBC BANK
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Branch Address
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            65 Chulia Street&nbsp; OCBC Centre SINGAPORE 049513
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Account No.
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            689320620001
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Swift Code
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            OCBCSGSG
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            BANK CODE
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            7339
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            BRANCH CODE
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            689
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            CURRENCY
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            SINGAPORE DOLLAR
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            INTERMEDIARY BANK
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            JP MORGAN CHASE BANK, NEW YORK, USA, SWIFT CODE : CHASUS33
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (Coutry.ToLower() == "united states")
+                        {
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-8">
+                                    <h2 class="content-heading">
+                                        CITI USA
+                                    </h2>
+                                    <div class="bankp">
+                                        <table border="0" cellpadding="0" cellspacing="0" class="table table-condensed table-bordered">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Beneficiary Name
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            Koenig Solutions Limited.
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Beneficiary Bank Name
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            Citi Bank N.A.
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Branch Address
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            Sunnyvale 395 W EL Camino Real Sunnyvale, CA 94087
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Account No.
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            205769565
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            ABA/Routing No
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            321171184
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="head-bold">
+                                                        <p>
+                                                            Swift Code
+                                                        </p>
+                                                    </td>
+                                                    <td>
+                                                        <p>
+                                                            CITIUS33
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>Koenig Solutions Private Limited</strong>
+                                        </p>
+                                        <p>
+                                            DSM-640-641, 6th Floor,
+                                        </p>
+                                        <p>
+                                            DLF Tower, Shivaji Marg,
+                                        </p>
+                                        <p>
+                                            Moti Nagar,
+                                        </p>
+                                        <p>
+                                            New Delhi-110015(India)
+                                        </p>
+
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="bankp">
+                                        <p>
+                                            <strong>For Foreign Remittance</strong>
+                                        </p>
+                                        <p>
+                                            <strong>Kotak Mahindra Bank Ltd</strong>
+                                        </p>
+
+                                        <p>
+                                            Account Name: Koenig Solutions Private Limited
+                                        </p>
+                                        <p>
+                                            East Patel Nagar
+                                        </p>
+                                        <p>
+                                            New Delhi, 110008 (India)
+                                        </p>
+                                        @*<p>
+                                                (India) 201301
+                                            </p>*@
+                                        <p>
+                                            A/C # 5647576802
+                                        </p>
+                                        <p>
+                                            Swift Code: KKBKINBB 
+                                        </p>
+                                        @*<p>
+                                                IFSC Code: DEUT0278PBC
+                                            </p>*@
+                                    </div>
+                                </div>
+                            </div>
+                            @*<div class="row mb-3 pay-box-color">
+                                    <div class="col-md-4">
+                                        <div class="bankp">
+                                            <p>
+                                                <strong>Koenig Solutions Private Limited</strong>
+                                            </p>
+                                            <p>
+                                                DSM-640-641, 6th Floor,
+                                            </p>
+                                            <p>
+                                                DLF Tower, Shivaji Marg,
+                                            </p>
+                                            <p>
+                                                Moti Nagar,
+                                            </p>
+                                            <p>
+                                                New Delhi-110015(India)
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="bankp">
+                                            <p>
+                                                <strong>Deutsche Bank</strong>
+                                            </p>
+                                            <p>
+                                                Account Name: Koenig Solutions Private Limited
+                                            </p>
+                                            <p>
+                                                F4 &amp; F5, Sector 18,
+                                            </p>
+                                            <p>
+                                                Noida , Uttar Pradesh
+                                            </p>
+                                            <p>
+                                                (India) 201301
+                                            </p>
+                                            <p>
+                                                A/C # 000008423460019
+                                            </p>
+                                            <p>
+                                                Swift Code: DEUTINBBPBC
+                                            </p>
+                                            <p>
+                                                IFSC Code: DEUT0278PBC
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>*@
+                        }
+
+
+                    </div>
+
+                    <br />
+                    @if (Coutry.ToLower() == "united states")
+                    {
+                        <div class="">
+                            <div class="row">
+                                <h2 class="content-heading">Cheque</h2>
+                            </div>
+                            <div class="row mb-3 pay-box-color">
+                                <div class="col-md-12">
+                                    <div class="bankp">
+                                        <p>Cheque should be in favour of “Koenig Solutions Limited and sent to below address.</p>
+
+                                        <p>  100 Ring Road, Suite 300 (PH)</p>
+                                        <p> Garden City, NY 11530.</p>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <br />
+                    }
+
+                <div class="row d-block px-md-0 px-3">
+                    @*<h2 class="content-heading asset"><a href="@Url.Action("Details",new {courseUrl="training-vouchers-credits" })">Microsoft SATV / Cisco CLC / Citrix CTP / VMware Training Credits </a> </h2>*@
+                    <h2 class="content-heading asset"><a href="@Url.Action("Details",new {courseUrl="training-vouchers-credits" })">Cisco CLC / Citrix CTP / VMware Training Credits </a> </h2>
+
+                    <!-- <p><a href="@Url.Action("Details",new {courseUrl="training-voucher-scredits" })" style="background: transparent;color: #008dd1; padding: 0px;">Click Here</a></p>-->
+
+                    <br />
+
+
+                    <h2 class="content-heading">Koenig Learning Credits</h2>
+                    <p class="margin-top-5">
+                        If you possess Koenig Learning Credits, just mention the reference # when registering.
+                    </p>
+                    <p class="margin-top-5">
+                        You can pay a deposit against your current year Training Budget and avail training next year.
+                    </p>
+                    @if (Coutry != "india")
+                    {
+                        <p class="margin-top-5">
+                            <h2 class="content-heading">Koenig Prime</h2>
+                            <div>(i) $5,900 for one year (non-refundable)</div>
+                            <div>(ii) 20% discount on all courses</div>
+                        </p>
+                    }
+                </div>
+                </div>
+            </div>
+
+            <style>
+                .pay-box-color {
+                    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+                    transition: box-shadow 0.3s cubic-bezier(.25,.8,.25,1);
+                    background: #fff;
+                    border-radius: 4px;
+                    padding: 20px;
+                }
+
+                    .pay-box-color .col-md-4 {
+                        border-right: 1px solid #e9e9e9;
+                        border-bottom: 0px solid #e9e9e9;
+                    }
+
+                        .pay-box-color .col-md-4:last-child {
+                            border-right: 0px solid #e9e9e9;
+                        }
+
+                @@media (max-width: 767px) {
+                    .pay-box-color .col-md-4 {
+                        border-bottom: 1px solid #e9e9e9;
+                        border-right: 0px solid #e9e9e9;
+                        padding: 15px;
+                    }
+
+                        .pay-box-color .col-md-4:last-child {
+                            border-bottom: 0px solid #e9e9e9;
+                        }
+
+                    .pay-box-color {
+                        box-shadow: none;
+                        padding: 0 0;
+                    }
+                }
+
+                .pay-box-color:hover {
+                    box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+                }
+
+                .head-bold p {
+                    font-weight: 500;
+                }
+
+                .head-bold {
+                    width: 30%;
+                }
+            </style>
+
+
+
+
+
+
+        </div>
+    </div>
+</section><!-- #about -->

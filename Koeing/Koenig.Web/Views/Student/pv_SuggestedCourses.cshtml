@@ -1,0 +1,252 @@
+@model Koenig.Web.Models.StudentModel
+@{
+    var URL = string.Empty;
+    var vendorUrl = !string.IsNullOrEmpty(Model.studentwebinar[0].VURL) ? "https://www.koenig-solutions.com/" + Model.studentwebinar[0].VURL : "https://www.koenig-solutions.com/corporate-it-training-courses";
+    var showDiv = Model != null && Model.studentwebinar[0] != null &&
+        Model.studentwebinar[0].SuggestedCourses != null &&
+        Model.studentwebinar[0].SuggestedCourses.Count > 0;
+    //showDiv = false;
+}
+
+<style>
+    .btnMain-Cont {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px;
+        border-radius: 50px;
+        border: 1px solid #B5E9FF;
+        background-color: #D7F2FF;
+        margin: auto;
+        margin-top: 15px;
+        margin-bottom: 15px;
+        width: fit-content;
+    }
+
+    .btnRcs {
+        padding: 13px 40px;
+        border-radius: 50px;
+        border: 1px solid #076D9D;
+        background-color: #fff;
+        outline: none;
+    }
+
+    .LETW-section {
+        padding: 50px 0;
+    }
+
+    .LETW-card {
+        background: #fff;
+        border: 1px solid #0694D1;
+        border-radius: 8px;
+        padding: 15px;
+        transition: all 0.3s ease;
+        height: 200px;
+        width: 190px;
+    }
+
+        .LETW-card:first-child {
+            width: 208px;
+        }
+
+    .LETW-icon img {
+        width: 55px;
+        height: 55px;
+        margin-bottom: 15px;
+        filter: invert(47%) sepia(85%) saturate(480%) hue-rotate(173deg) brightness(93%) contrast(92%);
+    }
+
+    .LETW-title {
+        font-weight: 500;
+        font-size: 15px;
+        line-height: 100%;
+        letter-spacing: 0%;
+        color: #22262A;
+        margin-bottom: 8px;
+    }
+
+    .LETW-text {
+        font-weight: 400;
+        font-size: 14px !important;
+        line-height: 20px;
+        text-align: center;
+        color: #22262A;
+    }
+
+    .btnRcsDark {
+        background-color: #076D9D;
+        color: #fff;
+    }
+
+    #LETWCustomSession_cont {
+        display: none;
+    }
+
+    .LETCS_main {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    #csPara {
+        display: none;
+    }
+
+    @@media (max-width: 1025px) {
+        .LETCS_main {
+            flex-wrap: wrap;
+        }
+
+        .btnRcs {
+            padding: 13px 25px;
+        }
+    }
+
+    @@media (max-width:825px) {
+        .LETW-card {
+            width: 100% !important;
+            height: auto;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .LETW-card {
+            padding: 20px;
+        }
+
+        .LETW-icon img {
+            width: 45px;
+            height: 45px;
+        }
+    }
+
+    @@media (max-width:700px) {
+        .btnRcs {
+            padding: 10px 8px;
+            font-size: 18px;
+        }
+
+        .LETW-card {
+            background-color: #F0FAFF;
+            border: 1px solid #0694D1;
+        }
+    }
+</style>
+
+<div class="col-md-6 smBgClr">
+    <div class="containerbnr">
+
+
+        <div class="containerbnrtopText">
+            <h2>Keep Exploring. Keep Learning.</h2>
+            <div class="btnMain-Cont">
+                @if (showDiv)
+                {
+                    <button class="btnRcs btnRcsDark" type="button" id="rcBtn" onclick="RelatedCourse()">Related Courses</button>
+                }
+                <button class="btnRcs" type="button" id="csBtn" onclick="CustomSessions()">Custom Sessions</button>
+            </div>
+            <p id="rcPara">Great job attending the webinar! To learn more on this topic, check out our recommended courses below:</p>
+            <p id="csPara">Enjoyed our webinar? Bring this learning experience to your team with our Webinar-as-a-Service!</p>
+
+        </div>
+        @if (showDiv)
+        {
+            <div id="LETWcourses_cont">
+                <div class="courses">
+                    @foreach (var course in Model.studentwebinar[0].SuggestedCourses)
+                    {
+                        URL = "https://www.koenig-solutions.com/" + @course.URL;
+                        <a class="course-card txtDecoNone1" href="@URL" target="_blank"
+                           onclick="commonLOG('Suggested courses clicked', 'Suggested courses clicked', 'LET Webinar LOGIN')">
+                            <p>@course.CourseName</p>
+                            <p><i class="fa-solid fa-chevron-right"></i></p>
+                        </a>
+                    }
+                </div>
+
+                <div class="exploreBtn">
+                    <a href="@vendorUrl" target="_blank" style="display:inline-block" class="certificateBtn"
+                       onclick="commonLOG('Explore More courses clicked', 'Explore More courses clicked', 'LET Webinar LOGIN')">Explore More Courses</a>
+                </div>
+            </div>
+        }
+            <div id="LETWCustomSession_cont">
+                <div class="LETCS_main">
+                    <!-- Card 1 -->
+                    <div class="LETW-card text-center">
+                        <div class="LETW-icon">
+                            <img src="~/assets/newimages/LETW-Custom-Learning-Sessions.png" alt="Custom Learning Icon" width="43" height="43">
+                        </div>
+                        <h2 class="LETW-title">Custom Learning Sessions</h2>
+                        <p class="LETW-text">
+                            Tailored content designed specifically for your team's needs
+                        </p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="LETW-card text-center">
+                        <div class="LETW-icon">
+                            <img src="~/assets/newimages/LETW-Flexible-Scheduling.png" alt="LETW-Flexible-Scheduling" width="43" height="43">
+                        </div>
+                        <h2 class="LETW-title">Flexible Scheduling</h2>
+                        <p class="LETW-text">
+                            Sessions arranged at times that work for your global teams
+                        </p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="LETW-card text-center">
+                        <div class="LETW-icon">
+                            <img src="~/assets/newimages/LETW-Topic-Selection.png" alt="Custom Learning Icon" width="43" height="43">
+                        </div>
+                        <h2 class="LETW-title">Topic Selection</h2>
+                        <p class="LETW-text">
+                            Choose subjects that align with your business goals and employee interests
+                        </p>
+                    </div>
+                </div>
+                <div class="exploreBtn">
+                    <a href="https://www.koenig-solutions.com/webinar-service" target="_blank" style="display:inline-block"
+                       onclick="commonLOG('Request Session Link Clicked', 'Request Session Link Clicked', 'Request Session Link Clicked via Webinar LOGIN')"class="certificateBtn">Request Session</a>
+                </div>
+            </div>
+        
+    </div>
+</div>
+<script>
+    if ('@showDiv' == 'False' || '@showDiv' == 'false') {
+        CustomSessions1();
+    }
+    function RelatedCourse() {
+        document.getElementById('LETWcourses_cont').style.display = "block";
+        document.getElementById('LETWCustomSession_cont').style.display = "none";
+        document.getElementById('rcPara').style.display = "block";
+        document.getElementById('csPara').style.display = "none";
+        document.getElementById('rcBtn').classList.add('btnRcsDark');
+        document.getElementById('csBtn').classList.remove('btnRcsDark');
+        commonLOG('Suggested courses tab clicked', 'Suggested courses tab clicked', 'Suggested courses tab clicked via Webinar LOGIN');
+
+    }
+
+    function CustomSessions() {
+        document.getElementById('LETWcourses_cont').style.display = "none";
+        document.getElementById('LETWCustomSession_cont').style.display = "block";
+        document.getElementById('rcBtn').classList.remove('btnRcsDark');
+        document.getElementById('csBtn').classList.add('btnRcsDark');
+        document.getElementById('rcPara').style.display = "none";
+        document.getElementById('csPara').style.display = "block";
+        commonLOG('Custom Sessions tab clicked', 'Custom Sessions tab clicked', 'Custom Sessions tab clicked via Webinar LOGIN');
+
+    }
+    function CustomSessions1() {
+
+        document.getElementById('LETWCustomSession_cont').style.display = "block";
+        document.getElementById('csBtn').classList.add('btnRcsDark');
+        document.getElementById('csPara').style.display = "block";
+
+    }
+</script>

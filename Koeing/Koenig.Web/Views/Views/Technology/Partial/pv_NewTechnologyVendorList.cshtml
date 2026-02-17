@@ -1,0 +1,205 @@
+﻿
+@model List<Koenig.Web.Models.NewTechnologyModel>
+@{
+    int courseId = 0;
+    int TechId = 0;
+    string Type = "";
+    string Cuntry = Convert.ToString(ViewBag.Cuntry);
+    string _TechId = Convert.ToString(ViewBag.TechId);
+    int.TryParse(_TechId, out TechId);
+    var WebinarTable = new List<Koenig.Web.Models.clsWebinarTable>();
+
+}
+
+@if (TempData["WebinarTable"] != null)
+{
+    WebinarTable = TempData["WebinarTable"] as List<Koenig.Web.Models.clsWebinarTable>;
+}
+
+<style>
+    .vendorS1 h6 {
+        background-color: #008dd1;
+        margin: 0 auto;
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: bold;
+        padding: 7px 10px;
+        border: 1px solid #ffffff;
+    }
+    .card{ border:1px solid #ffffff;}
+        .card + .card + .card + .card + .card + .card + .card + .card + .card + .card + .card::after {
+            content: " Technology";
+            background-color: #008dd1;
+            margin: 0 auto;
+            display: block;
+            width: 100%;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 7px 10px;
+            border: 1px solid #ffffff;
+            margin-top: 30px;
+        }
+        .card + .card + .card + .card + .card + .card + .card + .card + .card + .card + .card + .card::after {
+            content: "";
+            display:none;
+        }
+    .card-body{border:1px solid #eeeeee;}
+
+</style>
+
+
+
+<div class="row product-list">
+    <div class="col-lg-3 leftsidebar" id="Tech">
+        <div class="bs-example">
+            <div class="accordion" id="accordionExample_vin">
+
+                <div class="vendorS1">
+                    <h6>Vendor</h6>
+                </div>
+
+                @if (Model.Count > 0)
+                {
+                    int Count = 1;
+
+
+                    foreach (var item in Model)
+                    {
+
+
+                        <div class="card">
+
+
+                            <div class="card-header" id="heading@(Count)">
+                                <button type="button" class="btn btn-link collapsed" onclick="GetCourse(this,@Count,@item.TECHID,@item.Type)" data-toggle="collapse" data-target="#collapse@(Count)"><i class="fa fa-plus"></i></button>
+                                <a href="/@item.Url">@item.TECHNAME</a>
+                            </div>
+                            <div id="collapse@(Count)" class="collapse" aria-labelledby="heading@(Count)" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    <div id="p@(Count)" class="ab"></div>
+                                </div>
+                            </div>
+                        </div>
+                        Count++;
+
+                    }
+                }
+
+
+            </div>
+        </div>
+        @if (WebinarTable.Count > 0)
+        {
+
+            <div class="row" style="margin-top:10px;">
+                <div class="col-lg-12">
+                    <h2>Join Free Webinars</h2>
+                    <div class="container">
+                        <div class="row" id="accordion" role="tablist" aria-multiselectable="true">
+                            @foreach (var item in WebinarTable)
+                            {
+                                var CurrentDate = DateTime.Now;
+                                var Convertdatetime = clsCourseHelper.GetConvertedTime(item.Date.GetValueOrDefault(), item.Time, item.TimeZone, Cuntry);
+                                var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+                                var date = new DateTime(item.Date.GetValueOrDefault().Year, item.Date.GetValueOrDefault().Month, item.Date.GetValueOrDefault().Day, Convertime.Hour, Convertime.Minute, Convertime.Second);
+                                <div class="col-md-12 bg-shade2">
+                                    <div class="text-c">
+
+                                        <a class="" onclick="toggleTag(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(item.WebinarID)" aria-expanded="false" aria-controls="collapseThree">
+                                            <i class='fa fa-caret-down colsp'></i>
+                                            <b>  @item.Topic</b>
+                                        </a>
+
+
+                                        <div id="collapseOne@(item.WebinarID)" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+                                            <div class="panel-body">
+                                                <b>
+                                                    @*@item.Topic*@
+                                                    @Html.Raw(item.WebsiteHtml)
+                                                </b>
+                                            </div>
+                                        </div>
+                                        <p>
+                                            <span style="color: #ff0000;">
+                                                <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                            </span>
+                                        </p>
+                                        <div class="dur">
+                                            <b>Duration:</b><span>
+
+                                                @if (item.Duration == null || item.Duration == 1)
+                                                {
+                                                    <span>1 Hour</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@Decimal.ToInt32(item.Duration ?? 0) Hours</span>
+                                                }
+
+                                            </span>
+                                        </div>
+                                        <div class="btnJoin">
+                                            @if (!string.IsNullOrEmpty(@item.WebinarUrl))
+                                            {
+                                                if (item.Date.GetValueOrDefault().Date == CurrentDate.Date)
+                                                {
+                                                    <a href="@item.WebinarUrl" target="_blank">
+                                                        Click to Join
+                                                    </a>
+                                                }
+                                            }
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID)">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+
+                        </div>
+
+
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+    <div class="col-lg-9">
+        <div class="row mb-2">
+            <div class="col-lg-7 input-group">
+                @Html.TextBox("txtVCSearch", "", new { @class = "form-control search-input", @required = "required", @placeholder = "Start Search" })
+                @*@using (Html.BeginForm("TechNologyFormatPage", "Vendor", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data", @style = "margin-left:13px;" }))
+                {
+                    @Html.Hidden("Url", Convert.ToString(TempData["CUrl"]))
+                    @Html.Hidden("Format", "OldFormat")
+                    @Html.Hidden("TechFormatPage", "TechnologyDeatils.cshtml")
+
+                    <input type="image" id="customBtn" class="btn btn-secondary" src="~/img/RowFrmat.png" style="height: 38px;" />
+                    <input type="image" id="customBtn" src="~/img/boxFrmat2.png" class="btn " disabled="disabled" style="height: 38px; color: #fff;background-color: #adaeaf;border-color: #adaeaf;" />
+
+                }*@
+            </div>
+        </div>
+        <div id="CourseListFirstPage">
+            @Html.Action("GetNewCourseListFirstPage", "Technology", new { Id = TechId, Date = DateTime.Now.ToShortDateString(), Cuntry = Cuntry })
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Add minus icon for collapse element which is open by default
+        $(".collapse.show").each(function () {
+            $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+        });
+
+        // Toggle plus minus icon on show hide of collapse element
+        $(".collapse").on('show.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+        }).on('hide.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+        });
+    });
+</script>

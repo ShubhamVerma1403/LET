@@ -1,0 +1,398 @@
+﻿@model Koenig.Web.Models.VendorCourseViewModel
+
+
+@{
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeywords;
+    Layout = "~/Views/Shared/_LayoutVT.cshtml";
+
+    //var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.Headline;
+    ViewBag.Sdescription = Model.MetaDescription;
+    ViewBag.SURL = "https://www.koenig-solutions.com/" + Model.CUrl;
+    Koenig.Web.Utility.CustomCookies.PageName = @Model.Headline;
+    Koenig.Web.Utility.CustomCookies.Url = @Model.CUrl;
+
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeywords;
+    ViewBag.URL = @Model.CUrl;
+    ViewBag.VName = @Model.Headline;
+
+    //<------------------------------------>//
+
+}
+
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item">
+        <a href="#">@Model.Headline</a>
+    </li>
+}
+
+@if (Model != null)
+{
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="main-heading">
+                    <h1>
+
+                        @if (!string.IsNullOrWhiteSpace(@Model.Headline))
+                        {
+                            if (Model.VendorId == 32)
+                            {
+                                <span> @Model.Headline (Coming soon to Australia & New Zealand)</span>
+                            }
+                            else
+                            {
+                                <span> @Model.Headline</span>
+                            }
+
+                            @*<span style="float:right"><a style="color: white;" href="@Url.Action("PrintAllReport","home",new {id= Model.VendorId})"> Download</a></span>*@
+                        }
+                    </h1>
+                </div>
+
+            </div>
+        </div>
+        <style>
+            .vendor-overview {
+                width: 100%;
+            }
+
+                .vendor-overview h3 {
+                }
+        </style>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="vendor-overview">
+
+                    <h3>Overview</h3>
+
+                </div>
+                <br />
+
+
+
+
+
+
+
+                <div id="div_logo" class="ven-cour-logo"></div>
+
+
+
+                @*<div class="renderaction fade-in ven-cour-logo" data-actionurl="@Url.Action("GetLogo","Course", new { Type=1,Id = Model.VendorId} )"></div>*@
+                @MvcHtmlString.Create(@Model.TopText)
+
+                <p class="order-2">With Koenig's Online training solutions you can study from the comfort of your home  at times that suit you. Koenig's unique <strong>1-on-1</strong> methodology, you can <strong>Start Training from Any Date</strong> for training including <strong>4-8  hours</strong> time slots<span class="span-none"> and weekends</span>. All courses are <strong>Guaranteed to Run</strong> and come with an <strong>Guaranteed Exam Passing Assistance</strong>. </p>
+
+            </div>
+        </div>
+
+
+        <div class="row justify-content-center mb-3">
+            <div class="col-md-6">
+                <img class="img-fluid" src="/images/koenig-website-sample.png">
+            </div>
+        </div>
+
+
+        @*<div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div id="div_logo" class="ven-cour-logo"></div>
+                </div>
+            </div>*@
+
+
+        @*@if (Model.VendorId == 1)
+            {
+                <div class="jumbotron">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-9 ClaimAzureCertification" style="padding-top: 5px;">
+                            Claim your free Azure Certification Exam Voucher in 3 Simple Steps. You could also win a Microsoft Surface Go.
+                        </div>
+                        <div class="col-lg-2">
+                            <a href="https://www.microsoft.com/en-in/campaign/azureskilled/" target="_blank">
+                                <button type="button" class="btn btn-primary">Sign up now</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }*@
+
+
+        <div class="row" style="margin-top:10px;">
+
+            <div class="col-lg-12">
+
+                @*<div class="renderactionFeedback fade-in"   data-actionurl="@Url.Action("Vendor_table_rowPart2","Course", new { Model = Model.VendorCertCourModel } )"></div>*@
+                @*<div class="row">
+                    <div class="col-lg-12" style="text-align:right!important">
+                        @using (Html.BeginForm("GeneratePdfVendor", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                        {
+                            @Html.Hidden("PageIndex")
+                            @Html.Hidden("Country")
+                            @Html.Hidden("VendorId")
+                            @Html.Hidden("Currency")
+                            <input type="submit" class="btn btn-primary" value="Generate PDF" />
+                        }
+                    </div>
+                </div>*@
+                <input id="Coursesearch" type="text" class="CoursesearchHideShow" placeholder="Filter" style="text-align:center;">
+                <table class="table table-condensed table-striped table-bordered course-and-certifi" id="tbldata">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            @*<th>Courses/Certifications (sorted by popularity) <input id="Coursesearchtab" type="text" style="margin-left:50px;text-align:center;" placeholder="Filter">   </th>*@
+                            <th>Courses/Certifications<br /> <input id="Coursesearchtab" type="text" style="margin-left:50px;text-align:center;" placeholder="Filter">   </th>
+                            <th>Course Contents</th>
+                            <th style="width: 27%!important;">Duration</th>
+                            @if (Model.country.ToLower() == "india")
+                            {
+                                @*<th class="ind-fee">Fee<sup><span style="color:#e44848">*</span></sup> (Guaranteed To Run)</th>*@
+                                <th class="ind-fee">
+                                    Fee<sup><span style="color:#e44848">*</span></sup>
+                                    @*@Html.DropDownListFor(x => x.CurrencyId, Model.ddlCurrency, "Select Currency", new { @onchange = "ChangeCurrency(this)" })*@
+                                    @Html.DropDownListFor(x => x.CurrencyId, Enumerable.Empty<SelectListItem>(), "Select Currency", new { @onchange = "ChangeCurrency(this)" })
+                                </th>
+                            }
+                            else
+                            {
+                                @*<th>Fee (Guaranteed To Run)</th>*@
+                                @*<th>Fee (Includes Taxes)</th>*@
+                                @*<th>Fee  @Html.DropDownListFor(x => x.CurrencyId, Model.ddlCurrency, "Select Currency", new { @onchange = "ChangeCurrency(this)" })</th>*@
+                                <th>Fee  @Html.DropDownListFor(x => x.CurrencyId, Enumerable.Empty<SelectListItem>(), "Select Currency", new { @onchange = "ChangeCurrency(this)" })</th>
+                            }
+                            <th>Dates</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trow">
+                        @{
+
+                            // Html.RenderAction("Vendor_table_row", "Course", new { Model = Model.VendorCertCourModel });
+                        }
+                    </tbody>
+
+
+                </table>
+                <div id="loadingdiv" style="text-align:center;display:none;margin-bottom:20px;">
+                    <img src="~/img/ajax-loader.gif" />
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        E: Exam Included.
+                    </div>
+                </div>
+
+                @if (Model.country == "india")
+                {
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <span><span style="color:#e44848">*</span> Prices applicable only for Indian residents with residency proof. 18% GST additional.</span>
+
+                        </div>
+                    </div>
+                }
+
+                @if (Model.country != "india")
+                {
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <span><span>†</span> 1-on-1 training (private class) – convenient start time, flexible timings.</span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <h3>Enquire Now</h3>
+                <div class="enq-right enq-popup" id="frmeeq">
+                    @*@using (Ajax.BeginForm("Enquire", "Home", new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "frmeeq", OnSuccess = "OnEnqSuccess" }))
+                        {
+                              <h3>Enquire Now</h3>
+                             @Html.Partial(@"~\Views\Shared\_Enquire.cshtml", new Koenig.Web.Models.EnquireModel())
+                        }*@
+                    @*@Html.Partial(@"~\Views\Widget\BottomEnquiry.cshtml", new Koenig.Web.Models.EnquireModel())*@
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12" style="background-color:#e6dfdf;">
+                @if (!string.IsNullOrWhiteSpace(Model.BottomText))
+                {
+                    @MvcHtmlString.Create(Model.BottomText)
+                }
+            </div>
+        </div>
+        @*<div class="row">
+                <div class="col-lg-12">
+
+
+
+
+
+                </div>
+            </div>*@
+        <div id="div-Feedback"></div>
+        <div id="div-job"></div>
+        @*<div class="renderactionFeedback fade-in" data-actionurl="@Url.Action("Feedback","Widget", new { CourseId=Model.VendorId,Type = "Category"} )"></div>
+
+            <div class="renderaction fade-in" data-actionurl="@Url.Action("WidgetJob","Widget", new { type=1,id = Model.VendorId} )"></div>*@
+
+
+
+
+
+        @*@if (Model.vTechnologyFAQ.Count() > 0)
+            {*@
+
+        <div>
+            <h3>FAQ's</h3>
+        </div>
+        <hr />
+
+        <div class="bs-example">
+            <div class="accordion" id="accordionExample">
+                @if (Model.country.ToLower() != "india".ToLower())
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne0">
+                            <h2 class="mb-0">
+                                <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                                    <i class="fa fa-plus"></i>
+                                    Is GST/ VAT applicable on the published fee?
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="collapse0" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                            <div class="card-body">
+                                <p>
+                                    No, the published fee includes all applicable taxes.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+        @*}*@
+
+    </div>
+
+
+
+}
+@*@using (Ajax.BeginForm("Enquire", "Home", new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "frmEnqven", OnSuccess = "OnEnqSuccess" }))
+    {
+        <div id="enqueryModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                            <h3>Enquire Now</h3>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body" id="frmEnqven">
+                            @Html.Partial(@"~\Views\Shared\_Enquire.cshtml", new Koenig.Web.Models.EnquireModel())
+                        </div>
+
+                    @Html.Partial(@"~\Views\Shared\_Enquire.cshtml", new Koenig.Web.Models.EnquireModel() { VendorId = Model.VendorId.GetValueOrDefault() })
+                </div>
+            </div>
+        </div>
+    }*@
+
+<div id="dialog-edit-vender" style="display: none"></div>
+<script src="~/Scripts/jquery-2.2.4.min.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+
+<script>
+    let Thankyou = "@Url.Action("Thankyou", "Home")";
+    let VendorId = @Model.VendorId;
+    let country = "@Model.country";
+    let ChangeCurrencyUrl = "@Url.Action("InfiniteScroll","Course")";
+    let VendorPopupSchduleUrl= "@Url.Action("ScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Vendor"})";//$(this).attr('href');
+    let InfiniteScrollUrl = "@Url.Action("InfiniteScroll","Course")";
+
+
+</script>
+
+<script src="@Url.Content("~/AppJs/VendorJs.js")"></script>
+
+
+<script>
+
+    $(document).ready(function () {
+        $("#Country").val('@Model.country');
+             $("#VendorId").val('@Model.VendorId');
+    $.ajax(
+        {
+
+            type: "POST",
+              url: '/Course/InfiniteScroll',
+              data: { pageindex: '1',vid: '@Model.VendorId',country:'@Model.country' }, //input parameters to action
+              beforeSend: function () {
+               $("#loadingdiv").show();
+
+              },
+              success: function (data) {
+
+                  // $('#div-result') -> div in the main view
+
+                  $("#trow").append(data.HTMLString);
+                  addSerialNumber();
+                  $("#loadingdiv").hide();
+                  $("#PageIndex").val(1);
+
+              }
+        });
+
+         });
+</script>
+
+@*<div class="renderaction fade-in ven-cour-logo" data-actionurl="@Url.Action("GetLogo","Course", new { Type=1,Id = Model.VendorId} )"></div>*@
+
+@if (Model.country.ToLower() == "12345")
+{
+
+    <script>
+    $(document).ready(function () {
+        $(window).load(function() {
+    $.ajax(
+          {
+              url: '/Widget/WidgetJob',
+              data: { type: '1',id: '@Model.VendorId' }, //input parameters to action
+              beforeSend: function () {
+                  $('#div-job').show();
+                  var img = '<img src="../img/ajax-loader.gif" />';
+                  $('#div-job').html(img);
+              },
+              success: function (data) {
+
+                  // $('#div-result') -> div in the main view
+
+                  $('#div-job').html(data);
+              }
+        });
+             });
+         });
+    </script>
+}
+

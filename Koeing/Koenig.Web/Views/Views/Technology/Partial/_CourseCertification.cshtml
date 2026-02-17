@@ -1,0 +1,217 @@
+﻿
+@model Koenig.Web.Models.CourseAndCertificationWithOutSubTechnology
+
+
+@{
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+
+}
+
+@if (Model.CourseName != null && Model.Type!=null)
+{
+
+<td style="width:40%">
+    @if (Model.Type.ToUpper().ToString() == "CO")
+    {
+        <span>
+            <a href='@Url.Action("Details", "Course", new { courseUrl = Model.CourseURL.Replace(".aspx", "") })' target="_blank"> @Model.CourseName</a>
+        </span>
+}
+else
+{
+        <span>
+            <a href='@Url.Action("Details", "Course", new { courseUrl = Model.CourseURL.Replace(".aspx", "") })' target="_blank"> @Model.CourseName</a>
+        </span>
+}
+
+    @if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+    {
+        var uplopath = (Model.UploadFilePath == null ? "" : Model.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/"));
+
+        <br />
+        <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", uplopath))' target="_blank">
+            <span class="glyphicon glyphicon-download-alt" title="Course Content"></span>Download Course Contents
+        </a>
+}
+    <br />
+    <b>Duration : </b>
+
+
+    @foreach (var item2 in Model.CouserCertificatePrice)
+    {
+
+        if (item2.Duraion == 0)
+        {
+            <span> @item2.Duraion Day</span>
+    }
+    else if (item2.Duraion == 1)
+    {
+            <span> 1 Day</span>
+    }
+    else if (item2.Duraion != 1)
+    {
+            <span> @item2.Duraion Days</span>
+    }
+
+        <br />
+
+    if (Model.Country == "india")
+    {
+            <b>Fee : </b> @MvcHtmlString.Create(string.Format(Indian, "<ins>{0:C0}</ins>", @item2.PS_Fee))
+    }
+    else
+    {
+            @*<div class="container">
+                    <div class="row">
+                        <b>Fee : </b> Online: @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.ILO_Fee)), Dubai: @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.Dubai_Fee)), India: @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.India_Fee))
+                    </div>
+                </div>*@
+
+if (item2.London_Fee != null)
+{
+                <div class="container">
+                    <div class="row">
+                        <b>Fee :&nbsp;</b> Online : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.ILO_Fee)), London : @MvcHtmlString.Create(string.Format(GBP, "{0:C0}", @item2.London_Fee)), Dubai : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.Dubai_Fee)), India : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.India_Fee))
+                        @*Online: $ 1,530, Dubai: $ 1,410, India: $ 1,039.50*@
+                    </div>
+                </div>
+}
+else
+{
+
+                <div class="container">
+                    <div class="row">
+                        <b>Fee :&nbsp;</b> Online : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.ILO_Fee)), Dubai : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.Dubai_Fee)), India : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.India_Fee))
+                        @*Online: $ 1,530, Dubai: $ 1,410, India: $ 1,039.50*@
+                    </div>
+                </div>
+    }
+
+}
+
+        <br /> <br />
+        <button type="button" class="btn btn-warning btn-sm" onclick="openPopup();">Reserve Your Seat Now</button>
+}
+</td>
+<td style="width:60%">
+    @if (Model.CouserCertificateDate.Count() == 0)
+    {
+        <span>On Request</span>
+}
+else
+{
+    foreach (var item2 in Model.CouserCertificateDate.Select(x => x.Month).Distinct())
+    {
+            <div style="float:left;margin:0 5px 0 5px;">
+                @MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString())) <br />
+
+                @foreach (var item3 in Model.CouserCertificateDate.Distinct())
+{
+    if (item2 == item3.Month)
+    {
+        if (item3.StartDate == item3.EndDate)
+        {
+                            @MvcHtmlString.Create(string.Format("{0}  ({1})", item3.StartDate.ToString("dd"), item3.Location))
+        }
+        else
+        {
+                            @MvcHtmlString.Create(string.Format("{0}-{1}  ({2})", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd"), item3.Location))
+        }
+                        <br />
+    }
+}
+            </div>
+    }
+        <div class="clearfix"></div>
+    if (Model.TechnologyWeekendBatch.Count() > 0 && Model.Type.ToUpper().ToString() == "CO")
+    {
+            <div style="float:left;margin:0 5px 0 5px;">
+                @foreach (var item in Model.TechnologyWeekendBatch.OrderBy(y => y.StartDate).GroupBy(u => u.Lot))
+{
+                    <b>WeekEnd-</b>
+
+    foreach (var t3 in item.GroupBy(v => v.CityName))
+    {
+        foreach (var item2 in t3)
+        {
+                            @MvcHtmlString.Create(string.Format("{0} ", item2.StartDate.ToString("dd-MMM")))
+        }
+                        <span>
+                            @MvcHtmlString.Create(string.Format("{0} ", t3.Key))
+
+                        </span>
+                        <br />
+    }
+
+                    @*@MvcHtmlString.Create(string.Format("Weekend {0}", item.StartDate.ToString("dd"), item.EndDate.ToString("dd")))*@
+}
+            </div>
+    }
+}
+</td>
+
+
+@*<div id="led-dialog" style="display: none"></div>*@
+
+<script>
+
+    function openPopup() {
+            var url = "@Url.Action("BookYourSet", "Course", new { id = Model.CourseId })";//$(this).attr('href');
+            $("#dialog-edit-tech").dialog({
+                title: 'Reserve Your Seat!',
+                autoOpen: false,
+                resizable: false,
+                height: 480,
+                width: 500,
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    $(this).load(url);
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+            });
+            $("#dialog-edit-tech").dialog('open');
+            return false;
+    }
+
+
+    @*$(document).ready(function () {
+        $(".btnReserveSet").click(function (e) {
+        $(this)
+            e.preventDefault();
+
+          //   
+
+            alert("Pradeep");
+            var url = "@Url.Action("BookYourSet", "Course",new {id=Model.CourseId})";//$(this).attr('href');
+            $("#dialog-edit").dialog({
+                title: 'Reserve Your Seat!',
+                autoOpen: false,
+                resizable: false,
+                height: 480,
+                width: 500,
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    $(this).load(url);
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+            });
+            $("#dialog-edit-tech").dialog('open');
+            return false;
+        });
+
+    });*@
+
+</script>
+
+}
+@*<script src="@Url.Content("~/Scripts/App/CourseJs.js")"></script>*@

@@ -1,0 +1,106 @@
+@model Koenig.Web.Models.StudentModel
+@{
+    var vendorLogo = string.Empty;
+    if (Model != null && !string.IsNullOrEmpty(Model.VendorLogo))
+    {
+        vendorLogo = Model.VendorLogo.Replace("../course_logolp", "");
+        //vendorLogo = "https://www.koenig-solutions.com/img/" + vendorLogo;
+    }
+}
+
+
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="bannrVendrCourseNameMain">
+                <div class="VendorLogoMain">
+                    <div class="VendorLogoImg">
+                        <img src="~/img/vendor_logo/@vendorLogo" alt="@Model.VendorName" />
+                    </div>
+                    <div class="VendorLogoText">
+                        <p>
+                            @Model.VendorName
+                        </p>
+                    </div>
+                </div>
+                <div class="d-block">
+                    <div class="coursename">
+                        <h2>
+                            @Model.StudentAssignment.CName
+                        </h2>
+                    </div>
+                    <div class="courseDropdown" style="display:none;">
+                        <button type="button" class="btn btn-change-course" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                            Change Course <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="MeetingDiv">
+
+                @if (!string.IsNullOrEmpty(Model.StudentAssignment.MittingLink) || !string.IsNullOrEmpty(Model.paxCount.ToString()))
+                {
+                    if (!string.IsNullOrEmpty(Model.StudentAssignment.MittingLink))
+                    {
+                        <a class="JoinMeetingBtn" href="@Model.StudentAssignment.MittingLink" target="_blank" onclick="commonLOG('Meeting Link clicked','Meeting Link clicked','Meeting Link clicked')">Join Meeting</a>
+                    }
+                }
+
+
+                <button class="PersonalisedTrainingBtn">Personalize your Training</button>
+
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="CourseMaterialsMain">
+                <div class="CourseMaterialsHeading">
+                    <h2>Course Materials</h2>
+                </div>
+                <div class="CourseMaterialsBtns">
+                    <button class="CMBtn" id="labSectionBtn" onclick="LabAccHighlight();">Lab Access</button>
+                    <button class="CMBtn" id="cbSectionBtn" onclick="cbcodeheighlight();">Coursebook Code</button>
+                    <button class="CMBtn" id="addResSectionBtn" onclick="AdditionalResourcesHilght();">Additional Resources</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="" class="" data-bs-toggle="modal" data-bs-target="#msgUpdateSuccess1" data-bs-backdrop="static" data-bs-keyboard="false" style="display:none;"></a>
+<div class="modal fade modal-request-success" id="msgUpdateSuccess1" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="text-center">
+                    <h2 class="mb-0"><i class="fa-regular fa-circle-check mr-10 text-success"></i></h2>
+                    <p>Updated Successfully</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+
+    var count = $('#ListItem option').length;
+    if (count > 1) {
+        $('.courseDropdown').show();
+    }
+
+    $(".PersonalisedTrainingBtn").on('click', function () {
+        $("#secQueAns").toggle();
+        preBindPersonalizeOpt();
+    });
+
+    function UpdatePopup1() {
+        $('#msgUpdateSuccess1').modal('show');
+
+        setTimeout(function () {
+            $('#msgUpdateSuccess1').modal('hide');
+        }, 5000);
+    }
+</script>

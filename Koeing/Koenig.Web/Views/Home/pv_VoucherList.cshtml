@@ -1,0 +1,229 @@
+﻿@model Koenig.Web.Models.ExamVoucherModels
+
+<style>
+    input,
+    textarea {
+        border: 1px solid #eeeeee;
+        box-sizing: border-box;
+        margin: 0;
+        outline: none;
+        padding: 10px;
+    }
+
+        input[type="button"] {
+            -webkit-appearance: button;
+            cursor: pointer;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+    .input-group1 {
+        clear: both;
+        margin: 5px 0;
+        position: relative;
+        display: block;
+    }
+
+        .input-group1 input[type='button'] {
+            background-color: #eeeeee;
+            min-width: 38px;
+            width: auto;
+            transition: all 300ms ease;
+        }
+
+        .input-group1 .button-minus,
+        .input-group1 .button-plus {
+            font-weight: bold;
+            height: 38px;
+            padding: 0;
+            width: 38px;
+            position: relative;
+        }
+
+        .input-group1 .quantity-field {
+            position: relative;
+            height: 38px;
+            left: -6px;
+            text-align: center;
+            width: 62px;
+            display: inline-block;
+            font-size: 13px;
+            margin: 0 0 5px;
+            resize: vertical;
+        }
+
+    .button-plus {
+        left: -13px;
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+        -webkit-appearance: none;
+    }
+</style>
+
+@if (Model.Exam != null)
+{
+    foreach (var examDetails in Model.Exam)
+    {
+        Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+        var examFee = _unitOfWork.KoenigDB.proc_GetExamfee(Model.CountryId, examDetails.ExamId, Model.CurrencySymbol).FirstOrDefault();
+        if (examFee.MRP_Amount != 0)
+        {
+            <div class="col-md-4 form-group">
+                <div class="card bg-light text-dark">
+                    <div class="card-body text-center">
+                        <div class="fa fa-graduation-cap" style="border: 1px solid grey; border-radius:50%; padding: 3px;background: #a43c2e;color: white;">
+                        </div>
+                        <h4 style="font-size:1.150em;margin-top:10px;text-align:center"><strong>Exam Voucher:</strong>  @examDetails.Code </h4>
+                        <div class="row">
+                            <div class="col-md-8 offset-2 form-group" style="font-size:1.500em;color:#a43c2e;">
+                                <strong>
+                                    @Model.CurrencySymbol @examFee.ExamCost.Replace(",", "")
+                                </strong>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-10 offset-1">
+                                <a href="" type="submit" onclick="AddToCart('@examDetails.Code','1','@Model.CurrencySymbol','@examFee.ExamCost.Replace(",", "")','@Model.CountryId')" id="btnsubmit" data-toggle="modal" data-target="#popupCart" data-backdrop="static" data-keyboard="false" class="btn btn-primary btn-block">Add to Cart</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+}
+else
+{
+    <div class="col-md-12" style="text-align:center">
+        No Record Found
+    </div>
+
+}
+
+
+<script>
+    function AddToCart(examName, qty, currencySymbol, price, countryid) {
+        var items = [
+            [examName, qty, currencySymbol, price, countryid]
+        ]
+        var itemsList = CheckCookie();
+        if (itemsList != "") {
+            itemInCookie = GetCookie("cartItemList");
+            if (itemInCookie != "") {
+                var ignore = 0;
+                var cookieItems = JSON.parse(itemInCookie);
+                for (var i = 0; i < cookieItems.length; i++) {
+                    if (cookieItems[i][0] == examName) {
+                        //cookieItems[i][1] = 1 + parseInt(cookieItems[i][1]);
+                        //cookieItems[i][3] = parseInt(price) + parseInt(cookieItems[i][3]);
+                        ignore = 1;
+                        break;
+                    }
+                }
+                if (ignore == 0) {
+                    var ipush = [examName, qty, currencySymbol, price, countryid];
+                    cookieItems.push(ipush);
+                    SetCookie("cartItemList", JSON.stringify(cookieItems))
+                }
+                else {
+                    SetCookie("cartItemList", JSON.stringify(cookieItems))
+                }
+            }
+        }
+        else {
+            SetCookie("cartItemList", JSON.stringify(items))
+        }
+        BindPopup();
+    }
+
+    function BindPopup() {
+        itemInCookie = GetCookie("cartItemList");
+        if (itemInCookie != "") {
+            var cookieItems = JSON.parse(itemInCookie);
+            var tblRow = ""
+            var total = 0;
+            for (var i = 0; i < cookieItems.length; i++) {
+                total = total + parseInt(cookieItems[i][3]);
+                tblRow = tblRow + "<tr>"
+                    + "<td>Exam Voucher: " + cookieItems[i][0] + "</td >"
+                    + `<td>
+                        <div class="input-group1">
+                                <input type="button" onclick="decrementValue(event)" value="-" class="button-minus" data-field="quantity">
+                                <input type="number" step="1" max="" value="`+ cookieItems[i][1] + `" name="quantity" class="quantity-field">
+                                <input type="button" onclick="incrementValue(event)" value="+" class="button-plus" data-field="quantity">
+                            </div>`
+                    + "</td >"
+                    + "<td> " + cookieItems[i][2] + " " + numberWithCommas(cookieItems[i][3]) + "</td >"
+                    + "</tr>";
+            }
+            tblRow = tblRow + "<tr><td></td><td></td><td></td></tr><tr><td><b>" + cookieItems.length + " item(s) in cart</b></td>"
+                + "<td colspan='2'><b>Subtotal: " + cookieItems[0][2] + " " + numberWithCommas(total) + "</b></td></tr>";
+            $("#itemsInCartPopup").html("");
+            $("#itemsInCartPopup").html(tblRow);
+        } else {
+            $("#itemsInCartPopup").html("<p>No Record Found</p>");
+        }
+    }
+
+    function GetCookie(cname) {
+        var name = cname + "=";
+        var ca = document.cookie.split(';');
+        for (var i = 0; i < ca.length; i++) {
+            var c = ca[i];
+            while (c.charAt(0) == ' ') {
+                c = c.substring(1);
+            }
+            if (c.indexOf(name) == 0) {
+                return c.substring(name.length, c.length);
+            }
+        }
+        return "";
+    }
+
+    function SetCookie(cname, cvalue) {
+        document.cookie = cname + "=" + cvalue + ";path=/";
+    }
+
+    function CheckCookie() {
+        var items = GetCookie("cartItemList");
+        return items;
+    }
+
+    function numberWithCommas(x) {
+        return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+
+    function incrementValue(e) {
+        e.preventDefault();
+        var fieldName = $(e.target).data('field');
+        var parent = $(e.target).closest('div');
+        var currentVal = parseInt(parent.find('input[name=' + fieldName + ']').val(), 10);
+
+        if (!isNaN(currentVal)) {
+            //parent.find('input[name=' + fieldName + ']').val(currentVal + 1);
+            parent.find('input[name=' + fieldName + ']').val(1);
+        } else {
+            parent.find('input[name=' + fieldName + ']').val(0);
+        }
+    }
+
+    function decrementValue(e) {
+        e.preventDefault();
+        var fieldName = $(e.target).data('field');
+        var parent = $(e.target).closest('div');
+        var currentVal = parseInt(parent.find('input[name=' + fieldName + ']').val(), 10);
+
+        if (!isNaN(currentVal) && currentVal > 1) {
+            parent.find('input[name=' + fieldName + ']').val(1);
+        } else {
+            parent.find('input[name=' + fieldName + ']').val(1);
+        }
+    }
+</script>
+

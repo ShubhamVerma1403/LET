@@ -1,0 +1,50 @@
+﻿@model Koenig.Web.Utility.RazorpayOrder
+@{
+    var DataKey = "";
+
+
+
+    if (Model.currency.ToLower() == "eur" || Model.currency.ToLower() == "gbp" || Model.currency.ToLower() == "aud" || Model.currency.ToLower() == "sgd" || Model.currency.ToLower() == "cad")
+    {
+        DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+
+    }
+    else if (Model.currency.ToLower() == "aed")
+    {
+        //singapore Key
+        DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+    }
+    else
+    {
+        DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+        //Usa
+    }
+
+}
+
+
+
+<form action="/Payment/Charge" method="POST">
+    <article style="display:none">
+        <label>Amount: @Model.currency @Model.amount</label>
+    </article>
+    <script src="//checkout.stripe.com/v2/checkout.js"
+            class="stripe-button"
+            data-key="@DataKey"
+            data-locale="auto"
+            data-description="Koenig Solutions Pvt. Ltd."
+            data-amount="@Model.amount"
+            data-currency="@Model.currency"
+            data-image="https://www.koenig-solutions.com/img/kologo.png">
+    </script>
+    @*<script src="//checkout.stripe.com/v2/checkout.js"
+                class="stripe-button"
+                data-key="STRIPE_PK_TEST_PLACEHOLDER"
+                data-locale="auto"
+                data-description="Koenig Solutions Pvt. Ltd."
+                data-amount="@Model.amount"
+                data-image="https://www.koenig-solutions.com/img/logo.png">
+        </script>*@
+</form>
+
+

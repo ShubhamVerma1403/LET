@@ -1,0 +1,56 @@
+﻿@model List<Koenig.Web.Models.ClientFeedBack>
+
+
+    @if (Model.Count() > 0)
+        {
+    <div>
+        @*<h3> Verbatim Student Feedback</h3>*@
+        <h3>Student Feedback</h3>
+        <b>Q1</b> Say something about the Trainer? <b>Q2</b> How is Koenig different from other training Companies? <b>Q3</b> Will you come back to Koenig for training?
+    </div>
+            <hr />
+
+            <table class="table table-condensed table-striped table-responsive table-bordered">
+                <tr style="background-color:#39494d;color:#fff;font-size:14px">
+                    <td width="15%">Student Name</td>
+                    <td width="15%">Country</td>
+                    <td width="10%">Month</td>
+                    <td width="45%">Feedback</td>
+                    <td width="15%">Rating</td>
+                </tr>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.StudentName</td>
+                        <td>@item.CountryName</td>
+                        <td>@item.Month</td>
+                        <td>@MvcHtmlString.Create(item.TextAnswer)</td>
+                        <td>
+                            @if (@item.StdId % 2 == 0)
+                            {
+                                <div class="star-rating" style="color:Orange;">
+                                    <span class="fa fa-star"></span>
+                                    <span class="fa fa-star"></span>
+                                    <span class="fa fa-star"></span>
+                                    <span class="fa fa-star"></span>
+                                    <span class="fa fa-star"></span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="star-rating" style="color:Orange;">
+                                    <span class="fa fa-star"></span>
+                                    <span class="fa fa-star"></span>
+                                    <span class="fa fa-star"></span>
+                                    <span class="fa fa-star"></span>
+                                    <span class="fa fa-star-half"></span>
+                                </div>
+
+                            }
+                        </td>
+
+                    </tr>
+                }
+            </table>
+        }
+

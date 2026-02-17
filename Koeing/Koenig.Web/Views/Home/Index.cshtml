@@ -1,0 +1,176 @@
+﻿@{
+    ViewBag.Title = "Online IT Training Certification Courses for Professionals | Koenig";
+    ViewBag.MetaDescription = "Online IT Courses - Koenig Solutions one of the world's leading certification training providers, offers short-term online training courses to help professionals in India, US, UK and Dubai.";
+    ViewBag.MetaKeyword = "microsoft training classes, cisco training courses, oracle training, sharepoint training, vmware training, ccna training courses, checkpoint training, project management training, zend php certification, prince2 training, web development courses, adobe photoshop training.";
+    Layout = "~/Views/Shared/_LayoutHome.cshtml";
+
+    string country = Convert.ToString(ViewBag.country);
+    string ContinentName = Convert.ToString(ViewBag.Continent);
+    string ContinentNameImage = string.Empty;
+    string bannerImage = string.Empty;
+    string bannerImageMo = string.Empty;
+    ViewBag.ContinentName = ContinentName;
+    TempData["NewContinentName"] = ContinentName;
+    bool FourEyes = ViewBag.FourEyes;
+    Session["FourEyesShow"] = FourEyes;
+
+
+}
+
+<input type="hidden" id="LinkdenName" value="@ViewBag.LinkdenName" />
+<input type="hidden" id="LinkdenEmail" value="@ViewBag.LinkdenEmail" />
+
+@Html.Action("getHomeDetail", "home", new { country = country, Continent= ContinentName, FourEyes= FourEyes })
+<style>
+    .ui-dialog.ui-widget-content {
+        position: fixed !important;
+        top: 100px !important;
+    }
+
+    .ui-widget-header {
+        background-color: #007bff !important;
+        color: #ffffff;
+        border: 2px solid #007bff;
+    }
+
+    .ui-dialog .ui-dialog-titlebar-close {
+        position: absolute;
+        right: .3em;
+        top: 50%;
+        width: 20px;
+        margin: -10px 10px 0 0;
+        padding: 1px;
+        background-image: url(../../../images/cross.png);
+        height: 20px;
+        width: 19px !important;
+        background-size: 100%;
+        background-repeat: no-repeat;
+        font-size: 0 !important;
+    }
+
+        .ui-dialog .ui-dialog-titlebar-close span {
+            opacity: 0 !important;
+        }
+</style>
+<div id="dialog-edit-vender" style="display: none"></div>
+
+@using (Html.BeginForm("GenerateHomePdf", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+{
+
+    @Html.Hidden("Country", country)
+
+    <input type="submit" id="btndwnlod" class="btn btn-secondary mb-2" style="display:none" value="Generate PDF" />
+
+}
+
+<script>
+
+
+    function dvalidation() {
+        $("#btndwnlod").click();
+
+    }
+
+
+</script>
+@if (FourEyes)
+{
+
+
+    <script>
+
+    var RequestOnlineDemo_url = "@Url.Action("NewRequestOnlineDemo", "Course", new { country = country, type = "co", TrainingType = "ILO" })";
+
+
+
+    function _openRequestTrialClass() {
+
+        var current = $(window).scrollTop();
+        $(window).scrollTop(current);
+    var url = RequestOnlineDemo_url;
+    url = url.replace(/&amp;/g, "&");
+    $("#dialog-edit-vender").html("");
+    $("#dialog-edit-vender").dialog({
+        //title: 'Buy Now',
+        title: 'Request a Demo',
+        autoOpen: false,
+        resizable: true,
+        height: 480,
+        width: 700,
+        show: { effect: 'drop', direction: "up" },
+        modal: true,
+        draggable: false,
+        open: function (event, ui) {
+            $(this).load(url);
+        },
+        close: function (event, ui) {
+            $(this).dialog('close');
+        }
+    });
+    $("#dialog-edit-vender").dialog('open');
+    return false;
+}
+
+
+
+
+    </script>
+
+}
+<script>
+    function fnGetTopvendor() {
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/Home/PartialTopVendor',
+                data: {}, //input parameters to action
+                success: function (data) {
+                    $("#topVendor").html(data)
+                },
+                error: function (data) {
+                }
+            });
+    }
+    function fnGetTopCourse() {
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/Home/PartialTopCourse',
+                data: {}, //input parameters to action
+                success: function (data) {
+                    $("#topCourse").html(data)
+                },
+                error: function (data) {
+                }
+            });
+    }
+    function fnGetTopIntro() {
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/Home/GetHomeIntro',
+                data: { Continent:'@ContinentName'}, //input parameters to action
+                success: function (data) {
+                    $("#intro2").html(data)
+                },
+                error: function (data) {
+                }
+            });
+    }
+    function fnGetbuttomDetails() {
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/Home/Homeourpartner',
+                data: { }, //input parameters to action
+                success: function (data) {
+                    $("#buttomDetails").html(data)
+                },
+                error: function (data) {
+                }
+            });
+    }
+    function PopularityIndex() {
+        bootbox.alert("Popularity Index");
+    }
+</script>

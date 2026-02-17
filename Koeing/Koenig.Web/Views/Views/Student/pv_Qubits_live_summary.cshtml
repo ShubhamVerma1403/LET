@@ -1,0 +1,353 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    int testIndex = 1;
+    string groupIndex = "g" + testIndex;
+    var testId = Session["TestCount"];
+    var isTCLogin = false;
+}
+
+<style>
+    .max-width-td {
+        width: 30%;
+        max-width: 80px;
+    }
+
+    .max-width-rank {
+        width: 7%
+    }
+
+    .td-width {
+        width: 11%;
+    }
+
+    .text-align-center-td {
+        text-align: center;
+    }
+
+    .p-margin {
+        margin-bottom: 0px;
+    }
+</style>
+
+
+@if (Model != null)
+{
+
+    if (Model.QubitsLiveTestDetail != null && Model.QubitsLiveTestDetail.Count > 0)
+    {
+        isTCLogin = Model.IsTCScid;
+<div>
+
+    <h4 class="@(Model.IsTCScid ? "headline-tc": "")" style="float:left;"> Qubits Live Test Attempts</h4>
+
+    @if (Model.IsTCScid)
+    {
+        <span onclick="exportQubitsLiveData()" title="Export to Excel"><i class="fas fa-file-excel" style="font-size:24px;color:green;cursor:pointer;margin-left:10px;"></i></span>
+
+        <br />
+        <div class="container mt-5">
+
+            <div class="accordion" id="accordionExample1">
+                @foreach (var group in Model.QubitsLiveTestDetail.GroupBy(vv => vv.TestId))
+                {
+                    <div class="accordion-item">
+                        <h2 class="accordion-header sticky-top" id="heading@(groupIndex)">
+                            <button class="accordion-button" type="button" name="clsp" data-bs-toggle="collapse" data-bs-target="#collapse@(groupIndex)" aria-expanded="true" aria-controls="collapse@(groupIndex)">
+                                <span> @(!string.IsNullOrEmpty(group.FirstOrDefault().TestName) ? group.FirstOrDefault().TestName : "Test" + testIndex.ToString())  </span>
+                            </button>
+                        </h2>
+
+                        <div id="collapse@(groupIndex)" class="accordion-collapse collapse cmCol @(testIndex == 1 ? "show" : "")" aria-labelledby="heading@(groupIndex)" data-bs-parent="#accordionExample1">
+                            <div class="accordion-body">
+                                <div id="Assignment1" class="All-Assignment-Div"></div>
+                                <table class="table table-stripped table-bordered" id="qubits-live-test-data" style="background:white;">
+                                    <thead>
+                                        <tr style="background:white;">
+                                            <th>  Student Email Id </th>
+                                            <th class="text-align-center-td"> Total Questions </th>
+                                            <th class="text-align-center-td"> # of Questions Attempted </th>
+                                            <th class="text-align-center-td"> Answered correctly </th>
+                                            <th class="text-align-center-td"> Partially correct </th>
+                                            <th class="text-align-center-td"> Incorrectly </th>
+                                            <th class="text-align-center-td"> % score </th>
+                                            <th class="text-align-center-td"> Rank </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="font-size:14px;">
+                                        @foreach (var vv in group.OrderBy(x => x.Rank))
+                                        {
+                                            <tr>
+
+                                                <td class="max-width-td"> @vv.ClientEmail </td>
+                                                <td class="td-width text-align-center-td">
+                                                    @if (Convert.ToInt32(vv.TotalQuestion) > 0)
+                                                    {
+                                                        <a href="javascript:void(0);" class="hyperlink" style="cursor:pointer;" onclick="openPopup(0, @vv.TestId, '@vv.ClientEmail')">@vv.TotalQuestion</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @vv.TotalQuestion
+                                                    }
+                                                </td>
+                                                <td class="td-width text-align-center-td">
+                                                    @if (Convert.ToInt32(vv.TotalAttemptedQuestion) > 0)
+                                                    {
+                                                        <a href="javascript:void(0);" class="hyperlink" onclick="openPopup(1, @vv.TestId, '@vv.ClientEmail')">@vv.TotalAttemptedQuestion</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @vv.TotalAttemptedQuestion
+                                                    }
+                                                </td>
+                                                <td class="td-width text-align-center-td">
+                                                    @if (Convert.ToInt32(vv.TotalCorrectAttemptedWithQuestionDetail) > 0)
+                                                    {
+                                                        <a href="javascript:void(0);" class="hyperlink" onclick="openPopup(2, @vv.TestId, '@vv.ClientEmail')">@vv.TotalCorrectAttemptedWithQuestionDetail</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @vv.TotalCorrectAttemptedWithQuestionDetail
+                                                    }
+                                                </td>
+                                                <td class="td-width text-align-center-td">
+                                                    @if (Convert.ToInt32(vv.TotalPartiallyCorrectAttemptedQuestion) > 0)
+                                                    {
+                                                        <a href="javascript:void(0);" class="hyperlink" onclick="openPopup(4, @vv.TestId,'@vv.ClientEmail')">@vv.TotalPartiallyCorrectAttemptedQuestion</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @vv.TotalPartiallyCorrectAttemptedQuestion
+                                                    }
+                                                </td>
+                                                <td class="td-width text-align-center-td">
+                                                    @if (Convert.ToInt32(vv.TotalInCorrectAttemptedQuestion) > 0)
+                                                    {
+                                                        <a href="javascript:void(0);" class="hyperlink" onclick="openPopup(3, @vv.TestId, '@vv.ClientEmail')">
+                                                            @vv.TotalInCorrectAttemptedQuestion
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        @vv.TotalInCorrectAttemptedQuestion
+                                                    }
+                                                </td>
+                                                <td class="max-width-rank text-align-center-td"> @vv.Score.ToString()% </td>
+                                                <td class="max-width-rank text-align-center-td"> @vv.Rank </td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                    testIndex = testIndex + 1;
+                    groupIndex = "g" + testIndex;
+                }
+
+
+
+            </div>
+
+
+        </div>
+
+    }
+    else
+    {
+        <br/>
+        testIndex = 1;
+        <table class="table table-stripped table-bordered" style="background:white;">
+            <thead>
+
+                <tr style="background:white;">
+                    <th class="text-align-center-td"> Date </th>
+                    <th style="@(Model.QubitsLiveTestDetail.Count > 1 ? "" : "display:none;" )">  </th>
+                    <th class="text-align-center-td"> Total Questions </th>
+                    <th class="text-align-center-td"> # of Questions Attempted </th>
+                    <th class="text-align-center-td"> Answered correctly </th>
+                    <th class="text-align-center-td"> Partially correct </th>
+                    <th class="text-align-center-td"> Incorrectly </th>
+                    <th class="text-align-center-td"> % score </th>
+                    <th class="text-align-center-td"> Rank </th>
+                </tr>
+            </thead>
+            <tbody style="font-size:14px;">
+                @foreach (var vv in Model.QubitsLiveTestDetail)
+                {
+                    <tr>
+                        <td class="td-width text-align-center-td">@(vv.TestDate != null && !string.IsNullOrEmpty(vv.TestDate.ToString()) ? DateTime.ParseExact(vv.TestDate.ToString(), "M/d/yyyy h:mm:ss tt", System.Globalization.CultureInfo.InvariantCulture).ToString("dd-MM-yyyy") : vv.TestDate.ToString())</td>
+                        <td style="@(Model.QubitsLiveTestDetail.Count > 1 ? "" : "display:none;" )" class="td-width text-align-center-td"> Test @testIndex  </td>
+                        <td class="td-width text-align-center-td">
+                            @if (Convert.ToInt32(vv.TotalQuestion) > 0)
+                            {
+                                <a href="javascript:void(0);" class="hyperlink" style="cursor:pointer;" onclick="openPopup(0, @vv.TestId, '@vv.ClientEmail')">@vv.TotalQuestion</a>
+                            }
+                            else
+                            {
+                                @vv.TotalQuestion
+                            }
+                        </td>
+                        <td class="td-width text-align-center-td">
+                            @if (Convert.ToInt32(vv.TotalAttemptedQuestion) > 0)
+                            {
+                                <a href="javascript:void(0);" class="hyperlink" onclick="openPopup(1, @vv.TestId, '@vv.ClientEmail')">@vv.TotalAttemptedQuestion</a>
+                            }
+                            else
+                            {
+                                @vv.TotalAttemptedQuestion
+                            }
+                        </td>
+                        <td class="td-width text-align-center-td">
+                            @if (Convert.ToInt32(vv.TotalCorrectAttemptedWithQuestionDetail) > 0)
+                            {
+                                <a href="javascript:void(0);" class="hyperlink" onclick="openPopup(2, @vv.TestId, '@vv.ClientEmail')">@vv.TotalCorrectAttemptedWithQuestionDetail</a>
+                            }
+                            else
+                            {
+                                @vv.TotalCorrectAttemptedWithQuestionDetail
+                            }
+                        </td>
+                        <td class="td-width text-align-center-td">
+                            @if (Convert.ToInt32(vv.TotalPartiallyCorrectAttemptedQuestion) > 0)
+                            {
+                                <a href="javascript:void(0);" class="hyperlink" onclick="openPopup(4, @vv.TestId,'@vv.ClientEmail')">@vv.TotalPartiallyCorrectAttemptedQuestion</a>
+                            }
+                            else
+                            {
+                                @vv.TotalPartiallyCorrectAttemptedQuestion
+                            }
+                        </td>
+                        <td class="td-width text-align-center-td">
+                            @if (Convert.ToInt32(vv.TotalInCorrectAttemptedQuestion) > 0)
+                            {
+                                <a href="javascript:void(0);" class="hyperlink" onclick="openPopup(3, @vv.TestId, '@vv.ClientEmail')">
+                                    @vv.TotalInCorrectAttemptedQuestion
+                                </a>
+                            }
+                            else
+                            {
+                                @vv.TotalInCorrectAttemptedQuestion
+                            }
+                        </td>
+                        <td class="max-width-rank text-align-center-td"> @vv.Score.ToString()% </td>
+                        <td class="max-width-rank text-align-center-td"> @vv.Rank </td>
+
+                    </tr>
+                    testIndex = testIndex + 1;
+                }
+
+            </tbody>
+        </table>
+
+    }
+</div>
+    }
+}
+
+<div class="modal fade" id="testData" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog" style="max-width:65%;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: 80vh;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        if (@Model.QubitsLiveTestDetail.Count > 0) {
+            $('#qubits-live-result').css('display', 'block');
+        }
+        else {
+            $('#qubits-live-result').css('display', 'none');
+        }
+
+        if (@testId <= 1) {
+            $(".accordion-button").hide();
+        }
+
+
+    });
+            var list = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.QubitsLiveTestDetail.ToList()));
+
+    function openPopup(filterId, id, clientEmail) {
+        var filteredOuterList = list.filter(function (item) {
+            return item.TestId === id && item.ClientEmail == clientEmail;
+        });
+        var filteredList;
+        if (filteredOuterList.length > 0) {
+            debugger
+            if (filterId == 0) {
+                $("#testData .modal-title").text('Questions');
+                filteredList = filteredOuterList[0].QubitsQuestions;
+            }
+            else {
+                filteredList = filteredOuterList[0].QubitsQuestions.filter(function (question) {
+                    if (filterId == 1) {
+                        $("#testData .modal-title").text('Questions Attempted');
+                        return question.IsAttempted == true;
+                    }
+                    if (filterId == 2) {
+                        $("#testData .modal-title").text('Questions Answered Correctly');
+                        return question.IsCorrect === true;
+                    }
+                    else if (filterId == 4) {
+                        $("#testData .modal-title").text('Questions Answered Partially Correct');
+                        return question.IsPartiallyCorrect === true
+                    }
+                    else if (filterId == 3) {
+                        $("#testData .modal-title").text('Questions Answered Incorrectly');
+                        return question.IsInCorrect == true
+                    }
+                });
+            }
+
+            var tableHtml = '<table class="table table-bordered">';
+            tableHtml += '<thead><tr><th>Sr.No.</th><th>Question</th></tr></thead><tbody>';
+
+            for (var i = 0; i < filteredList.length; i++) {
+
+                filteredList[i].Question = filteredList[i].Question.replace(/style="[^"]*"/g, '');
+                var questionHtml = filteredList[i].Question;
+
+                var parser = new DOMParser();
+                var doc = parser.parseFromString(questionHtml, 'text/html');
+
+                var paragraphs = doc.querySelectorAll('p');
+
+                paragraphs.forEach(function (paragraph) {
+                    paragraph.classList.add('p-margin');
+                });
+                var AnswerLabel = '@isTCLogin' =="True"? "Learner Answer" : "Your Answer";
+                questionHtml = doc.body.innerHTML;
+                var answerElement = filteredList[i].IsAttempted == true && filterId > 0 ?
+                    (filteredList[i].IsCorrect ? '<br/><p style="color:green;" class="p-margin">'+AnswerLabel+': ' + filteredList[i].Answer + '</p>' :
+                        (filteredList[i].IsInCorrect ? '<br/><p style="color:red" class="p-margin">' + AnswerLabel + ': ' + filteredList[i].Answer + '</p>' :
+                            filteredList[i].IsPartiallyCorrect ? '<br/><p style="color:orange" class="p-margin">' + AnswerLabel + ': '+ filteredList[i].Answer + '</p>' : "")
+                    ) : ""
+                    ; tableHtml += '<tr>';
+                tableHtml += '<td>' + filteredList[i].QuestionId + '</td>';
+                tableHtml += '<td>' + questionHtml + answerElement + '</td>';
+                tableHtml += '</tr>';
+            }
+
+            tableHtml += '</tbody></table>';
+
+            $('#testData .modal-body').html(tableHtml);
+
+            $('#testData').modal('show');
+
+
+        }
+    };
+
+</script>
+

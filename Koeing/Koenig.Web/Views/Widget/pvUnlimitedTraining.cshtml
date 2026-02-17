@@ -1,0 +1,395 @@
+﻿@model List<Koenig.Web.Models.UnlimitedTrainingModel>
+@using Koenig.Web.Helpers;
+@{
+    var countryName = Model.Select(x => x.Country).FirstOrDefault();
+    var TimeZoneAbbreviation = Model.Select(x => x.TimeZone).FirstOrDefault();
+    // var Zone = SelectHelper.GetZoneByIdbyCountryName(countryName);
+
+
+}
+
+@foreach (var item in Model)
+{
+
+
+    var datelist = item.DateList.Where(x => x.StartDate != null && x.EndDate != null).OrderBy(x => x.StartDate).Select(x => new { StartDate = x.StartDate.GetValueOrDefault().ToString("dd-MMM-yyyy"), EndDate = x.EndDate.GetValueOrDefault().ToString("dd-MMM-yyyy"), x.StartTime, x.EndTime, x.ToatlHour }).Distinct().ToList();
+    var _datelist = datelist.Select(x => new { x.StartDate, x.EndDate, x.StartTime, x.EndTime, x.ToatlHour }).ToList().Distinct().ToList();
+    var StartDatelist = _datelist.Select(x => new { StartDate = x.StartDate }).ToList();
+    var EndDatelist = _datelist.Select(x => new { EndDate = x.EndDate }).ToList();
+    var TimeList = _datelist.Select(x => new { x.StartTime, x.EndTime, x.ToatlHour }).ToList();
+    int Chk = _datelist.Count;
+
+    string StartDate = string.Empty;
+    string EndDate = string.Empty;
+    string VirtualStartDate = string.Empty;
+    string VirtualEndDate = string.Empty;
+    string VirtualTime = string.Empty;
+
+
+
+
+
+    //StartDate = item.StartDate.GetValueOrDefault().DateTime.ToString("MM/dd/yyyy");
+    //EndDate = item.EndDate.GetValueOrDefault().DateTime.ToString("MM/dd/yyyy");
+    //var d1 = Convert.ToDateTime(StartDate);
+    //var d2 = Convert.ToDateTime(EndDate);
+
+    //TimeSpan tt = d2 - d1;
+    //int totalWeeks = 0;
+    //if (tt.Days % 7 > 0)
+    //{
+    //    totalWeeks = (tt.Days / 7) + 1;
+    //}
+    //else
+    //{
+    //    totalWeeks = (tt.Days / 7);
+    //}
+
+
+
+    //if (item.StDuration == 5 || item.StDuration == 4)
+    //{
+    //    int duration = item.StDuration - 1;
+    //    for (int i = 1; i <= totalWeeks; i++)
+    //    {
+    //        if (i == 1)
+    //        {
+    //            var Monday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Monday);
+    //            VirtualStartDate = Monday.ToString("dd-MMM-yyyy") + "<br />";
+    //            VirtualEndDate = Monday.AddDays(duration).ToString("dd-MMM-yyyy") + "<br />";
+    //        }
+    //        else
+    //        {
+    //            d1 = d1.AddDays((7 * i));
+    //            var Monday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Monday);
+    //            VirtualStartDate = VirtualStartDate + Monday.ToString("dd-MMM-yyyy") + "<br />";
+    //            VirtualEndDate = VirtualEndDate + Monday.AddDays(duration).ToString("dd-MMM-yyyy") + "<br />"; ;
+    //        }
+    //    }
+
+
+    //}
+    //if (item.StDuration == 3 || item.StDuration == 2)
+    //{
+    //    int duration = item.StDuration - 1;
+
+    //    for (int i = 1; i <= totalWeeks; i++)
+    //    {
+    //        if (i == 1)
+    //        {
+    //            var Tuesday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Tuesday);
+    //            VirtualStartDate = Tuesday.ToString("dd-MMM-yyyy") + "<br />";
+    //            VirtualEndDate = Tuesday.AddDays(duration).ToString("dd-MMM-yyyy") + "<br />";
+    //        }
+    //        else
+    //        {
+    //            d1 = d1.AddDays((7 * i));
+    //            var Tuesday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Tuesday);
+    //            VirtualStartDate = VirtualStartDate + Tuesday.ToString("dd-MMM-yyyy") + "<br />";
+    //            VirtualEndDate = VirtualEndDate + Tuesday.AddDays(duration).ToString("dd-MMM-yyyy") + "<br />";
+    //        }
+    //    }
+
+
+    //}
+    //if (item.StDuration == 1)
+    //{
+
+
+    //    for (int i = 1; i <= totalWeeks; i++)
+    //    {
+    //        if (i == 1)
+    //        {
+    //            var Wednesday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Wednesday);
+    //            VirtualStartDate = Wednesday.ToString("dd-MMM-yyyy") + "<br />";
+    //            VirtualEndDate = Wednesday.ToString("dd-MMM-yyyy") + "<br />";// Wednesday.AddDays(item.StDuration-1).ToString("dd/MM/yyyy");
+    //        }
+    //        else
+    //        {
+    //            d1 = d1.AddDays((7 * i));
+    //            var Wednesday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Wednesday);
+    //            VirtualStartDate = VirtualStartDate + Wednesday.ToString("dd-MMM-yyyy") + "<br />";
+    //            VirtualEndDate = VirtualEndDate + Wednesday.ToString("dd-MMM-yyyy") + "<br />";
+    //        }
+    //    }
+
+    //}
+
+    //string Cid = Convert.ToString(item.CId);
+    //if (Cid.EndsWith("1") || Cid.EndsWith("3") || Cid.EndsWith("5"))
+    //{
+    //    for (int i = 1; i <= totalWeeks; i++)
+    //    {
+    //        if (i == 1)
+    //        {
+    //            VirtualTime = "09:00 AM-05:00 PM " + TimeZoneAbbreviation + " <br />";
+    //        }
+    //        else
+    //        {
+    //            VirtualTime = VirtualTime + "09:00 AM-05:00 PM " + TimeZoneAbbreviation + " <br />";
+    //        }
+    //    }
+
+    //}
+    //if (Cid.EndsWith("4") || Cid.EndsWith("2") || Cid.EndsWith("9") || Cid.EndsWith("0"))
+    //{
+    //    for (int i = 1; i <= totalWeeks; i++)
+    //    {
+    //        if (i == 1)
+    //        {
+    //            VirtualTime = "12 PM-08:00 PM " + TimeZoneAbbreviation + " <br />";
+    //        }
+    //        else
+    //        {
+    //            VirtualTime = VirtualTime + "12 PM-08:00 PM " + TimeZoneAbbreviation + " <br />";
+    //        }
+    //    }
+    //}
+    //if (Cid.EndsWith("6") || Cid.EndsWith("7") || Cid.EndsWith("8"))
+    //{
+    //    // VirtualTime = "05:00 PM-01:00 AM EST";
+    //    for (int i = 1; i <= totalWeeks; i++)
+    //    {
+    //        if (i == 1)
+    //        {
+    //            VirtualTime = "05:00 PM-01:00 AM " + TimeZoneAbbreviation + " <br />";
+    //        }
+    //        else
+    //        {
+    //            VirtualTime = VirtualTime + "05:00 PM-01:00 AM " + TimeZoneAbbreviation + " <br />";
+    //        }
+    //    }
+
+    //}
+
+
+    <tr>
+        <td>@item.CName</td>
+        <td>
+            @if (!string.IsNullOrEmpty(item.PS_Fee))
+            {
+                var PS_Fee = item.PS_Fee.Split('-').Length > 1 ? Convert.ToInt32(item.PS_Fee.Split('-')[1].Replace(",", "").Trim()) : 0;
+                if (PS_Fee > 0)
+                {
+                    @Html.Raw(item.PS_Fee.Replace("INR", "₹").Replace("-", " "))
+                }
+                else
+                {
+                    @Html.Raw("Included in Subscription")
+                }
+            }
+
+            @*@if (Convert(item.PS_Fee.Split('-')[1] > 0))
+                @item.PS_Fee.Replace("INR", "₹")*@
+
+        </td>
+        @*<td>
+            @item.StDuration
+            </td>*@
+
+        <td style="padding:0!important;">
+
+            @if (_datelist.Count > 0)
+            {<table class="table table-condensed table-striped table-bordered ut-page-table-inside" style="margin:0!important;">
+                    <tr>
+
+                        <th style="width: 11%!important;">Start Date</th>
+                        <th style="width: 11%!important;">End Date</th>
+                        <th style="width: 20%!important;">Time</th>
+                        <th style="width: 10%!important;">Duration</th>
+                    </tr>
+                    @foreach (var item1 in _datelist)
+                    {
+                        DateTime time1 = Convert.ToDateTime(item1.StartTime);
+                        DateTime time2 = Convert.ToDateTime(item1.EndTime);
+                        var time3 = string.Concat(time1.ToString("hh:mm tt"), "-", time2.ToString("hh:mm tt"), " " + TimeZoneAbbreviation);
+                        DateTime time4 = Convert.ToDateTime(item1.ToatlHour);
+                        <tr class="tr-inside-ut">
+                            <td>@item1.StartDate</td>
+                            <td>@item1.EndDate</td>
+                            <td>
+                                @time3
+                            </td>
+                            <td class="last-td-inside-ut-table">
+                                @if (time4.Hour == 4)
+                                {
+                                    <span>@(item.StDuration * 2) Days for 4 Hours/Day</span>
+                                }
+                                else if (time4.Hour == 8)
+                                {
+                                    if (@item.StDuration == 1)
+                                    {
+                                        <span>@item.StDuration Day for 8 Hours/Day</span>}
+                                    else
+                                    {<span>@item.StDuration Days for 8 Hours/Day</span>
+
+                                }
+                            }
+                            else
+                            {
+                                <span>@item.StDuration Days for 8 Hours/Day</span>
+                            }
+
+                            </td>
+                        </tr>
+                    }
+                </table>
+            }
+            @*else
+                    {
+
+                        StartDate = item.StartDate.GetValueOrDefault().DateTime.ToString("MM/dd/yyyy");
+                        EndDate = item.EndDate.GetValueOrDefault().DateTime.ToString("MM/dd/yyyy");
+                        var d1 = Convert.ToDateTime(StartDate);
+                        var d2 = Convert.ToDateTime(EndDate);
+
+                        TimeSpan tt = d2 - d1;
+                        int totalWeeks = 0;
+                        if (tt.Days % 7 > 0)
+                        {
+                            totalWeeks = (tt.Days / 7) + 1;
+                        }
+                        else
+                        {
+                            totalWeeks = (tt.Days / 7);
+                        }
+
+
+
+                        if (item.StDuration == 5 || item.StDuration == 4)
+                        {
+                            int duration = item.StDuration - 1;
+                            for (int i = 1; i <= totalWeeks; i++)
+                            {
+                                if (i == 1)
+                                {
+                                    var Monday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Monday);
+                                    VirtualStartDate = Monday.ToString("dd-MMM-yyyy") + "<br />";
+                                    VirtualEndDate = Monday.AddDays(duration).ToString("dd-MMM-yyyy") + "<br />";
+                                }
+                                else
+                                {
+                                    d1 = d1.AddDays((7 * i));
+                                    var Monday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Monday);
+                                    VirtualStartDate = VirtualStartDate + Monday.ToString("dd-MMM-yyyy") + "<br />";
+                                    VirtualEndDate = VirtualEndDate + Monday.AddDays(duration).ToString("dd-MMM-yyyy") + "<br />"; ;
+                                }
+                            }
+
+
+                        }
+                        if (item.StDuration == 3 || item.StDuration == 2)
+                        {
+                            int duration = item.StDuration;
+
+                            for (int i = 1; i <= totalWeeks; i++)
+                            {
+                                if (i == 1)
+                                {
+                                    var Tuesday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Tuesday);
+                                    VirtualStartDate = Tuesday.ToString("dd-MMM-yyyy") + "<br />";
+                                    VirtualEndDate = Tuesday.AddDays(duration).ToString("dd-MMM-yyyy") + "<br />";
+                                }
+                                else
+                                {
+                                    d1 = d1.AddDays((7 * i));
+                                    var Tuesday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Tuesday);
+                                    VirtualStartDate = VirtualStartDate + Tuesday.ToString("dd-MMM-yyyy") + "<br />";
+                                    VirtualEndDate = VirtualEndDate + Tuesday.AddDays(duration).ToString("dd-MMM-yyyy") + "<br />";
+                                }
+                            }
+
+
+                        }
+                        if (item.StDuration == 1)
+                        {
+
+
+                            for (int i = 1; i <= totalWeeks; i++)
+                            {
+                                if (i == 1)
+                                {
+                                    var Wednesday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Wednesday);
+                                    VirtualStartDate = Wednesday.ToString("dd-MMM-yyyy") + "<br />";
+                                    VirtualEndDate = Wednesday.ToString("dd-MMM-yyyy") + "<br />";// Wednesday.AddDays(item.StDuration-1).ToString("dd/MM/yyyy");
+                                }
+                                else
+                                {
+                                    d1 = d1.AddDays((7 * i));
+                                    var Wednesday = d1.AddDays(-(int)d1.DayOfWeek + (int)DayOfWeek.Wednesday);
+                                    VirtualStartDate = VirtualStartDate + Wednesday.ToString("dd-MMM-yyyy") + "<br />";
+                                    VirtualEndDate = VirtualEndDate + Wednesday.ToString("dd-MMM-yyyy") + "<br />";
+                                }
+                            }
+
+                        }
+
+                        string Cid = Convert.ToString(item.CId);
+                        if (Cid.EndsWith("1") || Cid.EndsWith("3") || Cid.EndsWith("5"))
+                        {
+                            for (int i = 1; i <= totalWeeks; i++)
+                            {
+                                if (i == 1)
+                                {
+                                    VirtualTime = "09:00 AM-05:00 PM " + TimeZoneAbbreviation + " <br />";
+                                }
+                                else
+                                {
+                                    VirtualTime = VirtualTime + "09:00 AM-05:00 PM " + TimeZoneAbbreviation + " <br />";
+                                }
+                            }
+
+                        }
+                        if (Cid.EndsWith("4") || Cid.EndsWith("2") || Cid.EndsWith("9") || Cid.EndsWith("0"))
+                        {
+                            for (int i = 1; i <= totalWeeks; i++)
+                            {
+                                if (i == 1)
+                                {
+                                    VirtualTime = "12 PM-08:00 PM " + TimeZoneAbbreviation + " <br />";
+                                }
+                                else
+                                {
+                                    VirtualTime = VirtualTime + "12 PM-08:00 PM " + TimeZoneAbbreviation + " <br />";
+                                }
+                            }
+                        }
+                        if (Cid.EndsWith("6") || Cid.EndsWith("7") || Cid.EndsWith("8"))
+                        {
+                            for (int i = 1; i <= totalWeeks; i++)
+                            {
+                                if (i == 1)
+                                {
+                                    VirtualTime = "05:00 PM-01:00 AM " + TimeZoneAbbreviation + " <br />";
+                                }
+                                else
+                                {
+                                    VirtualTime = VirtualTime + "05:00 PM-01:00 AM " + TimeZoneAbbreviation + " <br />";
+                                }
+                            }
+
+                        }
+
+
+
+                        <tr class="tr-inside-ut">
+                            <td> @Html.Raw(VirtualStartDate)</td>
+                            <td> @Html.Raw(VirtualEndDate)</td>
+                            <td>
+                                @Html.Raw(VirtualTime)
+                            </td>
+                            <td class="last-td-inside-ut-table">
+                                @item.StDuration Days for 4 Hours/Day
+
+                            </td>
+                        </tr>
+
+                    }
+                </table>*@
+        </td>
+    </tr>
+
+}
+
+
+

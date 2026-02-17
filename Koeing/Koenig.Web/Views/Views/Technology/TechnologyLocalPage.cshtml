@@ -1,0 +1,580 @@
+﻿@model Koenig.Web.Models.TechnologyDetailViewModel
+@using System.Text.RegularExpressions
+@{
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeywords;
+
+    Layout = "~/Views/Shared/_LayoutVT.cshtml";
+
+    var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.TechName;
+    ViewBag.Sdescription = Model.MetaDescription;
+    ViewBag.SURL = CUrl.TrimEnd('/');
+
+    Koenig.Web.Utility.CustomCookies.PageName = @Model.TechName;
+    Koenig.Web.Utility.CustomCookies.Url = @Model.TechUrl;
+
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeywords;
+    ViewBag.URL = @Model.TechUrl;
+    ViewBag.TechName = @Model.TechName;
+    ViewBag.Tech = "Tech";
+
+    //<------------------------------------>//
+    var ContinentName = Convert.ToString(ViewBag.Continent);
+    string ContinentNameImage = string.Empty;
+
+
+
+}
+
+
+<script async src="~/AppJs/TechnologyLocalPageJs.js"></script>
+<link rel="preload" as="style" href="~/Content/NewVendorPage.css" onload="this.rel='stylesheet'" />
+<link rel="preload" as="style" href="~/Content/NewVendorPagefahim.css" onload="this.rel='stylesheet'" />
+
+
+<link href="~/Content/font-awesome.min.css" rel="stylesheet" />
+<link rel="preload" as="style" href="~/Content/font-awesome.min.css" onload="this.rel='stylesheet'" />
+
+<link rel="preload" as="font" type="font/woff2" crossorigin href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0&display=swap" />
+
+@*<link rel="preload" as="style" href="~/Content/NewVendorPage.css" onload="this.rel='stylesheet'" />
+
+
+    <link rel="preload" as="style" href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" onload="this.rel='stylesheet'" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" />*@
+
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item">
+        <a href="#">@Model.TechName</a>
+    </li>
+}
+
+<style>
+    .main-heading h3 {
+        color: #fff;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+        background: #008dd1 !important;
+        padding: 10px 20px;
+        margin-bottom: 20px;
+    }
+
+    .ac {
+        color: black !important;
+    }
+
+
+    .ui-dialog .ui-dialog-titlebar-close {
+        position: absolute;
+        right: 0.3em;
+        top: 50%;
+        width: 20px;
+        margin: -10px 0 0 0;
+        padding: 1px;
+        background-image: url(../../../images/cross.png);
+        height: 20px;
+        width: 19px !important;
+        background-size: 100%;
+        background-repeat: no-repeat;
+    }
+</style>
+
+@if (Model != null)
+{
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="main-heading">
+                    <h1>
+                        <span> @Model.TechName</span>
+                    </h1>
+                </div>
+
+            </div>
+        </div>
+        <style>
+            .vendor-overview {
+                width: 100%;
+            }
+
+                .vendor-overview h3 {
+                }
+
+            .leftsidebar .card-header {
+                padding: .15rem .25rem !important;
+            }
+        </style>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div id="div_logo" class="ven-cour-logo">
+                    <div class="exam-pass">
+                        <div class="row">
+                            <div class="col-lg-12" style="text-align: center;">
+                                <ul class="exam-pass">
+                                    <li>
+                                        @*@if (!string.IsNullOrEmpty(Model.CertificateLink))
+                                            {
+                                                string logopath = "";
+                                                if (!string.IsNullOrEmpty(Model.VLogoPath))
+                                                {
+                                                    logopath = Model.VLogoPath.Split('/').LastOrDefault();
+                                                }
+                                                <a href="@Model.CertificateLink" target="_blank">
+                                                    <img src="@Url.Content("~/img/vendor_logo/"+logopath)">
+                                                </a>
+
+                                            }
+                                            else if (!string.IsNullOrEmpty(Model.CertificateLogo))
+                                            {
+                                                string logopath = "";
+                                                if (!string.IsNullOrEmpty(Model.VLogoPath))
+                                                {
+                                                    logopath = Model.VLogoPath.Split('/').LastOrDefault();
+                                                }
+                                                var path = "";
+
+                                                path = string.Concat("https://rms.koenig-solutions.com", Model.CertificateLogo.Replace("~", ""));
+                                                <a href="@path" target="_blank">
+                                                    <img src="@Url.Content("~/img/vendor_logo/"+logopath)">
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                string logopath = "";
+                                                if (!string.IsNullOrEmpty(Model.VLogoPath))
+                                                {
+                                                    logopath = Model.VLogoPath.Split('/').LastOrDefault();
+                                                }
+
+                                                <a href="@Model.CUrl" target="_blank">
+                                                    <img src="@Url.Content("~/img/vendor_logo/"+logopath)">
+                                                </a>
+                                            }*@
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-6" style="text-align: center;">
+
+                                @using (Html.BeginForm("GeneratePdfTechnology", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                                {
+                                    @Html.Hidden("PageIndex", 0)
+                                    @Html.Hidden("Country", Model.country)
+                                    @Html.Hidden("TechId", Model.TECHID)
+                                    @Html.Hidden("Currency")
+                                    @Html.Hidden("Url", Model.TechUrl)
+                                    @Html.Hidden("TechName", Model.TechName)
+                                    <a href="javascript:void(0)" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#GeneratePdfVendor">
+                                        <img src="~/img/pdfimg.png" style="margin-bottom: 8px;" />
+                                    </a>
+
+                                    <div class="modal fade" id="GeneratePdfVendor" tabindex="-1" role="dialog" aria-labelledby="GeneratePdfVendor" aria-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="exampleModalLabel">Generate PDF</h5>
+                                                    <button type="button" id="webiclose1" class="close" data-dismiss="modal" aria-label="Close">
+                                                        <span aria-hidden="true">&times;</span>
+                                                    </button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="container">
+                                                        <div class="form-row">
+                                                            <div class="form-group col-lg-12">
+                                                                @Html.TextBox("UserEmail", "", new { @onchange = "isEmail(this)", @class = "form-control", @autocomplete = "off", @placeholder = "Email", @data_val = "true", @data_val_required = "Email is required." })
+                                                                @Html.ValidationMessage("UserEmail", "", new { @class = "text-danger" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group col-lg-12">
+                                                            <input type="submit" id="btndwnlod" class="btn btn-secondary mb-2" style="display:none" value="Generate PDF" />
+                                                            <a href="javascript:void(0)" onclick="dvalidation()" class="btn btn-secondary mb-2">Submit</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <script>
+
+                                    function clspop() {
+                                        $("#webiclose1").click();
+                                        $("#UserEmail").val("");
+                                    }
+                                    function dvalidation() {
+
+                                        if ($("#UserEmail").val() != "") {
+                                            $("#btndwnlod").click();
+                                            clspop();
+                                        } else {
+                                            bootbox.alert("Please enter  email")
+                                        }
+                                    }
+                                    function isEmail(email) {
+                                        var regex = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+                                        if (regex.test($(email).val()) == false) {
+                                            $(email).val("");
+                                            bootbox.alert("Please enter valid email")
+                                        }
+
+                                    }
+                                </script>
+                            </div>
+                            <div class="col-lg-6" style="text-align: center;">
+                                <input type="button" id="book-now" value="REQUEST A DEMO" class="btn btn-primary btn-req  mt-2" style="margin-bottom: 8px;" />
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+                @MvcHtmlString.Create(@Model.TopText)
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12">
+
+                <ul class="list-inline">
+                    <li class="list-inline-item"><a class="btn btn-outline-primary" href="#viewcourse">View Courses</a></li>
+                    <li class="list-inline-item"><a class="btn btn-outline-primary" href="#divCourseList">View Training Dates & Prices</a></li>
+
+                </ul>
+
+                <div class="w-100">&nbsp;</div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="stars">
+                            <a href="https://www.trustpilot.com/review/www.koenig-solutions.com" target="_blank">
+                                <span class="star on"></span>
+                                <span class="star on"></span>
+                                <span class="star on"></span>
+                                <span class="star on"></span>
+                                <span class="star half"></span>
+                                <label>136 Reviews (4.5 Rating)</label>
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+        <div class="row justify-content-center mb-3">
+
+            <div class="col-md-12 usps-image-btn">
+                @if (Request.Browser.IsMobileDevice)
+                {
+
+                    <figure id="projectsvg1" class="mobUse">
+                        <svg version="1.1" xmlns="" xmlns:xlink="" viewBox="0 0 614 347" preserveAspectRatio="xMinYMin meet">
+
+                            <image width="614" height="347" xlink:href="~/images/koenig-new-usp_mob.jpg">
+                            </image>
+                            <g class="hover_group" opacity="0">
+                                <a xlink:href="https://www.koenig-solutions.com/one-on-one-training">
+                                    <rect x="1" y="1" opacity="0.2" fill="#FFFFFF" width="290" height="160"></rect>
+                                </a>
+                            </g>
+
+                        </svg>
+                    </figure>
+                }
+                else
+                {
+
+                    <figure id="projectsvg" class="deskUse">
+                        <svg version="1.1" xmlns="" xmlns:xlink="" viewBox="0 0 1110 160" preserveAspectRatio="xMinYMin meet">
+
+                            <image width="1110" height="160" xlink:href="~/images/koenig-new-usp.jpg">
+                            </image>
+                            <g class="hover_group" opacity="0">
+                                <a xlink:href="https://www.koenig-solutions.com/one-on-one-training">
+                                    <rect x="1" y="1" opacity="0.2" fill="#FFFFFF" width="275" height="332.8"></rect>
+                                </a>
+                            </g>
+
+                        </svg>
+                    </figure>
+
+                }
+
+            </div>
+        </div>
+        <div class="w-100">&nbsp;</div>
+        <div class="row" id="viewcourse">
+            <div class="col-lg-12">
+                <div class="main-heading">
+
+                    <h2 style="font-size: 1.20rem !important;">Trending categories </h2>
+                </div>
+            </div>
+        </div>
+        <div class="w-100">&nbsp;</div>
+        @Html.Action("GetNewTechnology", "Technology", new { Id = Model.TECHID, Cuntry = Model.country })
+        <div class="w-100">&nbsp;</div>
+        <input type="hidden" id="MonthYear" />
+
+        <div class="w-100">&nbsp;</div>
+
+
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-lg-12">
+                @Html.Raw(Model.BottomText)
+            </div>
+        </div>
+
+        <div class="w-100">&nbsp;</div>
+
+
+        <div class="w-100">&nbsp;</div>
+        <section id="learning-methods" class="white-bg" style="background-color: #007bff;">
+            <div class="container">
+                <div class="row counters">
+                    <div class="col text-center">
+                        <img class="count-img" src="@Url.Content("~/images/courses-icon.svg")" alt="Microsoft courses icon">
+                        <span data-toggle="counter-up">2000+</span>
+                        <p>COURSES</p>
+                    </div>
+
+                    <div class="col text-center">
+                        <img class="count-img" src="@Url.Content("~/images/learners-count-icon.svg")" alt="Microsoft course count icon">
+                        <span data-toggle="counter-up">500+</span>
+                        <p>LEARNERS</p>
+                    </div>
+                    <div class="col text-center">
+                        <img class="count-img" src="@Url.Content("~/images/satisfaction-icon.svg")" alt="Microsoft course satisfaction icon">
+                        <span data-toggle="counter-up">200+</span>
+                        <p>TRAINING SATISFACTION</p>
+                    </div>
+                </div>
+            </div>
+
+
+        </section>
+        <div class="w-100">&nbsp;</div>
+        <div class="bs-example" id="faqval">
+            <div>
+                <h3>FAQ's</h3>
+            </div>
+            <hr />
+            <div class="accordion" id="accordionExample">
+                @if (Model.country.ToLower() != "india".ToLower())
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <h2 class="mb-0">
+                                <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                                    <i class="fa fa-plus"></i>
+                                    Is GST/ VAT applicable on the published fee?
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="collapse0" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                            <div class="card-body">
+                                <p>
+                                    Ans - No, the published fee includes all applicable taxes.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                @foreach (var item in Model.TechnologyFAQ)
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <h2 class="mb-0">
+                                <button type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse"+@item.QuestionId)">
+                                    <i class="fa fa-plus"></i>
+                                    @MvcHtmlString.Create(@item.Question)
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="@MvcHtmlString.Create("collapse"+@item.QuestionId)" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                            <div class="card-body">
+                                <p>
+                                    @MvcHtmlString.Create(@item.Answer)
+
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+            </div>
+        </div>
+    </div>
+    <div class="w-100">&nbsp;</div>
+}
+<div id="dialog-edit-vender" style="display: none"></div>
+
+
+
+
+<script async src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+<input type="hidden" id="TechId" value="@Model.TECHID" />
+<script>
+
+    var _Country = '@Model.country';
+    let TechId = @Model.TECHID;
+    let Continent = '@ViewBag.Continent';
+    var TrialClass_Url = "@Url.Action("RequestTrialClassILO", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType"})";
+    var BuyNow_Url = "@Url.Action("BuyNow", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration="StDuration",Amount="AmountVal"})";
+     var RequestOnlineDemo_url = "@Url.Action("NewRequestOnlineDemo", "Course", new {country=Model.country,type="co",TrainingType="ILO"})";
+</script>
+<style>
+
+    #pagingDiv {
+        padding-top: 15px;
+    }
+
+        #pagingDiv > .myDisableClass {
+            /*background-color: #4CAF50;*/
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+        #pagingDiv .myClass {
+            /*background-color: #ebbebe;*/
+        }
+
+        #pagingDiv a, #pagingDiv span {
+            position: relative;
+            display: inline-block;
+            padding: .5rem .75rem;
+            margin-left: -1px;
+            line-height: 1.25;
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+            #pagingDiv a:hover {
+                cursor: pointer;
+                background: #fefefe;
+                background: -webkit-gradient(linear, 0% 0%, 0% 100%, from(#FEFEFE), to(#f0f0f0));
+                background: -moz-linear-gradient(0% 0% 270deg,#FEFEFE, #f0f0f0);
+            }
+
+            #pagingDiv a.active {
+                border: none;
+                background: #616161;
+                box-shadow: inset 0px 0px 8px rgba(0,0,0, .5), 0px 1px 0px rgba(255,255,255, .8);
+                color: #f0f0f0;
+                text-shadow: 0px 0px 3px rgba(0,0,0, .5);
+            }
+
+        #pagingDiv span {
+            /*color: #f0f0f0;
+            background: #616161;*/
+            z-index: 3;
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+            /*margin-right: 10px;*/
+        }
+
+    .MuiRating-root {
+        color: #ffb400;
+        cursor: pointer;
+        display: inline-flex;
+        position: relative;
+        font-size: 1.5rem;
+        text-align: left;
+        -webkit-tap-highlight-color: transparent;
+    }
+</style>
+
+<style>
+    .star {
+        font-size: x-large;
+        width: 20px;
+        display: inline-block;
+        color: gray;
+    }
+
+        .star:last-child {
+            margin-right: 0;
+        }
+
+        .star:before {
+            content: '\2605';
+        }
+
+        .star.on {
+            color: #ffb400;
+        }
+
+        .star.half:after {
+            content: '\2605';
+            color: #ffb400;
+            position: absolute;
+            margin-left: -20px;
+            width: 10px;
+            overflow: hidden;
+        }
+</style>
+
+
+
+@if (Model.TechnologyFAQ.Count() > 0)
+{
+    int lastIndex = Model.TechnologyFAQ.Count - 1;
+    <script type='application/ld+json'>
+                    {
+                    "@@context": "https://schema.org",
+                    "@@type": "FAQPage",
+                    "mainEntity": [
+                    @foreach (var item in Model.TechnologyFAQ)
+                    {
+                        @MvcHtmlString.Create("{");
+
+                        @MvcHtmlString.Create("\"@type\"");
+                        @MvcHtmlString.Create(":\"Question\",");
+
+                        @MvcHtmlString.Create("\"name\"");
+                        @MvcHtmlString.Create(":\"");
+
+                        @Regex.Replace(@item.Question, "<.*?>|&.*?;", string.Empty)
+                        @MvcHtmlString.Create("\",");
+
+
+                        @MvcHtmlString.Create("\"acceptedAnswer\":");
+                        @MvcHtmlString.Create("{");
+                        @MvcHtmlString.Create("\"@type\"");
+                        @MvcHtmlString.Create(":\"Answer\",");
+                        @MvcHtmlString.Create("\"text\"");
+                        @MvcHtmlString.Create(":\"");
+                        @Regex.Replace(@item.Answer, "<.*?>|&.*?;", string.Empty)
+                        @MvcHtmlString.Create("\"");
+                        @MvcHtmlString.Create("}");
+
+                        @MvcHtmlString.Create("}");
+
+
+                        if (Model.TechnologyFAQ.IndexOf(item) != Model.TechnologyFAQ.Count - 1)
+                        {
+                            @MvcHtmlString.Create(",");
+                            //This is the last item
+                        }
+                    }
+                    ]
+                    }
+    </script>
+}

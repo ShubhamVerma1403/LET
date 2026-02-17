@@ -1,0 +1,268 @@
+﻿
+@model List<Koenig.Web.Models.QubitsTestViewModel>
+
+<style>
+    .table.dataTable th, .table.dataTable td {
+        width: auto !important;
+    }
+
+    .instant-btn {
+        border: none !important;
+        color: #dc3545;
+        padding: 0;
+    }
+
+        .instant-btn:hover, .instant-btn:focus {
+            box-shadow: none !important;
+            outline: none !important;
+            color: #dc3545;
+        }
+
+        .instant-btn.rare-btn {
+            border: none !important;
+            color: #007bff;
+        }
+
+            .instant-btn.rare-btn:hover, .instant-btn.rare-btn:focus {
+                box-shadow: none !important;
+                outline: none !important;
+                color: #007bff;
+            }
+
+    .flexi-table-filter {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 auto 20px;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+        .flexi-table-filter > .form-control {
+            min-width: 300px;
+            max-width: 300px;
+            margin-right: 15px;
+        }
+
+        .flexi-table-filter label {
+            display: flex;
+            flex-direction: row-reverse;
+            margin-right: 15px;
+            align-items: center;
+            margin-bottom: 0;
+        }
+
+            .flexi-table-filter label span {
+                margin-right: 10px;
+                padding-top: 4px;
+            }
+
+        .flexi-table-filter .btn-primary {
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+            font-size: 14px !important;
+            padding: 5px 25px;
+        }
+
+    .dataTables_wrapper .dataTables_filter {
+        font-size: 0px;
+        color: rgba(0, 0, 0, 0);
+        margin-left: 0;
+        position: relative;
+        z-index: 3;
+        width: 100%;
+    }
+
+        .dataTables_wrapper .dataTables_filter input {
+            font-size: 14px;
+            margin-left: 0 !important;
+        }
+
+    @@media (min-width: 768px) {
+        .flexi-table-filter {
+            width: 100%;
+        }
+
+        .dataTables_wrapper .dataTables_filter {
+            margin-left: 0;
+            width: 368px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .flexi-table-filter > .form-control {
+            min-width: 100%;
+            max-width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            width: 100%;
+        }
+
+        .flexi-table-filter {
+            margin: 33px auto 20px;
+            justify-content: space-between;
+        }
+
+
+        .even, .odd {
+            text-align: left !important;
+            padding: 5px 10px !important;
+            width: 100%;
+            word-break: initial;
+            box-sizing: border-box !important;
+        }
+
+        .table tr td {
+            display: block !important;
+        }
+
+        @@media (max-width: 355px) {
+            .flexi-table-filter label {
+                font-size: 12px !important;
+                margin-right: 5px;
+            }
+
+            .flexi-table-filter .btn-primary {
+                padding: 5px 15px;
+            }
+
+            .flexi-table-filter label span {
+                margin-right: 5px;
+            }
+        }
+    }
+</style>
+@if (Model != null && Model.Count > 0)
+{
+    int count = 0;
+
+
+
+
+    <table id="myTable" class="table table-condensed table-striped table-bordered  dataTable no-footer">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Course Name</th>
+                @*<th>
+            Exam
+        </th>*@
+                <th># Of Questions</th>
+                <th></th>
+                <th></th>
+                @*<th>Type of Exam</th>*@
+                @*<th></th>*@
+            </tr>
+        </thead>
+        <tbody id="BodyTable">
+            @foreach (var item in Model.ToList())
+            {
+
+
+
+            <tr class="cls">
+                <td data-title="#">@(++count)</td>
+                @*<td data-title="Vendor">@item.VName</td>*@
+                <td data-title="Course Name">
+                    <div>
+                        @item.VName
+                        @*@if (item.IsQubitsCertified)
+                {
+                    <a href="javascript:void(0);" style="color: #dc3545">
+                        Instant
+                    </a>
+                }*@
+                    </div>
+                    <div>
+                        @item.CName
+                        @if (item.UploadFilePath != null)
+                        {
+                            string _UploadFilePath = item.UploadFilePath.Split('/').LastOrDefault();
+
+                            <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                                <i class="fa fa-download" aria-hidden="true"></i>
+                            </a>
+                        }
+                    </div>
+
+                </td>
+                @*<td data-title="Exam">
+            @MvcHtmlString.Create(string.IsNullOrEmpty(item.ExamCode) ? "NA" : item.ExamCode)
+
+        </td>*@
+                <td data-title="# Of Questions">@(item.TotalQuestions>0 ? Convert.ToString(item.TotalQuestions) : "NA")</td>
+                <td data-title="&nbsp;">
+
+
+                    @if (item.Country.Contains("india"))
+                    {
+                        <a class="btn btn-primary btn-sm" style="font-size: 18px !important;" onclick="FnEnqueryINDFormBuy(999,'INR','Qubits Monthly Subscriptions',0,1,22,@item.CId,'@item.CName')" href="javascript:void(0)">Buy Now</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary btn-sm" style="font-size: 18px !important;" onclick="FnEnqueryFormBuy(19,'USD','Qubits Monthly Subscriptions',0,1,22,@item.CId,'@item.CName')" href="javascript:void(0)">Buy Now</a>
+
+                    }
+                </td>
+                <td data-title="&nbsp;">
+
+
+                    <a class="btn btn-warning btn-sm" style="font-size: 18px !important;" href="/qubits-test/@item.CourseURL">More Detail</a>
+
+                </td>
+                @*<td data-title="Type of Exam">@MvcHtmlString.Create(string.IsNullOrEmpty(item.ExamType) ? "NA" : item.ExamType)</td>*@
+                @*@if (item.Country.Contains("india"))
+        {
+            <td data-title="Price">
+                <div>
+                    @item.Currency @item.Price (+GST)
+                </div>
+            </td>
+        }
+        else
+        {
+            <td data-title="Price">
+                <div>
+                    @item.Currency @item.Price
+                </div>
+            </td>
+        }
+        <td data-title="&nbsp;">
+
+
+            @if (item.Country.Contains("india"))
+            {
+                <a class="btn btn-primary btn-sm" style="font-size: 18px !important;" onclick="GetIndaiEnqueryForm('@item.Price.Replace(",", "")','@item.Currency','@item.CName','@item.CId','@item.StDuration')" href="javascript:void(0)">Buy Now</a>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-sm" style="font-size: 18px !important;" onclick="GetEnqueryForm('@item.Price.Replace(",", "")','@item.Currency','@item.CName','@item.CId','@item.StDuration')" href="javascript:void(0)">Buy Now</a>
+
+            }
+        </td>
+        <td data-title="&nbsp;">
+
+
+            <a class="btn btn-warning btn-sm" style="font-size: 18px !important;" href="/qubits-test/@item.CourseURL">Learn More</a>
+
+        </td>*@
+
+            </tr>
+
+            }
+        </tbody>
+
+    </table>
+    @*<div class="row" style="margin-top:-43px !important;">
+            <div class="col-5 px-0 mb-2 mt-2">
+                <input class="column_search" type="text" placeholder="Course Name / Course Code / Vendor" style="width:80%;" />
+            </div>
+        </div>*@
+
+}
+

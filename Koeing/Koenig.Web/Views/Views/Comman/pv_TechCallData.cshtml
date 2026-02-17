@@ -1,0 +1,190 @@
+﻿@model List<Koenig.Web.Models.TechCallDataModel>
+@*@model List<Koenig.Web.Models.TechCallDataResult>*@
+
+<style>
+    p {
+        padding: 0px !important;
+        margin: 0px !important;
+    }
+
+    .que {
+        width: fit-content;
+    }
+
+    @@media only screen and (max-width: 600px) {
+        .que {
+            width: 32%;
+        }
+    }
+
+
+    .ans {
+        width: 160%
+    }
+
+    .card {
+        border-bottom: 1px solid #00000021;
+    }
+
+    .card-body a {
+        text-decoration: underline !important;
+        color: #007bff !important;
+    }
+
+    .que strong {
+        white-space: nowrap !important;
+    }
+</style>
+
+
+@if (Model != null)
+{
+    <div class="col-md-12 p-0 mb-3" style="display: flex; align-items: center; justify-content: end;">
+        @*<h6 class="mb-0" style="font-weight:600; font-size:18px;">Following are some recent Course Advice, It can help you decide the right course for you</h6>*@
+        <input type="text" id="myInput" onkeyup="myFunction()" placeholder="Search By Keyword.." title="Type in a name">
+        <a href="#" id="redirectTop" style="display:none">click</a>
+    </div>
+    //foreach (var item in Model)
+    //{
+    int count = 0;
+
+
+    @*<div class="bs-example courseModulesRoot-accordion" id="@item.Tech_Call_Id">*@
+    <div class="bs-example courseModulesRoot-accordion">
+        <div class="accordion" id="accordionExample2">
+            @*<div class="card card-header" style="background-color:#058ed2;color:white">
+
+                    <a style="font-size: 18px;" id="heading_2" class="mb-0 ">
+
+                        Tech Call Id : @item.Tech_Call_Id  @if (item.CourseType == "Course")
+                        {
+                            @Html.Raw(item.CName)
+                        }
+                        else
+                        {
+                            @Html.Raw(item.TECHNAME)
+                        }
+                    </a>
+                </div>*@
+            @*@foreach (var item1 in item.TechData)*@
+            @*@foreach (var item1 in Model)
+                {*@
+            @*<div class="col-md-12 p-0">
+                <div class="accordion" id="accordionExample2">*@
+            @foreach (var item in Model)
+            {
+                <div id="@item.Tech_Call_Id">
+                    @foreach (var item1 in item.TechData)
+                    {
+
+
+
+                        <div class="card">
+                            <div class="card-header" id="heading@(item1.Question_Id)">
+                                <h2 class="mb-0">
+
+                                    <button onclick="fnGetComment('#CommentAns@(item1.Question_Id)',@item.Tech_Call_Id,@item1.Question_Id),fnGetCommentBox('#Comment@(item1.Question_Id)',@item.Tech_Call_Id,@item1.Question_Id),FAQClickTrack(this)" class="btn btn-link acco-heading w-100 d-flex" type="button" data-toggle="collapse" data-target="#collapseelevena@(item1.Question_Id)" aria-expanded="true" aria-controls="collapseeleven">
+                                        <div class="que">
+                                            <strong class="ques">Q @(++count) : &nbsp;</strong>
+                                        </div>
+                                        <div class="ans">
+                                            @Html.Raw(item1.QUESTION)
+                                        </div>
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="collapseelevena@(item1.Question_Id)" class="collapse" aria-labelledby="headingeleven" data-parent="#accordionExample2">
+                                <div class="card-body" style="display:flex">
+                                    <div class="que" style="max-width: 30px !important; padding-right: 0px;">
+                                        <strong>A: &nbsp;</strong>
+                                    </div>
+                                    <div class="ans">
+                                        @Html.Raw(item1.ANSWER)
+                                        <div style="text-align:right;font-size: 12px !important;"> @item1.SCStartDate.ToString("dd-MMM-yyyy")</div>
+                                        @*<div id="CommentAns@(item1.Question_Id)"></div>
+                                        <div id="Comment@(item1.Question_Id)" class="CommentBox"></div>*@
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            @*</div>
+                </div>*@
+
+            @*}*@
+        </div>
+    </div>
+
+
+    //}
+
+
+
+
+}
+<script>
+    function fnGetCommentBox(i, j,k) {
+       
+        //$.ajax(
+        //    {
+        //        type: 'POST',
+        //        url: '/Comman/GetTechCallCommentBox',
+        //        data: { id: j, QuestionId:k },
+        //        success: function (data) {
+        //            $(".CommentBox").html("");
+        //            $(i).html(data);
+        //        }
+        //        , error: function (data) {
+        //            console.log(data)
+
+        //        }
+        //    });
+    }
+    function fnGetComment(i, j,k) {
+       
+        //$.ajax(
+        //    {
+        //        type: 'POST',
+        //        url: '/Comman/GetTechCallComment',
+        //        data: { id: k },
+        //        success: function (data) {                  
+        //            $(i).html(data);
+        //        }
+        //        , error: function (data) {
+        //            console.log(data)
+
+        //        }
+        //    });
+    }
+
+</script>
+
+@*<script>
+
+        $(window).on("load resize scroll", function () {
+            $('.bs-example').each(function () {
+                if ($(this).isInViewport()) {
+                    var _id = "#" + $(this).attr("id");
+                    var _id1 = $("#redirectTop").attr("href");
+                    if (_id != _id1) {
+                        $("#redirectTop").attr("href", _id);
+                        setTimeout(
+                            function () {
+                                document.querySelector('#redirectTop').click();
+                            }, 1000);
+                    }
+
+                }
+            });
+        });
+
+        $.fn.isInViewport = function () {
+            let elementTop = $(this).offset().top;
+            let elementBottom = elementTop + $(this).outerHeight();
+            let viewportTop = $(window).scrollTop();
+            let viewportBottom = viewportTop + $(window).height();
+            return elementBottom > viewportTop && elementTop < viewportBottom;
+        };
+    </script>*@

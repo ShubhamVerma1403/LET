@@ -1,0 +1,206 @@
+﻿@model Koenig.Web.Models.QubitsTestRegisterModel
+@{
+
+    string country = Model.Country;
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+}
+
+@{
+    var DataKey = "";
+    string _country = SelectHelper.GetCountryName();
+    int amount = Convert.ToInt32(Model.Price) * 100;
+}
+
+<style>
+    .h3, h3 {
+        font-size: 0.85rem !important;
+    }
+
+    @@media (min-width: 576px) {
+        .modal-dialog {
+            max-width: 543px;
+            margin: 1.75rem auto;
+        }
+    }
+
+    .stripe-button-el {
+        display: none;
+    }
+</style>
+<div class="modal-header" style="height:50px;">
+    <h3 style="margin-top:12px;margin-left:30%">
+      
+        <b>Buy Now</b>
+    </h3>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="btnenclose">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body" id="frmEnqven">
+
+
+    @using (Html.BeginForm("PostIndiaIloEnqueryForm", "QubitsTest", FormMethod.Post, new { id = "NewUpdateForm" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="container">
+            <div class="form-row">
+                @Html.HiddenFor(m => m.Currency)                
+                @Html.HiddenFor(m => m.Order_Id)
+                @Html.HiddenFor(m => m.Paymentid)
+                @Html.HiddenFor(m => m.Signature)
+                @Html.HiddenFor(m => m.Paymentstatus)
+                @Html.HiddenFor(m => m.OrderId)
+                @Html.HiddenFor(m => m.Price)
+                @Html.HiddenFor(m => m.CourseId)               
+                @Html.HiddenFor(m => m.CourseName)
+                @Html.HiddenFor(m => m.Country, new { id = "hfCountryform" })
+                @Html.HiddenFor(m => m.FormId, new { Value = 27 })               
+                @Html.HiddenFor(m => m.TrainingDays)
+                @Html.HiddenFor(m => m.TDays)
+                @Html.HiddenFor(m => m.Track, new { Value = "1-On-1" })
+                @Html.HiddenFor(m => m.CurrecyId)
+                @Html.HiddenFor(m => m.FeePerPax)
+                @Html.HiddenFor(m => m.NetRevenuePerPax)
+                @Html.HiddenFor(m => m.TrainingCost)
+                @Html.HiddenFor(m => m.ServiceTex, new { Value = 18 })
+                @Html.HiddenFor(m => m.TotalFee)
+                @Html.HiddenFor(m => m.TotalNR)           
+                @Html.HiddenFor(m => m.TotalFeeWhiteout)
+                @Html.HiddenFor(m => m.Mode, new { Value = 22 })            
+                <div class="form-group col-lg-12">
+                    <label>@Model.CourseName</label>
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                </div>
+                 
+                <div class="form-group col-lg-12 cap-div">
+                </div>
+                <div class="form-group col-lg-12">
+                    <a href="javascript:void()" onclick="formSubmit()" class="btn btn-success btn-block" style="color:white!important;font-size: 24px !important;">PAY SECURELY</a>
+                    <button class="btn btn-success stripe-button-el pull-right stripe-button" id="btnpay" type="submit">PAY SECURELY</button>
+
+                </div>
+            </div>
+        </div>
+
+
+
+    }
+</div>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    function razorpay() {
+        // like key "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+        // Test Key : rzp_test_1LVkYlVdJrSlcG
+        // "callback_url": "http://localhost:50407/Home/Paymentsuccess",
+
+        //old "key": "rzp_live_kCLzn7RMcYoZ1W",
+        //debugger;
+        var options = {
+            "key": "rzp_live_kCLzn7RMcYoZ1W", // Enter the Key ID generated from the Dashboard
+            "amount": "@amount", // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": "@Model.OrderId", //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "handler": function (response) {
+
+                $('#Order_Id').val(response.razorpay_order_id);
+                $('#Paymentid').val(response.razorpay_payment_id);
+                $('#Signature').val(response.razorpay_signature);
+                $('#Paymentstatus').val('succeeded');
+                $('#btnpay').click();
+            },
+            "prefill": {
+                "name": $("#Name").val(),
+                "email": $("#Email").val(),
+                "contact": $("#Phone").val()
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+        rzp1.on('payment.failed', function (response) {
+            bootbox.alert("Payment failed")
+        });
+
+    }
+    function formSubmit() {
+        var form = $("#NewUpdateForm");
+        form.validate();
+        if (form.valid()) {
+            $("#btnenclose").click();
+            razorpay();
+        }
+    }
+
+    $(document).ready(function () {
+
+
+
+        $('#CountryEnquiryform').change(function () {
+            var value = $(this).val();
+            $("#hfCountryform").val($("#CountryEnquiryform option:selected").text());
+
+
+        });
+
+    });
+
+
+
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+
+
+</script>
+
+
+

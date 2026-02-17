@@ -1,0 +1,648 @@
+﻿@model Koenig.Web.Models.QubitsTestViewModel
+@{
+    int Vid = Model.VendorId;
+    ViewBag.Title = Model.CName + " Practice Test Online | Koenig Solutions";// "Self Paced " + Model.VName + " " + Model.CName + " Qubits Test|Koenig Solutions";
+    ViewBag.Qubits = "45666";
+    ViewBag.CourseId = Model.CId;
+    //ViewBag.QubitsPaperSet = Model.QubitsPaperSet;
+    string ContinentName = Convert.ToString(ViewBag.Continent);
+    string UploadFilePath = string.Empty;
+    ViewBag.IsZendex = "NA";
+    ViewBag.SURL = "https://www.koenig-solutions.com/flexi/" + Convert.ToString(ViewBag.Url); ;
+    //Layout = "~/Views/Shared/_LayoutAllCourses.cshtml";
+    Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+    string country = Convert.ToString(ViewBag.country);
+    ViewBag.MetaDescription = Model.CName + " exam practice test series curated by Koenig experts that will help you to prepare for " + Model.ExamCode + " exam.";
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="/qubits-test">Qubits</a></li>
+}
+<style>
+    .pills-section {
+        display: flex;
+        flex-wrap: wrap;
+        padding-top: 30px;
+        padding-bottom: 30px;
+        justify-content: center;
+    }
+
+        .pills-section a {
+            background: none !important;
+            color: black !important;
+            border: 1px solid #007bff;
+            padding: .375rem .75rem;
+            line-height: 1.5;
+            margin-right: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            font-size: 16px;
+            position: relative;
+            text-align: center;
+        }
+
+            .pills-section a:hover {
+                background: #007bff;
+                color: #fff;
+                text-decoration: none;
+            }
+
+            .pills-section a:after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 0;
+                height: 100%;
+                background-color: rgba(255,255,255,0.4);
+                -webkit-transition: none;
+                -moz-transition: none;
+                transition: none;
+            }
+
+            .pills-section a:hover:after {
+                width: 120%;
+                background-color: rgba(255,255,255,0);
+                -webkit-transition: all 0.4s ease-in-out;
+                -moz-transition: all 0.4s ease-in-out;
+                transition: all 0.4s ease-in-out;
+            }
+
+        .pills-section a {
+            background: none !important;
+            color: black !important;
+        }
+
+
+    .head-cc {
+        display: flex;
+        align-items: center;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+    }
+
+    .head-cus {
+        display: flex;
+        justify-content: space-between;
+        background: #008dd1 !important;
+        padding: 10px 20px;
+        margin-bottom: 20px;
+    }
+
+    .bg-light {
+        padding: 20px;
+        background-color: #e7e7e7;
+    }
+
+    .blog-post h4 {
+        padding-top: 20px;
+    }
+
+    .marbt {
+        padding-bottom: 15px;
+    }
+
+        .marbt label span {
+            color: #FF0004;
+        }
+
+
+    .applynowForm .titleBar {
+        margin-left: 15px;
+        margin-top: 0;
+    }
+</style>
+<style>
+    .faq .card {
+        margin-bottom: 15px;
+    }
+
+    .faq .card-body {
+        padding: 1rem;
+    }
+
+        .faq .card-body p {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+    .faq .card .card-header {
+        padding: 0 !important;
+    }
+
+    .acco-heading {
+        color: #616161 !important;
+        font-size: 16px !important;
+        line-height: 25px !important;
+        font-weight: 500 !important;
+        text-align: left !important;
+        padding: 1.2rem 1rem;
+    }
+
+    .faq-heading {
+        font-size: 1.1rem;
+    }
+
+    .owl-dots {
+        text-align: center;
+    }
+
+    .applynowForm {
+        background: #e7e7e7;
+        float: left;
+        margin-bottom: 12px;
+        margin-top: 30px;
+        padding: 18px 0 0;
+        width: 100%;
+    }
+</style>
+
+@*<section id="" class="">
+        <div class="">
+
+            <div class="main-heading head-cus">
+                <h3 class="head-cc mb-0">Qubits42 Self-Testing Software</h3>
+                <img src="~/assets/img/Qubits/qublogonew.png" width="100" style=" background: white; padding: 5px;" />
+            </div>
+            <p>Qubits is the question bank of IT Questions to help increase your knowledge:</p>
+        </div>
+    </section>*@
+
+
+
+@*<div class="col-md-12">
+        <div class="row justify-content-lg-start pt-1 pt-md-0">
+            <div class="pills-section pt-2">
+                <a target="_blank" href="https://www.qubits42.com/CreateTest/@Model.CId/10/0">Take a Test of 10 Questions </a>
+                <a target="_blank" href="https://www.qubits42.com/CreateTest/@Model.CId/10/0">Take a Sample test </a>
+
+            </div>
+        </div>
+    </div>*@
+<section id="" class="">
+    <div class="">
+
+        <div class="main-heading head-cus">
+            <h3 class="head-cc mb-0">Qubits42-Self-Testing Software</h3>
+            @*<img src="~/assets/img/Qubits/qublogonew.png" width="100" style=" background: white; padding: 5px;" />*@
+            <img src="~/assets/img/Qubits/newqublogo.png" width="100" style=" background: white; padding: 5px;" />
+        </div>
+        @*<p>Qubits is a Question Bank of IT Questions to help test and increase your knowledge:</p>
+            <p>By using Qubits you can be sure that you are well prepared for the certification exam.</p>
+            <p>All Qubits questions are hand-picked by experts and aligned with the certification exam content.</p>
+            <p>Some Qubits are available instantly. Others are available with delivery period of 5 days</p>*@
+
+
+        <p>
+            <strong>Why Qubits:</strong>
+            <ul>
+                <li>Get access to our easy-to-use testing engine to keep track of your learning programs.</li>
+
+                <li>Get a Certificate of Achievement for each.</li>
+                <li>Immediate access.</li>
+                @*<li>Filter questions by technology.*@
+            </ul>
+        </p>
+
+
+    </div>
+</section>
+@*<div class="w-100 my-2">
+        @if (Model.CourseModuleList != null && Model.CourseModuleList.Count > 0)
+        {
+
+            int CM = 0;
+            <div class="bs-example courseModulesRoot-accordion" id="CourseModulesRoot">
+                <div class="accordion" id="accordion">
+                    @{int i = 0;}
+                    @foreach (var item in Model.CourseModuleList.OrderBy(x => x.ChapterSequenceNumber).ToList())
+                    {
+                        if (i == -1)
+                        {
+                    <div class="card card-header" style="margin-bottom:10px;border:1px!important;background:#ebf1f8;">
+                        <a id="heading@(CM)" class="mb-0 accordion-toggle display-block" style="font-size:14px!important"
+                           data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(CM)">
+                            <i class="fa fa-plus" style="margin-left:1%;margin-right:1%;"></i>
+                            @Html.Raw(@item.ChapterName)
+                        </a>
+
+
+                        <div id="collapseOne@(CM)" class="panel-collapse collapse in show">
+
+                            <ul class="p-3 pl-5 mb-0">
+                                @foreach (var item1 in item.TopicList)
+                                {
+                                    if (!string.IsNullOrEmpty(item1.Topic))
+                                    {
+
+                                        <li>
+                                            @Html.Raw(item1.Topic)
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li>
+
+                                            Details are not available.
+                                        </li>
+                                    }
+
+                                }
+                            </ul>
+
+                        </div>
+
+                    </div>
+                        }
+                        else
+                        {
+                            <div class="card card-header" style="margin-bottom:10px;border:1px!important;background:#ebf1f8;">
+
+                                <a id="heading@(CM)" style="font-size:14px!important" class="mb-0 accordion-toggle display-block collapsed" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(CM)">
+                                    <i class="fa fa-plus" style="margin-left:1%;margin-right:1%;"></i>
+                                    @Html.Raw(@item.ChapterName)
+                                </a>
+
+
+
+                                <div id="collapseOne@(CM)" class="panel-collapse collapse in">
+
+                                    <ul class="p-3 pl-5 mb-0">
+                                        @foreach (var item1 in item.TopicList)
+                                        {
+                                            if (!string.IsNullOrEmpty(item1.Topic))
+                                            {
+
+                                                <li>
+                                                    @Html.Raw(item1.Topic)
+                                                </li>
+                                            }
+                                            else
+                                            {
+                                                <li>
+
+                                                    Details are not available.
+                                                </li>
+                                            }
+
+                                        }
+                                    </ul>
+
+                                </div>
+
+                            </div>
+                        }
+                        CM++;
+                        i++;
+                    }
+                </div>
+            </div>
+
+        }
+
+    </div>*@
+
+<div class="container mt-1 mb-4">
+    <div class="row" id="buynow">
+        <div class="col-md-6 mt-3">
+
+            <div class="outerbox">
+                <h2 style="font-size:1rem !important">Purchase Qubits for @Model.CName @Model.ExamCode</h2>
+
+                @if (country == "india")
+                {<div class="row brd_btm mt-1 justify-content-between">
+                        <div class="p-0 text-center col-12">
+                            <p class="mb-0">INR <span id="p1">999</span> (+GST)</p>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12 text-center">
+                            <button style="font-size: 18px !important;" class="btn btn-primary" onclick="FnEnqueryINDForm(999,'INR','Qubits Monthly Subscriptions',0,1,22,@Model.CId,'@Model.CName','ps1')">
+                                Buy Now
+                            </button>
+                            <a href="javascript:void()" class="ps1" style="display:none;">Processing <i class="fa fa-spinner fa-spin"></i></a>
+                            <div class="mt-1">
+
+                                <img src="~/assets/media/flexi/secure payment-01.png" width="200" />
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                else
+                {
+                    <div class="row brd_btm mt-1 justify-content-between">
+                        <div class="p-0 text-center col-12">
+                            @*<p class="mb-0">@Model.Currency <span id="p1">@Model.Price</span></p>*@
+                            <p class="mb-0">USD <span id="p1">19</span></p>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12 text-center">
+                            <button style="font-size: 18px !important;" class="btn btn-primary" onclick="FnEnqueryForm(19,'USD','Qubits Monthly Subscriptions',0,1,22,@Model.CId,'@Model.CName')">
+                                Buy Now
+                            </button>
+                            <a href="javascript:void()" class="ps1" style="display:none;">Processing <i class="fa fa-spinner fa-spin"></i></a>
+                            <div class="mt-1">
+
+                                <img src="~/assets/media/flexi/secure payment-02.png" width="200" />
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+
+
+
+        </div>
+        <div class="col-md-6 mt-3">
+            <div class="outerbox">                 
+                <h2 style="font-size:1rem !important">
+                    Buy Annual Package for @Model.TotalQuestions courses for only
+                </h2>
+
+                @if (country == "india")
+                {<div class="row brd_btm mt-4 justify-content-between">
+                        <div class="p-0 text-center col-12">
+                            <p class="mb-0">INR <span id="p1">4,999</span> (+GST)</p>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12 text-center">
+                            <button style="font-size: 18px !important;" class="btn btn-primary" onclick="FnEnqueryINDForm(4999,'INR','Qubits Yearly  Subscriptions ',0,0,25,13550,'','ps2')">
+                                Buy Now
+                            </button>
+                            <a href="javascript:void()" class="ps2" style="display:none;">Processing <i class="fa fa-spinner fa-spin"></i></a>
+                            <div class="mt-1">
+
+                                <img src="~/assets/media/flexi/secure payment-01.png" width="200" />
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                else
+                {
+                    <div class="row brd_btm mt-4 justify-content-between">
+                        <div class="p-0 text-center col-12">
+                            @*<p class="mb-0">@Model.Currency <span id="p1">@Model.Price</span></p>*@
+                            <p class="mb-0">USD <span id="p1">99</span></p>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12 text-center">
+                            <button style="font-size: 18px !important;" class="btn btn-primary" onclick="FnEnqueryForm(99,'USD','Qubits Yearly  Subscriptions ',0,0,25, 13550,'','ps2')">
+                                Buy Now
+                            </button>
+                            <a href="javascript:void()" class="ps2" style="display:none;">Processing <i class="fa fa-spinner fa-spin"></i></a>
+                            <div class="mt-1">
+
+                                <img src="~/assets/media/flexi/secure payment-02.png" width="200" />
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+    <div class="faq mt-5">
+        <div>
+            <h3>FAQ's</h3>
+        </div>
+        <hr />
+        <div class="card">
+            <div class="card-header" id="heading1">
+                <h2 class="mb-0 acco-heading">
+                    <strong>Q1.</strong> What payment method do you accept?
+                </h2>
+            </div>
+            <div class="card-body">
+                @*<p><strong>A.</strong>We accept payment by credit card.</p>*@
+                <p><strong>A.</strong> You can pay through debit/credit card or bank wire transfer.</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header" id="heading2">
+                <h2 class="mb-0 acco-heading">
+                    <strong>Q2.</strong> What is the test format on Qubits.42?
+                </h2>
+            </div>
+            <div class="card-body">
+                <p><strong>A.</strong><b> MCQs and Wordle.</b> Wordle are questions for which learners are expected to type out a one-word answer. Question Wordle is inspected by the popularity of the online Wordle game.</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header" id="heading3">
+                <h2 class="mb-0 acco-heading">
+                    <strong>Q3.</strong> How can I see the test result?
+                </h2>
+            </div>
+            <div class="card-body">
+                <p><strong>A.</strong> After you purchase, you will get the Login to LET portal where you can view all your test questions and results module-wise.</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header" id="heading4">
+                <h2 class="mb-0 acco-heading">
+                    <strong>Q4.</strong> Are these actual questions from the test?
+                </h2>
+            </div>
+            <div class="card-body">
+                <p><strong>A.</strong> While we take efforts to maintain the difficulty level, and style similar to that of the exam, they are not the exact questions asked in the exams.</p>
+            </div>
+        </div>
+
+    </div>
+    <div class="row">
+
+        <div class="col-12 px-0">
+            <div class="col-12 px-0 mb-2 mt-2">
+                @Html.Partial("~/Views/QubitsTest/pv_Qubits_Feedback.cshtml")
+            </div>
+            <div class="applynowForm px-3 outerbox_cont">
+                <p class="titleBar mt-0 ml-0"> Enquire Now!</p>
+                @Html.Partial(@"~\Views\Widget\BottomEnquiry.cshtml", new Koenig.Web.Models.EnquireModel() { FormType = 32 })
+            </div>
+        </div>
+
+
+
+    </div>
+</div>
+<input type="button" id="frmenquery" data-toggle="modal" data-target="#EnqueryModel" value="submit" style="display:none" />
+<div id="EnqueryModel" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+    <div class="modal-dialog">
+        <div class="modal-content" id="_EnqueryModel">
+
+        </div>
+    </div>
+</div>
+<a href="#buynow" id="buynow-btn" style="display:none;">button</a>
+<div id="divStrip">
+
+</div>
+<script src="~/AppJs/QubitsDetailPage.js" defer></script>
+@*<script>
+        function GetEnqueryForm(price, currency, cname, cid, TrainingDay) {
+
+
+            var TotalCost = price;
+            var Mode = 22;
+            var TotalINRInUSD = 3837;
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/QubitsTest/EnqueryForm',
+                    data: { CName: cname, Cid: cid, Country: '@country', Price: TotalCost, Currency: currency },
+                    async: false,
+                    beforeSend: function () {
+                        var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                        $('#_EnqueryModel').html(img);
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_EnqueryModel').empty();
+                        $('#_EnqueryModel').html(data);
+                        $('#Price').val(TotalCost);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(price);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(TotalCost);
+                        $('#TotalFee').val(TotalCost);
+                        $('#TotalNR').val(TotalINRInUSD);
+                        $('#TotalFeeWhiteout').val(price);
+                        $('#Mode').val(Mode);
+                        $("#frmenquery").click();
+                    }
+                });
+
+        }
+        function GetIndaiEnqueryForm(price, currency, cname, cid, TrainingDay) {
+
+
+            var TotalCost = Number(price);
+            var Mode = 22;
+
+            TotalCost = TotalCost + (TotalCost * 18 / 100);
+            TotalCost = TotalCost.toFixed()
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/QubitsTest/IndiaEnqueryForm',
+                    data: { CName: cname, Cid: cid, Country: '@country', Price: TotalCost, Currency: currency }, //input parameters to action
+                    async: false,
+                    beforeSend: function () {
+                        //$('#_CourseEnquery').show();
+                        var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                        $('#_EnqueryModel').html(img);
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_EnqueryModel').empty();
+                        $('#_EnqueryModel').html(data);
+                        $('#Price').val(TotalCost);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(price);
+                        $('#TotalFee').val(price);
+                        $('#TotalNR').val(TotalCost);
+                        $('#TotalFeeWhiteout').val(price);
+                        $('#Mode').val(Mode);
+                        $("#frmenquery").click();
+                    }
+                });
+
+        }
+
+    </script>*@
+
+<script>
+    function FnEnqueryForm(price, currency, cname, TrainingDay, type, _Mode, _Cid, _cname,cls = "sp") {
+
+        var TotalINRInUSD = 0
+        var TotalCost = price;
+        if (type == 1) {
+            TotalINRInUSD = 1600;
+        } else {
+            TotalINRInUSD = 16231;
+        }
+        if (_Mode == 25) {
+            _cname = cname;
+        }
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/QubitsTest/EnqueryForm',
+                data: { CName: _cname, Cid: _Cid, Price: TotalCost, Country: '@country', Currency: currency, Mode: _Mode  },
+                //async: false,
+                beforeSend: function () {
+                    $("." + cls).show();
+                },
+                success: function (data) {
+                    $('#_EnqueryModel').empty();
+                    $('#_EnqueryModel').html(data);
+                    $('#Price').val(TotalCost);
+                    $('#TrainingDays').val(TrainingDay);
+                    $('#TDays').val(TrainingDay);
+                    $('#FeePerPax').val(price);
+                    $('#NetRevenuePerPax').val(TotalCost);
+                    $('#TrainingCost').val(price);
+                    $('#TotalFee').val(price);
+                    $('#TotalNR').val(TotalINRInUSD);
+                    $('#TotalFeeWhiteout').val(price);
+                    $('#Mode').val(_Mode);
+                    $('#QType').val(type);
+                    $('#CourseName').val(cname);
+                    $("#frmenquery").click();
+                    $("." + cls).hide();
+                }
+            });
+    }
+    // data: { CName: cname, Cid: 13550, Country: _Country, Price: TotalCost, Currency: currency, type: _type }, //input parameters to action
+    function FnEnqueryINDForm(price, currency, cname, TrainingDay, _type, _Mode, _Cid, _cname, cls = "sp") {
+      
+        var TotalCost = Number(price);
+        TotalCost = TotalCost + (TotalCost * 18 / 100);
+        TotalCost = TotalCost.toFixed()
+        if (_Mode == 25) {
+            _cname = cname;
+        }
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/QubitsTest/IndEnqueryForm',
+                data: { CName: cname, Cid: _Cid, Country: '@country', Price: TotalCost, Currency: currency, type: _type, Mode: _Mode }, //input parameters to action
+               // async: false,
+                beforeSend: function () {
+                    $("." + cls).show();
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#_EnqueryModel').empty();
+                    $('#_EnqueryModel').html(data);
+                    $('#Price').val(TotalCost);
+                    $('#TrainingDays').val(TrainingDay);
+                    $('#TDays').val(TrainingDay);
+                    $('#FeePerPax').val(FeePerPax);
+                    $('#NetRevenuePerPax').val(TotalCost);
+                    $('#TrainingCost').val(price);
+                    $('#TotalFee').val(price);
+                    $('#TotalNR').val(TotalCost);
+                    $('#TotalFeeWhiteout').val(price);
+                    $('#Mode').val(_Mode);
+                    $('#CourseName').val(cname);
+                    $("#frmenquery").click();
+                    $("." + cls).hide();
+                }
+            });
+    }
+
+</script>

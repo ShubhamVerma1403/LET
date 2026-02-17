@@ -1,0 +1,147 @@
+@model Koenig.Web.Models.StudentModel
+
+<div class="modal fade" id="personalizeListPopupTC" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="padding: 19px 0px 15px 15px;">
+                <h6 class="modal-title"></h6>
+                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 10px;margin-top: -10px;margin-right:12px;">&times;</button>
+            </div>
+            <div class="modal-body" style="max-height:100%;padding:10px;">
+                <style>
+                    .Personalize-c {
+                        background-color: #0793d1;
+                        color: white;
+                        padding: 9px;
+                        width: 100%;
+                        border: none;
+                        text-align: left;
+                        outline: none;
+                        font-size: 14px;
+                        transition: 0.4s;
+                    }
+
+                    .cnt_acc {
+                        padding-top: 10px;
+                        padding-bottom: 10px;
+                        padding-left: 30px;
+                        font-size: 14px;
+                    }
+                </style>
+                <div class="row">
+                    <div class="col-12 col-sm-12 col-xs-12">
+
+                        <div class="col-12 col-sm-12 col-xs-12 card">
+                            <div class="Personalize-c">#1. Tell us your primary objective (Tick all that apply)</div>
+                            <div class="panel" style="max-height: 131px; padding-top: 10px;">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ul style="list-style-type:none;padding-left:12px;">
+                                        <li>
+                                            <input type="checkbox" name="personlaizeR" id="PassingEXam" value="1" @(Model.PersonalizeModel.PrimaryObjective.Contains("Passing the Exam") ? "checked" : "") disabled />
+                                            Passing the Exam
+                                        </li>
+                                        <li>
+                                            <input type="checkbox" name="personlaizeR" id="GainingKnowledge" value="2" @(Model.PersonalizeModel.PrimaryObjective.Contains("Gaining knowledge") ? "checked" : "") disabled />
+                                            Gaining Knowledge
+                                        </li>
+                                        <li>
+                                            <input type="checkbox" name="personlaizeR" value="3" @(Model.PersonalizeModel.PrimaryObjective.Contains("Can&#8216;t Say") ? "checked" : "") disabled />
+                                            Can't Say
+                                        </li>
+                                        <li>
+                                            <input name="StyleLearningChecked" type="checkbox" value="1" checked disabled />  I have a specific project to discuss
+                                        </li>
+                                        <li>
+                                            <input name="StyleLearningChecked" id="StyleLearningChk" type="checkbox" value="3" @(Model.PersonalizeModel.PrimaryObjective.Contains("I already possess some knowledge of the course content.") ? "checked" : "") disabled />  I already possess some knowledge of the course content.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            @if (Model.module != null && Model.module.Count() > 0)
+                            {
+                                <div class="Personalize-c">#2. Select the module(s) that are of greater interest to you. This will help tailor the class to your interests.</div>
+                                <div class="panel" style="max-height: 195px !important; padding-top: 10px; overflow: hidden; overflow-y: auto;">
+                                    <div class="col-12 col-sm-12 col-xs-12 cnt_acc" style="padding-top:10px;">
+                                        @{
+                                            var dv = "m";
+                                            var un = "_";
+                                            var pp = "|";
+                                        }
+                                        @foreach (var i in Model.module)
+                                        {
+                                            <div class="row mb-2">
+                                                <div class="col-8 col-sm-8 col-xs-10">
+                                                    <label style="list-style-type:none;padding-left:12px;">@i.chapter_name</label>
+                                                </div>
+                                                <div class="col-1 col-sm-1 col-xs-1">
+                                                    <input name="AreChecked" type="checkbox" value="@i.chapter_id@pp@i.chapter_name" @(Model.PersonalizeModel.Remark.Contains(@i.chapter_id.ToString()) ? "checked" : "") disabled />
+                                                </div>
+                                                <div class="col-3 col-sm-3 col-xs-3">
+
+                                                    @if (i.topic_list.Count > 0)
+                                                    {
+                                                        <a onclick="togglePopup('@dv@un@i.sequence_number')">View Topics</a>
+                                                        <div class="content-mod-outer" id="@dv@un@i.sequence_number" style="display:none;">
+                                                            <div class="content-mod">
+                                                                <div>
+                                                                    <h4 class="modal-title"><b>Topics</b></h4>
+                                                                    <button type="button" onclick="togglePopup('@dv@un@i.sequence_number')" class="close-btn-module">&times;</button>
+                                                                </div>
+                                                                <hr />
+                                                                <div style="max-height:100%;">
+                                                                    @foreach (var nn in i.topic_list)
+                                                                    {
+                                                                        <div>
+                                                                            @nn.topic_sequence_number &nbsp;:&nbsp;
+                                                                            @nn.topic_name
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+
+                                    </div>
+                                </div>
+                            }
+
+                            <div class="Personalize-c">#3. Please select your industry to help identify the right trainer for you</div>
+                            <div class="panel" style="max-height: 54px; padding-top: 10px;">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc" style="max-height:auto;">
+                                    <ul style="list-style-type:none;padding-left:12px;">
+                                        <li style="vertical-align:middle;">
+                                            <label style="float:left;">As per our information you work for</label> &nbsp;
+                                            <select id="personalizeIndustry" name="personalizeIndustry" style="width:250px;height:25px;" disabled>
+                                                <option value="" selected>Select industry</option>
+                                            </select>
+                                            <label> &nbsp;industry. </label>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc" style="max-height:auto;">
+                                    <ul style="list-style-type:none;padding-left:7px;">
+                                        <li style="vertical-align:middle;">
+                                            <label style="float:left;">Your goal from the course</label>
+                                            <textarea name="dv-personalize-feedback" id="dv-personalize-feedback" style="width:98%;" rows="2" readonly>@Model.PersonalizeModel.OtherInfo</textarea>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <div class="col-8 col-xs-4 col-xs-offset-4" style="padding-top: 15px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

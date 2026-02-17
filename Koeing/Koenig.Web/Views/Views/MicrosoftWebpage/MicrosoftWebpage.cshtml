@@ -1,0 +1,186 @@
+﻿@model List<Koenig.Web.Models.MicrosoftWebpageViewModel>
+@using Koenig.Web.Models;
+@{
+    ViewBag.Title = "Emea";
+    Layout = "~/Views/Shared/_LayouMicrosoftWebpage.cshtml";
+
+}
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+<script src="//code.jquery.com/jquery-1.10.2.js"></script>
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+<script type="text/javascript" src='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.0.3/js/bootstrap.min.js'></script>
+<script src="~/Scripts/App/bootbox.min.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+<link href="~/Content/validation.css" rel="stylesheet" />
+@{
+    var CourseList = (from c in Model
+                      group c by new
+                      {
+                          c.CId,
+                          c.Cname,
+                          c.Code
+                      } into gcs
+                      select new MicrosoftWebpageViewModel()
+                      {
+                          CId = gcs.Key.CId,
+                          Cname = gcs.Key.Cname,
+                          Code = gcs.Key.Code,
+                          DateList = gcs.Select(x => new MicrosoftWebpageViewModel
+                          {
+                              StartDate = x.StartDate
+
+                          }).ToList()
+                      }).ToList();
+}
+
+<div class="">
+
+    <div class="col-sm-12 col-md-12 marbot">
+
+        <img class="img-responsive MobS1" src="~/assets/img/m-txtBan.jpg" alt="microsoft banner">
+        <img class="img-responsive MobS2" src="/assets/img/Ms_mob_banner.jpg" alt="microsoft banner">
+
+    </div>
+
+    <div class="col-sm-12 col-md-12 marbot">
+        <div class="morInfoBox">
+            <div class="row">
+                <div class="infoimg">
+                    <img class="img-responsive" src="~/assets/img/blueinfo.jpg" alt="microsoft banner">
+                </div>
+
+                <div class="infoText">
+                    <p class="fontSet">For more information or registration contact:</p>
+                    <ul>
+                        <li>Ritu  (Flexible dates/hrs. available, please connect with us)</li>
+                        <li><a href="mailto:ritu.chopra@koenig-solutions.com" target="_top">ritu.chopra@koenig-solutions.com</a></li>
+                        <li><a href="tel:+91 8527898333">+91 8527898333 </a></li>
+
+                    </ul>
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+
+    <div class="row">
+
+        <div class="col-lg-12 tableFIx">
+            <div class="tableB">
+                <table class="table table-condensed table-striped table-responsive">
+                    <thead>
+                        <tr style="background-color:#0077b1;color:#fff;font-size:14px">
+                            <th style="width:30%">Courses</th>
+                            <th style="width:60%">Schedule</th>
+                            <th style="width:10%"></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in CourseList)
+                        {
+
+                            //var CourseName = @item.Cname.Replace("(", "").Replace(")", "");
+                            //var CCode = item.Code ?? "";
+
+                            <tr>
+                                <td style="vertical-align:top!important;">
+                                    <b>
+                                        @*@if (!CourseName.ToLower().Contains(CCode.ToLower()))
+                                        {
+                                            CourseName = string.Concat(item.Code, ": ", CourseName);
+                                        }*@
+                                        @item.Code
+                                    </b>
+
+                                    @*@if (!string.IsNullOrWhiteSpace(item.UploadFilePath))
+                                        {
+                                            <a class="btn btn-primary btnRegistered marTp" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", item.UploadFilePath))' target="_blank">
+                                                Course Contents  <span class="glyphicon glyphicon-download-alt" title="Course Content"></span>
+                                            </a>
+                                        }
+                                        <br />
+                                        @if (item.StDuration == 1)
+                                        {
+                                            <b>Duration : </b>@MvcHtmlString.Create(string.Format("{0} {1}", item.StDuration, "day"))
+                                        }
+                                        else
+                                        {
+                                            <b>Duration : </b>@MvcHtmlString.Create(string.Format("{0} {1}", item.StDuration, "days"))
+                                        }
+                                        <br />*@
+
+
+
+                                </td>
+                                <td>
+
+
+                                    <table style="width:100%!important;" class="table table-condensed table-striped tdRow" id="tbl_@item.CId">
+                                        <tbody>
+                                            <tr>
+                                                <td></td>
+                                                <td><b>Start Date</b></td>
+                                                <td><b>End Date</b></td>
+
+                                            </tr>
+
+
+                                            @if (item.DateList.Count > 0)
+                                            {
+
+                                                int i = 0;
+
+
+                                                foreach (var item1 in item.DateList.Where(y => y.StartDate <= System.DateTime.Now.Date.AddDays(90)).OrderBy(x => x.StartDate).ToList().GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                                                {
+
+
+
+                                                    <tr>
+
+                                                        <td>
+                                                            @item1.StartDate.ToString("MM/dd/yyyy")
+                                                        </td>
+                                                        <td>
+                                                            <a>Register Nows</a>
+                                                        </td>
+
+                                                    </tr>
+
+                                                }
+
+                                            }
+
+
+
+                                        </tbody>
+                                    </table>
+
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+
+
+
+
+</div>

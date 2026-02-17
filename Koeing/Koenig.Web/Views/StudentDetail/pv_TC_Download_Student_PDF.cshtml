@@ -1,0 +1,1870 @@
+﻿
+@model Koenig.Web.Models.StudentModel
+
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    DateTime CurrentDate = DateTime.Now;
+
+    string url = string.Empty;
+    if (Model.StudentAssignment.ClientId > 0 && Model.StudentAssignment.SCID > 0 && Model.StudentAssignment.CourseId > 0)
+    {
+        string parameter = "Id=" + Model.StudentAssignment.ClientId + "&SCID=" + Model.StudentAssignment.SCID + "&CID=" + Model.StudentAssignment.CourseId + "";
+        url = EnDeFile.EnDec.EncryptRoleId(parameter);
+    }
+
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var vendorId = Model.vendorId;
+    var examCodes = _unitOfWork.KoenigDB.usp_buy_exam(Model.StudentAssignment.CourseId, Model.StudentAssignment.ClientId).ToList();
+
+    var dates = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Date, s.StHour, s.StMinute, s.EndHour, s.EndMinute, s.Duration }).AsQueryable().Distinct().OrderBy(o => o.Date).ToList();
+    var totalDuration = 0.0;
+
+    foreach (var s in dates)
+    {
+        try
+        {
+            totalDuration = totalDuration + Convert.ToDouble(s.Duration);
+        }
+        catch
+        {
+        }
+    }
+
+
+    var tp = string.IsNullOrEmpty(Model.StudentAssignment.KoeFBTaken) ? "No".ToString() : Model.StudentAssignment.KoeFBTaken;
+
+    var timeZoneAbbreviation = SelectHelper.GetStandardName(Model.StudentAssignment.TimeZone);
+    var TimeZone = "India Standard Time";
+    try
+    {
+        TimeZone = Model.StudentAssignment.TimeZone;
+    }
+    catch
+    {
+        TimeZone = "India Standard Time";
+    }
+}
+
+
+
+
+
+<link rel="stylesheet" href="~/Content/studentcss/jquery-ui.css" type="text/css" />
+
+<link rel="stylesheet" href="~/Content/studentcss/styleNew.css" />
+
+<style>
+    ul.ui-autocomplete {
+        z-index: 99999999;
+    }
+
+    .footer-copyright-area {
+        background: #3c3c3c !important;
+    }
+
+    .mb-1 {
+        margin-bottom: 15px !important;
+    }
+
+    .container .row .content-body:first-child {
+        box-shadow: 1px 0px 10px 4px #00000082;
+    }
+
+    .nav-link {
+        border: 1px solid #008dd1;
+        color: #048fd2;
+        font-size: 16px;
+        padding: 8px 18px;
+    }
+
+    a:hover {
+        color: #048fd2;
+    }
+
+    .header-top-area {
+        background: white;
+        border-bottom: 1px solid #9191917a;
+        box-shadow: 0px 0px 12px -1px #00000094;
+    }
+
+    .ui.table thead tr th {
+        background: #f9fafb;
+        border: 1px solid #ccc;
+    }
+
+    .ui.table tr td {
+        border: 1px solid #ccc;
+    }
+
+    .ui.table td > .ui.ribbon.label {
+        left: -1.98571em;
+    }
+
+    .ui.ribbon.label {
+        left: calc(-1rem - 1.2em);
+        margin-right: -1.2em;
+        padding-left: calc(1rem + 1.2em);
+        padding-right: 1.2em;
+    }
+
+    .ui.ribbon.label {
+        position: relative;
+        margin: 0;
+        min-width: -webkit-max-content;
+        min-width: max-content;
+        border-radius: 0 .28571429rem .28571429rem 0;
+        border-color: rgba(0,0,0,.15);
+    }
+
+    .ui.label:last-child {
+        margin-right: 0;
+    }
+
+    .ui.label:first-child {
+        margin-left: 0;
+    }
+
+    .ui.label, .ui.labels .label {
+        font-size: .85714286rem;
+    }
+
+    .ui.label {
+        display: inline-block;
+        line-height: 1;
+        vertical-align: baseline;
+        margin: 0 .14285714em;
+        background-color: #e8e8e8;
+        background-image: none;
+        padding: .5833em .833em;
+        color: rgba(0,0,0,.6);
+        text-transform: none;
+        font-weight: 700;
+        border: 0 solid transparent;
+        border-radius: .28571429rem;
+        transition: background .1s ease;
+    }
+
+    .ui.ribbon.label:after {
+        position: absolute;
+        content: "";
+        top: 100%;
+        left: 0;
+        background-color: transparent !important;
+        border-color: transparent;
+        border-style: solid;
+        border-width: 0 1.2em 1.2em 0;
+        border-right-color: inherit;
+        width: 0;
+        height: 0;
+    }
+
+
+    *, *::before, *::after {
+        box-sizing: inherit;
+    }
+
+    *, :after, :before {
+        box-sizing: inherit;
+    }
+
+    *, :after, :before {
+        box-sizing: border-box;
+    }
+
+    @@media (max-device-width :767px) {
+        .quibitResult {
+            display: block;
+        }
+
+        .ui.table thead tr th {
+            background: #f9fafb;
+            border: none;
+            width: auto !important;
+            display: block !important;
+            text-align: center;
+        }
+
+        .ui.table tr td {
+            text-align: center;
+            border: none;
+            width: auto !important;
+            display: block !important;
+        }
+
+        .ui.table tbody tr td:first-child {
+            text-align: left;
+        }
+
+        .ui.table tbody tr {
+            text-align: left;
+            border: 1px solid #ccc;
+        }
+    }
+
+    .mozi a {
+        width: 70px;
+        display: inline-block;
+        text-align: center;
+    }
+
+        .mozi a img {
+            display: block;
+            width: 60%;
+            margin: auto;
+        }
+
+        .mozi a span {
+            display: block;
+        }
+
+    .quibitResult {
+        /*margin: 0 auto;*/
+        padding-top: 4px;
+        align-content: center;
+        text-align: center;
+        display: inline-block;
+        height: 26px;
+    }
+
+        .quibitResult:last-child {
+            border-bottom-right-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+    .result-bar-outer {
+        display: flex;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .pend-q-btn .btn-success {
+        height: auto;
+        padding: 2px 10px;
+    }
+
+    @@media (max-width:767px) {
+        .pend-q-btn {
+            margin-top: 10px;
+            text-align: center;
+        }
+    }
+</style>
+
+<style>
+    .white-bg {
+        background-color: #fff;
+        padding: 20px 0;
+    }
+
+    .section-header, h1.section-header {
+        text-align: center;
+    }
+
+        .section-header h1, h1.section-header {
+            font-size: 30px;
+            color: #008dd1;
+            border-radius: 10px;
+            text-align: center;
+            display: inline-block;
+            padding: 4px 10px;
+            font-weight: 700;
+            position: relative;
+            margin-bottom: 35px;
+            width: 100%;
+        }
+
+            h1.section-header::after {
+                content: "";
+                display: block;
+                background: url(../../img/heading-lineBlue.png) center no-repeat;
+                height: 20px;
+                width: 100%;
+                margin-top: 7px;
+            }
+
+    #survey .btn.btn-primary {
+        color: #fff;
+        font-size: 20px !important;
+        border-radius: 30px;
+        padding: 10px 20px;
+        margin: 15px 5px 20px;
+        display: inline-block;
+        width: 230px;
+        color: #fff;
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    #survey .btn-primary:hover {
+        color: #fff;
+        background-color: #0069d9;
+        border-color: #0062cc;
+    }
+</style>
+
+<style>
+    #ListItem {
+        background: no-repeat;
+        border: none;
+        outline: none;
+        color: black;
+    }
+
+    .content-mod {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        max-width: 500%;
+        width: 100%;
+        max-height: 100%;
+        overflow: auto;
+        text-align: left;
+        background-color: white;
+        box-sizing: border-box;
+        padding: 10px;
+        z-index: 100;
+    }
+
+    .modal {
+        z-index: 9999999;
+    }
+
+    .content-mod-outer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10000;
+        display: none;
+        background: rgba(0, 0, 0, 0.9);
+    }
+
+    .close-btn-module {
+        position: absolute;
+        right: 20px;
+        top: 15px;
+        /*background-color: black;
+        color: white;
+        border-radius: 50%;
+        padding: 4px;*/
+    }
+</style>
+
+<input type="hidden" id="hdnClientName" value="@Model.StudentAssignment.StdName" />
+<input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+<input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+<input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+<input type="hidden" id="hdnTimeZone" value="@Model.StudentAssignment.TimeZone" />
+<input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+<input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+<input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+<input type="hidden" id="hdnTrainerEmpId" value="@Model.StudentAssignment.TrainerEmpId" />
+<input type="hidden" id="hdnASDate" value="@Model.StudentAssignment.StartDate" />
+<input type="hidden" id="hdnAEDate" value="@Model.StudentAssignment.EndDate" />
+<input type="hidden" id="hdnMode" value="@Model.StudentAssignment.Mode" />
+<input type="hidden" id="hdnCUrl" value="@Model.courseUrl" />
+<input type="hidden" id="hdnTrainerEmailId" value="@Model.StudentAssignment.TrainerEmail" />
+<input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+<input type="hidden" id="hdnIsQubitsAvailable" value="@Model.IsQubitsAvailable.ToString()" />
+<input type="hidden" id="hdnScType" value="@Model.scType" />
+
+@{ int checkCourseware = 0;}
+<div>
+    <div class="row cen sec-header" style="background-color: #0c92d3; text-align: center; height: 40px; padding:13px 13px; height: auto !important;">
+        @Model.StudentAssignment.CName
+    </div>
+    <div class="row" id="dvCertificate">
+
+    </div>
+    <br />
+    @*@if (DateTime.Now.Date < Model.StudentAssignment.StartDate && tp != "No")
+    {
+        <label class="mb-1">
+            <a href="" onclick="GetModuleWiseFeedbackData(@Model.StudentAssignment.CourseId)" data-toggle="modal" data-target="#modulesWiseFeedbackListPopup" data-backdrop="static" data-keyboard="false">Let us know</a> if you want more emphasis on certain course modules.
+        </label>
+    }*@
+
+    @*<br />
+    @if (DateTime.Now.Date <= Model.StudentAssignment.StartDate)
+    {
+        <table width="98%" height="98%">
+            <tbody>
+                <tr>
+                    <td style="text-align:left;">
+                        Please take the pre-training test which is mandatory.
+                        <a id="lnkPreTest" href="" target="_blank">Take Test</a>
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+        <br />
+    }*@
+
+    @*@if (DateTime.Now.Date >= Model.StudentAssignment.EndDate)
+    {
+        <table width="98%" height="98%">
+            <tbody>
+                <tr>
+                    <td style="text-align:left;">
+                        Please take post-training test to determine your knowledge gained.
+                        <a id="lnkPostTest" href="" target="_blank">Take Test</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <br />
+    }*@
+
+
+    @if (Model.examPassList != null)
+    {
+        if (Model.examPassList.Count > 0 && Model.scType != 2 && DateTime.Now.Date <= Model.StudentAssignment.EndDate)
+        {
+
+            <table width="98%" height="98%">
+                <tbody>
+                    <tr>
+                        <td style="text-align:left;">
+                            Tell us your primary objective. &nbsp;&nbsp;
+                            <a href="" onclick="UpdateStudentObjective('@Model.StudentAssignment.ClientId', '@Model.StudentAssignment.TrainerBatchId', '@Model.StudentAssignment.TrainerEmail', '@Model.StudentAssignment.TrainerName', '@Model.StudentAssignment.StdEmail', '@Model.StudentAssignment.StdName', '1', '@Model.StudentAssignment.CCEmail', '@Model.examPassList[0].ExamCode', event)">Passing the exam</a>
+                            &nbsp;&nbsp;
+                            <a href="" onclick="UpdateStudentObjective('@Model.StudentAssignment.ClientId', '@Model.StudentAssignment.TrainerBatchId', '@Model.StudentAssignment.TrainerEmail', '@Model.StudentAssignment.TrainerName','@Model.StudentAssignment.StdEmail','@Model.StudentAssignment.StdName','2','@Model.StudentAssignment.CCEmail','@Model.examPassList[0].ExamCode', event)">Gaining Knowledge</a>
+                            &nbsp;&nbsp;
+                            <a href="" onclick="UpdateStudentObjective('@Model.StudentAssignment.ClientId', '@Model.StudentAssignment.TrainerBatchId', '@Model.StudentAssignment.TrainerEmail', '@Model.StudentAssignment.TrainerName','@Model.StudentAssignment.StdEmail','@Model.StudentAssignment.StdName','3','@Model.StudentAssignment.CCEmail','@Model.examPassList[0].ExamCode', event)">Can't Say</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <br />
+        }
+    }
+
+    <table width="98%" height="98%">
+        <tbody>
+            <tr style="padding:5px">
+                <td width="20%" style="text-align:left;padding:5px;">Course Name:</td>
+                <td width="70%" style="text-align:left;padding:5px;">
+                    <label>@Model.StudentAssignment.CName</label>&nbsp;
+                    @*@if (Model.module != null)
+                {
+                    if (Model.module.Count() > 0 && DateTime.Now.Date >= Model.StudentAssignment.StartDate)
+                    {
+                        <label> Customize your training. Select  <a href="" data-toggle="modal" data-target="#modulesListPopup" data-backdrop="static" data-keyboard="false">modules</a></label>
+                    }
+                }
+                @if (!string.IsNullOrEmpty(Model.StudentAssignment.CoursePreRequisites) && DateTime.Now.Date < Model.StudentAssignment.StartDate)
+                {
+                    <label>
+                        <a href="" data-toggle="modal" data-target="#preRequisite" data-backdrop="static" data-keyboard="false"> (Check if you meet the pre-requisites)</a>
+                        @if (!string.IsNullOrWhiteSpace(Model.preRequisiteLink))
+                        {
+                            <a href="@Model.preRequisiteLink" target="_blank"> (Take Test)</a>
+                        }
+                    </label>
+                }*@
+                </td>
+
+
+
+            </tr>
+
+            <tr style="padding:5px">
+                @if (Model.examPassList != null)
+                {
+                    if (Model.examPassList.Count > 0 && DateTime.Now.Date >= Model.StudentAssignment.EndDate)
+                    {
+                        <td width="20%" style="text-align:left;padding:5px;">Status of Certificate:</td>
+                        <td width="70%" style="text-align:left;padding:5px;">
+                            @if (@Model.examPassList[0].Result.ToUpper() == "UNKNOWN")
+                            {
+                                <label>
+                                    As per our records you have not passed exam @Model.examPassList[0].ExamCode.
+                                </label>
+                                <a href="" onclick="UpdateExamResult('@Model.StudentAssignment.ClientId', '@Model.examPassList[0].examid', 'Pass', '@Model.StudentAssignment.TrainerBatchId', '@Model.StudentAssignment.SCID', event)">Update if you have passed</a>
+                            }
+                            else if (@Model.examPassList[0].Result.ToUpper() == "PASS")
+                            {
+                                <label>
+                                    As per our records, you have passed exam  @Model.examPassList[0].ExamCode , Congratulation.
+                                </label>
+                                <a href="" onclick="UpdateExamResult('@Model.StudentAssignment.ClientId','@Model.examPassList[0].examid','Fail', '@Model.StudentAssignment.TrainerBatchId', '@Model.StudentAssignment.SCID', event)">Update if you have not passed</a>
+
+                            }
+                            else if (@Model.examPassList[0].Result.ToUpper() == "FAIL")
+                            {
+                                <label>
+                                    As per our records you have not passed exam @Model.examPassList[0].ExamCode.
+                                </label>
+                                <a href="" onclick="UpdateExamResult('@Model.StudentAssignment.ClientId','@Model.examPassList[0].examid','Pass', '@Model.StudentAssignment.TrainerBatchId', '@Model.StudentAssignment.SCID', event)">Update if you have passed</a>
+                            }
+                            else
+                            {
+                                <label>
+                                    As per our records you have not passed exam @Model.examPassList[0].ExamCode.
+                                </label>
+                                <a href="" onclick="UpdateExamResult('@Model.StudentAssignment.ClientId','@Model.examPassList[0].examid','Pass', '@Model.StudentAssignment.TrainerBatchId', '@Model.StudentAssignment.SCID', event)">Update if you have passed</a>
+                            }
+                        </td>
+                    }
+                }
+
+            </tr>
+
+
+            <tr style="padding:5px">
+                @if (!string.IsNullOrEmpty(Model.StudentAssignment.DMOCCode))
+                {
+                    <td width="20%" style="text-align:left;padding:5px;">Courseware Code:</td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>
+                            @Model.StudentAssignment.DMOCCode
+
+                            &nbsp;
+                            (Code Expiry Date:  @Convert.ToDateTime(@Model.StudentAssignment.DMOCCodeExpiryDate).Date.ToString("dd MMM yyyy"))
+                            &nbsp;
+                            @if (vendorId == 1)
+                            {
+                                <a href="" data-toggle="modal" data-target="#redeemCourseware" data-backdrop="static" data-keyboard="false">(How to redeem courseware/ Azure pass)</a>
+                            }
+                            else
+                            {
+                                <a href="" data-toggle="modal" data-target="#redeemCourseware" data-backdrop="static" data-keyboard="false">(How to redeem courseware)</a>
+                            }
+                        </label>
+                        <br />
+
+                        @if (vendorId == 1)
+                        {
+                            <label>
+                                Please use your personal Microsoft accounts (outlook/live/Hotmail) while redeeming Azure Pass
+                            </label>
+                        }
+                        <br />
+                        <label>
+                            For any issues related to Courseware – please contact courseware team (courseware@koenig-solutions.com)
+                        </label>
+                        <br />
+                        @if (Model.coursecontent != null)
+                        {
+                            if (Model.coursecontent.Count > 0)
+                            {
+                                foreach (var s in Model.coursecontent)
+                                {
+                                    if (s.ToString().Contains("ppt") || s.ToString().Contains("pptx"))
+                                    {
+                                        <label>
+                                            <a title="Content" href="@s.ToString().Replace("~/", "http://rms.koenig-solutions.com/").Replace("../", "http://rms.koenig-solutions.com/")" target="_blank" class="fa fa-download"></a>
+                                        </label>
+                                    }
+                                }
+                            }
+                        }
+
+
+                    </td>
+                }
+                else
+                {
+                    if (Model.coursecontent != null)
+                    {
+                        if (Model.coursecontent.Count > 0)
+                        {
+                            checkCourseware = 1;
+                            @*<td width="20%" style="text-align:left;padding:5px;">Your Course Material :</td>
+                        <td width="70%" style="text-align:left;padding:5px;">
+                            @foreach (var s in Model.coursecontent)
+                            {
+                                <label>
+                                    <a title="Content" href="@s.ToString().Replace("~/", "http://rms.koenig-solutions.com/").Replace("../", "http://rms.koenig-solutions.com/")" target="_blank" class="fa fa-download"></a>
+                                </label>
+                            }
+                        </td>*@
+                        }
+                    }
+                }
+            </tr>
+
+
+            @if (Model.LabAccessDetails != null && Model.LabAccessDetails.Count > 0)
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">
+                        <label>Your Labs Access:</label>
+                    </td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>
+                            <a href="" data-toggle="modal" data-target="#popUpLabAccess" data-backdrop="static" data-keyboard="false">View Lab Details</a>
+                        </label>
+                        @if (dates.Select(s => s.Date.Value.Date.ToString("dd MMM yy")).Contains(DateTime.Now.Date.ToString("dd MMM yy")) && Model.getVmStatus.Count == 0)
+                        {
+                            <label>
+                                To save the <a href="https://www.koenig-solutions.com/koenig-environmental-policy" target="_blank">environment</a>, your virtual labs are set on auto-off after training hours.You can use beyond training hours by clicking here.
+                                <a class="btn btn-success notika-btn-success waves-effect" onclick="EnableVm(@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.ClientId,event)" href="">Enable VM</a>
+                            </label>
+                        }
+
+                    </td>
+                </tr>
+            }
+            else if (vendorId == 17)
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">Your Labs Access Information</td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>
+                            <a href="" data-toggle="modal" data-target="#popUpLabAccessInfo" data-backdrop="static" data-keyboard="false">Redemption Instructions for  Labs users</a>
+                        </label>
+                    </td>
+                </tr>
+            }
+            else if (Model.IsLOD == true && DateTime.Now.Date < Model.StudentAssignment.StartDate)
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">Your Labs Access Information</td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>
+                            <a href="" data-toggle="modal" data-target="#popUpLabAccess" data-backdrop="static" data-keyboard="false">View Lab Details</a>
+                        </label>
+                    </td>
+                </tr>
+            }
+
+            <tr style="padding:5px">
+                <td width="20%" style="text-align:left;padding:5px;">Duration:</td>
+                <td width="70%" style="text-align:left;padding:5px;">
+                    @totalDuration.ToString() Hours
+                </td>
+            </tr>
+
+            <tr style="padding:5px">
+                <td width="20%" style="text-align:left;padding:5px;">Course Date & Time:</td>
+                <td width="70%" style="text-align:left;padding:5px;">
+                    <table>
+
+
+                        @foreach (var s in dates)
+                        {
+                            <tr style="padding:5px">
+                                <td width="70%" style="text-align:left;padding:5px;">
+                                    @try
+                                    {
+                                        var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(s.StHour.ToString() + ":" + s.StMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                                        var EnDt = s.EndHour >= 24 ? (s.EndHour - 24) : s.EndHour;
+                                        var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(EnDt + ":" + s.EndMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+
+                                        if (Model.StudentAssignment.TimeZone == "Eastern Standard Time")
+                                        {
+                                            timeZoneAbbreviation = "EST";
+                                        }
+                                        else
+                                        {
+                                            timeZoneAbbreviation = SelectHelper.GetStandardName(Model.StudentAssignment.TimeZone);
+                                        }
+
+                                        TimeZone = Model.StudentAssignment.TimeZone;
+
+                                        if (scheduleStart.newdate != null)
+                                        {
+                                            <label>@scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy")</label>
+                                            <label>&nbsp; @scheduleStart.newtime.ToString().Remove(scheduleStart.newtime.ToString().Length - 3) to @scheduleEnd.newtime.ToString().Remove(scheduleEnd.newtime.ToString().Length - 3) @timeZoneAbbreviation.ToString()</label>
+                                            var attendance = Model.StudentAssignment.stdAttendance.Where(h => h.AttendanceDate.Date == scheduleStart.newdate.Value.Date).FirstOrDefault();
+                                            if (attendance != null)
+                                            {
+                                                if (attendance.IsPresent == 1)
+                                                {
+                                                    <div class="tooltip_c">
+                                                        &#10004;
+                                                    </div>
+                                                }
+                                            }
+                                        }
+                                    }
+                                    catch
+                                    {
+                                        var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse((s.StHour == null ? "00" : s.StHour.ToString()) + ":" + (s.StMinute == null ? "00" : s.StMinute.ToString())), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                                        var EnDt = s.EndHour >= 24 ? (s.EndHour - 24) : s.EndHour;
+                                        var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(EnDt + ":" + (s.EndMinute == null ? "00" : s.EndMinute.ToString())), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                                        timeZoneAbbreviation = SelectHelper.GetStandardName("India Standard Time");
+                                        TimeZone = "India Standard Time";
+
+
+
+                                        if (scheduleStart.newdate != null)
+                                        {
+                                            <label>@scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy")</label>
+                                            <label>&nbsp; @scheduleStart.newtime.ToString().Remove(scheduleStart.newtime.ToString().Length - 3) to @scheduleEnd.newtime.ToString().Remove(scheduleEnd.newtime.ToString().Length - 3) @timeZoneAbbreviation.ToString()</label>
+                                        }
+
+
+                                    }
+                                </td>
+                            </tr>
+                        }
+
+                    </table>
+
+                </td>
+            </tr>
+
+            @if (Model.StudentAssignment.Mode == "1" && Model.IsDVT == 0)  //DVT=false
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;"> </td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>Use this link for reaching the center : @Html.Raw(Model.Map)</label>
+                        <br />
+                        @if (Model.ILT_RoomNo > 0)
+                        {
+                            <label>The room allocated to you is @Model.ILT_RoomNo</label>
+                        }
+                    </td>
+                </tr>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.StudentAssignment.MittingLink) || !string.IsNullOrEmpty(Model.paxCount.ToString()))
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">Meeting Link:</td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        @if (!string.IsNullOrEmpty(Model.StudentAssignment.MittingLink))
+                        {
+                            <label>
+                                <a href="@Model.StudentAssignment.MittingLink" target="_blank">Join Class</a>
+                            </label>
+                        }
+
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+                        @if (!string.IsNullOrEmpty(Model.paxCount.ToString()))
+                        {
+                            if (Model.paxCount > 1)
+                            {
+                                <label class="heading-label"># of Pax :</label>
+                                if (vendorId != 32 && vendorId != 4) // donot show for VmWare and AWS
+                                {
+                                    <a href="" data-toggle="modal" data-target="#popupCoStudent" data-backdrop="static" data-keyboard="false">@Model.paxCount.ToString()</a>
+                                }
+                                else
+                                {
+                                    <label>@Model.paxCount.ToString()</label>
+                                }
+                            }
+                        }
+
+                    </td>
+                </tr>
+            }
+
+
+            @if (Model.RecordingType == 2)
+            {
+
+            }
+            else
+            {
+
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">Customer Success Manager: (24&times;7)</td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>
+                            @Model.StudentAssignment.CCEName (@Model.StudentAssignment.CCEmail)
+                            @if (!string.IsNullOrEmpty(Model.StudentAssignment.CceContactNumber))
+                            {
+                                var cceOrgNo = Model.StudentAssignment.CceContactNumber;
+
+                                if (cceOrgNo.Contains(','))
+                                {
+                                    cceOrgNo = cceOrgNo.Split(',')[0];
+                                }
+
+                                if (cceOrgNo.Length > 0)
+                                {
+                                    if (cceOrgNo.Contains("+91"))
+                                    {
+                                        cceOrgNo = cceOrgNo.Replace("+91", "").Replace("-", "").Replace(" ", "");
+                                    }
+                                    else
+                                    {
+                                        cceOrgNo = cceOrgNo.Replace("-", "").Replace(" ", "");
+                                    }
+                                }
+
+                                if (Model.StudentAssignment.CceContactNumber.Contains("+91"))
+                                {
+                                    <span>,&nbsp;</span>
+                                    <span>
+                                        <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg" />
+                                        <a link="" href="https://wa.me/@cceOrgNo" target="_blank">
+                                            @Model.StudentAssignment.CceContactNumber
+                                        </a>
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>,&nbsp;</span>
+                                    <span>
+                                        <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg" />
+                                        <a link="" href="https://wa.me/@cceOrgNo" target="_blank">
+                                            @Model.StudentAssignment.CceContactNumber
+                                        </a>
+                                    </span>
+                                }
+                            }
+                        </label>
+                    </td>
+                </tr>
+            }
+
+
+            <tr style="padding:5px">
+                <td width="20%" style="text-align:left;padding:5px;">Event Manager:</td>
+                <td width="70%" style="text-align:left;padding:5px;">
+                    Contact via Chat
+                </td>
+            </tr>
+
+            @if (Model.TrainerType != null && Model.TrainerType == "K" && vendorId != 4 && vendorId != 32)  // hide trainer name for VMware and AWS
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">Trainer:</td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>
+                            @Model.StudentAssignment.TrainerName (@Model.StudentAssignment.TrainerEmail)
+                            @if (!string.IsNullOrEmpty(Model.StudentAssignment.TrainerWhatAppNo))
+                            {
+                                var trainerNo = Model.StudentAssignment.TrainerWhatAppNo;
+
+                                if (trainerNo.Contains(','))
+                                {
+                                    trainerNo = trainerNo.Split(',')[0];
+                                }
+
+                                if (trainerNo.Length > 0)
+                                {
+                                    if (trainerNo.Contains("+91"))
+                                    {
+                                        trainerNo = trainerNo.Replace("+91", "").Replace("-", "").Replace(" ", "");
+                                    }
+                                    else
+                                    {
+                                        trainerNo = trainerNo.Replace("-", "").Replace(" ", "");
+                                    }
+                                }
+                            }
+                        </label>
+
+                        <a href="" data-toggle="modal" data-target="#viewTrainerSchedule" data-backdrop="static" data-keyboard="false">(View his/her Schedule)</a>
+                        <a href="" onclick="ViewResume('@Model.StudentAssignment.TrainerEmpId', event)">View Resume</a>
+
+                    </td>
+                </tr>
+            }
+
+
+            @if (DateTime.Now.Date < Model.StudentAssignment.StartDate)
+            {
+                @*<div class="row mt-20" id="dvFlexiRecording">
+
+            </div>*@
+            }
+
+            @if (Model.vendorId == 4 || Model.vendorId == 5)  // display only for 4,5  - Red Hat and VM Ware
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">
+                        Class Recordings
+                        <label style="font-size:10px;">
+                            Do you want recording of other courses ?
+                            <a href="https://www.koenig-solutions.com/recording-of-live-online-training" target="_blank">Find more.</a>
+                            <a href="" data-toggle="modal" data-target="#popUpHowFexiStarted">How Flexi started.</a>
+                        </label>
+                    </td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>
+                            Recordings not available due to Vendor policy restrictions. If you need the same please use a software like Camtasia at your end
+                        </label>
+                    </td>
+                </tr>
+            }
+            else if (Model.RecordingType == 2)
+            {
+
+            }
+            else if (Model.ILORecordingList != null && Model.ILORecordingList.Count > 0)
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">
+                        <label class="heading-label">Class Recordings </label>
+                        <label style="font-size:10px;">
+                            Do you want recording of other courses ? <a href="https://www.koenig-solutions.com/recording-of-live-online-training" target="_blank">Find more. </a>
+                            <a href="" data-toggle="modal" data-target="#popUpHowFexiStarted">How Flexi started.</a>
+                        </label>
+
+                    </td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+
+                        @{ int s = 0; }
+                        <table>
+                            @foreach (var item in Model.ILORecordingList.OrderBy(x => x.Sequence))
+                            {
+                                s++;
+
+                                <tr>
+                                    <td>
+                                        <a target="_blank" href="@item.URL">
+                                            @if (!String.IsNullOrEmpty(item.RecordingName))
+                                            {
+                                                <span>@item.RecordingName</span>
+                                            }
+                                            else
+                                            {
+                                                <span>Day @s.ToString()</span>
+                                            }
+
+                                            @if (!string.IsNullOrEmpty(item.Description))
+                                            {
+                                                <span>
+                                                    @string.Concat(" - " + item.Description.ToString())
+                                                </span>
+                                            }
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @if (item.LinkExpiryDate.GetValueOrDefault().Date > DateTime.Now.Date)
+                                        {
+                                            <label>Expiry Date: @item.LinkExpiryDate.GetValueOrDefault().ToString("dd/MM/yyyy")</label>
+                                        }
+                                        else
+                                        {
+                                            <label>Expired </label>
+                                        }
+                                    </td>
+
+                                </tr>
+
+                            }
+                        </table>
+                    </td>
+                </tr>
+
+            }
+            else if (Model.StudentAssignment.ILORecordingList != null && Model.StudentAssignment.ILORecordingList.Count > 0)
+            {
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">
+                        <label class="heading-label">Class Recordings</label>
+                        <label style="font-size:10px;">
+                            Do you want recording of other courses ? <a href="https://www.koenig-solutions.com/recording-of-live-online-training" target="_blank">Find more. </a>
+                            <a href="" data-toggle="modal" data-target="#popUpHowFexiStarted">How Flexi started.</a>
+                        </label>
+                    </td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        @{ int s = 0; }
+                        <table>
+                            @foreach (var item in Model.StudentAssignment.ILORecordingList.OrderBy(x => x.Sequence))
+                            {
+                                s++;
+                                <tr>
+                                    <td>
+                                        <a target="_blank" href="@item.URL">
+                                            <span>Recording @s.ToString()</span>
+                                            @if (!string.IsNullOrEmpty(item.Description))
+                                            {
+                                                <span>
+                                                    @string.Concat(" - " + item.Description.ToString())
+                                                </span>
+                                            }
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @if (item.LinkExpiryDate.GetValueOrDefault().Date > DateTime.Now.Date)
+                                        {
+                                            <label>Expiry Date: @item.LinkExpiryDate.GetValueOrDefault().ToString("dd/MM/yyyy")</label>
+                                        }
+                                        else
+                                        {
+
+                                            <label>Expired </label>
+                                        }
+
+                                    </td>
+                                </tr>
+
+                            }
+                        </table>
+
+
+                    </td>
+                </tr>
+
+            }
+            else if (Model.RecordingType == 1)  //1= recording mandatory
+            {
+
+                <tr style="padding:5px">
+                    <td width="20%" style="text-align:left;padding:5px;">
+                        Class Recordings
+                        <br />
+                        <label style="font-size:10px;">
+                            Do you want recording of other courses ? <a href="https://www.koenig-solutions.com/recording-of-live-online-training" target="_blank">Find more.</a>
+                            <a href="" data-toggle="modal" data-target="#popUpHowFexiStarted">How Flexi started.</a>
+                        </label>
+                    </td>
+                    <td width="70%" style="text-align:left;padding:5px;">
+                        <label>
+                            Recording of class will be available here within 12 hours of session end time.
+                        </label>
+                    </td>
+                </tr>
+
+            }
+
+            @if (string.IsNullOrEmpty(Model.StudentAssignment.DMOCCode))
+            {
+                if (checkCourseware != 1 && DateTime.Now.Date < Model.StudentAssignment.StartDate)
+                {
+                    // if (vendorId != 5 && vendorId != 29)  // Redhat = 5 and Cloudera courses.= 29 -- donot display
+                    // display for below vendor only
+                    if (vendorId == 46 || vendorId == 47 || vendorId == 48 || vendorId == 49 || vendorId == 1 || vendorId == 6 ||
+                        vendorId == 60 || vendorId == 32 || vendorId == 19 || vendorId == 38 || vendorId == 17 || vendorId == 39
+                        || vendorId == 82 || vendorId == 83 || vendorId == 85 || vendorId == 24)
+                    {
+                        <tr style="padding:5px">
+                            <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                                <label>Click here, if you want courseware in advance. <a href="http://rms.koenig-solutions.com/frmThanksForAdvCW.aspx?Id=@Model.StudentAssignment.CWId" target="_blank">Request for Course Material in Advance </a></label>
+                            </td>
+                        </tr>
+
+                    }
+                }
+            }
+
+
+            @if (!String.IsNullOrEmpty(Model.beforeCourseName) && Model.scType != 2)  // do not display for GSI
+            {
+                <tr style="padding:5px">
+                    <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                        <label> @Model.beforeCourseName is recommended before your course. Have you attended this course? Will you like to purchase a  <a href="https://www.koenig-solutions.com/flexi" target="_blank">Flexi</a> for this course? <a data-toggle="modal" data-target="#popRequestFlexi" data-backdrop="static" data-keyboard="false">Request Now.</a></label>
+                    </td>
+                </tr>
+            }
+
+            @*@if (Model.StudentAssignment.EndDate <= DateTime.Now.Date)
+        {
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    <label>
+                        If you liked the trainer you can attend with the same trainer next time.
+                        <a href="" onclick="RequestSameTrainer('@Model.StudentAssignment.CCEmail', '@Model.StudentAssignment.CCEName', '@Model.StudentAssignment.TrainerName', '@Model.StudentAssignment.TrainerBatchId', event, '@Model.StudentAssignment.ClientId', '@Model.StudentAssignment.TrainerEmail')">I want the same trainer next time.</a>
+                    </label>
+                </td>
+            </tr>
+        }*@
+
+            @*@if (DateTime.Now.Date < Model.StudentAssignment.StartDate)
+        {
+            if (Model.IsTeamsLink == 1) // zoom link
+            {
+                <tr style="padding:5px">
+                    <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                        <label>
+                            The training will be conducting using Zoom.
+                            Do let us know if you will need some training for using the same.
+                            <a href="" onclick="NotFamiliarWithZoomTeams('@Model.StudentAssignment.CCEmail', '@Model.StudentAssignment.CCEName', '@Model.StudentAssignment.TrainerName', '@Model.StudentAssignment.TrainerBatchId', event, '@Model.StudentAssignment.ClientId', '@Model.StudentAssignment.TrainerEmail', '1', '@Model.StudentAssignment.StdName')">I am NOT familiar with Zoom.</a>
+                        </label>
+                    </td>
+                </tr>
+
+
+            }
+            else if (Model.IsTeamsLink == 0)  // Is Team link
+            {
+                <tr style="padding:5px">
+                    <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                        <label>
+                            The training will be conducting using Teams.
+                            Do let us know if you will need some training for using the same.
+                            <a href="" onclick="NotFamiliarWithZoomTeams('@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.CCEName','@Model.StudentAssignment.TrainerName','@Model.StudentAssignment.TrainerBatchId',event,'@Model.StudentAssignment.ClientId','@Model.StudentAssignment.TrainerEmail','0', '@Model.StudentAssignment.StdName')">I am NOT familiar with Teams.</a>
+                        </label>
+                    </td>
+                </tr>
+
+            }
+            else if (Model.IsTeamsLink == -1)  // no link available
+            {
+            }
+        }*@
+
+            @*@if (Model.StudentAssignment.StartDate > DateTime.Now.Date && Model.IsZoomPreference == true && Model.paxCount <= 10 && Model.IsGroupBatch == false)
+        {
+
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    <label>We usually use Team for online training. If you prefere zoom, let us know. <a href="" onclick="SendMeetingPreferenceEmail(@Model.StudentAssignment.TrainerBatchId,'@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.CCEName',event)">I prefer Zoom.</a></label>
+                </td>
+            </tr>
+
+        }*@
+
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    <label>You require minimum 2 MBPS for allowing the online training. If you are not sure, <a href="https://www.bigmarker.com/system_check" target="_blank">click here.</a></label>
+                </td>
+            </tr>
+
+            @*@if (DateTime.Now.Date < Model.StudentAssignment.StartDate)
+        {
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    <p>
+                        <label>
+                            As per our record your email address is @_SessionHelper.Email. Incase you would like to receive the courseware on alternate email address please
+                            <a href="" data-toggle="modal" data-target="#alteranteEmailPopUp">submit alternate address.</a>
+                            Using permanent email address is recommended.
+                        </label>
+                    </p>
+                </td>
+            </tr>
+
+        }*@
+
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    <p>
+                        <label>
+                            It is recommended to use a personal laptop because official laptops might have security policies limiting downloads / accessing external servers.
+                        </label>
+                    </p>
+                </td>
+            </tr>
+
+
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    @{
+                        var sty = "";
+                        var display = 0;
+                        var lbl = 0;
+                        var i = 1;
+                    }
+
+                    <style>
+
+                        .course-selection1 select {
+                            z-index: 1;
+                            margin-bottom: -30px;
+                            bottom: -5px;
+                            font-weight: 700;
+                            height: 20px;
+                            color: #fff;
+                            font-size: 14px;
+                            color: green;
+                            text-align: center;
+                            border: 1px solid #0d0d0d;
+                        }
+
+                        .dnpQubit {
+                            float: right;
+                            width: 100%;
+                        }
+                    </style>
+
+                    @if (Model != null)
+                    {
+                        if (Model.qubitPrePostTest != null && Model.qubitPrePostTest.Count > 0)
+                        {
+                            foreach (var qId in Model.qubitPrePostTest)
+                            {
+                                if (qId.cStartDate > DateTime.Now)
+                                {
+                                    lbl = 1;
+                                }
+                                else if (qId.cStartDate.Date == DateTime.Now.Date)
+                                {
+                                    lbl = 3;
+                                }
+                                else
+                                {
+                                    lbl = 2;
+                                }
+
+                                if (qId.cStartDate >= DateTime.Now && qId.PaperType == "Pre")
+                                {
+                                    display = 1;
+                                }
+                                else if (qId.cStartDate < DateTime.Now && qId.PaperType != "Pre")
+                                {
+                                    display = 1;
+                                }
+                            }
+
+                            if (display == 1)
+                            {
+                                <div class="col-12 col-sm-12 col-xs-12">
+
+                                    @if (lbl == 1)
+                                    {
+                                        <label>
+                                            Please take the Pre-Course Test
+                                        </label>
+
+                                    }
+                                    else if (lbl == 3)
+                                    {
+                                        <div class="col-12 col-sm-8 col-xs-12">
+                                            <label>
+                                                Pre Course Test will be visible till first day – please attempt today.
+                                            </label>
+                                            <br />
+                                            <label>
+                                                Your Qubits Tests
+                                            </label>
+                                        </div>                                       
+                                    }
+                                    else if (lbl == 2)
+                                    {
+                                        <div class="col-12 col-sm-8 col-xs-12">
+                                            <label>
+                                                Your Qubits Tests
+                                            </label>
+                                        </div>                                       
+                                    }
+
+                                </div>
+
+                                <div class="col-12 col-sm-12 col-xs-12 mb-20">
+                                    <table width="98%" style="border-collapse: collapse;">
+                                        <thead style="border-top: 1px solid">
+                                            <tr style=" border: 1px solid;">
+                                                @*<th scope="col" style="text-align:center;"></th>*@
+                                                <th scope="col" style="background-color: antiquewhite;text-align: center; border: 1px solid;">Module</th>
+                                                @*<th scope="col" style="text-align:center;">Date</th>*@
+                                            <th scope="col" style="background-color: antiquewhite;text-align: center; border: 1px solid;">Correct</th>
+                                            <th scope="col" style="background-color: antiquewhite;text-align: center; border: 1px solid;">Incorrect</th>
+                                            <th scope="col" style="background-color: antiquewhite;text-align: center; border: 1px solid;">Not Attempted</th>
+                                            <th scope="col" style="background-color: antiquewhite;text-align: center; border: 1px solid;"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var qId in Model.qubitPrePostTest)
+                                            {
+                                                try
+                                                {
+
+                                                    if (qId.per > 80)
+                                                    {
+                                                        sty = "#f0e68c";// "#FFD700";
+
+                                                    }
+                                                    else
+                                                    {
+                                                        sty = "white";
+                                                    }
+
+
+                                                    if (qId.cStartDate.AddDays(1) > DateTime.Now && qId.PaperType == "Pre")
+                                                    {
+                                                        <tr style="border:1px solid;" bgcolor="@sty">
+                                                            <!--<td style="text-align:left;" data-title="MultiSelect">-->
+                                                            @*<input type="checkbox" name="@qId.Chapter_Id" />*@
+                                                            <!--</td>-->
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Type of Test">
+                                                                @if (@qId.PaperType == "Post" || @qId.PaperType == "Pre")
+                                                                {
+                                                                    <span style="padding-left:20px;">
+                                                                        @qId.PaperType Course Test (Random Questions)
+                                                                    </span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span style="padding-left:20px;">
+                                                                        @qId.Chapter_Name
+                                                                    </span>
+                                                                }
+                                                            </td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Correct">@qId.correct</td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Incorrect">@qId.incorrect</td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Not Attempted">@qId.notattempted</td>
+                                                            <td style="text-align:center;border: 1px solid;">
+                                                                @*@if (qId.notattempted == 0)
+                                {
+                                    <a class="btn btn-success notika-btn-success waves-effect" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=@qId.cordinator_id&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">View Result</a>
+                                    <a class="btn btn-success notika-btn-success waves-effect" onclick="ResetPaperSet(@Model.StudentAssignment.ClientId,@qId.paper_set, event)">Reset</a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-success notika-btn-success waves-effect" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=@qId.cordinator_id&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">Attempt Now</a>
+                                }*@
+
+                                                                @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                                                {
+                                                                    <span>Qubits not available for this module.</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    if (qId.IsTestGenerated > 0)
+                                                                    {
+                                                                        if (qId.notattempted == 0)
+                                                                        {
+                                                                            /// test / course_id / paperset
+                                                                            <a class="btn btn-success notika-btn-success waves-effect" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">View Result</a>
+                                                                            <a class="btn btn-success notika-btn-success waves-effect" onclick="ResetPaperSet(@qId.t4h_client_id,@qId.paper_set, event)">Reset</a>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <a class="btn btn-success notika-btn-success waves-effect" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">Attempt Now</a>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <a class="btn btn-success notika-btn-success waves-effect" onclick="CreatePaperSet(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId, '21',@qId.Chapter_Id,'@qId.Chapter_Name', event)">Attempt Now</a>
+                                                                    }
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                    else if (qId.PaperType == "Post")  // Last day Condition in Database.
+                                                    {
+                                                        <tr style="border:1px solid;" bgcolor="@sty">
+                                                            <!--<td style="text-align:left;" data-title="MultiSelect">-->
+                                                            @*<input type="checkbox" name="@qId.Chapter_Id" />*@
+                                                            <!--</td>-->
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Type of Test">
+                                                                @if (@qId.PaperType == "Post")
+                                                                {
+                                                                    <span style="padding-left:20px;">
+                                                                        @qId.PaperType Course Test (Random Questions)
+                                                                    </span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span style="padding-left:20px;">
+                                                                        @qId.Chapter_Name
+                                                                    </span>
+                                                                }
+                                                            </td>
+                                                            @*<td style="text-align:center;" data-title="Date">
+
+                                <span style="text-align:center;">@qId.qDate</span>
+                            </td>*@
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Correct">@qId.correct</td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Incorrect">@qId.incorrect</td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Not Attempted">@qId.notattempted</td>
+                                                            <td style="text-align:center;border: 1px solid;">
+                                                                @*@if (qId.notattempted == 0)
+                                {
+                                    <a class="btn btn-success notika-btn-success waves-effect" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=@qId.cordinator_id&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">View Result</a>
+                                    <a class="btn btn-success notika-btn-success waves-effect" onclick="ResetPaperSet(@Model.StudentAssignment.ClientId,@qId.paper_set, event)">Reset</a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-success notika-btn-success waves-effect" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=@qId.cordinator_id&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">Attempt Now</a>
+                                }*@
+
+                                                                @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                                                {
+                                                                    <span>Qubits not available for this module.</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    if (qId.IsTestGenerated > 0)
+                                                                    {
+                                                                        if (qId.notattempted == 0)
+                                                                        {
+                                                                            /// test / course_id / paperset
+                                                                            <a class="btn btn-success notika-btn-success waves-effect" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">View Result</a>
+                                                                            <a class="btn btn-success notika-btn-success waves-effect" onclick="ResetPaperSet(@qId.t4h_client_id,@qId.paper_set, event)">Reset</a>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <a class="btn btn-success notika-btn-success waves-effect" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">Attempt Now</a>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <a class="btn btn-success notika-btn-success waves-effect" onclick="CreatePaperSet(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId, '21',@qId.Chapter_Id,'@qId.Chapter_Name', event)">Attempt Now</a>
+                                                                    }
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                    else if (qId.cStartDate < DateTime.Now && qId.PaperType != "Pre")
+                                                    {
+                                                        <tr style="border:1px solid;" bgcolor="@sty">
+                                                            @*<td style="text-align:left;" data-title="MultiSelect">
+                                <input type="checkbox" name="multiSelectQubit" value="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" ky="@qId.Chapter_Id" />
+                            </td>*@
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Type of Test">
+                                                                @if (@qId.PaperType == "Post" || @qId.PaperType == "Pre")
+                                                                {
+                                                                    <span style="padding-left:20px;">
+                                                                        @qId.PaperType course Test (Random Questions)
+                                                                    </span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span style="padding-left:20px;">
+                                                                        @qId.Chapter_Name
+                                                                    </span>
+
+                                                                    if (i <= Model.ModuleCompleted)
+                                                                    {
+                                                                        if (qId.correct == 0 && qId.incorrect == 0)  //red if not attempted
+                                                                        {
+                                                                            @*<div style="width:10px;height:10px;background-color:red;display:inline-block">
+                                            </div>*@
+                                                                        }
+                                                                        else if (qId.notattempted == 0)  // if all attempted
+                                                                        {
+                                                                            @*<div style="width:10px;height:10px;background-color:gold;display:inline-block">
+                                            </div>*@
+                                                                        }
+                                                                    }
+                                                                    { i = i + 1; }
+
+                                                                }
+                                                            </td>
+
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Correct">@qId.correct</td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Incorrect">@qId.incorrect</td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Not Attempted">@qId.notattempted</td>
+                                                            <td style="text-align:center;border: 1px solid;">
+                                                                @*@if (qId.notattempted == 0)
+                                {
+                                    <a class="btn btn-success notika-btn-success waves-effect" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=@qId.cordinator_id&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">View Result</a>
+                                    <a class="btn btn-success notika-btn-success waves-effect" onclick="ResetPaperSet(@Model.StudentAssignment.ClientId,@qId.paper_set, event)">Reset</a>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-success notika-btn-success waves-effect" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=@qId.cordinator_id&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">Attempt Now</a>
+                                }*@
+
+                                                                @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                                                {
+                                                                    <span>Qubits not available for this module.</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    if (qId.IsTestGenerated > 0)
+                                                                    {
+                                                                        @* if (qId.PaperType != "Post")
+                                        {
+                                            <input type="text" value="@qId.ActualTotalQuestion" id="u_@qId.paper_set" style="width:12%;float:left;" />
+                                        }   *@
+                                                                        if (qId.notattempted == 0)
+                                                                        {
+                                                                            /// test/course_id/paperset
+                                                                            <a class="btn btn-success notika-btn-success waves-effect" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">View Result</a>
+                                                                            <a class="btn btn-success notika-btn-success waves-effect" onclick="ResetPaperSet(@qId.t4h_client_id,@qId.paper_set, event)">Reset</a>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <a style="display:none;" class="btn btn-success notika-btn-success waves-effect" onclick="StartMultipleQubitsTest()" id="t_@qId.Chapter_Id">Attempt Now</a>
+                                                                            <a id="@qId.Chapter_Id" onclick="logAC(@Model.StudentAssignment.ClientId,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@qId.Chapter_Id, 'https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set',@qId.ActualTotalQuestion,event)" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank" class="btn btn-success notika-btn-success waves-effect">Attempt Now</a>
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @*if (qId.PaperType != "Post")
+                                        {
+                                           <input type="text" value="@qId.ActualTotalQuestion" id="u_@qId.paper_set" style="width:12%;float:left;" />
+                                        }*@
+                                                                        <a class="btn btn-success notika-btn-success waves-effect" onclick="CreatePaperSet(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId, '21',@qId.Chapter_Id,'@qId.Chapter_Name', event)">Attempt Now</a>
+                                                                    }
+                                                                }
+
+
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                    else if (qId.cStartDate.AddDays(1) < DateTime.Now && qId.PaperType == "Pre" && (qId.correct > 0 || qId.incorrect > 0))
+                                                    {
+                                                        //Cannot reset or attempt after start date of assignment
+                                                        <tr style="border:1px solid;" bgcolor="@sty">
+                                                            @*<td style="text-align:left;" data-title="MultiSelect">
+                            </td>*@
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Type of Test">
+                                                                @if (@qId.PaperType == "Post" || @qId.PaperType == "Pre")
+                                                                {
+                                                                    <span style="padding-left:20px;">
+                                                                        @qId.PaperType Course Test (Random Questions)
+                                                                    </span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span style="padding-left:20px;">
+                                                                        @qId.Chapter_Name
+                                                                    </span>
+                                                                }
+                                                            </td>
+                                                            @*   <td style="text-align:center;" data-title="Date">
+                               <span style="text-align:center;">@qId.qDate</span>
+                            </td>   *@
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Correct">@qId.correct</td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Incorrect">@qId.incorrect</td>
+                                                            <td style="text-align:center;border: 1px solid;" data-title="Not Attempted">@qId.notattempted</td>
+                                                            <td style="text-align:center;border: 1px solid;">
+                                                            </td>
+                                                        </tr>
+                                                    }
+
+
+                                                }
+                                                catch
+                                                {
+
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+
+                                </div>
+
+                            }
+
+                        }
+                        else if (Model.IsQubitsAvailable == false)
+                        {
+                            <label>
+                                We do not have Qubits for this course.They are being edited.If you are keen to test your knowledge, request for
+                                <a href="" onclick="OfflineQuibitsReq('@Model.StudentAssignment.StdName', '@Model.StudentAssignment.CName', '@Model.StudentAssignment.TrainerBatchId',event)" class="btn btn-success notika-btn-success waves-effect">offline Qubits.</a>
+                            </label>
+                        }
+                    }
+                    else if (Model.IsQubitsAvailable == false)
+                    {
+                        <label>
+                            We do not have Qubits for this course. They are being edited. If you are keen to test your knowledge, request for
+                            <a href="" onclick="OfflineQuibitsReq('@Model.StudentAssignment.StdName', '@Model.StudentAssignment.CName', '@Model.StudentAssignment.TrainerBatchId',event)" class="btn btn-success notika-btn-success waves-effect">offline Qubits.</a>
+                        </label>
+                    }
+
+                </td>
+            </tr>
+
+
+
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    @{
+                        i = 0;
+
+                    }
+
+
+                    @*<style>
+                    .lds-q-btn .btn-primary {
+                        height: 25px;
+                        padding: 2px 10px;
+                    }
+
+                    @@media (max-width:767px) {
+                        /*.lds-q-btn {
+                            margin-top: 10px;
+                            text-align: center;
+                        }*/
+                    }
+
+                    .share-modal {
+                        z-index: 100000000;
+                    }
+
+                        .share-modal .content-mod {
+                            max-width: 500px;
+                            margin: auto;
+                            border-radius: 6px;
+                        }
+
+                    .btn.active.btn-enquiry .fa-thumbs-o-up:before {
+                        content: "\f164";
+                    }
+
+                    .btn.active.btn-enquiry .fa-thumbs-o-down:before {
+                        content: "\f165";
+                    }
+
+                    .content-mod-outer1 {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        display: none;
+                        background: rgba(0, 0, 0, 0.9);
+                    }
+                </style>*@
+
+                    @if (Model.qubitFAQ != null)
+                    {
+                        if (Model.qubitFAQ.Count > 0)
+                        {
+                            @*<div class="col-12 col-sm-12 col-xs-12">
+                             <label>
+                                 Qubits Long Answers
+                             </label>
+                         </div>
+
+                        <div class="col-12 col-sm-12 col-xs-12 mb-20">
+                             <table class="ui celled single line table mobile-table" style="margin:0 auto;">
+                                 <thead style="border-top: 1px solid">
+                                     <tr>
+                                         <th scope="col" style="text-align:center;">Question</th>
+                                         <th scope="col" style="text-align:center;"></th>
+                                     </tr>
+                                 </thead>
+                                 <tbody>
+                                     @if (Model.qubitFAQByClient.Count > 0)
+                                     {
+                                         foreach (var qId in Model.qubitFAQByClient)
+                                         {
+                                             try
+                                             {
+                                                 <tr>
+                                                     <td data-title="Question" style="width:700px;">
+                                                         <span id="@qId.Faq_QuesId">@qId.Question </span> <b> &#8220; Submitted by your colleague @qId.submittedByClient &#8221;</b>
+                                                     </td>
+                                                     <td style="text-align:center;">
+                                                         <a href="" onclick="OpenSubjectiveAnswerSheet(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Id,@qId.NoOfLikes,@qId.NoOfDislikes,@qId.NoOfShares,@qId.Faq_QuesId,'2')" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupSubjectiveQubit" data-backdrop="static" data-keyboard="false">Attempt Answer</a>
+                                                         @if (!String.IsNullOrEmpty(qId.Answer))
+                                                         {
+                                                             <a href="" onclick="GetSubjectiveAnswer(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Faq_QuesId)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupSubjectiveAnswerQubit" data-backdrop="static" data-keyboard="false">View Correct Answer</a>
+                                                         }
+                                                     </td>
+                                                 </tr>
+                                             }
+                                             catch
+                                             {
+                                             }
+                                         }
+                                     }
+
+
+                                     @foreach (var qId in Model.qubitFAQ)
+                                     {
+                                         try
+                                         {
+                                             if (i < 5)
+                                             {
+                                                 <tr>
+                                                     <td data-title="Question" style="width:700px;">
+                                                         <span id="@qId.QuesId">@qId.Question</span>
+                                                     </td>
+                                                     <td style="text-align:center;">
+                                                         <a href="" onclick="OpenSubjectiveAnswerSheet(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Id,@qId.NoOfLikes,@qId.NoOfDislikes,@qId.NoOfShares,@qId.Faq_QuesId,'1')" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupSubjectiveQubit" data-backdrop="static" data-keyboard="false">Attempt Answer</a>
+                                                         @if (!String.IsNullOrEmpty(qId.Answer))
+                                                         {
+                                                             <a href="" onclick="GetSubjectiveAnswer(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Faq_QuesId)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupSubjectiveAnswerQubit" data-backdrop="static" data-keyboard="false">View Correct Answer</a>
+                                                         }
+                                                     </td>
+                                                 </tr>
+                                             }
+                                             else
+                                             {
+                                                 <tr class="hideFAQ" style="display:none;">
+                                                     <td data-title="Question" style="width:700px;">
+                                                         <span id="@qId.QuesId">@qId.Question</span>
+                                                     </td>
+                                                     <td style="text-align:center;">
+                                                         <a href="" onclick="OpenSubjectiveAnswerSheet(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Id,@qId.NoOfLikes,@qId.NoOfDislikes,@qId.NoOfShares,@qId.Faq_QuesId,'1')" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupSubjectiveQubit" data-backdrop="static" data-keyboard="false">Attempt Answer</a>
+                                                         @if (!String.IsNullOrEmpty(qId.Answer))
+                                                         {
+                                                             <a href="" onclick="GetSubjectiveAnswer(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Faq_QuesId)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupSubjectiveAnswerQubit" data-backdrop="static" data-keyboard="false">View Correct Answer</a>
+                                                         }
+                                                     </td>
+                                                 </tr>
+                                             }
+                                         }
+                                         catch
+                                         {
+                                         }
+                                         { i = i + 1; }
+                                     }
+                                 </tbody>
+                             </table>
+                             <div class="col-12 col-sm-12 col-xs-12 mb-20">
+                                 @if (Model.qubitFAQ.Count > 5)
+                                 {
+                                     <a id="btnShowHideFAQ" onclick="showAllFAQ()" style="float:left;color:blue;">More Questions....</a>
+                                 }
+                                 <a class="btn btn-enquiry" href="https://rms.koenig-solutions.com/LET/PDFFaqQubitsAnswered.aspx?stdid=@Model.StudentAssignment.ClientId&&cid=@Model.StudentAssignment.CourseId" target="_blank" style="float:right;">
+                                     Download PDF of Attempted Questions
+                                     <i class="fa fa-download" aria-hidden="true"></i>
+                                 </a>
+                             </div>
+                         </div>*@
+
+
+                        }
+                    }
+
+                </td>
+            </tr>
+
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    <p>
+                        <label>
+                            Is Qubits helping you?
+                            <a href="https://forms.office.com/r/BKZhUVdQcd" target="_blank">
+                                Take Survey
+                            </a>
+                            &nbsp;&nbsp;
+                            <a href="https://forms.office.com/Pages/AnalysisPage.aspx?id=SrHemC-PskiAf4qXyWoMoy5Lj665bIJMg7Pmp1owMqpUQ1BCNDBBUE5QRkVCWkNPOUpESjVMUjVNWi4u&AnalyzerToken=Xq45GmBTPJ9KpRVLfWrSLEBcIZA8JdXI" target="_blank">
+                                View Results
+                            </a>
+                        </label>
+                    </p>
+                </td>
+            </tr>
+
+
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    <p>
+                        <label>
+                            Koenig is conducting a survey to understand the difficulties faced by learners like you in accessing IT
+                            training.
+                            <a href="https://forms.office.com/r/QzJB0UR6Vv" target="_blank">
+                                Take Survey
+                            </a>
+                            &nbsp;&nbsp;
+                            <a href="https://forms.office.com/Pages/AnalysisPage.aspx?id=SrHemC-PskiAf4qXyWoMoy5Lj665bIJMg7Pmp1owMqpUNExRUjBEVVBDVkowSkkySDVCOFBPQlZDNy4u&AnalyzerToken=QZo5Lg5LnZWSytE0vPkq05oSa5EGP00v" target="_blank">
+                                View Results
+                            </a>
+                        </label>
+                    </p>
+                </td>
+            </tr>
+
+            @*<tr style="padding:5px">
+            <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                @if (Model.StudentAssignment.IsKoenigDc == true && Model.StudentAssignment.StartDate <= DateTime.Now.Date && DateTime.Now.Date <= @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1))
+                {
+                    if (Model.StudentAssignment.EndDate == DateTime.Now.Date || @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1) == DateTime.Now.Date)
+                    {
+
+                        <a href="javascript:void(0)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#exampleModal" data-backdrop="static" data-keyboard="false">Lab Extension Request </a>
+
+                    }
+                    else
+                    {
+
+                        <a href="javascript:void(0)" onclick="LabrequestAlert('@Convert.ToDateTime(Model.StudentAssignment.EndDate).ToString("dd MMM yyyy")','@Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1).ToString("dd MMM yyyy")')" class="btn btn-success notika-btn-success waves-effect">Lab Extension Request</a>
+
+                    }
+                }
+                else if (Model.LabAccessDetails.Count > 0 && Model.StudentAssignment.IsKoenigDc == false && Model.StudentAssignment.StartDate <= DateTime.Now.Date && DateTime.Now.Date <= @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1))
+                {
+                    if (Model.StudentAssignment.EndDate == DateTime.Now.Date || @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1) == DateTime.Now.Date)
+                    {
+                        <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                            <a href="javascript:void(0)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#exampleModal" data-backdrop="static" data-keyboard="false">Lab Extension Request </a>
+                        </div>
+                    }
+                    else
+                    {
+
+                        <a href="javascript:void(0)" onclick="LabrequestAlert('@Convert.ToDateTime(Model.StudentAssignment.EndDate).ToString("dd MMM yyyy")','@Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1).ToString("dd MMM yyyy")')" class="btn btn-success notika-btn-success waves-effect">Lab Extension Request</a>
+
+                    }
+                }
+
+
+
+                @if (examCodes != null)
+                {
+                    if (examCodes.Count > 0)
+                    {
+                        if (DateTime.Now.Date >= Model.StudentAssignment.EndDate)
+                        {
+                            if (Model.scType == 1)  // ScType='ESI' display message
+                            {
+                                foreach (var c in examCodes)
+                                {
+
+                                    <a href="" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupESIExamVoucherDetails" data-backdrop="static" data-keyboard="false">Buy Exam (@c.Code)</a>
+
+                                }
+                            }
+                            else
+                            {
+                                if (Model.StudentAssignment.IsExamWithSC == false)
+                                {
+                                    foreach (var c in examCodes)
+                                    {
+
+                                        <a href="" onclick="GetBuyExam_V1(@Model.StudentAssignment.CourseId,@c.ExamId,'@Model.StudentAssignment.CCEmail')" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#buyexam" data-backdrop="static" data-keyboard="false">Buy Exam (@c.Code)</a>
+
+                                    }
+                                }
+                            }
+
+                            if (vendorId == 1 || vendorId == 2 || vendorId == 3 || vendorId == 4 || vendorId == 32)
+                            {
+
+                                <a href="" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupExamDetails" data-backdrop="static" data-keyboard="false">How to book an Exam</a>
+
+                            }
+                        }
+                    }
+                }
+
+                @if (Model.examonlyscs.Count > 0)
+                {
+
+                    <a href="" onclick="GetExamOnlyCourses(@Model.StudentAssignment.ClientId)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#examOnlyScs" data-backdrop="static" data-keyboard="false">Exam Voucher</a>
+
+                }
+
+            </td>
+        </tr>*@
+
+
+            <tr style="padding:5px">
+                <td width="90%" style="text-align:left;padding:5px;" colspan="2">
+                    @if (DateTime.Now.Date < Model.StudentAssignment.StartDate && vendorId == 10)  // display for citrix only before batch start date
+                    {
+
+                        <label>
+                            To ensure that you will be able to do the labs successfully, please follow these steps:
+                        </label>
+                        <ol style="margin-left:20px;">
+                            <li>
+                                Ensure that the machine you are going to use for training meets these requirements:
+                                <ol type="I" style="margin-left:20px;">
+                                    <li>
+                                        Windows 10/Mac OS X machine with Citrix Workspace App installed on it.<br /> Get Workspace App from here:
+                                        https://www.citrix.com/en-in/downloads/workspace-app/
+                                    </li>
+                                    <li>
+                                        Minimum 2 GB RAM and 20 MB Free disk Space
+                                    </li>
+                                    <li>
+                                        Machine is not behind a corporate firewall. Use this link to check connectivity to the Citrix Lab environment
+                                        https://training.citrix.com/elearning/coursequests/7/quest/114
+                                    </li>
+                                </ol>
+                            </li>
+                            <li>
+                                Ensure that you use a headset with mic for the training because using a table top or built-in mic and speaker on Laptop causes echo/background noise.
+                            </li>
+                            <li>
+                                It is recommended that you use dual monitors for training if possible. It will make it easier for you to do the labs by opening lab guide on one monitor and lab on the other.
+                            </li>
+                        </ol>
+
+                    }
+
+                </td>
+            </tr>
+
+
+        </tbody>
+    </table>
+
+</div>

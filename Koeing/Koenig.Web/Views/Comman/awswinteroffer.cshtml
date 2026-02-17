@@ -1,0 +1,45 @@
+﻿
+@model Koenig.Web.Models.AwsEOFYModel
+@using (Html.BeginForm("PostAWSWinterRegOfferEvent", "Comman", FormMethod.Post, new { id = "UpdateForm" }))
+{
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == Model.Country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Offer)
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.DropDownListFor(x => x.CountryId, CountryList, "Select Country", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Remark" })
+                @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary"> Submit</button>
+    </div>
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>

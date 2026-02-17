@@ -1,0 +1,36 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@{
+
+}
+
+<span>
+    @using (Ajax.BeginForm("UpdateLanguagePreference", "StudentDetail",
+                          new AjaxOptions
+                          {
+                              OnSuccess = "CommonReqSuccess",
+                              OnFailure = "CommonReqFailure",
+                              HttpMethod = "POST",
+                              InsertionMode = InsertionMode.Replace,
+                              OnBegin = "ShowLoader",
+                              OnComplete = "HideLoader",
+
+                          }))
+    {
+        @Html.DropDownList("LangList", null, new { @class = "form-select primary-clr-text select-prop mb-3", style = "width: 300px;" })
+        <input type="submit" class="primary-theme-button" />
+
+        <input type="hidden" value="@Model.StudentAssignment.ClientId" name="hdn-Pref-clientid" id="hdn-Pref-clientid" />
+    }
+
+
+
+</span>
+
+<script type="text/javascript">
+    $(function () {
+        $("#LangList").select2();
+    });
+
+
+</script>

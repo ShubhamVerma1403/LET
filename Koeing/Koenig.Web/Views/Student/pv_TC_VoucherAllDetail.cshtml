@@ -1,0 +1,491 @@
+﻿
+@model Koenig.Web.Models.StudentModel
+@{
+    var lbbl = "vo";
+    var lbblA = "aloc";
+    var un = "_";
+}
+
+@if (Model != null)
+{
+
+
+    if (Model.tc_VoucherDetail == null)
+    {
+        <h4 class="headline-tc" style="float:left;">
+            <span style="float:left;">Voucher Detail</span>
+        </h4>
+        <br />
+        <br />
+        <b>No Record Found</b>
+    }
+    else if (Model.tc_VoucherDetail.Count == 0)
+    {
+        <h4 class="headline-tc" style="float:left;">
+            <span style="float:left;">Voucher Detail</span>
+        </h4>
+        <br />
+        <br />
+        <b>No Record Found</b>
+    }
+    else if (Model.tc_VoucherDetail != null)
+    {
+        <style>
+            .btn_vouch {
+                display: inline-block;
+                font-weight: 400;
+                color: #212529;
+                text-align: center;
+                vertical-align: middle;
+                -webkit-user-select: none;
+                user-select: none;
+                background-color: initial;
+                border: 1px solid transparent;
+                padding: 0.375rem 0.75rem;
+                font-size: 1rem;
+                line-height: 1.5;
+                border-radius: 0.25rem;
+                transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+            }
+
+            .badge_vouch {
+                display: inline-block;
+                padding: 0.25em 0.4em;
+                font-size: 75%;
+                font-weight: 700;
+                line-height: 1;
+                text-align: center;
+                white-space: nowrap;
+                vertical-align: initial;
+                border-radius: 0.25rem;
+                transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+            }
+
+            .btn_vouch-outline-primary {
+                color: white;
+                border-color: white;
+            }
+        </style>
+        <h4 class="headline-tc" style="float:left;">
+            <span style="float:left;"> Voucher Detail</span>
+            <span style="float:left;">
+                @using (Html.BeginForm("ExportVoucherDetail", "StudentDetail", FormMethod.Post))
+                {
+                    <input type="hidden" name="toxls_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+                    <input type="hidden" name="toxls_scid" value="@Model.StudentAssignment.SCID" />
+                    <input type="hidden" name="toxls_stdid" value="@Model.StudentAssignment.ClientId" />
+                    <input type="image" style="cursor:pointer;height:32px;width:37px;" src="/img/export.png" alt="Submit">
+                }
+            </span>
+
+        </h4>
+
+        <span style="float:right;">
+
+            Allocate To : <input id="txtVoucherToEmail" size="30" type="text" />  <a class="btn btn-primary" onclick="allocateVoucherTo()" style="line-height:15px;">Allocate</a>
+
+
+        </span>
+
+        <table class="table table-stripped table-bordered" id="tbl_tc_VoucherList">
+            <thead>
+                <tr>
+                    <th>
+                    </th>
+                    <th>
+                        Name
+                    </th>
+                    <th>
+                        Voucher
+                        <a class="badge_vouch btn_vouch btn_vouch-outline-primary AllVoucherToSCStudentTC" style="line-height:15px;cursor:pointer;">Allocate All</a>
+                        / Expiry Date
+                    </th>
+                    <th>
+                         Voucher Issued / Exam Registration
+                    </th>
+                    <th>
+                        Exam Date / Appeard / Not Appeared / Exam Result
+                    </th>
+                    <th>
+                        Voucher Used
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vv in Model.tc_VoucherDetail)
+                {
+                    <tr>
+                        <td>
+                            @if (vv.IsAllocated == false)
+                            {
+                                <input type="checkbox" id="@vv.TransactionId" class="checkboxesVoucherTo" name="checkboxesVoucherTo" />
+                            }
+                        </td>
+                        <td>
+                            <span id="@lbbl@un@vv.TransactionId">@vv.Allocated_client_name</span>
+                            <span><b>(Qubits : @vv.qubits_per%) </b></span>
+                            @if (vv.IsAllocated == false)
+                            {
+                                <span>
+                                    <a id1="@vv.TransactionId" clid="@vv.Allocated_client_id" eml="@vv.Allocated_client_email" class="badge_vouch btn_vouch btn_vouch-outline-primary AssignVoucherTC" style="line-height:15px;cursor:pointer;">Assign</a>
+                                </span>
+                            }
+                        </td>
+                        <td>
+                            @vv.Voucher_No
+                            @if (vv.IsAllocated == true)
+                            {
+                                <span id="@lbblA@un@vv.TransactionId" class="badge_vouch btn_vouch btn_vouch-outline-primary">Allocated</span>
+                            }
+                            else
+                            {
+                                <span id="@lbblA@un@vv.TransactionId" class="badge_vouch btn_vouch btn_vouch-outline-primary">Not Allocated</span>
+                            }
+                            <br />
+                        <span>(@vv.ExpDt.ToString("dd MMM yyyy"))</span>
+
+                        </td>
+                        <td>
+                            @if (vv.Voucher_allocatedOn.Date == Convert.ToDateTime("1900-01-01").Date)
+                            {
+                                <span></span>
+                            }
+                            else
+                            {
+                                <span>@vv.Voucher_allocatedOn.Date.ToString("dd MMM yyyy")</span>
+                            }
+                            <span> / </span>
+                            @if (vv.ExamRegistrationDate.Date == Convert.ToDateTime("1900-01-01").Date)
+                            {
+                                <span></span>
+                            }
+                            else
+                            {
+                                <span>@vv.ExamRegistrationDate.ToString("dd MMM yyyy")</span>
+                            }
+
+                        </td>
+                        <td>
+                            @if (vv.ExamDate.Date == Convert.ToDateTime("1900-01-01").Date)
+                            {
+                                <span></span>
+                            }
+                            else
+                            {
+                                <span>@vv.ExamDate.ToString("dd MMM yyyy")</span>
+                            }
+                            <span> / </span>
+                            @if (vv.Appeared == false)
+                            {
+                                <span>Not Appeared</span>
+                            }
+                            else
+                            {
+                                <span>Appeared</span>
+                            }
+                            <span> / </span>
+                            @if (String.IsNullOrEmpty(vv.Passes))
+                            {
+                                <span>-</span>
+                            }
+                            else if (vv.Passes == "U")
+                            {
+                                <span>UnKnown</span>
+                            }
+                            else if (vv.Passes == "P")
+                            {
+                                <span>Pass</span>
+                            }
+                            else if (vv.Passes == "F")
+                            {
+                                <span>Fail</span>
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+
+                        </td>
+                        <td>
+                            @if (vv.IsUsed == true)
+                            {
+                                <span>Yes</span>
+                            }
+                            else
+                            {
+                                <span>No</span>
+                            }
+
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+
+
+        <div style="width:100%;height:30%">
+            <canvas id="myPieChart" style="padding: 0;margin: auto;display: block; "> </canvas>
+        </div>
+
+
+        <script type="text/javascript">
+            @*debugger
+            if (@Model.tc_VoucherDetail != null && !@Model.tc_VoucherDetail.Any()) {
+                $("#qvVoucherAllocation-parent").css("display", "block");
+            }*@
+          var myArray = @Html.Raw(Json.Encode(Model.chartList));
+          var aLabels = myArray.PieChartData.labels;
+          var aDatasets1 = myArray.PieChartData.datasets[0].data;
+          var bgr = myArray.PieChartData.datasets[0].backgroundColor;
+
+          var dataT = {
+                // value : ,
+                labels: aLabels,
+                datasets: [{
+                    label: "",
+                    data: aDatasets1,
+                    fill: false,
+                    backgroundColor: bgr,
+                    borderColor: bgr,
+                    borderWidth: 1
+                }]
+            };
+
+    var ctx = $("#myPieChart").get(0).getContext("2d");
+    var myNewChart = new Chart(ctx, {
+        type: 'pie',
+        data: dataT,
+        options: {
+            // animation: false,
+            responsive: false,
+           // responsive: true,
+           // title: { display: true, text: '' },
+           // legend: { position: 'bottom' },
+            hover: {
+                mode: false
+            },
+        }
+    });
+
+        </script>
+
+    }
+
+    <script>
+
+        $(".AllVoucherToSCStudentTC").on("click", function () {
+            var lst_Q = new Array();
+            var IsChecked = false;
+
+            $('.AssignVoucherTC').each(function () {
+                var customer = {};
+                console.log($(this).attr("id1"));
+                customer.voucherId = $(this).attr("id1");
+                customer.clientid = $(this).attr("clid");
+                customer.scid = $('#hdnScid').val();
+                customer.aid = $('#hdnTrainerBatchId').val();
+                customer.courseid = $('#CourseId').val();
+                customer.StdEmail = $(this).attr("eml");
+                customer.tcEmail = $('#hdnClientEmail').val();
+                lst_Q.push(customer);
+                IsChecked = true;
+            });
+
+            alert(lst_Q);
+
+            if (lst_Q.length == 0) {
+                alert("No Voucher Found to Allocate !!!!");
+            }
+            else if (lst_Q.length > 0) {
+
+                $.ajax({
+                    url: '/StudentDetail/UpdateAllocatedToVoucher',
+                    type: 'POST',
+                    data: JSON.stringify(lst_Q),
+                    contentType: 'application/json; charset=utf-8',
+                    beforeSend: function () {
+                        //$('#ajax-loader-cust').show();
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                        //$('#ajax-loader-cust').hide();
+                    },
+                    success: function (data) {
+                        if (data.message == "Success") {
+                            var iid = "vo_" + data.vid;
+                            $("#" + iid).html(data.nm);
+                            $(".checkboxesVoucherTo").prop("checked", false);
+                            alert("Updated successfully !!!!");
+                        }
+                        else {
+                            alert("Something went wrong !!!! PLease try again.");
+                        }
+                    },
+                    error: function () {
+                    }
+                });
+
+
+            }
+            else {
+                alert("Something went wrong !!!! PLease try again.");
+            }
+
+            commonLOG('LET-TC', 'Allocate Voucher to All Student Clicked', 'Allocate Voucher to All Student Clicked');
+
+        });
+
+
+
+        $(".AssignVoucherTC").on("click", function () {
+            var lst_Q = new Array();
+            var IsChecked = false;
+            var customer = {};
+            customer.voucherId = $(this).attr("id1");
+            customer.clientid = $(this).attr("clid");
+            customer.scid = $('#hdnScid').val();
+            customer.aid = $('#hdnTrainerBatchId').val();
+            customer.courseid = $('#CourseId').val();
+            customer.StdEmail = $(this).attr("eml");
+            customer.tcEmail = $('#hdnClientEmail').val();
+            lst_Q.push(customer);
+            IsChecked = true;
+
+            if (lst_Q.length == 0) {
+                alert("Please select the voucher !!!!");
+            }
+            else if (lst_Q.length > 1) {
+                alert("Please select one voucher !!!!");
+            }
+            else if (lst_Q.length == 1) {
+
+                $.ajax({
+                    url: '/StudentDetail/UpdateAllocatedToVoucher',
+                    type: 'POST',
+                    data: JSON.stringify(lst_Q),
+                    contentType: 'application/json; charset=utf-8',
+                    beforeSend: function () {
+                        //$('#ajax-loader-cust').show();
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                        //$('#ajax-loader-cust').hide();
+                    },
+                    success: function (data) {
+                        if (data.message == "Success") {
+                            var iid = "vo_" + data.vid;
+                            $("#" + iid).html(data.nm);
+                            $(".checkboxesVoucherTo").prop("checked", false);
+                            alert("Updated successfully !!!!");
+                        }
+                        else {
+                            alert("Something went wrong !!!! PLease try again.");
+                        }
+                    },
+                    error: function () {
+                    }
+                });
+
+
+            }
+            else {
+                alert("Something went wrong !!!! PLease try again.");
+            }
+
+            commonLOG('LET-TC', 'Assign Voucher to Student Clicked External', 'Assign Voucher to Student Clicked External');
+
+        });
+
+
+        function allocateVoucherTo() {
+
+            var lst_Q = new Array();
+            var IsChecked = false;
+            $('[name="checkboxesVoucherTo"]').each(function () {
+                if ($(this).prop('checked') == true) {
+                    var customer = {};
+                    customer.voucherId = $(this).attr("id");
+                    customer.clientid = $('#hdnClientId').val();
+                    customer.scid = $('#hdnScid').val();
+                    customer.aid = $('#hdnTrainerBatchId').val();
+                    customer.courseid = $('#CourseId').val();
+                    customer.StdEmail = $('#txtVoucherToEmail').val();
+                    customer.tcEmail = $('#hdnClientEmail').val();
+                    //customer.tid = $('#hdnTrainerId').val();
+                    //customer.tname = $('#hdnTrainerName').val();
+                    //customer.tEmail = $('#hdnTrainerEmailId').val();
+                    //customer.cceName = $('#hdnCCEName').val();
+                    //customer.cceEmail = $('#hdnCCEEMail').val();
+
+                    lst_Q.push(customer);
+                    IsChecked = true;
+                }
+            });
+
+            if (lst_Q.length == 0) {
+                alert("Please select the voucher !!!!");
+            }
+            else if (lst_Q.length > 1) {
+                alert("Please select one voucher !!!!");
+            }
+            else if (lst_Q.length == 1) {
+                $.ajax({
+                    url: '/StudentDetail/UpdateAllocatedToVoucher',
+                    type: 'POST',
+                    data: JSON.stringify(lst_Q),
+                    contentType: 'application/json; charset=utf-8',
+                    beforeSend: function () {
+                        //$('#ajax-loader-cust').show();
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                        //$('#ajax-loader-cust').hide();
+                    },
+                    success: function (data) {
+                        if (data.message == "Success") {
+                            var iid = "vo_" + data.vid;
+                            $("#" + iid).html(data.nm);
+                            $(".checkboxesVoucherTo").prop("checked", false);
+                            alert("Updated successfully !!!!");
+                        }
+                        else {
+
+                            alert("Something went wrong !!!! PLease try again.");
+                        }
+
+
+                    },
+                    error: function () {
+                    }
+                });
+            }
+            else {
+                alert("Something went wrong !!!! PLease try again.");
+            }
+
+            commonLOG('LET-TC', 'Allocate Voucher to Clicked External', 'Allocate Voucher to Clicked External');
+
+        }
+    </script>
+
+
+
+}
+
+

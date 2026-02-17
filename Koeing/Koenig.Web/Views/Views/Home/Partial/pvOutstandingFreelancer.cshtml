@@ -1,0 +1,123 @@
+﻿@model List<Koenig.Web.Models.OutstandingFreelancerModel>
+@{
+
+    int _TotalCount = 0;
+    if (Model != null && Model.Count > 0)
+    {
+        _TotalCount = Model.Select(x => x.TotolCount).FirstOrDefault();
+    }
+
+    string Paging()
+    {
+
+        int PageNumber = 1;
+        int PageSize = 20;
+        int TotalRecords = _TotalCount;
+        string ClassName = "myClass";
+        string DisableClassName = "myDisableClass";
+
+        var ReturnValue = "";
+        decimal Ceiling = (TotalRecords / PageSize);
+        var TotalPages = Math.Ceiling(Ceiling);
+
+        if (+PageNumber > 1)
+        {
+            if (+PageNumber == 2)
+                ReturnValue = ReturnValue + "<a pn='" + (+PageNumber - 1) + "' class='" + ClassName + "'>Previous</a>";
+            else
+            {
+                ReturnValue = ReturnValue + "<a pn='";
+                ReturnValue = ReturnValue + (+PageNumber - 1) + "' class='" + ClassName + "'>Previous</a>";
+            }
+        }
+        else
+            ReturnValue = ReturnValue + "<span class='" + DisableClassName + "'>Previous</span>";
+        if ((+PageNumber - 3) > 1)
+            ReturnValue = ReturnValue + "<a pn='1' class='" + ClassName + "'>1</a>";
+        for (var i = +PageNumber - 3; i <= +PageNumber; i++)
+            if (i >= 1)
+            {
+                if (+PageNumber != i)
+                {
+                    ReturnValue = ReturnValue + "<a pn='";
+                    ReturnValue = ReturnValue + i + "' class='" + ClassName + "'>" + i + "</a>";
+                }
+                else
+                {
+                    ReturnValue = ReturnValue + "<span style='font-weight:bold;'>" + i + "</span>";
+                }
+            }
+        for (var i = +PageNumber + 1; i <= +PageNumber + 3; i++)
+            if (i <= TotalPages)
+            {
+                if (+PageNumber != i)
+                {
+                    ReturnValue = ReturnValue + "<a pn='";
+                    ReturnValue = ReturnValue + i + "' class='" + ClassName + "'>" + i + "</a>";
+                }
+                else
+                {
+                    ReturnValue = ReturnValue + "<span style='font-weight:bold;'>" + i + "</span>";
+                }
+            }
+        if ((+PageNumber + 3) < TotalPages)
+        {
+            ReturnValue = ReturnValue + "<a pn='";
+            ReturnValue = ReturnValue + TotalPages + "' class='" + ClassName + "'>" + TotalPages + "</a>";
+        }
+        if (+PageNumber < TotalPages)
+        {
+            ReturnValue = ReturnValue + "<a pn='";
+            ReturnValue = ReturnValue + (+PageNumber + 1) + "' class='" + ClassName + "'>Next</a>";
+        }
+        else
+            ReturnValue = ReturnValue + "<span class='" + DisableClassName + "'>Next</span>";
+
+        return (ReturnValue);
+
+    }
+
+}
+
+@if (Model != null && Model.Count > 0)
+{
+
+    
+   foreach (var item in Model)
+        {
+
+            <tr class="cls">
+                <td>@item.Id</td>
+                <td>@item.CourseName</td>
+                <td><a href="javascript:void(0)" onclick="ApplyNowForm(this)" data-toggle="modal" data-target="#CareerModal" class="btn btn-warning btn-sm">Apply Now</a></td>
+            </tr>
+
+
+        }
+    
+    if (_TotalCount > 20)
+    {
+
+        <tr style="background-color:unset!important">
+            <td colspan="3" style="text-align:center">
+                <div id="pagingDiv">
+                    @Html.Raw(Paging())
+                </div>
+            </td>
+        </tr>
+
+
+    }
+
+}
+<script>
+    var TotalCount = @_TotalCount;
+    $("#pagingDiv").on("click", "a", function () {
+        
+        // alert("Page: " + $(this).attr("pn"));
+        var In = $(this).attr("pn");
+        fnGetCourseListV1(In);
+        var result = Paging($(this).attr("pn"), 20, TotalCount, "myClass", "myDisableClass");
+        $("#pagingDiv").html(result)
+    });
+</script>

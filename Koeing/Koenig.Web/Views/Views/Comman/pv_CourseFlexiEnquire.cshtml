@@ -1,0 +1,104 @@
+﻿@model Koenig.Web.Models.FlexiEnquireModel
+@{
+    string country = Model.Country;
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+}
+
+ 
+ 
+
+    @using (Html.BeginForm("PostCourseFlexiEnquery", "Comman", FormMethod.Post, new { id = "NewUpdateForm" }))
+    {
+
+        @Html.AntiForgeryToken()
+
+
+        <div class="container">
+            <div class="form-row">                 
+                @Html.HiddenFor(m => m.CourseId)                 
+                @Html.HiddenFor(m => m.CourseName)
+                @Html.HiddenFor(m => m.Country, new { id = "hfCountryform" })
+              
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group col-lg-12">
+
+                    @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Query" })
+                    @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group col-lg-12 cap-div">
+                </div>
+                <div class="form-group col-lg-12">
+                    @*<a href="javascript:void()" onclick="formSubmit()" class="btn btn-success btn-block" style="color:white!important;font-size: 24px !important;">Submit!</a>*@
+                    <button class="btn btn-success btn-block" id="btnsubmit" type="submit">Submit!</button>
+
+                </div>
+            </div>
+        </div>
+
+
+
+    }
+ 
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+
+    function formSubmit() {
+        var form = $("#NewUpdateForm");
+        form.validate();
+
+    }
+
+    $(document).ready(function () {
+
+        $('#CountryEnquiryform').change(function () {
+            $("#hfCountryform").val($("#CountryEnquiryform option:selected").text());
+        });
+    });
+
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+
+
+</script>
+
+
+

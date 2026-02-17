@@ -1,0 +1,175 @@
+﻿@*@model List<Koenig.Data.ProcQmsDetailMvc_Result>*@
+@model List<Koenig.Github4trainers.Models.CourseDetailModel>
+
+<table class="table table-condensed table-striped table-responsive">
+    @foreach (var item in Model)
+    {
+        //if(item.TypeId==)
+        <tr>
+            <td style="background-color:gray">
+                <div style="width:100%">
+                    <div style="width:48%;float:left"> <b style="color:#fff"> @item.TypeName</b></div>
+                    <div style="width:48%;float:left;text-align:center"><b style="color:#fff">Link / Action</b></div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <table class="table table-condensed table-striped table-responsive" style="width:100%">
+                    @{
+                        int i = 1;
+                    }
+                    <tbody>
+                        @foreach (var m in item.CourseModel)
+                        {
+                            <tr>
+                                <td style="width:3%">@i</td>
+                                <td style="width:45%"> <p style="text-overflow:ellipsis"> @m.Description </p> </td>
+                                <td style="width:45%">
+                                    <a href='@m.VideoLink' target="_blank">  @m.VideoLink </a>
+                                    <br />
+                                    @if (!String.IsNullOrEmpty(m.QMSPicturePath))
+                                    {
+                                        <a href='@String.Format("{0}{1}", "http://rms.koenig-solutions.com", m.QMSPicturePath.ToString().Replace("..", "").Replace("~", ""))' title='View' class='links' target="_blank">
+                                            Download
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                    }
+                                </td>
+                                <td style="width:7%">
+                                    <a href="#" data-toggle="tooltip" title="Email" class="btn btn-primary btnSendEmail" decId='@m.Description'><i class="fa fa-envelope"></i></a>
+                                </td>
+                            </tr>
+                            i = i + 1;
+                        }
+                    <tbody>
+                </table>
+            </td>
+        </tr>
+    }
+</table>
+
+@*<div id="dialog" title="Basic dialog">   
+</div>
+<button id="opener">Open Dialog</button>
+<script>
+    $(function () {
+        $("#dialog").dialog({
+            autoOpen: false,
+            show: {
+                effect: "blind",
+                duration: 1000
+            },
+            hide: {
+                effect: "explode",
+                duration: 1000
+            }
+        });
+
+        $("#opener").click(function () {
+            $("#dialog").dialog("open");
+        });
+    });
+</script>*@
+
+<div class="modal" id="SendEmail">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="row">
+                    <div class="col-lg-9">
+                        <h4 class="modal-title">Report Error</h4>
+                    </div>
+                    <div class="col-lg-3">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                </div>                         
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.Hidden("QuestionDetail")
+                @*<div class="row">
+                        <div class="col-lg-12">
+                            <label id=""></label>
+                        </div>
+                    </div>*@
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("Email", null, new { @class = "form-control", @placeholder = "Email" })
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextArea("Description", null, new { @class = "form-control", @placeholder = "Description" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" id="btnSunmit">Submit</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPopupClose">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        $(".btnSendEmail").click(function (e) {
+            e.preventDefault()
+            var desc = $(this).attr("decId");
+            $("#QuestionDetail").val('');
+            $("#QuestionDetail").val(desc);
+
+            $("#SendEmail").show();
+        });
+
+        $(".close").click(function () {
+            $("#SendEmail").hide();
+        });
+        $("#btnPopupClose").click(function () {
+            $("#SendEmail").hide();
+        });
+        $("#btnSunmit").click(function () {
+            var email = $("#Email").val();
+            var description = $("#Description").val();
+
+              var errorModel = new Object();  
+                errorModel.QuestionDetail = $('#QuestionDetail').val();  
+                errorModel.Email = email;
+                errorModel.Description = description;
+            if (errorModel != null) {
+                $.ajax({
+                    url: '/Content/SendErrorEmail',
+                    type: 'POST',
+                    data: JSON.stringify(errorModel),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data) {
+                       // alert(data);
+                        $("#Email").val('');
+                        $("#Description").val('');
+                        $("#SendEmail").hide();
+                    },
+                    error: function () {
+                        alert("error");
+                    }
+                });
+            }
+        });
+    });
+</script>
+
+<!-- The Modal -->
+@*  </div>
+    </div>*@

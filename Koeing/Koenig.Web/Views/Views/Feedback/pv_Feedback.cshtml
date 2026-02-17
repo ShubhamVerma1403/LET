@@ -1,0 +1,248 @@
+﻿@model List<Koenig.Web.Models.FeedbackListModel>
+
+@*@foreach (var Feedback in Model)
+    {*@
+@{ int Count = 0; }
+<div class="bs-example" style="width:100%!important">
+    <style>
+        blockquote {
+            background-color: transparent !important;
+            color: #333333;
+            margin: 0 0 1rem;
+            padding: 5px 10px 5px 0;
+            box-shadow: 0 1px 1px rgb(0 0 0 / 10%);
+        }
+
+            blockquote:after {
+                border: none !important;
+            }
+
+        .MarNM {
+            margin-left: 10px;
+            font-weight: normal;
+        }
+
+    </style>
+
+
+
+    <div class="accordion" id="accordionExample">
+        @foreach (var item in Model.OrderByDescending(x => x.QId).ToList())
+        {
+            var count1 = Count++;
+            if (item.QId == 100)
+            {
+        <div class="card" style="padding:0!important">
+            @*<div class="card-header" id="headingOne@(count1)">
+            <h2 class="mb-0">
+
+                <button type="button" class="btn btn-link" data-target="@MvcHtmlString.Create("#collapse" + @item.QId)">
+                    @item.Question
+                </button>
+            </h2>
+        </div>*@
+            <div id="@MvcHtmlString.Create("collapse" + @item.QId)" style="padding:0!important" class="f1 collapse show" aria-labelledby="headingOne@(count1)" data-parent="#accordionExample">
+                <div class="card-body" style="padding:0!important">
+
+                    <div class="containerAditya">
+                        <div class="oneAditya slideAditya">
+
+                            @*<p class="h1aditya">*@
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <table class="table table-condensed table-striped table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>Learner</th>
+                                                <!--th>Course Name</th-->
+                                                <!--th>Country</th-->
+                                                <th>Video Feedback</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="@MvcHtmlString.Create("body" + @item.QId)">
+                                            @foreach (var item1 in item.FeedbackList)
+                                            {
+                                                <tr>
+                                                    <td>@item1.StudentName</td>
+                                                    <!--td>@item1.CName</td-->
+                                                    <!--td>@item1.CountryName</td-->
+                                                    <td>@MvcHtmlString.Create(item1.TextAnswer)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                        @*<tfoot>
+                                        <tr>
+                                            <td colspan="4">
+                                                <div class="row" style="margin-bottom:10px">
+
+                                                    <div class="col-md-12">
+                                                        <div class="text-right">
+                                                            <div id="loadingdiv_fqa@(item.QId)" style="display:none;margin-bottom:20px;">
+                                                                <img src="~/img/ajax-loader.gif" />
+                                                            </div>
+                                                            <input type="hidden" id="q@(item.QId)" value="2" />
+                                                            <button class="btn btn-primary" id="btnviewmore" onclick="fnGetFeedbackPage(@item.QId,'#q@(item.QId)','#body@(item.QId)','#loadingdiv_fqa@(item.QId)',this);">
+                                                                <i class="fa fa-plus"></i> View More
+                                                            </button>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tfoot>*@
+                                    </table>
+                                </div>
+
+                            </div>
+
+                            @*</p>*@
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="main-heading">
+                <h3 style="margin-bottom:0px!important">
+                    Customer Testimonial (Text)
+                </h3>
+            </div>
+
+            @*<div class="row" style="margin-bottom:10px">
+
+            <div class="col-md-12">
+                <div class="text-left">
+                    <div id="loadingdiv_fqa@(item.QId)" style="display:none;margin-bottom:20px;">
+                        <img src="~/img/ajax-loader.gif" />
+                    </div>
+                    <input type="hidden" id="q@(item.QId)" value="2" />
+                    <button class="btn btn-primary" id="btnviewmore" onclick="fnGetFeedbackPage(@item.QId,'#q@(item.QId)','#body@(item.QId)','#loadingdiv_fqa@(item.QId)',this);">
+                        <i class="fa fa-plus"></i> View More
+                    </button>
+                </div>
+
+            </div>
+        </div>*@
+        </div>
+            }
+
+
+        }
+        @foreach (var item in Model.Where(x => x.QId != 100).ToList())
+        {
+            var count1 = Count++;
+
+    <div class="card">
+        @*<div class="card-header" id="headingOne@(count1)">
+            <h2 class="mb-0">
+
+                <button type="button" class="btn btn-link" data-target="@MvcHtmlString.Create("#collapse" + @item.QId)">
+
+                    @if (item.QId == 28)
+                    {
+                        <span>Describe Koenig</span>
+                    }
+                    else if (item.QId == 37)
+                    {
+                        <span>About Koenig</span>
+                    }
+                    else
+                    {
+                        <span>
+                            @item.Question
+                        </span>
+                    }
+
+                </button>
+            </h2>
+        </div>*@
+       
+
+        <div id="@MvcHtmlString.Create("collapse" + @item.QId)" class="f1 collapse show" aria-labelledby="headingOne@(count1)" data-parent="#accordionExample">
+
+
+            <div class="card-body" id="@MvcHtmlString.Create("body" + @item.QId)">
+                @foreach (var item1 in item.FeedbackList)
+                {
+                    <div class="containerAditya">
+                        <div class="oneAditya slideAditya">
+
+                            <div class="row">
+                                <div class="col-lg-4">@item1.StudentName</div>
+                                @*<div class="col-lg-7">@item1.CName &nbsp;&nbsp;&nbsp;@item1.CountryName </div>*@
+                                <!--div class="col-lg-8">@item1.CName &nbsp;&nbsp;&nbsp;@item1.CountryName </div-->
+                                <!--div class="col-lg-2" style="text-align:right">@item1.CreatedOn.GetValueOrDefault().ToString("dd-MMM-yyyy") </div-->
+                            </div>
+
+
+
+
+
+                            
+                                    <blockquote>
+
+                                        @MvcHtmlString.Create(item1.TextAnswer)
+
+                                    </blockquote>
+
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        @*<div class="row" style="margin-bottom:10px">
+
+            <div class="col-md-12">
+                <div id="loadingdiv_fqa@(item.QId)" style="display:none;margin-bottom:20px; text-align:center">
+                    <img src="~/img/ajax-loader.gif" />
+                </div>
+                <div class="text-right">
+
+                    <input type="hidden" id="q@(item.QId)" value="2" />
+                    <button class="btn btn-primary" id="btnviewmore" onclick="fnGetFeedbackPage(@item.QId,'#q@(item.QId)','#body@(item.QId)','#loadingdiv_fqa@(item.QId)',this);">
+                        <i class="fa fa-plus"></i> View More
+                    </button>
+                </div>
+
+            </div>
+        </div>*@
+    </div>
+
+
+        }
+        @if (Model.Count == 0)
+        {
+            <div class="card">
+                <div class="card-header" id="headingOne0">
+                    <h2 class="mb-0">
+                        <button type="button" class="btn btn-link" data-target="0">
+                            No Record Found
+                        </button>
+                    </h2>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+
+
+
+
+@*<script>
+        $(document).ready(function () {
+            // Add minus icon for collapse element which is open by default
+            $(".f1.show").each(function () {
+                $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+            });
+
+            // Toggle plus minus icon on show hide of collapse element
+            $(".f1").on('show.bs.collapse', function () {
+                $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+            }).on('hide.bs.collapse', function () {
+                $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+            });
+        });
+    </script>*@

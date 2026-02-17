@@ -1,0 +1,180 @@
+﻿@{
+    Koenig.Web.Helpers.SessionHelper sessionHelper = new SessionHelper();
+}<!-- Start Header Top Area -->
+<!---------Flexi Header------>
+<div class="primary-clr" id="flexi-header">
+
+    <div class="row p-3 m-0">
+        <div class="col-6">
+            <a href="https://www.koenig-solutions.com/" target="_blank" onclick="commonLOG('Logo Clicked', 'Navigation from LET to Koenig Website', 'Logo Clicked in TC Login')">
+                <img id="LET-lOGO" src="" alt="" width="160px" />
+            </a>
+        </div>
+        <div class="col-6 profile-icon">
+            <div class="dropdown">
+                <a class="btn btn-white dropdown-toggle d-flex align-items-center" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="~/assets/img/profilePic.jpg" width="30" class="float-left">
+                    <p class="mb-0 ml-1 float-left light-text">  Welcome @sessionHelper.Name to LET</p>
+                </a>
+                <label id="lblLearnerID" style="float:right;padding: 0px 15px;font-size: 18px;"></label>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                    <li>
+                        <a href="" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#popupChangePassword" data-bs-backdrop="static" data-bs-keyboard="false">Change Password</a>
+                    </li>
+                    <li>
+                        <a href="" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#popupUpdateSecondaryEmail" data-bs-backdrop="static" data-bs-keyboard="false">Update Secondary Email</a>
+                    </li>
+                    <li>
+                        <a href="@Url.Action("LogOut","Account")" class="dropdown-item">
+                            @*<div class="hd-message-sn">
+                                <div class="hd-mg-ctn" style="padding-left:5px">*@
+                                    Logout
+                                @*</div>
+                            </div>*@
+                        </a>
+                    </li>
+                    @*<li>
+            <a href="" data-bs-toggle="modal" data-bs-target="#PopUpRateYourEnq" data-bs-backdrop="static" data-bs-keyboard="false">
+                <div class="hd-message-sn">
+                    <div class="hd-mg-ctn">
+                        Logout
+                    </div>
+                </div>
+            </a>
+        </li>*@
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    @using (Ajax.BeginForm("ChangePassword", "StudentDetail",
+new AjaxOptions
+{
+    OnSuccess = "ReferenceSaved",
+    OnFailure = "ReferenceThrownException",
+    HttpMethod = "Post",
+    OnBegin = "ShowLoader",
+    OnComplete = "HideLoader",
+    InsertionMode = InsertionMode.Replace,
+}
+)
+)
+    {
+        <div class="modal fade" id="popupChangePassword" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Change Password</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                <label>Old Password</label>
+                                <input type="password" required name="old-password" id="old-password" class="form-control" />
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>New Password</label>
+                                <input type="password" required id="new-password" name="new-password" class="form-control" />
+                            </div>
+                            <div class="col-md-4 form-group mb-3">
+                                <label>Retype New Password</label>
+                                <input type="text" required id="confirm-password" name="confirm-password" class="form-control" />
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <button type="submit" class="btn btn-primary form-control">Submit</button>
+                                <input type="hidden" name="chg-pwd-clientID" value="@Model.StudentAssignment.ClientId" />
+                                <input type="hidden" name="chg-pwd-Email" value="@Model.StudentAssignment.StdEmail" />
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+
+    @using (Ajax.BeginForm("SubmitSecondaryEmail", "StudentDetail",
+     new AjaxOptions
+     {
+         OnSuccess = "HeaderCommonMsg",
+         OnFailure = "HeaderCommonMsg",
+         HttpMethod = "Post",
+         OnBegin = "ShowLoader",
+         OnComplete = "HideLoader",
+         InsertionMode = InsertionMode.Replace,
+     }
+)
+)
+    {
+        <div class="modal fade" id="popupUpdateSecondaryEmail" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog " role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Update Secondary Email Address</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+
+                    </div>
+                    <div class="modal-body">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+
+                            <div class="col-md-6 form-group">
+                                <label>Your Secondary Email</label>
+                                <input type="email" name="secondaryEmail" id="secondaryEmail" class="form-control" />
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label>Confirm Secondary Email</label>
+                                <input type="email" id="confirmSecondaryEmail" name="confirmSecondaryEmail" class="form-control" />
+                            </div>
+                            <div class="col-md-6 form-group">
+                            </div>
+                            <div class="col-md-6 form-group" style="float:right;">
+                                <label>&nbsp;</label>
+                                <button type="submit" class="btn btn-primary form-control" id="btnSubmitSecondaryEmail">Submit</button>
+                                <input type="hidden" name="sec-stdid-upd" value="@Model.StudentAssignment.ClientId" />
+                            </div>
+                        </div>
+                    </div>
+                    @*<div class="modal-footer" id="f1">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>*@
+                    <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                        <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+</div>
+
+
+<script>
+    function HeaderCommonMsg(response) {
+        if (response.status == "Success") {
+            $(".close").click();
+            bootbox.alert(response.message);
+        } else {
+            bootbox.alert(response.message);
+        }
+    }
+</script>
+
+<script type="text/javascript">
+    try {
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "lk2ogvcvsb");
+    } catch (error) {
+        console.error("Error loading Clarity script:", error);
+    }
+</script>

@@ -1,0 +1,36 @@
+﻿@model List<Koenig.Web.Models.Venue>
+@if (Model.Count > 0)
+{
+    <table class="table-condensed" style="margin-top:4%;">
+       <tbody>
+            @foreach (var item in Model)
+            {
+                <tr><td style="text-align:left;">@item.CorporateName</td></tr>
+                <tr><td style="text-align:left;">@item.Address</td></tr>
+                if (!string.IsNullOrEmpty(item.GoogleMaps))
+                {
+                    <tr><td><a href="@item.GoogleMaps" style="color:Highlight" target="_blank">Google Maps</a></td></tr>
+                }
+                if (!string.IsNullOrEmpty(item.GlassdoorLink))
+                {
+                    <tr><td>@item.GlassdoorLink</td></tr>
+                }
+                if (!string.IsNullOrEmpty(item.WikipediaLink))
+                {
+                    <tr><td>@item.WikipediaLink</td></tr>
+                }
+            }
+
+        </tbody>
+
+
+    </table>
+}
+else
+{
+    <table class="table-condensed">
+        <tbody>
+            <tr><td>Venue will be notified later</td></tr>
+        </tbody>
+    </table>
+}

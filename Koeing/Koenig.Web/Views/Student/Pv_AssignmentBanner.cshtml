@@ -1,0 +1,1457 @@
+@model Koenig.Web.Models.StudentModel
+@{
+    var vendorLogo = string.Empty;
+    if (Model != null && !string.IsNullOrEmpty(Model.VendorLogo))
+    {
+        vendorLogo = Model.VendorLogo.Replace("../course_logolp", "");
+        //vendorLogo = "https://www.koenig-solutions.com/img/" + vendorLogo;
+    }
+    string url = string.Empty;
+    if (Model.StudentAssignment.ClientId > 0 && Model.StudentAssignment.SCID > 0 && Model.StudentAssignment.CourseId > 0)
+    {
+        string parameter = "Id=" + Model.StudentAssignment.ClientId + "&SCID=" + Model.StudentAssignment.SCID + "&CID=" + Model.StudentAssignment.CourseId + "&AID=" + Model.StudentAssignment.TrainerBatchId + "";
+        url = EnDeFile.EnDec.EncryptRoleId(parameter);
+    }
+    var vendorId = Model.vendorId;
+
+    var tp = string.IsNullOrEmpty(Model.StudentAssignment.KoeFBTaken) ? "No".ToString() : Model.StudentAssignment.KoeFBTaken;
+
+    var showMeetingsSection = false;
+    var showPrerequisiteSection = false;
+    try
+    {
+        showMeetingsSection = Model.StudentAssignment.StartDate.Value.Date.AddDays(-4) >= DateTime.Now.Date;
+        showPrerequisiteSection = Model.StudentAssignment.StartDate.Value.Date.AddDays(-1) >= DateTime.Now.Date && Model.TrainerType != null
+            // && ((Model.TrainerType == "K" ||Model.StudentAssignment.TrainerEmail.Contains("@koenig-sol")) || (Model.TrainerType.ToLower() == "f"  )
+            && !Model.StudentAssignment.PreReqNotOffered && Model.no_of_days > 1;
+    }
+    catch { showMeetingsSection = false; }
+}
+
+<style>
+    .btn-change-coursebnr {
+        font-family: GTWalsheimPro-Medium;
+        padding: 0px 20px;
+        border-radius: 50px;
+        background: #FFFFFF;
+        border: 1px solid #0694D1;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        color: #0694D1;
+        margin-left: 20px;
+        margin-top: 5px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 45px;
+    }
+
+        .btn-change-coursebnr span {
+            max-width: 250px;
+            text-wrap: nowrap;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            font-weight: 500;
+            font-size: 22px;
+            line-height: 25.19px;
+            color: #0694D1;
+            outline: none
+        }
+
+        .btn-change-coursebnr:hover {
+            background: #FFFFFF;
+            border: 1px solid #0694D1;
+            color: #0694D1;
+        }
+
+    .fntsizetype {
+        font-weight: 500;
+        font-size: 18px;
+        line-height: 20.61px;
+        text-align: center;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        padding: 0px 20px;
+        justify-content: center;
+    }
+
+    .mtbnr a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 52px;
+        padding: 0px 20px;
+        margin-top: 0px;
+    }
+
+    .bannerCourseHedng {
+        font-weight: 400;
+        font-size: 22px !important;
+        line-height: 25.19px;
+        text-align: center;
+        color: #076D9D;
+        margin-bottom: 15px;
+    }
+
+    .bannrVendrCourseNameMain .fntsizetype {
+        font-size: 14px;
+        margin-top: 35px !important;
+        height: 50px;
+    }
+
+    .VendorLogoImg img {
+        display: block;
+    }
+
+    .VendorLogoText {
+        height: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .smalignBanner {
+        align-items: self-end;
+    }
+
+    @@media(max-width:1366px) {
+        .bannrVendrCourseNameMain .fntsizetype {
+            margin-top: 22px !important;
+        }
+    }
+
+    @@media(max-width: 1290px) {
+        .btn-change-coursebnr span {
+            max-width: 300px;
+            font-size: 18px;
+            min-width: 180px;
+        }
+
+        .fntsizetype {
+            font-size: 14px;
+        }
+
+        .bannrVendrCourseNameMain .fntsizetype {
+            margin-top: 20px !important;
+            height: 50px;
+        }
+    }
+
+    @@media(max-width: 991px) {
+        .certificateBtn {
+            margin-left: 15px;
+        }
+
+        .btn-change-coursebnr {
+            width: 90%;
+        }
+
+        .bannrVendrCourseNameMain .fntsizetype {
+            margin-top: 17px !important;
+            height: 50px;
+        }
+    }
+
+    @@media(max-width: 825px) {
+        .btn-change-coursebnr {
+            width: 85%;
+        }
+
+        .certificateBtn, .fntsizetype {
+            padding: 9.5px 13px;
+        }
+    }
+
+    @@media(max-width: 769px) {
+        .btn-change-coursebnr {
+            width: 80%;
+        }
+
+        .certificateBtn, .fntsizetype {
+            padding: 9.5px 10px !important
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .btn-change-coursebnr span {
+            max-width: 200px;
+            font-size: 18px;
+        }
+
+        .fntsizetype {
+            margin-top: 15px !important;
+        }
+
+        .bottom-button-container {
+            width: 100% !important;
+        }
+    }
+
+    @@media (max-width: 391px) {
+        .btn-change-coursebnr span {
+            max-width: 150px;
+            font-size: 18px;
+        }
+    }
+</style>
+
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="bannrVendrCourseNameMain afterTrainingShow">
+                <div class="d-block">
+                    <div class="coursename" style="margin-left: 0px;margin-bottom: 24px;">
+                        <h2>Thank you for attending training on:</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="bannrVendrCourseNameMain">
+                @if (!string.IsNullOrEmpty(vendorLogo))
+                {
+                    <div class="VendorLogoMain">
+                        <div class="VendorLogoImg">
+                            <img src="~/img/vendor_logo/@vendorLogo" alt="@Model.VendorName" />
+                        </div>
+                        <div class="VendorLogoText">
+                            <p>
+                                @Model.VendorName
+                            </p>
+                        </div>
+                    </div>
+                }
+
+                @if (false && Model.AllAssignmentList != null && Model.AllAssignmentList.Count > 1 && !Model.AllAssignmentList.Any(x => x.Mode == "-9999"))
+                {
+                    <div class="d-block">
+                        <div class="coursename">
+                            <h2>
+                                @Model.StudentAssignment.CName
+                            </h2>
+                        </div>
+                        <div class="d-flex aling-items-center justify-content-start smalignBanner">
+                            <button type="button" class="btn btn-change-course courseDropdown" style="margin-top: 0px;display:none;" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                                Change Course <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+
+
+                            <div id="dvCertificate1" class="afterTrainingShow1 ">
+
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-block">
+                        @*<div class="coursename">
+                                <h2>
+                                    @Model.StudentAssignment.CName
+                                </h2>
+                            </div>*@
+                        <div>
+                            @*<div class="d-flex aling-items-center justify-content-start smalignBanner">
+                                    <button type="button" class="btn btn-change-course courseDropdown" style="margin-top: 0px;display:none;" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                                        Change Course <i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+
+
+                                    <div id="dvCertificate1" class="afterTrainingShow1 ">
+
+                                    </div>
+                                </div>*@
+
+                            <div class="d-flex aling-items-center justify-content-start smalignBanner" style="flex-wrap:wrap;">
+
+                                <div>
+                                    <p class="bannerCourseHedng">
+                                        Course Topic
+                                    </p>
+                                    <button type="button" class="btn btn-change-coursebnr courseDropdown" style="margin-top: 0px;display:none;" data-bs-toggle="modal" data-bs-target="#staticBackdrop" title="@Model.StudentAssignment.CName">
+                                        <span>@Model.StudentAssignment.CName</span> <i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                @if (Model.AllAssignmentList != null && Model.AllAssignmentList.Count > 1 && Model.AllAssignmentList.Any(x => x.Mode == "-9999"))
+                                {
+                                    <a href="#" class=" certificateBtn fntsizetype mt-0"
+                                       onclick="fnGetAssignment('@Model.AllAssignmentList.Where(x => x.Mode == "-9999").OrderByDescending(y => y.StartDate).FirstOrDefault().searchkey')">
+                                        LET for Webinars
+                                    </a>
+                                }
+
+                                <div id="dvCertificate1" class="afterTrainingShow1 mtbnr">
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+
+            <div class="MeetingDiv beforeTrainingShow">
+                @if (!string.IsNullOrEmpty(Model.StudentAssignment.MittingLink) || !string.IsNullOrEmpty(Model.paxCount.ToString()))
+                {
+                    if (!string.IsNullOrEmpty(Model.StudentAssignment.MittingLink))
+                    {
+                        <a class="JoinMeetingBtn" style="margin:unset !important" href="@Model.StudentAssignment.MittingLink" target="_blank" onclick="commonLOG('Meeting Link clicked','Meeting Link clicked','Meeting Link clicked')">Join Meeting</a>
+                    }
+                }
+
+
+                <div class="d-flex align-items-center cntrSmDiv">
+                    <button class="PersonalisedTrainingBtn">Personalize your Training</button>
+                    @if (DateTime.Now.Date >= Model.StudentAssignment.StartDate && Model.scType != 2)
+                    {
+
+                        <button class="PersonalisedTrainingBtn1" data-bs-toggle="modal" data-bs-target="#popupFeedBack" data-bs-backdrop="static" data-bs-keyboard="false" style="margin-left: 20px;">Provide  Feedback</button>
+                    }
+                </div>
+
+            </div>
+
+            <div>
+                @if (!String.IsNullOrEmpty(Model.IsVendorCalledName))
+                {
+                    <button type="button" class="btn btn-change-course courseDropdown" style="margin-left:0px; margin-top:20px;" data-bs-toggle="modal" data-bs-target="#updateVendorCalledName">
+                        Update @Model.IsVendorCalledName
+                    </button>
+
+
+
+                    if (!String.IsNullOrEmpty(Model.IsVendorCalledName))
+                    {
+                        using (Ajax.BeginForm("CalledUpdateDetail", "StudentDetail",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "ModuleListMailed",
+                        OnFailure = "ModuleListMailedException",
+                        HttpMethod = "Post",
+                        OnBegin = "ShowLoader",
+                        OnComplete = "HideLoader",
+                        InsertionMode = InsertionMode.Replace,
+                    }
+                    )
+                    )
+                        {
+                            <div class="modal fade" id="updateVendorCalledName" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h6 class="modal-title">Update @Model.IsVendorCalledName</h6>
+                                            <button type="button" id="vendorNamepopup" class="btn-close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;"></button>
+                                        </div>
+                                        <div class="modal-body" style="max-height:100%;">
+                                            <div class="row">
+                                                <div class="col-12 col-sm-12 col-xs-12">
+                                                    <input type="text" class="form-control" name="VNameCalledtxt" id="VNameCalledtxt" value="@Model.ClientVendorId" />
+                                                </div>
+                                                <div class="col-xs-4 col-xs-offset-4" style="padding-top: 15px;">
+                                                    <input type="hidden" name="called-vendor-id" value="@Model.vendorId" />
+                                                    <input type="hidden" name="called-client-id" value="@Model.StudentAssignment.ClientId" />
+                                                    <button type="submit" class="btn btn-primary form-control" id="btnSubmitVendorCalledName">Submit</button>
+                                                </div>
+                                                <div style="margin-top: 20px;">
+                                                    <b>Please Note:</b>
+                                                    <span>
+                                                        If you don't have a PECB account, please create from this link:
+                                                        <a href="https://pecb.com/en/user/checkEmail" target="_blank">https://pecb.com/en/user/checkEmail</a>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="modal-footer" style="border-top:none;" id="f1">
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    @*<a href="" data-bs-toggle="modal" data-bs-target="#updateVendorCalledName" data-bs-backdrop="static" data-bs-keyboard="false">Update @Model.IsVendorCalledName</a>*@
+                }
+                @if (true)
+                {
+                    if (false && showMeetingsSection && Model.StudentAssignment.GettingMoreTeamsMeetingModel != null)
+                    {
+                        try
+                        {
+
+                            <div class="dottedLine"></div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div style="display: flex; flex-direction: column; align-items: flex-start; height: 100%; color: #093148" class="bnrCenterSm">
+                                        <span>Using Teams for Learning</span>
+                                        <a href="" data-bs-toggle="modal" data-bs-target="#GettingMoreOnTraining"
+                                           data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('TOC for Teams training viewed','TOC for Teams training viewed','LET Student')">
+                                            Table of Content
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6" style="display:flex; align-items:center; height: 100%">
+                                    <div>
+                                        <p style="font-size: 14px !important; color: #0694D1; text-align:center">
+                                            Duration: 2 Hours
+                                        </p>
+
+                                        @if (Model.StudentAssignment.GettingMoreTeamsMeetingModel.Id > 0)
+                                        {
+                                            <button class="OtherInformationBtn" style="width: 185px; height: 38px; margin-top: 10px; display: flex; align-items: center; justify-content: center;"
+                                                    id="TeamsRequestedbtn">
+                                                Requested
+                                            </button>
+
+
+                                            @*<a class="primary-theme-button txtDecoNone1" id="TeamsRequestedbtn">Requested</a>*@
+                                        }
+                                        else
+                                        {
+                                            <button class="OtherInformationBtn" style="width: 185px; height: 38px; margin-top: 10px; display: flex; align-items: center; justify-content: center;"
+                                                    id="TeamsRequestedbtn" onclick="GeneratePreRequisiteTrainingLink1(false)">
+                                                Request Now
+                                            </button>
+                                            @*<a class="primary-theme-button txtDecoNone1" id="TeamsRequestedbtn" onclick="GeneratePreRequisiteTrainingLink1(false)">Request Now</a>*@
+                                        }
+
+
+
+                                        <div class="modal fade" id="GettingMoreOnTraining" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                            <div class="modal-dialog" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+
+                                                        <h5 class="modal-title">Getting more from your Koenig Trainers</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <ul class="mb-0">
+                                                            <li>
+                                                                End user Training on Teams for learners
+                                                            </li>
+                                                            <li>
+                                                                Using Learning Enhancement Tool (LET)
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        catch { }
+                    }
+                    if (showPrerequisiteSection && (!string.IsNullOrEmpty(Model.StudentAssignment.CoursePreRequisites) && Model.StudentAssignment.CoursePreRequisiteMeetingModel != null))
+                    {
+                        try
+                        {
+                            <div class="dottedLine"></div>
+
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div style="display: flex; flex-direction: column; align-items: flex-start; height: 100%; color: #093148" class="bnrCenterSm">
+                                        <span>Training on pre-requisites</span>
+                                        <a href="" data-bs-toggle="modal" data-bs-target="#CoursePrerequisiteMeeting"
+                                           data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Pre-Requisite Link clicked','Pre-Requisite Link clicked','LET STudent')">
+                                            Pre-requisite
+                                        </a>
+
+                                        <div class="modal fade" id="CoursePrerequisiteMeeting" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                            <div class="modal-dialog" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Pre-requisites</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        @MvcHtmlString.Create(Model.StudentAssignment.CoursePreRequisites)
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6" style="display:flex; align-items:center; height: 100%">
+                                    <div class="bnrCenterSm">
+                                        <p style="font-size: 14px !important; color: #0694D1; text-align:center">
+                                            Duration: 2 Hours
+                                        </p>
+
+                                        @if (Model.StudentAssignment.CoursePreRequisiteMeetingModel.PreRequisiteMeetingId > 0)
+                                        {
+                                            <button class="OtherInformationBtn" style="width: 185px; height: 38px; margin-top: 10px; display: flex; align-items: center; justify-content: center;"
+                                                    id="CoursePreRequestedbtn">
+                                                Requested
+                                            </button>
+
+
+                                            @*<a class="primary-theme-button txtDecoNone1" id="TeamsRequestedbtn">Requested</a>*@
+                                        }
+                                        else
+                                        {
+                                            <button class="OtherInformationBtn" style="width: 185px; height: 38px; margin-top: 10px; display: flex; align-items: center; justify-content: center;"
+                                                    id="CoursePreRequestedbtn" onclick="GeneratePreRequisiteTrainingLink1(true)">
+                                                Request Now
+                                            </button>
+                                            @*<a class="primary-theme-button txtDecoNone1" id="TeamsRequestedbtn" onclick="GeneratePreRequisiteTrainingLink1(false)">Request Now</a>*@
+                                        }
+
+
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        catch { }
+                    }
+                }
+
+            </div>
+            <div class="afterTrainingShow" style="margin-top: 25px;">
+                @if (DateTime.Now.Date >= Model.StudentAssignment.StartDate)
+                {
+
+                    string mtmFeedbackLink = String.Empty;
+                    mtmFeedbackLink = Model.StudentAssignment.MTMFeedbackLink;
+                    if (Model.scType != 2)
+                    {
+                        <a href="" onclick="OpenTME();" data-bs-toggle="modal" class="btn btn-change-course" style=" margin-left: 0px;" data-bs-target="#mdlFeedbackTraining1" data-bs-backdrop="static" data-bs-keyboard="false">Training met expectations</a>
+                    }
+                    @*<a href="" data-bs-toggle="modal" style="text-decoration:underline; padding-left:15px;" data-bs-target="#mdlFeedbackTraining" data-bs-backdrop="static" data-bs-keyboard="false"></a>*@
+
+                    if (vendorId != 4) // && tp.ToUpper() != "NO")  // for myKoenig domain enable TP condition  // donot display feedback form for VMware
+                    {
+                        if (vendorId == 32 && !String.IsNullOrEmpty(mtmFeedbackLink))
+                        {
+                            <label>
+                                <a target="_blank" class="btn btn-change-course" href="@mtmFeedbackLink" onclick="commonLOG('MTM Feedback', 'MTM Feedback Button Clicked', 'LET STUDENT LOGIN')">Provide Feedback </a>
+                            </label>
+                        }
+
+                        else if (vendorId != 4 && Model.scType != 2) // && tp.ToUpper() != "NO")  // for myKoenig domain enable TP condition  // donot display feedback form for AWS, VMware
+                        {
+                            if (DateTime.Now.Date >= @Convert.ToDateTime(Model.StudentAssignment.EndDate).Date)
+                            {
+                                <label>
+                                    <a target="_blank" class="btn btn-change-course" href="https://rms.koenig-solutions.com/Student/stdFeedback/FeedBackForm.aspx?id=@url&frm=1" onclick="commonLOG('Final Feedback', 'Final Feedback Button Clicked', 'LET STUDENT LOGIN')">Provide Feedback </a>
+                                </label>
+                            }
+                            else if (DateTime.Now.Date <= @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(-1).Date)
+                            {
+                                if (DateTime.Now.Date >= @Convert.ToDateTime(Model.StudentAssignment.StartDate).Date)
+                                {
+                                    <label>
+                                        <a class="btn btn-change-course" data-bs-target="#popupFeedBack1" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-toggle="modal">Provide Feedback </a>
+                                        @using (Ajax.BeginForm("RequestFeedback", "StudentDetail",
+                            new AjaxOptions
+                            {
+                                OnSuccess = "FeedbackReq",
+                                OnFailure = "ReferenceThrownException",
+                                HttpMethod = "Post",
+                                OnBegin = "ShowLoader",
+                                OnComplete = "HideLoader",
+                                InsertionMode = InsertionMode.Replace,
+                            }
+                            )
+                            )
+                                        {
+                                            <div class="modal fade" id="popupFeedBack1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                                <div class="modal-dialog" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Your Feedback</h5>
+                                                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            @Html.AntiForgeryToken()
+                                                            <div class="col-md-12 form-group">
+                                                                <textarea rows="5" cols="5" name="fb-student-feedback" required id="studentFeedback" class="form-control"></textarea>
+                                                            </div>
+                                                            <div class="col-md-12 form-group">
+                                                                <button id="btnFeedback" type="submit" class="btn btn-primary form-control">Submit</button>
+                                                            </div>
+                                                            <input type="hidden" name="fb-cce-email" value="@Model.StudentAssignment.CCEmail" />
+                                                            <input type="hidden" name="fb-trainer-email" value="@Model.StudentAssignment.TrainerEmail" />
+                                                            <input type="hidden" name="fb-ilom-email" value="@Model.StudentAssignment.ILOManagerEmail" />
+                                                            <input type="hidden" name="fb-client-name" value="@Model.StudentAssignment.StdName" />
+                                                            <input type="hidden" name="fb-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                                            <input type="hidden" name="fb-scid-id" value="@Model.StudentAssignment.SCID" />
+                                                            <input type="hidden" name="fb-trainer-id" value="@Model.StudentAssignment.TrainerEmpId" />
+                                                            <input type="hidden" name="fb-client-id" value="@Model.StudentAssignment.ClientId" />
+                                                            <input type="hidden" name="fb-course-name" value="@Model.StudentAssignment.CName" />
+                                                            <input type="hidden" name="fb-client-email" value="@Model.StudentAssignment.StdEmail" />
+                                                            <input type="hidden" name="fb-course-id" value="@Model.StudentAssignment.CourseId" />
+                                                            <input type="hidden" name="fb-mode" value="@Model.StudentAssignment.Mode" />
+                                                            <input type="hidden" name="fb-manager-email" value="@Model.StudentAssignment.ManagerEmail" />
+
+                                                        </div>
+                                                        <div class="modal-footer" id="f1">
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        }
+                                    </label>
+                                }
+                            }
+                            else
+                            {
+                            }
+
+                        }
+                    }
+
+                }
+
+                <a href="javascript:void(0);" class="btn btn-change-course afterTrainingShow" style="display:none;margin-left:0px;" onclick="openUpcomingRequirements()">Tell Us About Your Upcoming Requirements</a>
+
+                @using (Ajax.BeginForm("RequestTFeedback", "StudentDetail",
+new AjaxOptions
+{
+OnSuccess = "UpdatePopup3",
+OnFailure = "UpdatePopup3",
+HttpMethod = "Post",
+OnBegin = "ShowLoader",
+OnComplete = "HideLoader",
+InsertionMode = InsertionMode.Replace,
+}
+)
+)
+                {
+                    <div class="trainingExpectations" id="trainingExpectations">
+                        <button class="close-btn" onclick="closeTME();" type="button"><i class="fa-solid fa-circle-minus"></i></button>
+                        <p>The training met my expectations, and I am happy for the knowledge and skills I gained.</p>
+
+                        <div class="dottedLinefeed"></div>
+                        <div class="button-group">
+                            <button type="submit" class="yes-btn">Yes</button>
+                            <div class="col-md-4 form-group p-3" style="float:right;display:none;">
+                                <input type="hidden" name="_fbt_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+                                <input type="hidden" name="_fbt_clid" value="@Model.StudentAssignment.ClientId" />
+                                <input type="hidden" name="_fbt_cid" value="@Model.StudentAssignment.CourseId" />
+                                <input type="hidden" name="_fbt_cemailid" value="@Model.StudentAssignment.StdEmail" />
+                                <input type="hidden" name="fbt-mode" value="@Model.StudentAssignment.Mode" />
+                                <input type="hidden" name="fbt-manager-email" value="@Model.StudentAssignment.ManagerEmail" />
+                                <input type="hidden" name="fbt-cce-email" value="@Model.StudentAssignment.CCEmail" />
+                                <input type="hidden" name="fbt-trainer-email" value="@Model.StudentAssignment.TrainerEmail" />
+                                <input type="hidden" name="fbt-ilom-email" value="@Model.StudentAssignment.ILOManagerEmail" />
+                                <input type="hidden" name="_fbt_fb" value="1" />
+                                <input type="hidden" name="_fbt_location" id="CityLocation" value="" />
+                            </div>
+                            @*<button class="no-btn">No</button>*@
+                        </div>
+                    </div>
+                }
+
+                <script>
+                    function closeTME() {
+                        document.getElementById('trainingExpectations').style.display = "none";
+                    }
+                    function OpenTME() {
+                        document.getElementById('trainingExpectations').style.display = "block";
+                    }
+                </script>
+
+                <div class="dottedLine"></div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div style="display: flex; align-items: center; height: 100%; color: #093148" class="smCntr">
+                            After Course Support Desk
+                        </div>
+                    </div>
+                    <div class="col-md-6" style="display:flex; align-items:center; height: 100%">
+                        <div class="smCntr">
+                            <p style="font-size: 14px !important; color: #0694D1; text-align:center">
+                                asd@koenig-solutions.com
+                            </p>
+                            <button class="OtherInformationBtn" style="width: 185px; height: 38px; margin-top: 10px; display: flex; align-items: center; justify-content: center;" onclick="window.location.href='mailto:(asd@koenig-solutions.com)';"> Email <i class="fa-regular fa-envelope" style="margin-left: 10px"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="dottedLine"></div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div style="display: flex; align-items: center; height: 100%; color: #093148" class="smCntr">
+                            For any issues related to courseware
+                        </div>
+                    </div>
+                    <div class="col-md-6" style="display:flex; align-items:center; height: 100%">
+                        <div class="smCntr">
+                            <p style="font-size: 14px !important; color: #0694D1; text-align: center"> courseware@koenig-solutions.com</p>
+                            <button class="OtherInformationBtn" style="width: 185px; height: 38px; margin-top: 10px; display: flex; align-items: center; justify-content: center;" onclick="window.location.href='mailto:(courseware@koenig-solutions.com)';"> Email <i class="fa-regular fa-envelope" style="margin-left: 10px"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <div>
+
+                <div class="dottedLine" style="margin-top:25px;">   </div>
+                @if (Model.StdVoucher.Count > 0)
+                {
+                    if (Model.StudentAssignment.StdEmail.Contains("@tcs"))
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div style="display: flex; align-items: center; height: 100%; color: #093148" class="smCntr">
+                                    Exam Voucher
+                                </div>
+                            </div>
+                            <div class="col-md-6" style="display:flex; align-items:center; height: 100%">
+                                <div class="smCntr">
+                                    <p style="font-size: 14px !important; color: #0694D1; text-align: center">
+                                        <b>@Model.StdVoucher[0].VNo</b>
+                                        @if (Model.StdVoucher[0].ExpDt != DateTime.MinValue)
+                                        {
+                                            <span>&nbsp;&nbsp; <b>Expiry Date : @Model.StdVoucher[0].ExpDt.ToString("dd MMM yyyy")</b></span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+                    else if (Model.StudentAssignment.SCID != 175097)
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div style="display: flex; align-items: center; height: 100%; color: #093148" class="smCntr">
+                                    Exam Voucher
+                                </div>
+                            </div>
+                            <div class="col-md-6" style="display:flex; align-items:center; height: 100%">
+                                <div class="smCntr">
+                                    <p style="font-size: 14px !important; color: #0694D1; text-align: center">
+                                        <b>@Model.StdVoucher[0].VNo</b>
+                                        @if (Model.StdVoucher[0].ExpDt != DateTime.MinValue)
+                                        {
+                                            <span>&nbsp;&nbsp; <b>Expiry Date : @Model.StdVoucher[0].ExpDt.ToString("dd MMM yyyy")</b></span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+                    if (Model.scType != 2 && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.ExamAttachment))
+                    {
+                        <a title="Content" href="@Model.StudentAssignment.Attachments.ExamAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank"
+                           onclick="commonLOG('Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked')">
+                            Exam Information
+                        </a>
+                    }
+                }
+                else if (Model.IsExam == true && Model.StudentAssignment.StdEmail.Contains("@tcs"))
+                {
+
+                    if (DateTime.Now > Model.StudentAssignment.EndDate)
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div style="display: flex; align-items: center; height: 100%; color: #093148" class="smCntr">
+                                    Exam Voucher
+                                </div>
+                            </div>
+                            <div class="col-md-6" style="display:flex; align-items:center; height: 100%">
+                                <div class="smCntr">
+                                    <a id="IdReqEV" href="" class="PersonalisedTrainingBtn1" style="text-decoration:none;margin-top:0px;" data-bs-toggle="modal" data-bs-target="#popRequestExamVocuher" data-bs-backdrop="static" data-bs-keyboard="false">Request for Exam Voucher</a>
+                                    <div id="IdReqEVDv" style="display:none;"></div>
+                                    @using (Ajax.BeginForm("ExamVoucherRequest", "StudentDetail",
+new AjaxOptions
+{
+OnSuccess = "OnExamRequestSuccess",
+OnFailure = "OnExamRequestFailure",
+HttpMethod = "POST",
+InsertionMode = InsertionMode.Replace,
+OnBegin = "ShowLoader",
+}))
+                                    {
+                                        <div class="modal fade" id="popRequestExamVocuher" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                            <div class="modal-dialog" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" style="text-align:center"></h5>
+                                                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+
+                                                    </div>
+                                                    <div class="modal-body" style="overflow-x:auto">
+                                                        <label>  Do you want to continue?</label>
+                                                        <input type="hidden" name="EV-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                                        <input type="hidden" name="EV-CName" value="@Model.StudentAssignment.CName" />
+                                                        <input type="hidden" name="EV-scid-id" value="@Model.StudentAssignment.SCID" />
+                                                        <input type="hidden" name="EV-std-name" value="@Model.StudentAssignment.StdName" />
+                                                        <input type="hidden" name="EV-std-email" value="@Model.StudentAssignment.StdEmail" />
+                                                        <input type="hidden" name="EV-cce-email" value="@Model.StudentAssignment.CCEmail" />
+                                                        <input type="hidden" name="EV-cce-ECode" value="@Model.VInput.Code" />
+                                                        <input type="hidden" name="EV-cce-EName" value="@Model.VInput.EName" />
+                                                        <input type="hidden" name="EV-cce-ExamId" value="@Model.VInput.ExamId" />
+                                                        <input type="hidden" name="EV-cce-VendorId" value="@Model.VInput.VendorId" />
+                                                        <input type="hidden" name="EV-cce-Voucher_Series" value="@Model.VInput.Voucher_Series" />
+                                                        <input type="hidden" name="EV-cce-StdId" value="@Model.StudentAssignment.ClientId" />
+                                                        <input type="hidden" name="EV-courseid" value="@Model.StudentAssignment.CourseId" />
+
+
+                                                    </div>
+                                                    <div class="modal-footer" id="f1">
+                                                        <input type="submit" class="btn btn-primary" value="Yes" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        if (Model.scType != 2 && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.ExamAttachment))
+                        {
+                            <a title="Content" href="@Model.StudentAssignment.Attachments.ExamAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank"
+                               onclick="commonLOG('Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked')">
+                                Exam Information
+                            </a>
+                        }
+                    }
+                }
+                else if (Model.IsExam == true)
+                {
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div style="display: flex; align-items: center; height: 100%; color: #093148" class="smCntr">
+                                Exam Voucher
+                            </div>
+                        </div>
+                        <div class="col-md-6" style="display:flex; align-items:center; height: 100%">
+                            <div class="smCntr">
+                                <a id="IdReqEV" href="" data-bs-toggle="modal" class="PersonalisedTrainingBtn1" style="text-decoration:none;margin-top:0px;" data-bs-target="#popRequestExamVocuher" data-bs-backdrop="static" data-bs-keyboard="false">Request for Exam Voucher</a>
+                                <div id="IdReqEVDv" style="display:none;"></div>
+                                @using (Ajax.BeginForm("ExamVoucherRequest", "StudentDetail",
+new AjaxOptions
+{
+OnSuccess = "OnExamRequestSuccess",
+OnFailure = "OnExamRequestFailure",
+HttpMethod = "POST",
+InsertionMode = InsertionMode.Replace,
+OnBegin = "ShowLoader",
+}))
+                                {
+                                    <div class="modal fade" id="popRequestExamVocuher" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" style="text-align:center"></h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+
+                                                </div>
+                                                <div class="modal-body" style="overflow-x:auto">
+                                                    <label>  Do you want to continue?</label>
+                                                    <input type="hidden" name="EV-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                                    <input type="hidden" name="EV-CName" value="@Model.StudentAssignment.CName" />
+                                                    <input type="hidden" name="EV-scid-id" value="@Model.StudentAssignment.SCID" />
+                                                    <input type="hidden" name="EV-std-name" value="@Model.StudentAssignment.StdName" />
+                                                    <input type="hidden" name="EV-std-email" value="@Model.StudentAssignment.StdEmail" />
+                                                    <input type="hidden" name="EV-cce-email" value="@Model.StudentAssignment.CCEmail" />
+                                                    <input type="hidden" name="EV-cce-ECode" value="@Model.VInput.Code" />
+                                                    <input type="hidden" name="EV-cce-EName" value="@Model.VInput.EName" />
+                                                    <input type="hidden" name="EV-cce-ExamId" value="@Model.VInput.ExamId" />
+                                                    <input type="hidden" name="EV-cce-VendorId" value="@Model.VInput.VendorId" />
+                                                    <input type="hidden" name="EV-cce-Voucher_Series" value="@Model.VInput.Voucher_Series" />
+                                                    <input type="hidden" name="EV-cce-StdId" value="@Model.StudentAssignment.ClientId" />
+                                                    <input type="hidden" name="EV-courseid" value="@Model.StudentAssignment.CourseId" />
+
+
+                                                </div>
+                                                <div class="modal-footer" id="f1">
+                                                    <input type="submit" class="btn btn-primary" value="Yes" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        @if (Model.scType != 2 && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.ExamAttachment))
+                        {
+                            <a title="Content" href="@Model.StudentAssignment.Attachments.ExamAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank"
+                               onclick="commonLOG('Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked')">
+                                Exam Information
+                            </a>
+                        }
+                    </div>
+
+
+                }
+
+
+
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="CourseMaterialsMain beforeTrainingShow">
+                <div class="CourseMaterialsHeading">
+                    <h2>Course Materials</h2>
+                </div>
+                <div class="CourseMaterialsBtns">
+                    <button class="CMBtn" id="labSectionBtn" onclick="LabAccHighlight();">Lab Access</button>
+                    <button class="CMBtn" id="cbSectionBtn" onclick="cbcodeheighlight();">Coursebook Code</button>
+                    <button class="CMBtn" id="addResSectionBtn" onclick="AdditionalResourcesHilght();">Additional Resources</button>
+                </div>
+            </div>
+            <div class="CourseMaterialsMain afterTrainingShow AfterTrainingRec">
+                <div class="CourseMaterialsHeading">
+                    <h2>Recording Link</h2>
+                </div>
+                <div class="CourseMaterialsHeading1">
+
+                </div>
+                <div class="CourseMaterialsBtns" style="max-height: 330px; overflow-y:auto; scrollbar-width: thin">
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@*===========================FeedbackPopup==========================================*@
+
+@using (Ajax.BeginForm("RequestFeedback", "StudentDetail",
+new AjaxOptions
+{
+    OnSuccess = "UpdatePopup3",
+    OnFailure = "UpdatePopup3",
+    HttpMethod = "Post",
+    OnBegin = "ShowLoader",
+    OnComplete = "HideLoader",
+    InsertionMode = InsertionMode.Replace,
+}
+)
+)
+{
+    <div class="modal fade" id="popupFeedBack" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Provide Your Feedback</h5>
+                    <button type="button" class="btn-close feedback-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <textarea class="form-control" name="fb-student-feedback" required placeholder="Type here"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer text-enter">
+                    <button type="submit" class="AtmptAnsBtn" style="margin: auto; height: 45px; display: block"> Submit</button>
+                </div>
+                <input type="hidden" name="fb-cce-email" value="@Model.StudentAssignment.CCEmail" />
+                <input type="hidden" name="fb-trainer-email" value="@Model.StudentAssignment.TrainerEmail" />
+                <input type="hidden" name="fb-ilom-email" value="@Model.StudentAssignment.ILOManagerEmail" />
+                <input type="hidden" name="fb-client-name" value="@Model.StudentAssignment.StdName" />
+                <input type="hidden" name="fb-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                <input type="hidden" name="fb-scid-id" value="@Model.StudentAssignment.SCID" />
+                <input type="hidden" name="fb-trainer-id" value="@Model.StudentAssignment.TrainerEmpId" />
+                <input type="hidden" name="fb-client-id" value="@Model.StudentAssignment.ClientId" />
+                <input type="hidden" name="fb-course-name" value="@Model.StudentAssignment.CName" />
+                <input type="hidden" name="fb-client-email" value="@Model.StudentAssignment.StdEmail" />
+                <input type="hidden" name="fb-course-id" value="@Model.StudentAssignment.CourseId" />
+                <input type="hidden" name="fb-mode" value="@Model.StudentAssignment.Mode" />
+                <input type="hidden" name="fb-manager-email" value="@Model.StudentAssignment.ManagerEmail" />
+
+            </div>
+        </div>
+    </div>
+}
+
+
+
+<a href="" class="" data-bs-toggle="modal" data-bs-target="#msgUpdateSuccess1" data-bs-backdrop="static" data-bs-keyboard="false" style="display:none;"></a>
+<div class="modal fade modal-request-success" id="msgUpdateSuccess1" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="text-center">
+                    <h2 class="mb-0"><i class="fa-regular fa-circle-check mr-10 text-success"></i></h2>
+                    <p>Updated Successfully</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<a href="" class="" data-bs-toggle="modal" data-bs-target="#msgUpdateSuccess2" data-bs-backdrop="static" data-bs-keyboard="false" style="display:none;"></a>
+<div class="modal fade modal-request-success" id="msgUpdateSuccess2" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="text-center">
+                    <h2 class="mb-0"><i class="fa-regular fa-circle-check mr-10 text-success"></i></h2>
+                    <p>Successfully Submitted</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="faqMain" id="faqMain">
+    <div class="faq-boxx">
+        <div class="faqHeader">
+            <h2>
+                Frequently Asked Questions
+            </h2>
+            <button class="btn-close" onclick="faqPopClose();"></button>
+        </div>
+
+        <div class="FaqBody">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="bs-example">
+                        <div class="accordion" id="accordionExample">
+                            @if (tp.ToUpper() != "NO")
+                            {
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            How to access the course book code?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    Go to the <b>"Coursebook Code"</b> section.
+                                                </li>
+                                                <li>Click on <b>How to Redeem Coursebook.</b> </li>
+                                                <li>For any issues, email <a href="mailto:courseware@koenig-solutions.com">courseware@koenig-solutions.com.</a> </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            How to download the class certificate after completion?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    You can claim your participation certificate if your attendance is 60% or above.
+                                                </li>
+                                                <li>
+                                                    Download your certificate by clicking on the <b>"Download Certificate"</b> option at the top of the screen on LET.
+                                                </li>
+                                                <li>
+                                                    For any issues, email <a href="mailto:asd@koenig-solutions.com">asd@koenig-solutions.com.</a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                            How to earn your Qubits certificate?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    Qubits attempts are course specific.
+                                                </li>
+                                                <li>
+                                                    Claim your Qubits certificate with a score of 60% or above.
+                                                </li>
+                                                <li>
+                                                    Download your Qubits certificate by clicking on the <b>Download Qubits Certificate</b> option at the top of the Qubits section on LET.
+                                                </li>
+                                                <li>For any issues, email <a href="mailto:qubits@koenig-solutions.com">qubits@koenig-solutions.com.</a> </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                            How to access the lab?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    Click on the <b>"View Lab Details"</b> option on the LET Dashboard.
+                                                </li>
+                                                <li>
+                                                    For assistance, ask your trainer or email <a href="mailto:asd@koenig-solutions.com">asd@koenig-solutions.com</a>
+                                                </li>
+
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFive">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                            How to access class recordings?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    Recordings will be available on the LET Portal within 12 hours of your session.
+                                                </li>
+                                                <li>Access your recordings by clicking on the <b>Class Recordings</b> link on LET. </li>
+                                                <li>For any issues, email <a href="mailto:asd@koenig-solutions.com">asd@koenig-solutions.com</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingSix">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+                                            How to book an exam?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>If your training includes an exam, you are eligible to request an exam voucher.</li>
+                                                <li>Click on the <b>"Request Voucher"</b> option on the LET portal to avail the voucher.</li>
+                                                <li>You will receive the voucher details on the LET portal and via email.</li>
+                                                <li>Exam vouchers are specific to your course, exam version, and exam booking country.</li>
+                                                <li>Find detailed exam information, booking instructions, and voucher validity under the <b>"How to Schedule Exam"</b> section on the LET portal.</li>
+                                                <li>For exams requiring OEM portal booking, contact the After Sales Desk for assistance.</li>
+                                                <li>For any exam-related issues, email <a href="mailto:asd@koenig-solutions.com">asd@koenig-solutions.com</a>.</li>
+
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingNine">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNine" aria-expanded="false" aria-controls="collapseNine">
+                                            Where can I find the PPTs used in training?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseNine" class="accordion-collapse collapse" aria-labelledby="headingNine" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>Due to vendor agreement policies, the official PPTs are not available for participant access. </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingSeven">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSeven" aria-expanded="false" aria-controls="collapseSeven">
+                                            How do we get lab extensions?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseSeven" class="accordion-collapse collapse" aria-labelledby="headingSeven" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>Lab extensions is applicable only for Koenig DC Kit </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingEight">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEight" aria-expanded="false" aria-controls="collapseEight">
+                                            How to Claim your Credly Badge?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseEight" class="accordion-collapse collapse" aria-labelledby="headingEight" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    Click on the "Request your Badge" Button on your qubits section.
+                                                </li>
+                                                <li>
+                                                    Badge will be issued to the email id used during registration.
+                                                </li>
+                                                <li>
+                                                    Check out your inbox an email notification will be sent to you by credly, In the mail notification Click on the "Accept Your Badge" Button to accept your badge.
+                                                </li>
+                                                <li> Credly login page will open register with same email id as used during registration. </li>
+                                                <li> The badge will be displayed on your screen. </li>
+                                                <li> You can also share badges via same page by clicking on the "Share button" to your social media profiles or even publish Offline by downloading it on your device. </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            How to access the course book code?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    Go to the <b>"Coursebook Code"</b> section.
+                                                </li>
+                                                <li>Click on <b>How to Redeem Coursebook.</b> </li>
+                                                <li>For any issues, email <a href="mailto:courseware@koenig-solutions.com">courseware@koenig-solutions.com.</a> </li>
+
+                                                <li id="GSICWType" style="display:none"></li>
+
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            How to access class recordings?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    Recordings will be available on the LET Portal within 12 hours of your session.
+                                                </li>
+                                                <li>Access your recordings by clicking on the Class Recordings link on LET. </li>
+                                                <li>For any issues, email <a href="mailto:asd@koenig-solutions.com">asd@koenig-solutions.com</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                            How to access the lab?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    Click on the <b>"View Lab Details"</b> option on the LET Dashboard.
+                                                </li>
+                                                <li>
+                                                    For assistance, ask your trainer or email <a href="mailto:asd@koenig-solutions.com">asd@koenig-solutions.com</a>
+                                                </li>
+
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                            How to Access Labs beyond your Training Time
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <ul>
+                                                <li>
+                                                    VM is switched on and off as per your log into LET.
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                if (Model.scType == 2)
+                                {
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="headingFive">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                                Skillable Labs
+                                            </button>
+                                        </h2>
+                                        <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body">
+                                                <ol style="margin-bottom: 0;">
+                                                    <li>
+                                                        Lab Validity
+                                                        <ul style="margin-bottom: 0;">
+                                                            <li>The learner should enrol to the lab during the session and once enrolled lab is available for 180 days.</li>
+                                                        </ul>
+                                                    </li>
+                                                    <li>
+                                                        Access Attempts
+                                                        <ul>
+                                                            <li>If the lab set up is a cloud sliced version, each module in the lab can be launched 10 times.</li>
+                                                            <li>If Azure pass is required, lab can be launched till the azure pass is exhausted.</li>
+                                                        </ul>
+                                                    </li>
+                                                </ol>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="accordion-item">
+                                        <h2 class="accordion-header" id="headingSix">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+                                                How can I obtain information about exam vouchers
+                                            </button>
+                                        </h2>
+                                        <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#accordionExample">
+                                            <div class="accordion-body">
+                                                <ul>
+                                                    <li>
+                                                        Kindly check with your company's training coordinator.
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+                            }
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</section>
+
+
+
+<script>
+
+    $(".FAQBtn").show();
+
+    var count = $('#ListItem option').length;
+    if (count > 0) {
+        $('.courseDropdown').show();
+    }
+
+    $(".PersonalisedTrainingBtn").on('click', function () {
+        $("#secQueAns").toggle();
+        preBindPersonalizeOpt();
+    });
+
+    function UpdatePopup1() {
+        $('#msgUpdateSuccess1').modal('show');
+
+        setTimeout(function () {
+            $('#msgUpdateSuccess1').modal('hide');
+        }, 5000);
+    }
+
+
+    function UpdatePopup3() {
+        $(".qbts-feedback-close").click();
+        $(".feedback-close").click();
+        $('#msgUpdateSuccess2').modal('show');
+
+        setTimeout(function () {
+            $('#msgUpdateSuccess2').modal('hide');
+        }, 5000);
+    }
+
+    var endDate = new Date('@Model.StudentAssignment.EndDate');
+    var currentDate = new Date('@DateTime.Now');
+
+
+
+    if (endDate < currentDate) {
+        $(".afterTrainingShow").show().addClass("currentActive");
+        $(".beforeTrainingShow").hide().removeClass("currentActive");
+    } else {
+        $(".afterTrainingShow").hide().removeClass("currentActive");
+        $(".beforeTrainingShow").show().addClass("currentActive");
+    }
+
+    if(endDate <= currentDate){
+ $(".afterTrainingShow1").show().addClass("currentActive");
+    }else{
+ $(".afterTrainingShow1").hide().removeClass("currentActive");
+    }
+
+    $(".AfterTrainingRec").hide();
+
+
+    function GeneratePreRequisiteTrainingLink1(IsPreRequisite) {
+        ShowLoader();
+        var text = IsPreRequisite ? "Using Teams for Learning request now button click" : "Course pre-requisite meeting request button clicked";
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GeneratePreRequisiteTrainingLink1',
+                data: { IsPrerequisite: IsPreRequisite },
+                beforeSend: function () {
+                    var confirmed = confirm("Do you want to continue?");
+                    if (!confirmed) {
+                        HideLoader();
+                        return false;
+                    }
+                    return true;
+                },
+                complete: function () {
+
+                },
+                success: function (data) {
+                    HideLoader();
+                    if (data != null && data.Id > 0) {
+                        if (IsPreRequisite) {
+                            $("#CoursePreRequestedbtn").removeAttr("onclick");
+                            $("#CoursePreRequestedbtn").text("Requested");
+                        }
+                        else {
+                            $("#TeamsRequestedbtn").removeAttr("onclick");
+                            $("#TeamsRequestedbtn").text("Requested");
+                        }
+                        bootbox.alert("Request submitted !")
+                    }
+                    else {
+                        alert(data.ErrorMessage);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    HideLoader();
+                }
+
+            })
+        commonLOG(text, text, text);
+
+    }
+
+</script>

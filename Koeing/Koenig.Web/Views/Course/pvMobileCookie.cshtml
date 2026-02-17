@@ -1,0 +1,24 @@
+﻿@{
+     var _Url = Koenig.Web.Utility.CustomCookies.Url;
+    var VisitedPages = Koenig.Web.Utility.CustomCookies.GetCookie().Where(x=>x.Url!=_Url).Select(x => new { x.Name, x.Url }).Distinct().ToList();
+}
+@if (VisitedPages.Count > 0)
+{
+    foreach (var item in VisitedPages)
+    {
+        <div class="row" style="margin-bottom:2px!important">
+            <div class="col-md-12">
+                <a style="padding:4px 15px!important;" href="@item.Url">@item.Name</a>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="row" style="margin-bottom:2px!important">
+        <div class="col-md-12">
+            This is your first visit
+        </div>
+    </div>
+    
+}

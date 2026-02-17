@@ -1,0 +1,23 @@
+﻿@model List<Koenig.Web.Models.PossibleTrainerModel>
+
+@if(Model!=null && Model.Count>0)
+{ 
+
+<div>
+    <h3>Possible Trainers for the Course</h3>    
+</div>
+<hr />
+<div class="row">
+    @foreach (var item in Model)
+    {
+
+        var id = item.EmpId.ToString()+"_" + item.CourseId.ToString();
+        var url = Koenig.Web.ControllerFactory.CryptorEngine.Encrypt(id,true);
+
+    <div class="col-lg-3" style="min-height: 40px!important;">
+        <a href="@Url.Action("autoresume","widget",new {key=url })" target="_blank">@item.TrainerName</a>
+    </div>
+    }
+</div>
+
+}

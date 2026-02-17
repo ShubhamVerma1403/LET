@@ -1,0 +1,1861 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    DateTime CurrentDate = DateTime.Now;
+
+    string url = string.Empty;
+    if (Model.StudentAssignment.ClientId > 0 && Model.StudentAssignment.SCID > 0 && Model.StudentAssignment.CourseId > 0)
+    {
+        string parameter = "Id=" + Model.StudentAssignment.ClientId + "&SCID=" + Model.StudentAssignment.SCID + "&CID=" + Model.StudentAssignment.CourseId + "";
+        url = EnDeFile.EnDec.EncryptRoleId(parameter);
+    }
+
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+
+    var IsCertificate = _unitOfWork.KoenigDB.Proc_Get_Certificate(Model.StudentAssignment.ClientId, Model.StudentAssignment.TrainerBatchId).Any();
+    var LastAssign = Model.StudentAssignmentList.FirstOrDefault();
+
+    var preRequisiteLink = _unitOfWork.KoenigDB.proc_prerequsiteLink(Model.StudentAssignment.CourseId, Model.StudentAssignment.TrainerBatchId, Model.StudentAssignment.ClientId).FirstOrDefault();
+
+    var vendorId = _unitOfWork.CourseMasterDB.MST_Course.Where(w => w.CId == Model.StudentAssignment.CourseId).Select(s => s.VendorId).AsQueryable().FirstOrDefault();
+
+    var examCodes = _unitOfWork.KoenigDB.usp_buy_exam(Model.StudentAssignment.CourseId, Model.StudentAssignment.ClientId).ToList();
+    var timeZoneAbbreviation = "";
+    var TimeZone = "India Standard Time";
+    var dates = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Date, s.StHour, s.StMinute, s.EndHour, s.EndMinute }).AsQueryable().OrderBy(o => o.Date).ToList();
+    var labAccessDetails = _unitOfWork.KoenigDB.vw_lab_access_details.Where(w => w.AssignmentId == Model.StudentAssignment.TrainerBatchId && w.Email.Trim() == Model.StudentAssignment.StdEmail.Trim()).AsQueryable().ToList();
+
+    var tdate = DateTime.Now.Date.ToString("dd MMM yy");
+    // var getVmStatus = _unitOfWork.KoenigDB.Lnk_StudentAssignment_VM.AsEnumerable().Where(w => w.AssignmentId == Model.StudentAssignment.TrainerBatchId && w.Date.ToString("dd MMM yy") == tdate).Select(s => s.Date).ToList();
+    var getVmStatus = _unitOfWork.KoenigDB.Lnk_StudentAssignment_VM.AsEnumerable().Where(w => w.AssignmentId == Model.StudentAssignment.TrainerBatchId && w.Date.ToString("dd MMM yy") == tdate && w.ClientId == Model.StudentAssignment.ClientId).Select(s => s.Date).ToList();
+
+    var IsLOD = _unitOfWork.KoenigDB.proc_LET_LOD_DETAIL(Model.StudentAssignment.CourseId, Model.StudentAssignment.TrainerBatchId).ToList();
+
+    var QuibitTestDetail = _unitOfWork.KoenigDB.proc_LET_QUIBITS_DETAIL(Model.StudentAssignment.TrainerBatchId, Model.StudentAssignment.ClientId).ToList();
+
+    var totalDuration = 0.0;
+
+    var durationList = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Duration }).AsQueryable().OrderBy(o => o.Duration).ToList();
+
+    var IsDVT = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC" && o.DVT == true).Select(s => new { s.DVT }).AsQueryable().FirstOrDefault();
+
+    var IsDVTFlag = false;
+    if (IsDVT == null)
+    {
+        IsDVTFlag = false;
+    }
+    else if (IsDVT.DVT == true)
+    {
+        IsDVTFlag = true;
+    }
+
+    var moduleList = _unitOfWork.KoenigDB.proc_LET_GetModules(Model.StudentAssignment.CourseId, Model.StudentAssignment.ClientId).ToList();
+
+
+    foreach (var s in durationList)
+    {
+        try
+        {
+            totalDuration = totalDuration + Convert.ToDouble(s.Duration);
+        }
+        catch
+        {
+
+        }
+    }
+
+}
+
+
+<style>
+    .next {
+        float: left;
+        display: inline-block;
+        color: blue;
+        padding: 8px 16px;
+        background-color: #f1f1f1;
+        color: black;
+        font-size: 16px;
+    }
+
+    .previous {
+        float: left;
+        display: inline-block;
+        color: blue;
+        padding: 8px 16px;
+        background-color: #f1f1f1;
+        color: black;
+        font-size: 16px;
+    }
+
+    .tooltip .tooltiptext::after {
+        content: " ";
+        position: absolute;
+        top: 100%; /* At the bottom of the tooltip */
+        left: 50%;
+        margin-left: -5px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: black transparent transparent transparent;
+        background-color: black;
+    }
+</style>
+
+<input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+<div class="content-body">
+
+    <div class="row cen" style="background-color:#00c292;text-align:center;height: 40px; padding-top: 1px;">
+        <span><a style="float:left;" href="javascript:void(0)" class="previous" id="pre" onclick="fnPrevGetAssignmentId()">&laquo; Previous&nbsp; &nbsp;</a></span>
+        <span><a style="float:right;" href="javascript:void(0)" id="next" class="next" onclick="NextfnPrevGetAssignmentId()">Next &raquo;</a></span>
+        <div class="col-9 col-sm-9 col-xs-12" style="padding:8px 16px">
+            @if (Model.StudentAssignmentList.Count > 1)
+            {
+                if (Model.StudentAssignmentList.Where(x => x.TrainerBatchId == Model.StudentAssignment.TrainerBatchId && (x.StartDate.GetValueOrDefault().Date <= CurrentDate.Date && CurrentDate.Date <= x.EndDate.GetValueOrDefault().Date)).Any())
+                {
+                    <label id="lbl1">Current Class</label>
+                }
+                else if (Model.StudentAssignmentList.Where(x => x.TrainerBatchId == Model.StudentAssignment.TrainerBatchId && (x.StartDate.GetValueOrDefault().Date > CurrentDate.Date && CurrentDate.Date < x.EndDate.GetValueOrDefault().Date)).Any())
+                {
+                    <label>Upcoming Class</label>
+                }
+                else if (Model.StudentAssignmentList.Where(x => x.TrainerBatchId == Model.StudentAssignment.TrainerBatchId && x.TrainerBatchId == LastAssign.TrainerBatchId && (x.EndDate.GetValueOrDefault().Date < CurrentDate.Date)).Any())
+                {
+                    <label id="lbl1">Last Class</label>
+                }
+                else if (Model.StudentAssignmentList.Where(x => x.TrainerBatchId == Model.StudentAssignment.TrainerBatchId && (x.EndDate.GetValueOrDefault().Date < CurrentDate.Date)).Any())
+                {
+                    <label id="lbl1">Previous Class</label>
+                }
+            }
+            else
+            {
+                if (Model.StudentAssignmentList.Where(x => x.TrainerBatchId == Model.StudentAssignment.TrainerBatchId && (x.StartDate.GetValueOrDefault().Date < CurrentDate.Date && CurrentDate.Date < x.EndDate.GetValueOrDefault().Date)).Any())
+                {
+                    <label id="lbl1">Current Class</label>
+                }
+                else if (Model.StudentAssignmentList.Where(x => x.TrainerBatchId == Model.StudentAssignment.TrainerBatchId && (x.StartDate.GetValueOrDefault().Date > CurrentDate.Date && CurrentDate.Date < x.EndDate.GetValueOrDefault().Date)).Any())
+                {
+                    <label id="lbl1">Upcoming Class</label>
+                }
+                else if (Model.StudentAssignmentList.Where(x => x.TrainerBatchId == Model.StudentAssignment.TrainerBatchId && x.TrainerBatchId == LastAssign.TrainerBatchId && (x.EndDate.GetValueOrDefault().Date < CurrentDate.Date)).Any())
+                {
+                    <label id="lbl1">Last Class</label>
+                }
+                else if (Model.StudentAssignmentList.Where(x => x.TrainerBatchId == Model.StudentAssignment.TrainerBatchId && (x.EndDate.GetValueOrDefault().Date < CurrentDate.Date)).Any())
+                {
+                    <label id="lbl1">Previous Class</label>
+                }
+
+            }
+        </div>
+        <div class="col-2 col-sm-2 col-xs-12">
+
+        </div>
+    </div>
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div style="padding-top:1%" class="col-6 col-sm-3 col-xs-12">
+            <label>How are you feeling today?  </label>
+        </div>
+        <div class="col-6 col-sm-9 col-xs-12">
+            <label>
+                <a href=""
+                   onclick="RecordEmotions('@Model.StudentAssignment.ILOManagerName','@Model.StudentAssignment.CCEName','@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.ILOManagerEmail','@Model.StudentAssignment.SCID','Excellent',event,'@Model.StudentAssignment.TrainerEmail')">
+                    <img class="emotions" src="~/CourseContent/emotions/1.jpg" />
+                </a>
+                <a href=""
+                   onclick="RecordEmotions('@Model.StudentAssignment.ILOManagerName','@Model.StudentAssignment.CCEName','@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.ILOManagerEmail','@Model.StudentAssignment.SCID','Good',event,'@Model.StudentAssignment.TrainerEmail')">
+                    <img class="emotions" src="~/CourseContent/emotions/2.png" />
+                </a>
+                <a href=""
+                   onclick="RecordEmotions('@Model.StudentAssignment.ILOManagerName','@Model.StudentAssignment.CCEName','@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.ILOManagerEmail','@Model.StudentAssignment.SCID','Average',event,'@Model.StudentAssignment.TrainerEmail')">
+                    <img class="emotions" src="~/CourseContent/emotions/3.png" />
+                </a>
+                <a href=""
+                   onclick="RecordEmotions('@Model.StudentAssignment.ILOManagerName','@Model.StudentAssignment.CCEName','@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.ILOManagerEmail','@Model.StudentAssignment.SCID','Sad',event,'@Model.StudentAssignment.TrainerEmail')">
+                    <img class="emotions" src="~/CourseContent/emotions/4.png" />
+                </a>
+                <a href=""
+                   onclick="RecordEmotions('@Model.StudentAssignment.ILOManagerName','@Model.StudentAssignment.CCEName','@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.ILOManagerEmail','@Model.StudentAssignment.SCID','Angry',event,'@Model.StudentAssignment.TrainerEmail')">
+                    <img class="emotions" src="~/CourseContent/emotions/5.png" />
+                </a>
+            </label>
+        </div>
+
+    </div>
+
+
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-6 col-sm-3 col-xs-12">
+            <label>Your Quibits Score :  </label>
+        </div>
+        <div class="col-6 col-sm-9 col-xs-12">
+            @if (QuibitTestDetail.Count() > 0)
+            {
+                <div data-toggle="tooltip" data-placement="top" class="col-3 col-sm-2 col-xs-4" style="background-color: #5cb85c;padding-top: 10px;align-content:center;" title="Correct Answer">
+                    <label style="color:white">@QuibitTestDetail[0].correctPercentage%</label>
+                </div>
+                <div data-toggle="tooltip" data-placement="top" class="col-3 col-sm-2 col-xs-4" style="background-color:#dc143c;padding-top: 10px;align-content:center;" title="Incorrect Answer">
+                    <label style="color:white">@QuibitTestDetail[0].InCorrectPercentage%</label>
+                </div>
+                <div data-toggle="tooltip" data-placement="top" class="col-3 col-sm-2 col-xs-4" style="background-color: #23527c;padding-top: 10px;align-content:center;" title="Not Attempted">
+                    <label style="color:white">@QuibitTestDetail[0].pendingPercentage%</label>
+                </div>
+                <div data-toggle="tooltip" data-placement="top" class="col-3 col-sm-3 col-xs-12 form-group text-center" style="padding-top: 1px;">
+                    <a id="qbtlinkId" href="" target="_blank" class="btn btn-success notika-btn-success waves-effect">Take Qubits42 Test</a>
+                </div>
+            }
+            else
+            {
+                <div data-toggle="tooltip" data-placement="top" class="col-3 col-sm-2 col-xs-4" style="background-color: #5cb85c;padding-top: 10px;align-content:center;" title="Correct Answer">
+                    <label style="color:white">0%</label>
+                </div>
+                <div data-toggle="tooltip" data-placement="top" class="col-3 col-sm-2 col-xs-4" style="background-color:#dc143c;padding-top: 10px;align-content:center;" title="Incorrect Answer">
+                    <label style="color:white">0%</label>
+                </div>
+                <div data-toggle="tooltip" data-placement="top" class="col-3 col-sm-2 col-xs-4" style="background-color: #23527c;padding-top: 10px;align-content:center;" title="Not Attempted">
+                    <label style="color:white">0%</label>
+                </div>
+                <div data-toggle="tooltip" data-placement="top" class="col-3 col-sm-3 col-xs-12 form-group text-center" style="padding-top: 1px;">
+                    <a id="qbtlinkId" href="" target="_blank" class="btn btn-success notika-btn-success waves-effect">Take Qubits42 Test</a>
+                </div>
+            }
+
+        </div>
+    </div>
+
+
+
+
+
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-6 col-sm-3 col-xs-12">
+            <label>Course Name:  </label>
+        </div>
+
+        <div class="col-6 col-sm-9 col-xs-12">
+            <label>@Model.StudentAssignment.CName</label>
+
+            @if (moduleList.Count() > 0 && DateTime.Now.Date >= Model.StudentAssignment.StartDate)
+            {
+                <a href="" data-toggle="modal" data-target="#modulesListPopup" data-backdrop="static" data-keyboard="false">Modules</a>
+
+                using (Ajax.BeginForm("ModuleListEmail", "Student",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "ModuleListMailed",
+                        OnFailure = "ModuleListMailedException",
+                        HttpMethod = "Post",
+                        OnBegin = "ShowLoader",
+                        OnComplete = "HideLoader",
+                        InsertionMode = InsertionMode.Replace,
+                    }
+                  )
+                )
+                {
+                    <div class="modal fade" id="modulesListPopup" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                    <h5 class="modal-title">Select module of greater interest to you.This Data will be shared with you trainer for an enhanced learning experience.</h5>
+
+                                </div>
+                                <div class="modal-body" style="max-height:100%;">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+                                        @foreach (var i in moduleList)
+                                        {
+                                            <div class="row">
+                                                <div class="col-6 col-sm-6 col-xs-10">
+                                                    <label>@i.chapter_name</label>
+                                                </div>
+                                                <div class="col-6 col-sm-6 col-xs-2">
+                                                    <input name="AreChecked" type="checkbox" value="@i.chapter_name" /> <br />
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                    <br />
+                                    <div class="col-12 col-sm-12 col-xs-12" style="padding:15px;">
+                                        <div class="row">
+                                            <div class="col-6 col-sm-6 col-xs-12">
+                                            </div>
+                                            <div class="col-6 col-sm-6 col-xs-12">
+                                                <input type="hidden" name="module-trainer-email" value="@Model.StudentAssignment.TrainerEmail" />
+                                                <input type="hidden" name="module-student-email" value="@Model.StudentAssignment.StdEmail" />
+                                                <input type="hidden" name="module-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                                <input type="hidden" name="module-course-name" value="@Model.StudentAssignment.CName" />
+                                                <input type="hidden" name="module-client-name" value="@Model.StudentAssignment.StdName" />
+                                                <button type="submit" class="btn btn-primary form-control" id="btnSubmitAlternateEmail1">Submit</button>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="modal-footer" style="border-top:none;" id="f1">
+
+                                </div>
+                                <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                                    <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+
+
+            @if (!string.IsNullOrEmpty(Model.StudentAssignment.CoursePreRequisites) || !string.IsNullOrWhiteSpace(Model.StudentAssignment.CoursePreRequisites))
+            {
+                <label>
+                    <a href="" data-toggle="modal" data-target="#preRequisite" data-backdrop="static" data-keyboard="false"> (Check if you meet the pre-requisites)</a>
+                    @if (!string.IsNullOrWhiteSpace(preRequisiteLink))
+                    {
+                        <a href="@preRequisiteLink" target="_blank"> (Take Test)</a>
+                    }
+                </label>
+
+                <div class="modal fade" id="preRequisite" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                <h5 class="modal-title">Pre-requisites</h5>
+
+                            </div>
+                            <div class="modal-body">
+                                @MvcHtmlString.Create(Model.StudentAssignment.CoursePreRequisites)
+                            </div>
+                            <div class="modal-footer" id="f1">
+                                @*<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>*@
+                            </div>
+                            <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                                <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    @{ int checkCourseware = 0;}
+
+    @if (!string.IsNullOrEmpty(Model.StudentAssignment.DMOCCode))
+    {
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>Courseware Code:</label>
+            </div>
+
+            <div class="col-6 col-sm-4 col-xs-12">
+                <label>
+                    @Model.StudentAssignment.DMOCCode
+                    &nbsp;<a href="" data-toggle="modal" data-target="#redeemCourseware" data-backdrop="static" data-keyboard="false">(How to use)</a>
+                </label>
+            </div>
+
+            @{
+                var redemptionProcess = _unitOfWork.KoenigDB.Mst_StaticEMail.Where(o => o.Id == 154 || o.Id == 155 || o.Id == 156 || o.Id == 157 || o.Id == 159).Select(s => new { s.Id, s.HtmlContent }).AsQueryable().OrderBy(o => o.Id).ToList();
+            }
+
+            <div class="col-6 col-sm-4 col-xs-12">
+
+                <div class="modal fade" id="redeemCourseware" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                <h5 class="modal-title" style="text-align:center">Courseware Code Redemption Process</h5>
+                            </div>
+                            <div class="modal-body">
+
+                                @if (vendorId == 17)
+                                {
+                                    @MvcHtmlString.Create(redemptionProcess[0].HtmlContent);
+                                }
+                                else if (vendorId == 1)
+                                {
+                                    @MvcHtmlString.Create(redemptionProcess[1].HtmlContent);
+                                }
+                                else if (vendorId == 19)
+                                {
+                                    @MvcHtmlString.Create(redemptionProcess[2].HtmlContent);
+                                }
+                                else if (vendorId == 32)
+                                {
+                                    @MvcHtmlString.Create(redemptionProcess[3].HtmlContent);
+                                }
+                                else if (vendorId == 1140)
+                                {
+                                    @MvcHtmlString.Create(redemptionProcess[4].HtmlContent);
+                                }
+
+                            </div>
+                            <div class="modal-footer" id="f1">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+
+        var courseContent = (from q1 in _unitOfWork.KoenigDB.QMSTables
+                             join q2 in _unitOfWork.KoenigDB.QMSPictures
+                             on q1.Picture equals q2.QMSPictureID
+                             where (q1.IsActive == 1 || q1.IsActive == null)
+                             && q1.Course == Model.StudentAssignment.CourseId
+                             && q1.TrainerID == Model.StudentAssignment.TrainerEmpId
+                             orderby q1.Picture ascending
+                             select new
+                             {
+                                 path = q2.QMSPicturePath
+                             }).ToList();
+        if (courseContent.Count > 0)
+        {
+            checkCourseware = 1;
+            <div class="w-100">&nbsp;</div>
+            <div class="row">
+                <div class="col-12 col-sm-12 col-xs-12">
+                    <div class="row">
+                        <div class="col-3 col-sm-3 col-xs-3">
+                            <label>Download Courseware: </label>
+                        </div>
+                        <div class="col-9 col-sm-9 col-xs-9">
+                            @foreach (var s in courseContent)
+                            {
+                                <label>
+                                    <a title="Content" href="@s.path.ToString().Replace("~/", "http://rms.koenig-solutions.com/").Replace("../", "http://rms.koenig-solutions.com/")" target="_blank" class="fa fa-download"></a>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+    @if (labAccessDetails.Count > 0)
+    {
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>Your Labs Access:</label>
+            </div>
+            <div class="col-6 col-sm-2 col-xs-12">
+                <label>
+                    <a href="" data-toggle="modal" data-target="#popUpLabAccess" data-backdrop="static" data-keyboard="false">View Lab Details</a>
+                </label>
+            </div>
+
+            @if (dates.Select(s => s.Date.Value.Date.ToString("dd MMM yy")).Contains(DateTime.Now.Date.ToString("dd MMM yy")) && getVmStatus.Count == 0)
+            {
+                <div class="col-4 col-sm-7 col-xs-12 form-group text-center" id="btnEnableVm">
+                    <label>
+                        To save energy , your virtual labs are set on auto-off after training hours.You can use beyond training hours by clicking here.
+                        <a class="btn btn-success notika-btn-success waves-effect" onclick="EnableVm(@Model.StudentAssignment.TrainerBatchId,event)" href="">Enable VM</a>
+                    </label>
+                </div>
+            }
+
+
+
+
+            <div class="modal fade" id="popUpLabAccess" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                            <h5 class="modal-title" style="text-align:center">Lab Access Detail</h5>
+                        </div>
+                        <div class="modal-body" style="overflow-x:auto">
+                            @if (labAccessDetails[0].SERVER == "Security")
+                            {
+                                <table class="table table-bordered text-center">
+                                    <thead>
+                                        <tr>
+                                            <th>User Name</th>
+                                            <th>Password</th>
+                                            <th>Url Security</th>
+                                            <th>Window 10 User</th>
+                                            <th>Window 10 Password</th>
+                                            <th>Download</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr style="white-space:nowrap">
+                                            <td>@labAccessDetails[0].UserName</td>
+                                            <td>@labAccessDetails[0].Password</td>
+                                            <td>@labAccessDetails[0].Url_Security</td>
+                                            <td>@labAccessDetails[0].Window10User</td>
+                                            <td>@labAccessDetails[0].WindowPassword</td>
+                                            <td></td>
+                                            @*<td><a href="~/CourseContent/LabAccessFile/Connect_KoenigSecurity.docx" target="_blank" class="fa fa-download"></a></td>*@
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            }
+                            else if (labAccessDetails[0].SERVER == "VMWare")
+                            {
+                                <table class="table table-bordered text-center">
+                                    <thead>
+                                        <tr style="white-space:nowrap">
+                                            <th>User Name</th>
+                                            <th>Password</th>
+                                            <th>IP / Computer Name</th>
+                                            <th>Gateway IP</th>
+                                            <th>Gateway User</th>
+                                            <th>Gateway Password</th>
+                                            <th>Download</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>@labAccessDetails[0].UserName</td>
+                                            <td>@labAccessDetails[0].Password</td>
+                                            <td>@labAccessDetails[0].HostIP</td>
+                                            <td>@labAccessDetails[0].GatewayIP_oracle</td>
+                                            <td>@labAccessDetails[0].GatewayUser_oracle</td>
+                                            <td>@labAccessDetails[0].GatewayPwd_oracle</td>
+                                            <td><a href="~/CourseContent/LabAccessFile/RDP_Connect_Proc_of_VMwareAndOracle.pdf" target="_blank" class="fa fa-download"></a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            }
+                            else if (labAccessDetails[0].SERVER == "Linux")
+                            {
+
+                                <table class="table table-bordered text-center">
+                                    <thead>
+                                        <tr style="white-space:nowrap">
+                                            <th>User Name</th>
+                                            <th>Password</th>
+                                            <th>Url Security</th>
+                                            <th>Window 10 User</th>
+                                            <th>Window 10 Password</th>
+                                            <th>Download</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>@labAccessDetails[0].UserName</td>
+                                            <td>@labAccessDetails[0].Password</td>
+                                            <td>@labAccessDetails[0].Url_Security</td>
+                                            <td>@labAccessDetails[0].Window10User</td>
+                                            <td>@labAccessDetails[0].WindowPassword</td>
+                                            <td><a href="~/CourseContent/LabAccessFile/Connect_KoenigLinux_DC.pdf" target="_blank" class="fa fa-download"></a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            }
+                            else if (labAccessDetails[0].SERVER == "Others")
+                            {
+
+                                <table class="table table-bordered text-center">
+                                    <thead>
+                                        <tr style="white-space:nowrap">
+                                            <th>User Name</th>
+                                            <th>Password</th>
+                                            <th>Landing PC/HostIP</th>
+                                            <th colspan="2">Download</th>
+                                        </tr>
+                                        <tr>
+                                            <th>&nbsp;</th>
+                                            <th>&nbsp;</th>
+                                            <th>&nbsp;</th>
+                                            <th>Windows</th>
+                                            <th>Mac OS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>@labAccessDetails[0].UserName</td>
+                                            <td>@labAccessDetails[0].Password</td>
+                                            <td>@labAccessDetails[0].HostIP</td>
+                                            <td><a href="~/CourseContent/LabAccessFile/Procedure_to_Connect_RDP_For_Window.pdf" target="_blank" class="fa fa-download"></a></td>
+                                            <td><a href="~/CourseContent/LabAccessFile/Procedure_to_connect_RDO_For_MacBook.pdf" target="_blank" class="fa fa-download"></a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            }
+
+                        </div>
+                        <div class="modal-footer" id="f1">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (IsLOD.Count() > 0 && DateTime.Now.Date < Model.StudentAssignment.StartDate)
+    {
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>Your Labs Access Information</label>
+            </div>
+            <div class="col-6 col-sm-4 col-xs-12">
+                <label>
+                    <a href="" data-toggle="modal" data-target="#popUpLabAccess" data-backdrop="static" data-keyboard="false">View Lab Details</a>
+                </label>
+            </div>
+            <div class="modal fade" id="popUpLabAccess" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                            @*<h5 class="modal-title" style="text-align:center">Lab Access Information</h5>*@
+                        </div>
+                        <div class="modal-body" style="overflow-x:auto">
+                            Lab details will be available on start date of training. Please check accordingly.
+                        </div>
+                        @*<div class="modal-footer" id="f1">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>*@
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+
+
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-6 col-sm-3 col-xs-12">
+            <label>Duration:</label>
+        </div>
+        @{
+            // var duration = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(w => w.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && w.AssociatedType == "SC").Select(s => s.Duration).FirstOrDefault().ToString();
+
+        }
+        <div class="col-6 col-sm-4 col-xs-12">
+            <label>
+                @totalDuration.ToString() Hours
+                @*  @duration.ToString()*@
+            </label>
+        </div>
+    </div>
+
+    <div class="w-100">&nbsp;</div>
+
+    <div class="row">
+        <div class="col-12 col-sm-12 col-xs-12">
+            <div class="row">
+                <div class="col-3 col-sm-3 col-xs-3">
+                    <label>Course Date & Time: </label>
+                </div>
+
+                <div class="col-9 col-sm-9 col-xs-9">
+                    @foreach (var s in dates)
+                    {
+                        try
+                        {
+                            var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(s.StHour.ToString() + ":" + s.StMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(s.EndHour.ToString() + ":" + s.EndMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            timeZoneAbbreviation = SelectHelper.GetStandardName(Model.StudentAssignment.TimeZone);
+                            TimeZone = Model.StudentAssignment.TimeZone;
+                            <div class="row">
+                                <div class="col-11 col-sm-11 col-xs-11">
+                                    @if (scheduleStart.newdate != null)
+                                    {
+                                        <label>@scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy")</label>
+                                        <label>&nbsp; @scheduleStart.newtime.ToString().Remove(scheduleStart.newtime.ToString().Length - 3) to @scheduleEnd.newtime.ToString().Remove(scheduleEnd.newtime.ToString().Length - 3) @timeZoneAbbreviation.ToString()</label>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        catch
+                        {
+                            var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(s.StHour.ToString() + ":" + s.StMinute.ToString()), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(s.EndHour.ToString() + ":" + s.EndMinute.ToString()), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            timeZoneAbbreviation = SelectHelper.GetStandardName("India Standard Time");
+                            TimeZone = "India Standard Time";
+                            <div class="row">
+                                <div class="col-11 col-sm-11 col-xs-11">
+                                    @if (scheduleStart.newdate != null)
+                                    {
+                                        <label>@scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy")</label>
+                                        <label>&nbsp; @scheduleStart.newtime.ToString().Remove(scheduleStart.newtime.ToString().Length - 3) to @scheduleEnd.newtime.ToString().Remove(scheduleEnd.newtime.ToString().Length - 3) @timeZoneAbbreviation.ToString()</label>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    @if (!string.IsNullOrEmpty(Model.StudentAssignment.MittingLink))
+    {
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>Meeting Link: </label>
+            </div>
+
+            <div class="col-6 col-sm-4 col-xs-12">
+                <label>
+                    <a href="@Model.StudentAssignment.MittingLink" target="_blank">Join Class</a>
+                </label>
+            </div>
+        </div>
+    }
+
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-6 col-sm-3 col-xs-12">
+            <label>Customer Success Manager:-</label>
+        </div>
+        <div class="col-6 col-sm-8 col-xs-12">
+            <label>
+                @Model.StudentAssignment.CCEName (@Model.StudentAssignment.CCEmail)
+                @if (!string.IsNullOrEmpty(Model.StudentAssignment.CceContactNumber))
+                {
+                    <span>,&nbsp;</span><span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">@Model.StudentAssignment.CceContactNumber</span>
+                }
+            </label>
+        </div>
+    </div>
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-6 col-sm-3 col-xs-12">
+            <label>Quality Manager: </label>
+        </div>
+        <div class="col-6 col-sm-8 col-xs-12">
+            <label>
+                @Model.StudentAssignment.ILOManagerName (@Model.StudentAssignment.ILOManagerEmail)
+                @if (!string.IsNullOrEmpty(Model.StudentAssignment.IloWhatsApp))
+                {
+                    if (Model.StudentAssignment.IloWhatsApp.Contains("+91"))
+                    {
+                        <span>,&nbsp;</span> <span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">+91-@Model.StudentAssignment.IloWhatsApp.Replace("+91", "")</span>
+                    }
+                    else
+                    {
+                        <span>,&nbsp;</span><span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">@Model.StudentAssignment.IloWhatsApp</span>
+                    }
+
+                }
+            </label>
+        </div>
+    </div>
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-6 col-sm-3 col-xs-12">
+            <label>Trainer:-</label>
+        </div>
+
+        <div class="col-6 col-sm-8 col-xs-12">
+            @if (string.IsNullOrEmpty(Model.StudentAssignment.TrainerEmail))
+            {
+                <label>Not Yet Allocated</label>
+            }
+            else
+            {
+                <label>
+                    @Model.StudentAssignment.TrainerName (@Model.StudentAssignment.TrainerEmail)
+                    @if (!string.IsNullOrEmpty(Model.StudentAssignment.TrainerWhatAppNo))
+                    {
+                        if (Model.StudentAssignment.TrainerWhatAppNo.Contains("+91"))
+                        {
+                            <span>,&nbsp;</span><span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">+91-@Model.StudentAssignment.TrainerWhatAppNo.Replace("+91", "")</span>
+                        }
+                        else
+                        {
+                            <span>,&nbsp;</span><span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">@Model.StudentAssignment.TrainerWhatAppNo</span>
+                        }
+                    }
+                </label>
+
+                <a href="" data-toggle="modal" data-target="#viewTrainerSchedule" data-backdrop="static" data-keyboard="false">(View his/her Schedule)</a>
+                <div class="modal fade" id="viewTrainerSchedule" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                <h5 class="modal-title">Trainer Schedule</h5>
+                            </div>
+                            <div class="modal-body">
+                                <div class="div_1 course-class" style="">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-12">
+                                            <br />
+                                            <div id="datepicker_t"></div>
+                                        </div>
+                                    </div>
+                                    <div class="w-100">&nbsp;</div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div style="width:10px;height:10px;background-color:green"></div> <span>Available for 1-on-1</span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div style="width:10px;height:10px;background-color:blue"></div> <span>You can join the group training batch</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @*<div class="modal-footer" id="f1">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                </div>*@
+                            <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                                <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            }
+        </div>
+    </div>
+    @if (Model.StudentAssignment.ILORecordingList != null && Model.StudentAssignment.ILORecordingList.Count > 0)
+    {
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-12 col-sm-12 col-xs-12">
+                <div class="row">
+                    <div class="col-3 col-sm-3 col-xs-3">
+                        <label>Class Recorded Content:-</label>
+                    </div>
+
+                    <div class="col-9 col-sm-9 col-xs-9">
+                        @{ int s = 0; }
+                        @foreach (var item in Model.StudentAssignment.ILORecordingList.OrderBy(x => x.Sequence))
+                        {
+                            s++;
+                            <div class="row">
+                                <div class="col-11 col-sm-11 col-xs-11">
+                                    @*<a target="_blank" href="@item.URL">@item.URL Click here..</a>*@
+                                    <a target="_blank" href="@item.URL">
+                                        <span>Recording @s.ToString()</span>
+                                        @if (!string.IsNullOrEmpty(item.Description))
+                                        {
+                                            <span>
+                                                @string.Concat(" - " + item.Description.ToString())
+                                            </span>
+                                        }
+                                    </a>
+                                </div>
+                            </div>
+                            if (item.LinkExpiryDate.GetValueOrDefault().Date > DateTime.Now.Date)
+                            {
+                                <div class="row">
+                                    <div class="col-11 col-sm-11 col-xs-11">
+                                        @*<label>Link Expiry Date: @item.LinkExpiryDate.GetValueOrDefault().ToString("dd/MM/yyyy")</label>*@
+                                        <label>Expiry Date: @item.LinkExpiryDate.GetValueOrDefault().ToString("dd/MM/yyyy")</label>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="row">
+                                    <div class="col-11 col-sm-11 col-xs-11">
+                                        @*<label>Link Expired </label>*@
+                                        <label>Expired </label>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @*<div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-12 col-sm-12 col-xs-12">
+                @if (!string.IsNullOrEmpty(Model.StudentAssignment.MittingLink))
+                {
+                    <label>Your meeting link is <a target="_blank" href="@Model.StudentAssignment.MittingLink"> Click here..</a></label>
+                }
+            </div>
+        </div>*@
+
+    @if (string.IsNullOrEmpty(Model.StudentAssignment.DMOCCode))
+    {
+        if (checkCourseware != 1 && DateTime.Now.Date < Model.StudentAssignment.StartDate)
+        {
+            <div class="w-100">&nbsp;</div>
+            <div class="row">
+                <div class="col-12 col-sm-12 col-xs-12">
+                    <label>Click here, if you want courseware in advance. <a href="http://rms.koenig-solutions.com/frmThanksForAdvCW.aspx?Id=@Model.StudentAssignment.CWId" target="_blank">I want courseware in advance.</a></label>
+                </div>
+            </div>
+        }
+    }
+
+
+    @if (Model.StudentAssignment.EndDate <= DateTime.Now.Date)
+    {
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-12 col-sm-12 col-xs-12">
+                <label>If you liked the trainer you can attend with the same trainer next time. <a href="" onclick="RequestSameTrainer('@Model.StudentAssignment.CCEmail', '@Model.StudentAssignment.CCEName', '@Model.StudentAssignment.TrainerName', '@Model.StudentAssignment.TrainerBatchId', event,@Model.StudentAssignment.ClientId)" target="_blank">I want the same trainer next time.</a></label>
+            </div>
+        </div>
+    }
+
+    @{
+
+        if (Model.StudentAssignment.StartDate > DateTime.Now.Date)
+        {
+            <div class="w-100">&nbsp;</div>
+            <div class="row">
+                <div class="col-12 col-sm-12 col-xs-12">
+                    <label>We usually use Team for online training. If you prefere zoom, let us know. <a href="" onclick="SendMeetingPreferenceEmail(@Model.StudentAssignment.TrainerBatchId,'@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.CCEName',event)" target="_blank">I prefer Zoom.</a></label>
+                </div>
+            </div>
+        }
+    }
+
+
+
+    @{
+        var african = _unitOfWork.KoenigDB.african_student.Where(a => a.StdId == Model.StudentAssignment.ClientId).Select(s => s.StdId).AsQueryable().FirstOrDefault();
+        var tp = string.IsNullOrEmpty(Model.StudentAssignment.KoeFBTaken) ? "No".ToString() : Model.StudentAssignment.KoeFBTaken;
+        if (Model.StudentAssignment.StartDate > DateTime.Now.Date && african != 0 && tp == "Yes")
+        {
+            <div class="w-100">&nbsp;</div>
+            <div class="row">
+                <div class="col-12 col-sm-12 col-xs-12">
+                    <label>You require minimum 2 MBPS for allowing the online training. If you are not sure, <a href="" onclick="ConnectivityTest(@Model.StudentAssignment.TrainerBatchId,event,'@Model.StudentAssignment.ILOManagerEmail')">request for a connectivity test.</a></label>
+                </div>
+            </div>
+        }
+    }
+
+
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-12 col-sm-12 col-xs-12">
+            @if (DateTime.Now.Date < Model.StudentAssignment.StartDate)
+            {
+                <p>
+                    <label>
+                        As per our record your email address is @_SessionHelper.Email. Incase you would like to receive the courseware on alternate email address please
+                        <br /><a href="#" data-toggle="modal" data-target="#alteranteEmailPopUp">submit alternate address.</a>
+                        Using permanent email address is recommended.
+                    </label>
+                    @using (Ajax.BeginForm("SubmitAlternateEmail", "Student",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "AlternateEmailSaved",
+                        OnFailure = "AlternateEmailException",
+                        HttpMethod = "Post",
+                        OnBegin = "ShowLoader",
+                        OnComplete = "HideLoader",
+                        InsertionMode = InsertionMode.Replace,
+                    }
+                  )
+                )
+                    {
+                        <div class="modal fade" id="alteranteEmailPopUp" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                        <h5 class="modal-title">Alternate Email Address</h5>
+                                    </div>
+                                    <div class="modal-body">
+                                        @Html.AntiForgeryToken()
+                                        <div class="row">
+                                            <div class="col-md-5 form-group">
+                                                <label>Your New Email</label>
+                                                <input type="email" required name="alternateEmail" id="alternateEmail" class="form-control" />
+                                            </div>
+                                            <div class="col-md-5 form-group">
+                                                <label>Confirm Email</label>
+                                                <input type="email" required id="confirmAlternateEmail" name="confirmAlternateEmail" class="form-control" />
+                                            </div>
+                                            <div class="col-md-2 form-group">
+                                                <label>&nbsp;</label>
+                                                <button type="submit" class="btn btn-primary form-control" id="btnSubmitAlternateEmail">Submit</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @*<div class="modal-footer" id="f1">
+                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                        </div>*@
+                                    <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                                        <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </p>
+
+            }
+
+            <div class="row">
+                @{
+                    if (Model.StudentAssignment.IsKoenigDc == true && Model.StudentAssignment.StartDate <= DateTime.Now.Date && DateTime.Now.Date <= @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1))
+                    {
+                        if (Model.StudentAssignment.EndDate == DateTime.Now.Date || @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1) == DateTime.Now.Date)
+                        {
+                            <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                                <a href="javascript:void(0)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#exampleModal" data-backdrop="static" data-keyboard="false">Lab Extension Request </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                                <a href="javascript:void(0)" onclick="LabrequestAlert('@Convert.ToDateTime(Model.StudentAssignment.EndDate).ToString("dd MMM yyyy")','@Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1).ToString("dd MMM yyyy")')" class="btn btn-success notika-btn-success waves-effect">Lab Extension Request</a>
+                            </div>
+                        }
+                    }
+                    else if (labAccessDetails.Count > 0 && Model.StudentAssignment.IsKoenigDc == false && Model.StudentAssignment.StartDate <= DateTime.Now.Date && DateTime.Now.Date <= @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1))
+                    {
+                        if (Model.StudentAssignment.EndDate == DateTime.Now.Date || @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1) == DateTime.Now.Date)
+                        {
+                            <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                                <a href="javascript:void(0)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#exampleModal" data-backdrop="static" data-keyboard="false">Lab Extension Request </a>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                                <a href="javascript:void(0)" onclick="LabrequestAlert('@Convert.ToDateTime(Model.StudentAssignment.EndDate).ToString("dd MMM yyyy")','@Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(1).ToString("dd MMM yyyy")')" class="btn btn-success notika-btn-success waves-effect">Lab Extension Request</a>
+                            </div>
+                        }
+                    }
+
+
+                    <!-- Modal -->
+                    using (Ajax.BeginForm("SendLabRequest", "Student",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "OnSuccess",
+                        OnFailure = "OnFailure",
+                        HttpMethod = "POST",
+                        InsertionMode = InsertionMode.Replace,
+                    }))
+                    {
+                        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <button type="button" onclick="clear()" id="btnclose" class="close" data-dismiss="modal">&times;</button>
+                                        <h5 class="modal-title" id="exampleModalLabel">Lab Extension Request (Select date upto)</h5>
+                                    </div>
+                                    <div class="modal-body">
+                                        <input id="datepicker_Lab" name="datepicker_Lab" class="form-control" placeholder="Date (mm/dd/yyyy)" type="text" readonly />
+                                        <input type="hidden" name="lab-enddate-Y" value="@Model.StudentAssignment.EndDate.Value.Year" />
+                                        <input type="hidden" name="lab-enddate-M" value="@Model.StudentAssignment.EndDate.Value.Month" />
+                                        <input type="hidden" name="lab-enddate-D" value="@Model.StudentAssignment.EndDate.Value.Day" />
+
+                                        @*@Html.TextBox("extendLabday", "", new { @required = "required", @maxlength = "1", @type = "number", @min = "1", @max = "5", @class = "form-control input-sm" })*@
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-primary">Save changes</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Main Menu area End-->
+
+                }
+
+
+                @{
+
+                    var ghlcourse = _unitOfWork.KoenigDB.QMSTables.Where(w => w.Course == Model.StudentAssignment.CourseId).Select(s => s.Course).ToList();
+                    if (ghlcourse.Count > 0)
+                    {
+                        <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                            <a id="ghlCourse" href="https://theghl.in/Course/@Model.StudentAssignment.CourseId" target="_blank" class="btn btn-success notika-btn-success waves-effect">Free Content from GHL</a>
+                        </div>
+                    }
+                }
+
+                @*@if (_SessionHelper.UserId == "290028")
+                    {*@
+
+                @if (examCodes.Count > 0)
+                {
+                    foreach (var c in examCodes)
+                    {
+                        <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                            <a href="" onclick="GetBuyExam(@Model.StudentAssignment.CourseId,@c.ExamId)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#buyexam" data-backdrop="static" data-keyboard="false">Buy Exam (@c.Code)</a>
+                        </div>
+                    }
+
+
+                    if (vendorId == 1 || vendorId == 2 || vendorId == 3 || vendorId == 4 || vendorId == 32)
+                    {
+                        <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                            <a href="" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupExamDetails" data-backdrop="static" data-keyboard="false">How to book an Exam</a>
+                        </div>
+                        <div class="modal fade" id="popupExamDetails" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                        <h5 class="modal-title">How to book an exam</h5>
+
+                                    </div>
+                                    <div class="modal-body">
+                                        @{
+                                            var voucherProcess = _unitOfWork.KoenigDB.Mst_StaticEMail.Where(o => o.Id == 165 || o.Id == 164 || o.Id == 163 || o.Id == 162 || o.Id == 161).Select(s => new { s.Id, s.HtmlContent }).AsQueryable().OrderBy(o => o.Id).ToList();
+                                            if (vendorId == 1)
+                                            {
+                                                @MvcHtmlString.Create(voucherProcess[0].HtmlContent.ToString())
+                                            }
+                                            else if (vendorId == 4)
+                                            {
+                                                @MvcHtmlString.Create(voucherProcess[1].HtmlContent.ToString())
+                                            }
+                                            else if (vendorId == 3)
+                                            {
+                                                @MvcHtmlString.Create(voucherProcess[2].HtmlContent.ToString())
+                                            }
+                                            else if (vendorId == 32)
+                                            {
+                                                @MvcHtmlString.Create(voucherProcess[3].HtmlContent.ToString())
+                                            }
+                                            else if (vendorId == 2)
+                                            {
+                                                @MvcHtmlString.Create(voucherProcess[4].HtmlContent.ToString())
+                                            }
+                                        }
+                                    </div>
+                                    <div class="modal-footer" id="f1">
+                                        @*<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>*@
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                }
+
+                @if (!string.IsNullOrEmpty(url))
+                {
+                    if (Model.StudentAssignment.StartDate <= DateTime.Now.Date && DateTime.Now.Date <= @Convert.ToDateTime(Model.StudentAssignment.EndDate).AddDays(-1))
+                    {
+                        <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                            <a href="" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupFeedBack" data-backdrop="static" data-keyboard="false">Submit Feedback</a>
+                            @*<a href="" onclick="GetFeedback(@Model.StudentAssignment.ClientId,@Model.StudentAssignment.SCID)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupFeedBack" data-backdrop="static" data-keyboard="false">Submit Feedback</a>*@
+                        </div>
+                        using (Ajax.BeginForm("RequestFeedback", "Student",
+                        new AjaxOptions
+                        {
+                            OnSuccess = "FeedbackReq",
+                            OnFailure = "ReferenceThrownException",
+                            HttpMethod = "Post",
+                            OnBegin = "ShowLoader",
+                            OnComplete = "HideLoader",
+                            InsertionMode = InsertionMode.Replace,
+                        }
+                        )
+                       )
+                        {
+
+                            <div class="modal fade" id="popupFeedBack" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                            <h5 class="modal-title">Your Feedback</h5>
+                                        </div>
+                                        <div class="modal-body">
+                                            @Html.AntiForgeryToken()
+                                            <div class="col-md-12 form-group">
+                                                <textarea rows="5" cols="5" name="fb-student-feedback" required id="studentFeedback" class="form-control"></textarea>
+                                            </div>
+                                            <div class="col-md-12 form-group">
+                                                <button id="btnFeedback" type="submit" class="btn btn-primary form-control">Submit</button>
+                                            </div>
+                                            <input type="hidden" name="fb-cce-email" value="@Model.StudentAssignment.CCEmail" />
+                                            <input type="hidden" name="fb-trainer-email" value="@Model.StudentAssignment.TrainerEmail" />
+                                            <input type="hidden" name="fb-ilom-email" value="@Model.StudentAssignment.ILOManagerEmail" />
+                                            <input type="hidden" name="fb-client-name" value="@Model.StudentAssignment.StdName" />
+                                            <input type="hidden" name="fb-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                            <input type="hidden" name="fb-scid-id" value="@Model.StudentAssignment.SCID" />
+                                            <input type="hidden" name="fb-trainer-id" value="@Model.StudentAssignment.TrainerEmpId" />
+                                            <input type="hidden" name="fb-client-id" value="@Model.StudentAssignment.ClientId" />
+                                            <input type="hidden" name="fb-course-name" value="@Model.StudentAssignment.CName" />
+
+                                        </div>
+                                        <div class="modal-footer" id="f1">
+                                            @*<button type="button" class="btn btn-secondary" data-dismiss="modal">Submit</button>*@
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                            <a class="btn btn-success notika-btn-success waves-effect" href="http://rms.koenig-solutions.com/Student/stdFeedback/FeedBackForm.aspx?id=@url">Submit Feedback</a>
+                        </div>
+                    }
+                }
+
+
+                @if (DateTime.Now.Date <= Model.StudentAssignment.EndDate && vendorId != 4 && vendorId != 3)   // block for oracle ,VMware ,cannot download before end date
+                {
+                    <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                        <a id="downloadCert" data-target="#downloadCertificatePopup" data-toggle="modal" class="btn btn-success notika-btn-success waves-effect">Download certificate</a>
+                    </div>
+                    <div class="modal fade" id="downloadCertificatePopup" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                    <h5 class="modal-title">Information</h5>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="col-md-12 form-group">
+                                        <label>Certificate can be downloaded after the end date of the training after submitting the feedback.</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer" id="f1">
+                                    @*<button type="button" class="btn btn-secondary" data-dismiss="modal">Submit</button>*@
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (!(Model.StudentAssignment.IsFeedbackGiven) && vendorId != 4 && vendorId != 3)   // block for oracle ,VMware)
+                {
+                    <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                        <a id="downloadCert" onclick="FeedbackMsg('http://rms.koenig-solutions.com/Student/stdFeedback/FeedBackForm.aspx?id=@url');return false;" class="btn btn-success notika-btn-success waves-effect">Download certificate</a>
+                    </div>
+                    <button id="btnFeedbackRequiredPopup" type="button" style="display:none" class="btn btn-primary" data-toggle="modal" data-target="#popupFeedBackRequiredMsg">
+                        R
+                    </button>
+                    <div id="testUrl" style="display:none;">
+                        TEST
+                    </div>
+                    <div class="modal fade" id="popupFeedBackRequiredMsg" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                    <h5 class="modal-title">Information</h5>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="col-md-12 form-group">
+                                        <label>Please submit feedback to access Certificate</label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer" id="f1">
+                                    @*<button type="button" class="btn btn-secondary" data-dismiss="modal">Submit</button>*@
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                }
+                else if (IsCertificate && Model.StudentAssignment.IsFeedbackGiven && vendorId != 4 && vendorId != 3)   // block for oracle ,VMware
+                {
+                    <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                        <a href="https://rms.koenig-solutions.com/Trainer/exportPdfNew.aspx?stdid=@Model.StudentAssignment.ClientId&&asid=@Model.StudentAssignment.TrainerBatchId" target="_blank" class="btn btn-success notika-btn-success waves-effect">Download certificate</a>
+                    </div>
+                }
+
+
+
+
+
+
+                @{
+                    var examonlyscs = _unitOfWork.KoenigDB.vw_exam_only_sc.Where(w => w.ClientId == Model.StudentAssignment.ClientId).ToList();
+                    if (examonlyscs.Count > 0)
+                    {
+                        <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                            <a href="" onclick="GetExamOnlyCourses(@Model.StudentAssignment.ClientId)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#examOnlyScs" data-backdrop="static" data-keyboard="false">Exam Voucher</a>
+                        </div>
+                    }
+                }
+
+
+                @using (Ajax.BeginForm("RequestTBT", "Student",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "TBTRequested",
+                        OnFailure = "ReferenceThrownException",
+                        HttpMethod = "Post",
+                        OnBegin = "ShowLoader",
+                        OnComplete = "HideLoader",
+                        InsertionMode = InsertionMode.Replace,
+                    }
+                    )
+                    )
+                {
+                    <div class="modal fade" id="popupRequestTBT" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                    <h5 class="modal-title">
+                                        TBT is only available for Koenig Students – you may request a 4 hour session on any specific topic @@ USD 99.
+                                    </h5>
+                                </div>
+                                <div class="modal-body">
+                                    @Html.AntiForgeryToken()
+                                    <div class="row">
+                                        <div class="col-md-12 form-group">
+                                            <label>Please mark the topic for <a data-toggle="tooltip" data-placement="bottom" href="https://www.koenig-solutions.com/topic-based-training-course" target="_blank" title="As a Koenig student, you can request for 4-hour Topic-Based-Training">TBT</a></label>
+
+                                            <textarea rows="5" cols="5" name="topics-for-tbt" required id="tbt-topics" class="form-control"></textarea>
+                                            <label style="font-size:10px;color:#286090"></label>
+                                        </div>
+                                        <div class="col-md-12 form-group">
+                                            <button type="submit" class="btn btn-primary form-control">Submit</button>
+                                        </div>
+                                        <input type="hidden" name="cce-email" value="@Model.StudentAssignment.CCEmail" />
+                                        <input type="hidden" name="client-email" value="@Model.StudentAssignment.StdEmail" />
+                                        <input type="hidden" name="client-name" value="@Model.StudentAssignment.StdName" />
+                                        <input type="hidden" name="cce-name" value="@Model.StudentAssignment.CCEName" />
+                                        <input type="hidden" name="assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                    </div>
+                                </div>
+                                @*<div class="modal-footer" id="f1">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                    </div>*@
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                    <a href="" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#popupChangePassword" data-backdrop="static" data-keyboard="false">Change Password</a>
+                </div>
+
+                <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                    <a href="" class="btn btn-success notika-btn-success waves-effect" title="As a Koenig student, you can request for 4-hour Topic-Based-Training" data-toggle="modal" data-target="#popupRequestTBT" data-backdrop="static" data-keyboard="false">Request a TBT</a>
+                </div>
+
+                @if (!Model.StudentAssignment.is_affliate_required.GetValueOrDefault())
+                {
+                    <div class="col-2 col-sm-2 col-xs-12 form-group text-center">
+                        <a href="" onclick="RequestForAffiliate('@Model.StudentAssignment.CCEName','@Model.StudentAssignment.CCEmail','@Model.StudentAssignment.StdName','@Model.StudentAssignment.StdEmail','@Model.StudentAssignment.TrainerBatchId',event,'@Model.StudentAssignment.ILOManagerEmail')" class="btn btn-success notika-btn-success waves-effect" title="You can earn handsome rewards for reference your friend and colleague">Refer Students and Earn</a>
+                    </div>
+                }
+
+
+
+
+                @*@if (labAccessDetails.Count > 0)
+                    {
+                        if (dates.Select(s => s.Date.Value.Date.ToString("dd MMM yy")).Contains(DateTime.Now.Date.ToString("dd MMM yy")) && getVmStatus.Count == 0)
+                        {
+                            <div class="col-2 col-sm-2 col-xs-12 form-group text-center" id="btnEnableVm">
+                                <a class="btn btn-success notika-btn-success waves-effect" onclick="EnableVm(@Model.StudentAssignment.TrainerBatchId,event)" href="">Enable VM</a>
+                            </div>
+                        }
+                    }*@
+
+
+                @using (Ajax.BeginForm("ChangePassword", "Student",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "ReferenceSaved",
+                        OnFailure = "ReferenceThrownException",
+                        HttpMethod = "Post",
+                        OnBegin = "ShowLoader",
+                        OnComplete = "HideLoader",
+                        InsertionMode = InsertionMode.Replace,
+                    }
+                    )
+                    )
+                {
+                    <div class="modal fade" id="popupChangePassword" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                                    <h5 class="modal-title">Change Password</h5>
+                                </div>
+                                <div class="modal-body">
+                                    @Html.AntiForgeryToken()
+                                    <div class="row">
+                                        <div class="col-md-4 form-group">
+                                            <label>Old Password</label>
+                                            <input type="password" required name="old-password" id="old-password" class="form-control" />
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            <label>New Password</label>
+                                            <input type="password" required id="new-password" name="new-password" class="form-control" />
+                                        </div>
+                                        <div class="col-md-4 form-group">
+                                            <label>Retype New Password</label>
+                                            <input type="text" required id="confirm-password" name="confirm-password" class="form-control" />
+                                        </div>
+                                        <div class="col-md-12 form-group">
+                                            <button type="submit" class="btn btn-primary form-control">Submit</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                @*<div class="modal-footer" id="f1">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                    </div>*@
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </div>
+
+    <div class="w-100">&nbsp;</div>
+
+    @if (Model.StudentAssignment.Mode == "1" && IsDVTFlag == false)
+    {
+        <div class="row">
+            <div class="col-12 col-sm-12 col-xs-12">
+                <label>For ILT Class- You can use following link for reaching the center :@Html.Raw(Model.Map)</label>
+            </div>
+        </div>
+    }
+
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-12 col-sm-12 col-xs-12">
+            <label>
+                If you wish to record the training session for the future reference ,kindly use Camtasia which is a free recording tool. Here is the download link for the same.
+                <a target="_blank" href="https://www.techsmith.com/download/camtasia/?utm_source=google&utm_medium=cpc&utm_campaign=1537006045&utm_content=56328305422&utm_term=camtasia%20download&gclid=Cj0KCQiAvP6ABhCjARIsAH37rbQUJ3ySgmyJkGjZNfA4ZE0973qnuKwxxRYMXjb45Vp9vfGeWEpTteYaAiCuEALw_wcB">Download Now</a>
+            </label>
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+    $(window).load(function () {
+        //var url = "https://qubits.netlify.app/dashboard?id=" + $("#StdLoginId").val() + "&password=" + $("#StdPwd").val();
+        var StdEmail = "@Model.StudentAssignment.StdEmail";
+        var StdPwd = "@Model.StudentAssignment.StdPwd";
+        var url = "https://qubits.netlify.app/dashboard?id=" + StdEmail+"&password="+StdPwd;
+        $("#qbtlinkId").attr("href", url);
+    })
+</script>
+
+<script>
+    function AlternateEmailSaved(response) {
+        if (response.status) {
+            $(".close").click();
+            $("#alternateEmail").val("");
+            $("#confirmAlternateEmail").val("");
+            bootbox.alert(response.message);
+        } else {
+            bootbox.alert(response.message);
+        }
+    }
+</script>
+
+<script>
+    function ModuleListMailed(response) {
+        if (response.status) {
+           
+            $(".close").click();
+            bootbox.alert(response.message);
+        } else {
+            
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+</script>
+
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+<script>
+    function LabrequestAlert(date, date1) {
+        bootbox.alert("Can only be extended on " + date + " and  " + date1);
+    }
+</script>
+
+
+@* MO ON SL *@
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+
+
+<script src="/Scripts/jquery-ui.min.js" defer></script>
+<style>
+
+
+    .event a {
+        background-color: green;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .event2 a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: white !important;
+        /*background: red !important;*/
+    }
+
+    .ui-datepicker {
+        width: unset !important;
+    }
+
+    #rectangleGreen {
+        width: 10px;
+        height: 10px;
+        background: green;
+    }
+
+    #rectangleRed {
+        width: 10px;
+        height: 10px;
+        background: red;
+    }
+
+
+
+    #rectangleBook {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .rectangleperpal {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .Green1 {
+        color: green;
+    }
+
+    .Green {
+        fill: green;
+    }
+
+
+    .Purple1 {
+        color: #800080;
+    }
+
+    .blue1 {
+        color: #007bff;
+    }
+
+    .Purple {
+        fill: #800080;
+    }
+
+    .Selected_Date a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .ui-datepicker td span, .ui-datepicker td a {
+        text-align: center;
+    }
+
+
+    table.ui-datepicker-calendar tbody tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead th {
+        border-bottom: 0;
+    }
+
+    .ui-datepicker table {
+        font-size: 12px;
+        font-family: Arial;
+    }
+
+    #datepicker_t {
+        width: 100%;
+    }
+
+    .ui-datepicker > .ui-widget-header {
+        background: #007bff !important;
+        color: #ffffff;
+    }
+
+    .ui-datepicker-prev > span.ui-icon {
+        background: url(../../../images/prev1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-next > span.ui-icon {
+        background: url(../../../images/next1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-prev-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-datepicker-next-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-state-hover {
+        border: 0 !important;
+    }
+</style>
+
+
+@if (!string.IsNullOrEmpty(Model.StudentAssignment.TrainerEmail))
+{
+    <script>
+
+    var time_slots = [];
+    var _dates = fnGetAvailableTrainer();
+    var VendorSelectedDate = [];
+    var _vendorSelectedDate = "";
+    var defaultDate = null;
+    $(document).ready(function () {
+           VendorSelectedDate = [];
+     _vendorSelectedDate = "";
+    var today = new Date();
+        var tomorrow = new Date();
+        var NextMonth = new Date();
+
+         var tomorrow1 = new Date();
+        tomorrow1.setDate(today.getDate() + 62);
+
+        defaultDate= tomorrow;
+        if (today.getDate() >= 26) {
+            var nexrMonthDate = NextMonth.setMonth(tomorrow.getMonth() + 1, 1);
+            defaultDate =new Date(nexrMonthDate);
+        }
+
+        $("#datepicker_t").datepicker({
+            defaultDate: defaultDate,
+            changeMonth: false,
+            changeYear: false,
+            minDate: tomorrow,
+            maxDate: tomorrow1,
+            numberOfMonths:2,
+            beforeShowDay: highlightDays,
+        });
+    })
+
+    function CheckDate(date) {
+        if (_dates.indexOf(conertDT(date)) != -1) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+
+    function conertDT(dt) {
+
+        var today = new Date(dt);
+var dd = today.getDate();
+
+var mm = today.getMonth()+1;
+var yyyy = today.getFullYear();
+if(dd<10)
+{
+    dd='0'+dd;
+}
+
+if(mm<10)
+{
+    mm='0'+mm;
+}
+        today = mm + '/' + dd + '/' + yyyy;
+
+        return today;
+    }
+    function highlightDays(date) {
+      //if (date.getDate() == 25 || date.getDate() == 26 || date.getDate() == 27 || date.getDate() == 28 || date.getDate() == 29 ||date.getDate() == 30 ||date.getDate() == 31 ) {
+      //      return [false, ''];
+        //  }
+
+        for (var i = 0; i < _dates.length; i++) {
+            if (VendorSelectedDate.length > 0) {
+                if (VendorSelectedDate.indexOf(conertDT(date)) != -1) {
+                //if (new Date(SelectedDate[i]).toString() == date.toString()) {
+                        return [true, "Selected_Date", 'Booked By You'];
+                }
+                else if (new Date(_dates[i]).toString() == date.toString()) {
+                    // return [true, 'highlight','Trainer Avialble'];
+                    
+                    return [true, "event2", time_slots[i] + ' '+ '@timeZoneAbbreviation'];
+                }
+
+            } else {
+
+                if (new Date(_dates[i]).toString() == date.toString()) {
+                    // return [true, 'highlight','Trainer Avialble'];
+                  
+                    return [true, "event2", time_slots[i]+' '+ '@timeZoneAbbreviation'];
+                }
+            }
+        }
+         return [true, "event", 'Available'];
+
+}
+    function fnGetAvailableTrainer() {
+        var trianer = [];
+        $.ajax(
+        {
+            type: 'POST',
+            url: '/Student/GetAvailableTrainer',
+                data: { Id: @Model.StudentAssignment.TrainerBatchId,timezone:'@TimeZone'},
+                async: false,
+                success: function (data) {
+
+                    $.each(data, function (index, value) {
+                        // var data = { "title": value.title, "start": value.start };
+                        trianer.push(value.start);
+                        time_slots.push(value.timeSlot);
+                        });
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+
+       return trianer;
+    }
+
+        $('#modulesListPopup').on('show', function () {
+            $('.modal-body', this).css({ width: 'auto', height: 'auto', 'max-height': '100%' });
+        });
+
+
+
+
+
+
+
+
+
+
+    </script>
+}
+
+
+<script>
+    var clear = () => {
+        //$("#extendLabday").val("");
+        $("#datepicker_Lab").val("");
+    }
+
+    var OnSuccess = (data) => {
+      
+        $("#btnclose").click();
+        // $("#extendLabday").val("");
+        $("#datepicker_Lab").val("");
+        bootbox.alert(data);
+    }
+
+    var OnFailure = (data) => {
+        bootbox.alert(data);
+    }
+
+
+    $(document).ready(function () {
+
+        var endDate = new Date(@Model.StudentAssignment.EndDate.Value.Year,@Model.StudentAssignment.EndDate.Value.Month-1,@Model.StudentAssignment.EndDate.Value.Day);
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (endDate < today) {
+         
+            var today = new Date();
+            var minDate = new Date();
+            minDate.setDate(today.getDate());
+
+            var maxDate = new Date();
+            maxDate.setDate(today.getDate() + 4);
+
+            $("#datepicker_Lab").datepicker({
+                defaultDate: minDate,
+                changeMonth: false,
+                changeYear: false,
+                minDate: minDate,
+                maxDate: maxDate,
+                //numberOfMonths: 1,
+                //beforeShowDay: highlightDays,
+                //onChangeMonthYear: function (year, month, inst) {
+                //
+                //},
+                onSelect: function (dateText, el) {
+
+
+                }
+            });
+
+        }
+        else {
+            var minDate = new Date();
+            minDate.setDate(today.getDate()+1);
+            var maxDate = new Date();
+            maxDate.setDate(today.getDate() + 5);
+
+            $("#datepicker_Lab").datepicker({
+                defaultDate: minDate,
+                changeMonth: false,
+                changeYear: false,
+                minDate: minDate,
+                maxDate: maxDate,
+                //numberOfMonths: 1,
+                //beforeShowDay: highlightDays,
+                //onChangeMonthYear: function (year, month, inst) {
+                //
+                //},
+                onSelect: function (dateText, el) {
+
+                }
+            });
+          
+
+        }
+
+
+    });
+
+</script>
+
+
+
+

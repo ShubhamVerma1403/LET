@@ -1,0 +1,461 @@
+﻿@model Koenig.Web.Models.AutoResumeModel
+
+
+<html>
+<head>
+  
+</head>
+<body>
+    @{
+        string imgurlbg = "http://localhost:50406/img/watermark.jpg";
+        string PhotoPath1 = Model.EmployeeDetaill.PhotoPath1 != null ? Model.EmployeeDetaill.PhotoPath1.ToString().Replace("../", "") : "";
+
+    }
+
+    <div style="background-image:url(@imgurlbg);">
+        <div style="text-align:justify;width:95%;padding-left:50px;padding-top:20px;">
+            <table style="width: 100%; margin-bottom: 0px; border: 1px solid #0077b1;border-collapse: collapse;border-spacing: 0;">
+                <thead>
+                    <tr>
+                        <th style="background: #0077b1; font-weight: 400; color: #fff;">
+                            <b>
+                                <span style="font-size: 24px;">@MvcHtmlString.Create(Model.EmployeeDetaill.FirstName) @MvcHtmlString.Create(Model.EmployeeDetaill.LastName)</span>
+                            </b>
+                        </th>
+                    </tr>
+                </thead>
+            </table>
+            <br />
+            <table style="width: 100%; margin-bottom: 0px; border: 1px solid #0077b1;border-collapse: collapse;border-spacing: 0;">
+                <tbody>
+                    <tr>
+                        <td style="width: 25px;padding: 10px; vertical-align:top;">
+
+                            @if (Model.EmployeeDetaill.path == 1)
+                            {
+                                <img style="width:180px;height:220px;border:1px solid black; text-align:center;" src="http://rms.koenig-solutions.com:20151/Sync_data/AutoResume/imagePhoto/@PhotoPath1" />
+                            }
+                            else if (Model.EmployeeDetaill.path == 2)
+                            {
+                                <img style="width:180px;height:220px;border:1px solid black; text-align:center;" src="http://rms.koenig-solutions.com:20152/@PhotoPath1" />
+                            }
+                            else
+                            {
+                                <img style="width:180px;height:220px;border:1px solid black; text-align:center;" src="http://rms.koenig-solutions.com:20151/Sync_data/AutoResume/imagePhoto/@PhotoPath1" />
+                            }
+
+
+                        </td>
+                        <td style="padding: 10px;">
+                            @{int Height = 0, Width = 0; }
+
+                            @if (Model.EmployeeLogoList.Count > 0)
+                            {
+                                <table style="width: 100%; margin-bottom: 0px;">
+                                    <tbody>
+                                        @for (int i = 0; i < Model.EmployeeLogoList.Count; i++)
+                                        {
+                                            string image = string.Empty;
+                                            <tr>
+                                                @if (i % 2 == 0)
+                                                {
+                                                    image = string.Concat("http://rms.koenig-solutions.com/Sync_data/AutoResume/logoUpload/", Model.EmployeeLogoList[i].logoPath);
+                                                    if (File.Exists(image))
+                                                    {
+                                                        System.Drawing.Image img = System.Drawing.Image.FromFile(image);
+
+                                                        int oldWeight = img.Width;
+                                                        int oldHeight = img.Height;
+
+                                                        if (oldHeight != oldWeight)
+                                                        {
+                                                            double oldRatio = Convert.ToDouble(oldWeight) / Convert.ToDouble(oldHeight);
+                                                            double NewHeight = 135 / oldRatio;
+
+                                                            Height = Convert.ToInt32(NewHeight);
+                                                            Width = 135;
+                                                        }
+                                                        else
+                                                        {
+                                                            Height = 135;
+                                                            Width = 135;
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        Height = 135;
+                                                        Width = 135;
+                                                    }
+
+                                                    <td> <img style="width:135px; height:@Height px;text-align: center;" src="@image " /></td>
+                                                }
+                                                else
+                                                {
+                                                    if (i % 2 != 0 && i < Model.EmployeeLogoList.Count)
+                                                    {
+                                                        image = string.Concat("http://rms.koenig-solutions.com/Sync_data/AutoResume/logoUpload/", Model.EmployeeLogoList[i].logoPath);
+                                                        if (File.Exists(image))
+                                                        {
+                                                            System.Drawing.Image img = System.Drawing.Image.FromFile(image);
+
+                                                            int oldWeight = img.Width;
+                                                            int oldHeight = img.Height;
+
+                                                            if (oldHeight != oldWeight)
+                                                            {
+                                                                double oldRatio = Convert.ToDouble(oldWeight) / Convert.ToDouble(oldHeight);
+                                                                double NewHeight = 135 / oldRatio;
+
+                                                                Height = Convert.ToInt32(NewHeight);
+                                                                Width = 135;
+                                                            }
+                                                            else
+                                                            {
+                                                                Height = 135;
+                                                                Width = 135;
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            Height = 135;
+                                                            Width = 135;
+                                                        }
+                                                        <td> <img style="width:135px; height:@Height px;text-align: center;" src="@image " /></td>
+                                                    }
+                                                }
+                                                @{int j = i + 1; }
+                                                @if (j % 2 != 0 && j < Model.EmployeeLogoList.Count)
+                                                {
+                                                    image = string.Concat("http://rms.koenig-solutions.com/Sync_data/AutoResume/logoUpload/", Model.EmployeeLogoList[j].logoPath);
+                                                    if (File.Exists(image))
+                                                    {
+                                                        System.Drawing.Image img = System.Drawing.Image.FromFile(image);
+
+                                                        int oldWeight = img.Width;
+                                                        int oldHeight = img.Height;
+
+                                                        if (oldHeight != oldWeight)
+                                                        {
+                                                            double oldRatio = Convert.ToDouble(oldWeight) / Convert.ToDouble(oldHeight);
+                                                            double NewHeight = 135 / oldRatio;
+
+                                                            Height = Convert.ToInt32(NewHeight);
+                                                            Width = 135;
+                                                        }
+                                                        else
+                                                        {
+                                                            Height = 135;
+                                                            Width = 135;
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        Height = 135;
+                                                        Width = 135;
+                                                    }
+                                                    <td> <img style="width:135px; height:@Height px;text-align: center;" src="@image " /></td>
+                                                }
+                                                else
+                                                {
+                                                    if (j < Model.EmployeeLogoList.Count)
+                                                    {
+                                                        //image = @"C:\inetpub\wwwroot\Sync_data\AutoResume\logoUpload\18_Jun_2018_14_29_44_304MCSA.png";
+                                                        image = string.Concat("http://rms.koenig-solutions.com/Sync_data/AutoResume/logoUpload/", Model.EmployeeLogoList[j].logoPath);
+                                                        if (File.Exists(image))
+                                                        {
+                                                            System.Drawing.Image img = System.Drawing.Image.FromFile(image);
+
+                                                            int oldWeight = img.Width;
+                                                            int oldHeight = img.Height;
+
+                                                            if (oldHeight != oldWeight)
+                                                            {
+                                                                double oldRatio = Convert.ToDouble(oldWeight) / Convert.ToDouble(oldHeight);
+                                                                double NewHeight = 135 / oldRatio;
+
+                                                                Height = Convert.ToInt32(NewHeight);
+                                                                Width = 135;
+                                                            }
+                                                            else
+                                                            {
+                                                                Height = 135;
+                                                                Width = 135;
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            Height = 135;
+                                                            Width = 135;
+                                                        }
+                                                        <td> <img style="width:135px; height:@Height px;text-align: center;" src="@image " /></td>
+
+                                                    }
+                                                }
+                                                @{int k = j + 1;}
+                                                @if (k % 2 == 0 && k < Model.EmployeeLogoList.Count)
+                                                {
+
+                                                    image = string.Concat("http://rms.koenig-solutions.com/Sync_data/AutoResume/logoUpload/", Model.EmployeeLogoList[k].logoPath);
+                                                    if (File.Exists(image))
+                                                    {
+                                                        System.Drawing.Image img = System.Drawing.Image.FromFile(image);
+
+                                                        int oldWeight = img.Width;
+                                                        int oldHeight = img.Height;
+
+                                                        if (oldHeight != oldWeight)
+                                                        {
+                                                            double oldRatio = Convert.ToDouble(oldWeight) / Convert.ToDouble(oldHeight);
+                                                            double NewHeight = 135 / oldRatio;
+
+                                                            Height = Convert.ToInt32(NewHeight);
+                                                            Width = 135;
+                                                        }
+                                                        else
+                                                        {
+                                                            Height = 135;
+                                                            Width = 135;
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        Height = 135;
+                                                        Width = 135;
+                                                    }
+                                                    <td> <img style="width:135px; height:@Height px;text-align: center;" src="@image " /></td>
+                                                }
+                                                else
+                                                {
+                                                    if (k < Model.EmployeeLogoList.Count)
+                                                    {
+
+                                                        image = string.Concat("http://rms.koenig-solutions.com/Sync_data/AutoResume/logoUpload/", Model.EmployeeLogoList[k].logoPath);
+                                                        if (File.Exists(image))
+                                                        {
+                                                            System.Drawing.Image img = System.Drawing.Image.FromFile(image);
+
+                                                            int oldWeight = img.Width;
+                                                            int oldHeight = img.Height;
+
+                                                            if (oldHeight != oldWeight)
+                                                            {
+                                                                double oldRatio = Convert.ToDouble(oldWeight) / Convert.ToDouble(oldHeight);
+                                                                double NewHeight = 135 / oldRatio;
+
+                                                                Height = Convert.ToInt32(NewHeight);
+                                                                Width = 135;
+                                                            }
+                                                            else
+                                                            {
+                                                                Height = 135;
+                                                                Width = 135;
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            Height = 135;
+                                                            Width = 135;
+                                                        }
+                                                        <td> <img style="width:135px; height:@Height px;text-align: center;" src="@image " /></td>
+                                                    }
+                                                }
+
+                                            </tr>
+
+                                            i = k;
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <br />
+            <h3>Summary</h3>
+            <table style="width: 100%;margin-bottom:0px;border:1px solid #0077b1;border-collapse: collapse;border-spacing: 0;font-size: 15px">
+                <thead>
+                    <tr>
+                        <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="padding: 10px;">
+                            @if (Model.SummaryExperience != null)
+                            {
+                                @Html.Raw(Model.SummaryExperience.autoSummary)@Model.SummaryExperience.Years<span> Year</span>
+                                int Months = 0;
+                                int.TryParse(Model.SummaryExperience.Months, out Months);
+                                <span>
+                                    @if (Months > 0)
+                                    {
+                                        <span>@Months Months</span>
+                                    }
+                                </span>
+                            }
+
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+            <br />
+            <h3>Previous Experience</h3>
+            <table style="width: 100%;margin-bottom:0px;border:1px solid #0077b1;border-collapse: collapse;border-spacing: 0;font-size: 15px">
+                
+                <thead>
+                    <tr>
+                        <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="padding: 10px;">
+                            @if (Model.SummaryExperience != null)
+                            {
+                                @Html.Raw(Model.SummaryExperience.auroPreExperience)
+                            }
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+             <br />
+        <h3>Certifications</h3>
+        <table style="width: 100%;margin-bottom:0px;border:1px solid #0077b1;border-collapse: collapse;border-spacing: 0;font-size: 15px">
+            <thead>
+                <tr>
+                    <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.EmployeeLogoList)
+                {
+                    <tr style="background-color: #f9f9f9;"><td style="padding: 10px;">@item.certificationName</td></tr>
+                }
+            </tbody>
+        </table>
+        <br />
+        <div style="text-align:justify;width:100%;">
+            <h3>Training Delivered</h3>
+            <table style="width:100%;margin-bottom:0px;border:1px solid #0077b1;font-size: 15px">
+                <thead>
+                    <tr>
+                        <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Customer Name</th>
+                        <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Course Name</th>
+                        <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Country Name</th>
+                        <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Month-year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.TrainingDelivered)
+                    {
+                        <tr tyle="background-color: #f9f9f9;">
+                            <td>@item.CustomerName</td>
+                            <td>@item.CourseName</td>
+                            <td>@item.CountryName</td>
+                            <td>@item.Monthyear</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div><br />
+        <h3>Skills</h3>
+        <table style="width: 100%;margin-bottom:0px;border:1px solid #0077b1;border-collapse: collapse;border-spacing: 0;font-size: 15px">
+            <thead>
+                <tr>
+                    <th style='background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;'>&nbsp;</th>
+                    <th style='background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;'>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Skills.Count; i++)
+                {
+                    <tr style="background-color: #f9f9f9;">
+
+                        @if (i % 2 == 0)
+                        {
+                            <td style='padding: 10px;'> @Model.Skills[i].VName : @Model.Skills[i].CName</td>
+
+                        }
+                        @{int j = i + 1; }
+
+                        @if (j % 2 != 0 && j < Model.Skills.Count)
+                        {
+                            <td style='padding: 10px;'> @Model.Skills[j].VName : @Model.Skills[j].CName</td>
+
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <br />
+        <h3>Corporates Clients </h3>
+        <table style="width: 100%;margin-bottom:0px;border:1px solid #0077b1;border-collapse: collapse;border-spacing: 0;font-size: 15px">
+            <thead height='10'>
+                <tr>
+                    <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+                    <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.CorporatesClients != null)
+                {
+
+                    for (int i = 0; i < Model.CorporatesClients.Count; i++)
+                    {
+                        <tr style="background-color: #f9f9f9;">
+
+                            @if (i % 2 == 0)
+                            {
+                                <td style='padding: 10px;'> @Model.CorporatesClients[i].URL : @Model.CorporatesClients[i].URL</td>
+
+                            }
+                            @{int j = i + 1; }
+
+                            @if (j % 2 != 0 && j < Model.CorporatesClients.Count)
+                            {
+                                <td style='padding: 10px;'> @Model.CorporatesClients[j].URL : @Model.CorporatesClients[j].URL</td>
+
+                            }
+                        </tr>
+                    }
+                }
+
+
+            </tbody>
+        </table>
+        <br />
+        <h3>Student Feedback</h3>
+        <table style="width: 100%;margin-bottom: 0px;border:1px solid #0077b1;text-align: left !important;font-size: 15px">
+            <thead>
+                <tr>
+                    <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Student Name</th>
+                    <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Country</th>
+                    <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Month</th>
+                    <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.StudentFeedback)
+                {
+                    <tr style="background-color: #f9f9f9;">
+                        <td style="padding: 10px;">@item.StudentName</td>
+                        <td style="padding: 10px;">@item.CountryName</td>
+                        <td style="padding: 10px;">@item.CourseSDate</td>
+                        <td style="padding: 10px;">@item.TextAnswer</td>
+                    </tr>
+
+                }
+
+            </tbody>
+        </table>
+        </div>
+    </div>
+</body>
+</html>
+

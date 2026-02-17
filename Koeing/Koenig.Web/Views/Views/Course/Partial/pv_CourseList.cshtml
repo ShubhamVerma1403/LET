@@ -1,0 +1,175 @@
+﻿@model List<Koenig.Web.Models.CourseDetailViewModel>
+
+@if (Model.Count > 0)
+{
+    DateTime Date = DateTime.Now;
+
+    if (ViewBag.Date != null)
+    {
+        Date = ViewBag.Date;
+    }
+    foreach (var item in Model)
+    {
+
+
+
+
+
+        @*<div class="row">
+                <div class="col-lg-12">
+                    @item.CourseName <div class="MuiChip-root jss109 MuiChip-outlined"><span class="MuiChip-label">Live Virtual Classroom</span></div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            Test
+                        </div>
+                    </div>
+                </div>
+
+            </div>*@
+        <div class="MuiContainer-root  MuiContainer-maxWidthLg">
+            <div class="MuiGrid-root">
+                <div class="jss100 MuiGrid-container">
+                    <div class="MuiGrid-root  MuiGrid-grid-sm-12">
+                        <label class="jss104">@item.CourseName</label>
+                        <div class="MuiChip-root jss109 MuiChip-outlined"><span class="MuiChip-label">Live Virtual Classroom</span></div>
+                    </div>
+                    <div class="jss103 MuiGrid-item MuiGrid-grid-xs-12 MuiGrid-grid-sm-12 MuiGrid-grid-md-3">
+                        <div class="MuiGrid-container">
+                            <div class="MuiGrid-item MuiGrid-grid-sm-3 date-new-ven" style="padding: 0 0 0 13px;">
+                                <div class="jss120">
+                                    <b>@Date.ToString("MMM")</b>
+                                </div>  <div class="jss120"><b style="border-top:1px solid">@Date.ToString("yyyy")</b></div>
+                            </div>
+                            <div class="MuiGrid-item MuiGrid-grid-sm-9">
+                                @if (item.SsTable1 != null)
+                                {
+                                    var SDate = item.SsTable1.Select(x => x.StartDate).Distinct().ToList();
+                                    foreach (var item1 in SDate)
+                                    {
+                                        <div class="jss121 jss119" align="center"><label class="MuiTypography-body1">@item1.ToString("dd")</label><span class="MuiTypography-caption">@item1.ToString("MMM")</span></div>
+
+                                    }
+                                }
+
+                                @*<div class="jss121 jss119" align="center"><label class="MuiTypography-body1">12</label><span class="MuiTypography-caption">Sat</span></div>
+                                    <div class="jss122 jss119" align="center"><label class="MuiTypography-body1">13</label><span class="MuiTypography-caption">Sun</span></div>
+                                    <div class="jss123 jss119" align="center"><label class="MuiTypography-body1">19</label><span class="MuiTypography-caption">Sat</span></div>
+                                    <div class=" jss119" align="center"><label class="MuiTypography-body1">20</label><span class="MuiTypography-caption">Sun</span></div>*@
+                            </div>
+                        </div>
+                        <p class="jss105 MuiTypography-body1">
+                            <svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"></path>
+                                <path d="M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z"></path>
+                            </svg>
+                            09:00 - 17:00 <span>(IST)</span>
+                        </p>
+                    </div>
+
+                    <div class="MuiGrid-root jss106 MuiGrid-item MuiGrid-grid-sm-2" align="left">
+                        <p class="MuiTypography-root MuiTypography-body1"><span class="jss107">#</span> @(string.IsNullOrEmpty(item.CourseCode) ? item.ExamCode : item.CourseCode)</p>
+                        <p class="MuiTypography-root MuiTypography-body1">
+                            <svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"></path>
+                            </svg>
+                            English
+                        </p>
+                        @*<p class="MuiTypography-root MuiTypography-body1">
+                                <svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M16.59 7.58L10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"></path>
+                                </svg>
+                                PMI R.E.P ID: 4177
+                            </p>*@
+                    </div>
+                    <div class="MuiGrid-root jss113 MuiGrid-item MuiGrid-grid-sm-3 MuiGrid-grid-md-2" align="center">
+                        <div class="MuiTypography-root MuiTypography-body1">
+                            <div class="MuiPaper-root jss125 MuiPaper-elevation1 MuiPaper-rounded">
+                                <button class="MuiButtonBase-root MuiIconButton-root jss127" tabindex="0" type="button" aria-label="remove">
+                                    <span class="MuiIconButton-label">
+                                        <svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M19 13H5v-2h14v2z"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="MuiTouchRipple-root"></span>
+                                </button>
+                                <div class="MuiInputBase-root jss126"><input type="number" readonly="" value="1" aria-label="search google maps" class="MuiInputBase-input"></div>
+                                <button class="MuiButtonBase-root MuiIconButton-root jss127" tabindex="0" type="button" aria-label="add">
+                                    <span class="MuiIconButton-label">
+                                        <svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path>
+                                        </svg>
+                                    </span>
+                                    <span class="MuiTouchRipple-root"></span>
+                                </button>
+                            </div>
+                            <span class="MuiTypography-root MuiTypography-caption">Select No. of Learners</span>
+                        </div>
+                    </div>
+                    <div class="MuiGrid-root jss111 MuiGrid-item MuiGrid-grid-sm-2" align="center">
+
+                        @if (string.IsNullOrEmpty(item.Formated_fee))
+                        {
+                            <label class="MuiTypography-root MuiTypography-body1">
+                                On Requset
+                            </label>
+                        }
+                        else
+                        {
+                            var fee = item.Formated_fee.Replace("Online :", "").Split(' ').LastOrDefault();
+                            var Cuency = item.Formated_fee.Replace("Online :", "").Trim().Split(' ').FirstOrDefault();
+
+
+                            <label class="MuiTypography-root MuiTypography-body1">
+                                @*@(string.IsNullOrEmpty(item.Formated_fee) ? "On Requset" : item.Formated_fee.Replace("Online :", ""))*@
+                                <select id="CurrencyId" onchange="ChangeCurrency(this)">
+                                    <option value="@Cuency">@Cuency</option>
+                                </select>
+                                <span id="ChangePrice">@fee</span>
+                            </label>
+                        }
+
+                        <span class="MuiTypography-root MuiTypography-caption">Per Participant</span>
+                    </div>
+                    <div class="MuiGrid-root jss112 MuiGrid-item MuiGrid-grid-sm-3" align="center">
+                        <div>
+                            <button onclick="openBuyNow(@item.CourseId,'@item.country','co','ILO',@item.StDuration);" class="MuiButtonBase-root MuiButton-root jss128 MuiButton-contained enrollMeNow" type="button" title="Enroll Me Now"><span class="MuiButton-label jss129">Buy Now</span><span class="MuiTouchRipple-root"></span></button>
+                            @*<a class="MuiButtonBase-root MuiButton-root MuiButton-outlined scroll-link" tabindex="0" role="button" aria-disabled="false" title="Request for On-site Training"><span class="MuiButton-label">Request for On-site Training</span><span class="MuiTouchRipple-root"></span></a>*@
+                        </div>
+                    </div>
+                    <div class="MuiGrid-root jss114 MuiGrid-container MuiGrid-item MuiGrid-justify-xs-center MuiGrid-grid-xs-12 MuiGrid-grid-sm-12">
+                        <div class="MuiGrid-root jss118 MuiGrid-item MuiGrid-grid-xs-12 MuiGrid-grid-sm-12 MuiGrid-grid-md-12 MuiGrid-grid-lg-12">
+                            <div class="jss130">
+                                <header class="MuiPaper-root MuiAppBar-root MuiAppBar-positionStatic MuiAppBar-colorPrimary jss131 MuiPaper-elevation4">
+                                    <div class="MuiTabs-root">
+                                        <div class="MuiTabs-scroller MuiTabs-fixed" style="overflow:hidden">
+                                            <div aria-label="Schedule Tabs example" class="MuiTabs-flexContainer" role="tablist"></div>
+                                            <span class="jss72 jss73 MuiTabs-indicator" style="left: 0px; width: 0px;"></span>
+                                        </div>
+                                    </div>
+                                    <a data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()" class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButtonBase-root MuiTab-root MuiTab-textColorInherit scroll-link" tabindex="0" role="button" aria-disabled="false"><span class="MuiButton-label">Enquire &gt;</span><span class="MuiTouchRipple-root"></span></a>
+                                </header>
+                            </div>
+                        </div>
+                        <div style="position:relative">
+                            <div class="MuiGrid-root jss115 MuiGrid-item MuiGrid-grid-xs-12 MuiGrid-grid-sm-12 MuiGrid-grid-md-12 MuiGrid-grid-lg-12">
+                                <a class="MuiTypography-root MuiTypography-body1" onclick="openVendorPopupSchdule(@item.CourseId,'@item.country','co','ILO');">
+                                    <svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z"></path>
+                                    </svg>
+                                    Email Schedule
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+
+}
+
+
+
+

@@ -1,0 +1,2090 @@
+﻿@model  List<Koenig.Web.Models.GroupTrainingAssignmentModel>
+@using Koenig.Web.Models
+@{
+
+
+    string Online_1_On_1_fee = Convert.ToString(ViewBag.Online_1_On_1_fee);
+
+    string Online_GT_fee = Convert.ToString(ViewBag.Online_GT_fee);
+    int Id = Convert.ToInt16(ViewBag.CourseId);
+    int VId = Convert.ToInt16(ViewBag.VendorId);
+    string country = Convert.ToString(ViewBag.country);
+    string countryName = Convert.ToString(ViewBag.countryName);
+    string NewCourseName = Convert.ToString(ViewBag.Course_Name);
+    string OfficialCoursewar = Convert.ToString(ViewBag.OfficialCoursewar);
+    int Duration = 0;
+    int _Online_GT_fee = 0;
+    int.TryParse(Online_GT_fee.Split('.').FirstOrDefault(), out _Online_GT_fee);
+    @Html.Hidden("CurrentCountry", countryName)
+    var enquiryDetails = Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.StudentEnquiryDetails.enquiry[0]);
+    var amount = Convert.ToString(ViewBag.ReservationAmount);
+    var currency = Convert.ToString(ViewBag.CurrencyId);
+    var list = new List<GroupTrainingListAssignmentModel>();
+    Online_GT_fee = String.Format("{0:n0}", @_Online_GT_fee);
+
+    var examCode = ViewBag.StudentEnquiryDetails.enquiry[0].ExamCode;
+    string StartDay = "Sunday";
+    if (Session["StartDay"] != null)
+    {
+        StartDay = Session["StartDay"].ToString();
+        if (string.IsNullOrEmpty(StartDay))
+        {
+            StartDay = "Sunday";
+        }
+
+    }
+    if (ViewBag.stDuration != null)
+    {
+        Duration = Convert.ToInt16(ViewBag.stDuration);
+        Duration = Duration > 0 ? Duration * 8 : 0;
+    }
+    decimal oneononePrice = 0;
+
+    
+    int _Online_1_On_1_fee = 0;
+    int.TryParse(Online_1_On_1_fee.Split('.').FirstOrDefault(), out _Online_1_On_1_fee);
+
+}
+
+<script>
+
+  var _CourseId = '@Id';
+  var _Country = '@countryName';
+  var _VendorId = '@VId';
+  var _OfficialCoursewar = '@OfficialCoursewar';
+  var _Hourshr = '@Duration';
+</script>
+
+<style>
+    .training-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    table.training-table th {
+        background-color: blue;
+        color: white;
+        text-align: center;
+        width: 50%;
+    }
+
+        table.training-table th div {
+            width: 80%;
+            background-color: blue;
+            color: white;
+            text-align: center;
+            margin: 0 auto;
+        }
+
+    table.training-table th, table.training-table td {
+        border: 1px solid black;
+        padding: 10px;
+        vertical-align: top;
+    }
+
+    .col1-content {
+        width: 50%;
+    }
+
+    .col2-content {
+        max-height: 60vh;
+        overflow-y: scroll;
+    }
+
+
+    .slidecontainer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    #leftbox, #rightbox {
+        width: 10%;
+    }
+
+    #middlebox {
+        width: 50%;
+        text-align: center;
+    }
+
+    #rangeTime {
+        display: none;
+    }
+
+    .radio-input {
+        display: none;
+    }
+
+        .radio-input:checked + .radio-label::before {
+            background-color: #000;
+        }
+
+    .radio-container {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="info-wrapper" style="margin-top:10px;">
+    <div class="blue-header-tab" id="">
+        <div class="row">
+            <div class="col-xl-4">
+                <p class="text-white nowrap">Purchase This Course</p>
+            </div>
+            @if (_Online_GT_fee > 0 && !string.IsNullOrEmpty(examCode))
+            {
+                <div class="col-xl text-center exam-note examnote" id="onepriceAddExam" style="display:none;">
+                    <div class="form-check">
+                        <input class="form-check-input enroll-box-add-exam" type="checkbox" value="" id="chkonepriceAddExam" onchange="GetONEONONEExamBundal()">
+                        <label class="form-check-label" for="flexCheckDefault">
+                            Add Exam
+                        </label>
+                    </div>
+                </div>
+                <div class="col-xl text-center exam-note examnote" id="gtpriceAddExam" style="display:block;">
+                    <div class="form-check">
+                        <input class="form-check-input enroll-box-add-exam" type="checkbox" value="" id="chkgtpriceAddExam" onchange="GetGTExamBundal()">
+                        <label class="form-check-label" for="flexCheckDefault">
+                            Add Exam
+                        </label>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-xl text-center exam-note examnote" id="onepriceAddExam" style="display:none;">
+                    <div class="form-check">
+                        <input class="form-check-input enroll-box-add-exam" type="checkbox" value="" id="chkonepriceAddExam" style="display:none;">
+                    </div>
+                </div>
+                <div class="col-xl text-center exam-note examnote" id="gtpriceAddExam" style="display:block;">
+                    <div class="form-check">
+                        <input class="form-check-input enroll-box-add-exam" type="checkbox" value="" id="chkgtpriceAddExam" style="display:none;">
+                    </div>
+                </div>
+            }
+            <div class="col-xl-3 ps" id="oneprice" style="display:none;">
+                <h5 class="h2">@currency <span id="spnOprice">  @String.Format("{0:n0}", @_Online_1_On_1_fee)</span><sup> ♱ </sup> </h5>
+            </div>
+            <div class="col-xl-3 ps" id="gtprice" style="display:none;">
+                <h5 class="h2 gt">@currency <span id="spngtPrice"> @String.Format("{0:n0}", @_Online_GT_fee)</span><sup>♱</sup> </h5>
+                <h5 class="h5 ct" style="display: none;"><span id="spnctprice"></span>@*<sup> ♱ </sup>*@<span id="ctcur"></span></h5>
+            </div>
+
+            <div class="col-xl-4 ps" id="crtprice" style="display:none;">
+                <p class="onrequest nowrap "><span class="">Fee On Request</span> </p>
+            </div>
+            <div class="col-xl-1">
+                <div class="circle-minus" style="cursor:pointer;" onclick="HideFeeDiv()"><i class="fa-solid fa-minus"></i></div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+
+    <div class="inner-body" id="innerbody">
+        <ul class="nav nav-tabs" id="myTab" role="tablist" aria-labelledby="tabLabel1">
+
+
+            <li class="nav-item dropdown" role="presentation">
+                <button class="nav-link ps1 active" onclick="showHideDetailsDiv(2)" id="onnehome-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true"><span id="spnselect">1-on-1 </span></button>
+                @*<button class="nav-link ps1 active" onclick="ShowPriceSection()'#oneprice',this)" id="onnehome-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true"><span id="spnselect">1-on-1 </span></button>*@
+
+
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link ps1" id="profile-tab" onclick="showHideDetailsDiv(1)" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Public</button>
+                @*<button class="nav-link ps1" id="profile-tab" onclick="ShowPriceSection('#gtprice',this)" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Public</button>*@
+            </li>
+
+
+        </ul>
+
+
+        <div class="tab-content" id="myTabContent">
+            <div class="tab-pane fade active show" id="home" role="tabpanel" aria-labelledby="home-tab">
+                <ul class="pt-20 custom-list">
+                    <li class="f-18 first">Live Online Training (Duration : 24 Hours)</li>
+                    <li>Per Participant</li>
+                    <li>Including Official Coursebook </li>
+                    <li>Guaranteed-to-Run (GTR)</li>
+                </ul>
+
+                <div class="checkbox">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                @Html.RadioButton("OneOnOne", "1", true) 4 Hours
+                            </div>
+                        </div>
+                        <div class="col-md">
+                            <div class="form-check">
+                                @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true) Week Days
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                @Html.RadioButton("OneOnOne", "2") 8 Hours
+                            </div>
+                        </div>
+                        <div class="col-md">
+                            <div class="form-check">
+                                @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2") Weekend
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-select">
+                    <ul>
+                        <li class=" relay">
+                            <input id="_datepicker" name="_datepicker" type="hidden">
+                            <input type="text" id="datepicker2" class="form-select custom-datepicker" placeholder="Select Date" aria-label="date" aria-labelledby="tre">
+
+
+                            <img onerror="hideImg()" title="img" alt="date-img" class="cal-icon img-fluid lazyloaded" loading="lazy" src="/assets/CourseImagesNew/cal.png">
+
+                        </li>
+
+                        <li class="relay custom_clock" id="relay">
+                            <input type="text" id="input-a" value="09:00 AM" class="form-select clockpicker slider-time" placeholder="Select Time" aria-label="date">
+                            <img onerror="hideImg()" title="time-img" alt="date-img" class="cal-icon img-fluid lazyloaded" loading="lazy" src="/assets/CourseImagesNew/Clock.png">
+                        </li>
+
+                        <li class="small-list">
+                            <label id="timezone-label" class="visually-hidden">Timezone</label>
+                            <select name="cars" id="ZoneId" class="js-example-basic-single6 th-custom-dropdown" aria-labelledby="timezone-label">
+                                    <!-- Add options here -->
+                                    <option value="AFT" data-select2-id="select2-data-11-xx07">AFT (Afghanistan)</option>
+                                    <option value="CEST Albania" data-select2-id="select2-data-12-rkpa">CEST Albania (Albania)</option>
+                                    <option value="CEST Algeria " data-select2-id="select2-data-13-f35r">CEST Algeria  (Algeria)</option>
+                                    <option value="SST Samoa" data-select2-id="select2-data-14-im6s">SST Samoa (American Samoa)</option>
+                                    <option value="CEST Andorra" data-select2-id="select2-data-15-8ig3">CEST Andorra (Andorra)</option>
+                                    <option value="WAST Angola" data-select2-id="select2-data-16-0sgd">WAST Angola (Angola)</option>
+                                    <option value="ART" data-select2-id="select2-data-17-y1hw">ART (Argentina)</option>
+                                    <option value="AST Aruba" data-select2-id="select2-data-18-77kz">AST Aruba (Aruba)</option>
+                                    <option value="AEST" data-select2-id="select2-data-19-hr7z">AEST (Australia)</option>
+                                    <option value="AUT" data-select2-id="select2-data-20-6nk1">AUT (Austria)</option>
+                                    <option value="CEST Austria" data-select2-id="select2-data-21-oior">CEST Austria (Austria)</option>
+                                    <option value="AZT" data-select2-id="select2-data-22-qg8f">AZT (Azerbaijan)</option>
+                                    <option value="EST" data-select2-id="select2-data-23-hcdt">EST (Bahamas)</option>
+                                    <option value="AST Bahrain" data-select2-id="select2-data-24-m4d8">AST Bahrain (Bahrain)</option>
+                                    <option value="BST" data-select2-id="select2-data-25-8jpx">BST (Bangladesh)</option>
+                                    <option value="AST Barbados" data-select2-id="select2-data-26-riv6">AST Barbados (Barbados)</option>
+                                    <option value="MSK" data-select2-id="select2-data-27-se4r">MSK (Belarus)</option>
+                                    <option value="CEST Belgium" data-select2-id="select2-data-28-u1bb">CEST Belgium (Belgium)</option>
+                                    <option value="CST Belize" data-select2-id="select2-data-29-3df4">CST Belize (Belize)</option>
+                                    <option value="WAT" data-select2-id="select2-data-30-iu3b">WAT (Benin)</option>
+                                    <option value="ADT" data-select2-id="select2-data-31-cgp2">ADT (Bermuda)</option>
+                                    <option value="BTT" data-select2-id="select2-data-32-3f55">BTT (Bhutan)</option>
+                                    <option value="BOT" data-select2-id="select2-data-33-qtoo">BOT (Bolivia)</option>
+                                    <option value="CEST" data-select2-id="select2-data-34-pcit">CEST (Bosnia and Herzegovina)</option>
+                                    <option value="CAT" data-select2-id="select2-data-35-zudf">CAT (Botswana)</option>
+                                    <option value="BRT" data-select2-id="select2-data-36-79wf">BRT (Brazil)</option>
+                                    <option value="BNT" data-select2-id="select2-data-37-lds5">BNT (Brunei)</option>
+                                    <option value="BGR" data-select2-id="select2-data-38-938l">BGR (Bulgaria)</option>
+                                    <option value="BFGMT" data-select2-id="select2-data-39-wmcw">BFGMT (Burkina Faso)</option>
+                                    <option value="BICAT" data-select2-id="select2-data-40-6ctz">BICAT (Burundi)</option>
+                                    <option value="ICT" data-select2-id="select2-data-41-duxo">ICT (Cambodia)</option>
+                                    <option value="WAT-CM" data-select2-id="select2-data-42-hozh">WAT-CM (Cameroon)</option>
+                                    <option value="EST" data-select2-id="select2-data-43-e3yv">EST (Canada)</option>
+                                    <option value="CVT" data-select2-id="select2-data-44-ttwi">CVT (Cape Verde)</option>
+                                    <option value="EST" data-select2-id="select2-data-45-r9pt">EST (Cayman Islands)</option>
+                                    <option value="CAF" data-select2-id="select2-data-46-3ref">CAF (Central African Republic)</option>
+                                    <option value="TCD" data-select2-id="select2-data-47-7atp">TCD (Chad)</option>
+                                    <option value="PSAST" data-select2-id="select2-data-48-n5y7">PSAST (Chile)</option>
+                                    <option value="CST" data-select2-id="select2-data-49-j9qj">CST (China)</option>
+                                    <option value="COT" data-select2-id="select2-data-50-ieec">COT (Colombia)</option>
+                                    <option value="EAT-KM" data-select2-id="select2-data-51-xp9p">EAT-KM (Comoros)</option>
+                                    <option value="COG" data-select2-id="select2-data-52-igwu">COG (Republic of the Congo)</option>
+                                    <option value="CST" data-select2-id="select2-data-53-nalx">CST (Costa Rica)</option>
+                                    <option value="CDI" data-select2-id="select2-data-54-bqg8">CDI (Cote D Ivoire)</option>
+                                    <option value="CEST" data-select2-id="select2-data-55-9yxd">CEST (Croatia)</option>
+                                    <option value="CDT" data-select2-id="select2-data-56-k5l2">CDT (Cuba)</option>
+                                    <option value="AST" data-select2-id="select2-data-57-0rad">AST (Curaçao)</option>
+                                    <option value="EEST" data-select2-id="select2-data-58-6wh9">EEST (Cyprus)</option>
+                                    <option value="CEST" data-select2-id="select2-data-59-2not">CEST (Czech Republic)</option>
+                                    <option value="COD" data-select2-id="select2-data-60-fhpr">COD (Democratic Republic of the Congo)</option>
+                                    <option value="CEST" data-select2-id="select2-data-61-inb9">CEST (Denmark)</option>
+                                    <option value="DJI" data-select2-id="select2-data-62-16wd">DJI (Djibouti)</option>
+                                    <option value="AST" data-select2-id="select2-data-63-90dk">AST (Dominica)</option>
+                                    <option value="AST" data-select2-id="select2-data-64-ux5s">AST (Dominican Republic)</option>
+                                    <option value="TLT" data-select2-id="select2-data-65-211g">TLT (East Timor)</option>
+                                    <option value="SAPST" data-select2-id="select2-data-66-ie0g">SAPST (Ecuador)</option>
+                                    <option value="EGY" data-select2-id="select2-data-67-rxkl">EGY (Egypt)</option>
+                                    <option value="SLV" data-select2-id="select2-data-68-pq0l">SLV (El Salvador)</option>
+                                    <option value="GNQ" data-select2-id="select2-data-69-1rh3">GNQ (Equatorial Guinea)</option>
+                                    <option value="ERI" data-select2-id="select2-data-70-6usv">ERI (Eritrea)</option>
+                                    <option value="EEST" data-select2-id="select2-data-71-8cni">EEST (Estonia)</option>
+                                    <option value="ETH" data-select2-id="select2-data-72-5dfj">ETH (Ethiopia)</option>
+                                    <option value="FKST" data-select2-id="select2-data-73-ry99">FKST (Falkland Islands)</option>
+                                    <option value="CHUT" data-select2-id="select2-data-74-fd4f">CHUT (Micronesia)</option>
+                                    <option value="FJT" data-select2-id="select2-data-75-0r4b">FJT (Fiji)</option>
+                                    <option value="EEST" data-select2-id="select2-data-76-6d0f">EEST (Finland)</option>
+                                    <option value="FRA " data-select2-id="select2-data-77-fwki">FRA  (France)</option>
+                                    <option value="GFT" data-select2-id="select2-data-78-ftq3">GFT (French Guiana)</option>
+                                    <option value="TAHT" data-select2-id="select2-data-79-36s6">TAHT (French Polynesia)</option>
+                                    <option value="GAB" data-select2-id="select2-data-80-2ffu">GAB (Gabon)</option>
+                                    <option value="GMB" data-select2-id="select2-data-81-0kcz">GMB (Gambia)</option>
+                                    <option value="GEO" data-select2-id="select2-data-82-yu3f">GEO (Georgia)</option>
+                                    <option value="DEU " data-select2-id="select2-data-83-b9r9">DEU  (Germany)</option>
+                                    <option value="GHA" data-select2-id="select2-data-84-cag1">GHA (Ghana)</option>
+                                    <option value="CEST" data-select2-id="select2-data-85-sdkz">CEST (Gibraltar)</option>
+                                    <option value="EEST" data-select2-id="select2-data-86-apbz">EEST (Greece)</option>
+                                    <option value="ADT" data-select2-id="select2-data-87-4i32">ADT (Greenland)</option>
+                                    <option value="AST" data-select2-id="select2-data-88-mm6y">AST (Grenada)</option>
+                                    <option value="AST" data-select2-id="select2-data-89-k31j">AST (Guadeloupe)</option>
+                                    <option value="CST" data-select2-id="select2-data-90-n9k5">CST (Guatemala)</option>
+                                    <option value="BST" data-select2-id="select2-data-91-s6ve">BST (Guernsey)</option>
+                                    <option value="GIN" data-select2-id="select2-data-92-gypj">GIN (Guinea)</option>
+                                    <option value="GNB" data-select2-id="select2-data-93-b4ng">GNB (Guinea-Bissau)</option>
+                                    <option value="GYT" data-select2-id="select2-data-94-pax2">GYT (Guyana)</option>
+                                    <option value="EDT" data-select2-id="select2-data-95-l7f6">EDT (Haiti)</option>
+                                    <option value="CEST" data-select2-id="select2-data-96-09jq">CEST (Holy See)</option>
+                                    <option value="CST" data-select2-id="select2-data-97-vbin">CST (Honduras)</option>
+                                    <option value="HKT" data-select2-id="select2-data-98-wz8f">HKT (Hong Kong)</option>
+                                    <option value="CEST" data-select2-id="select2-data-99-vamz">CEST (Hungary)</option>
+                                    <option value="GMT" data-select2-id="select2-data-100-yb5n">GMT (Iceland)</option>
+                                    <option value="IST" selected="selected" data-select2-id="select2-data-2-p1sl">IST (India)</option>
+                                    <option value="WIT" data-select2-id="select2-data-101-man9">WIT (Indonesia)</option>
+                                    <option value="AST-IQ" data-select2-id="select2-data-102-sev9">AST-IQ (Iraq)</option>
+                                    <option value="GMT" data-select2-id="select2-data-103-z956">GMT (Ireland)</option>
+                                    <option value="IRDT" data-select2-id="select2-data-104-awbm">IRDT (Iran)</option>
+                                    <option value="IST" data-select2-id="select2-data-105-igz0">IST (Israel)</option>
+                                    <option value="CET Italy " data-select2-id="select2-data-106-yyf6">CET Italy  (Italy)</option>
+                                    <option value="JEST" data-select2-id="select2-data-107-uphz">JEST (Jamaica)</option>
+                                    <option value="JST" data-select2-id="select2-data-108-u9e2">JST (Japan)</option>
+                                    <option value="JRD" data-select2-id="select2-data-109-jutl">JRD (Jordan)</option>
+                                    <option value="BTT" data-select2-id="select2-data-110-i2rm">BTT (Kazakhstan)</option>
+                                    <option value="KEN" data-select2-id="select2-data-111-rfgu">KEN (Kenya)</option>
+                                    <option value="GILT" data-select2-id="select2-data-112-kk5u">GILT (Kiribati)</option>
+                                    <option value="CEST" data-select2-id="select2-data-113-i45d">CEST (Kosovo)</option>
+                                    <option value="AST Kuwait" data-select2-id="select2-data-114-5itw">AST Kuwait (Kuwait)</option>
+                                    <option value="KGT" data-select2-id="select2-data-115-kvtu">KGT (Kyrgyzstan)</option>
+                                    <option value="ICT" data-select2-id="select2-data-116-mhz9">ICT (Laos)</option>
+                                    <option value="LVA" data-select2-id="select2-data-117-57nx">LVA (Latvia)</option>
+                                    <option value="EEST" data-select2-id="select2-data-118-6mtz">EEST (Lebanon)</option>
+                                    <option value="LSO" data-select2-id="select2-data-119-x07u">LSO (Lesotho)</option>
+                                    <option value="LBR" data-select2-id="select2-data-120-is2q">LBR (Liberia)</option>
+                                    <option value="EET" data-select2-id="select2-data-121-iqxv">EET (Libya)</option>
+                                    <option value="CEST" data-select2-id="select2-data-122-ra63">CEST (Liechtenstein)</option>
+                                    <option value="LTU" data-select2-id="select2-data-123-dint">LTU (Lithuania)</option>
+                                    <option value="CEST" data-select2-id="select2-data-124-bign">CEST (Luxembourg)</option>
+                                    <option value="CEST" data-select2-id="select2-data-125-7bzc">CEST (Macedonia)</option>
+                                    <option value="MDG" data-select2-id="select2-data-126-2kqz">MDG (Madagascar)</option>
+                                    <option value="MWI" data-select2-id="select2-data-127-bzdk">MWI (Malawi)</option>
+                                    <option value="MYT" data-select2-id="select2-data-128-lxiz">MYT (Malaysia)</option>
+                                    <option value="MVT" data-select2-id="select2-data-129-xvb8">MVT (Maldives)</option>
+                                    <option value="MLI" data-select2-id="select2-data-130-dosf">MLI (Mali)</option>
+                                    <option value=" MLT" data-select2-id="select2-data-131-0rgr"> MLT (Malta)</option>
+                                    <option value="MHT" data-select2-id="select2-data-132-ixpu">MHT (Marshall Islands)</option>
+                                    <option value="MRT" data-select2-id="select2-data-133-765u">MRT (Mauritania)</option>
+                                    <option value="MUT" data-select2-id="select2-data-134-eo1f">MUT (Mauritius)</option>
+                                    <option value="CSTM " data-select2-id="select2-data-135-cfmr">CSTM  (Mexico)</option>
+                                    <option value="EEST" data-select2-id="select2-data-136-vuyg">EEST (Moldova)</option>
+                                    <option value="CEST" data-select2-id="select2-data-137-jhp2">CEST (Monaco)</option>
+                                    <option value="ULAT" data-select2-id="select2-data-138-kqs1">ULAT (Mongolia)</option>
+                                    <option value="CEST" data-select2-id="select2-data-139-u013">CEST (Montenegro)</option>
+                                    <option value="WEST" data-select2-id="select2-data-140-1su0">WEST (Morocco)</option>
+                                    <option value="MOZ" data-select2-id="select2-data-141-kakh">MOZ (Mozambique)</option>
+                                    <option value="NAM" data-select2-id="select2-data-142-j9d0">NAM (Namibia)</option>
+                                    <option value="NRT" data-select2-id="select2-data-143-6fnm">NRT (Nauru)</option>
+                                    <option value="NPT" data-select2-id="select2-data-144-tlue">NPT (Nepal)</option>
+                                    <option value="WET" data-select2-id="select2-data-145-p262">WET (Netherlands)</option>
+                                    <option value="NCT" data-select2-id="select2-data-146-p3o0">NCT (New Caledonia)</option>
+                                    <option value="NZST" data-select2-id="select2-data-147-ughu">NZST (New Zealand)</option>
+                                    <option value="CST" data-select2-id="select2-data-148-hqb8">CST (Nicaragua)</option>
+                                    <option value="NER" data-select2-id="select2-data-149-bnuf">NER (Niger)</option>
+                                    <option value="NGA" data-select2-id="select2-data-150-26lj">NGA (Nigeria)</option>
+                                    <option value="NUT" data-select2-id="select2-data-151-b3zp">NUT (Niue)</option>
+                                    <option value="KST" data-select2-id="select2-data-152-8m87">KST (North Korea)</option>
+                                    <option value="CEST" data-select2-id="select2-data-153-nflx">CEST (Norway)</option>
+                                    <option value="GST" data-select2-id="select2-data-154-kw92">GST (Oman)</option>
+                                    <option value="PKT" data-select2-id="select2-data-155-jcws">PKT (Pakistan)</option>
+                                    <option value="PWT" data-select2-id="select2-data-156-te6f">PWT (Palau)</option>
+                                    <option value="PSE" data-select2-id="select2-data-157-8c46">PSE (Palestinian Territory)</option>
+                                    <option value="EST" data-select2-id="select2-data-158-1de5">EST (Panama)</option>
+                                    <option value="PGT" data-select2-id="select2-data-159-deqe">PGT (Papua New Guinea)</option>
+                                    <option value="PYT" data-select2-id="select2-data-160-x543">PYT (Paraguay)</option>
+                                    <option value="SAPST" data-select2-id="select2-data-161-48mi">SAPST (Peru)</option>
+                                    <option value="PHST" data-select2-id="select2-data-162-sdhw">PHST (Philippines)</option>
+                                    <option value="CEST" data-select2-id="select2-data-163-x646">CEST (Poland)</option>
+                                    <option value="WET" data-select2-id="select2-data-164-j6bf">WET (Portugal)</option>
+                                    <option value="QAT" data-select2-id="select2-data-165-v61v">QAT (Qatar)</option>
+                                    <option value="ROU" data-select2-id="select2-data-166-mbhn">ROU (Romania)</option>
+                                    <option value="PETT" data-select2-id="select2-data-167-hp96">PETT (Russia)</option>
+                                    <option value="CAT" data-select2-id="select2-data-168-uxih">CAT (Rwanda)</option>
+                                    <option value="KNA" data-select2-id="select2-data-169-p190">KNA (Saint Kitts and Nevis)</option>
+                                    <option value="LCA" data-select2-id="select2-data-170-8srm">LCA (Saint Lucia)</option>
+                                    <option value="VCT" data-select2-id="select2-data-171-6gq3">VCT (Saint Vincent and The Grenadines)</option>
+                                    <option value="WSM" data-select2-id="select2-data-172-oppa">WSM (Samoa)</option>
+                                    <option value="CETSM " data-select2-id="select2-data-173-74j2">CETSM  (San Marino)</option>
+                                    <option value="GMTS" data-select2-id="select2-data-174-auja">GMTS (Sao Tome and Principe)</option>
+                                    <option value="AST" data-select2-id="select2-data-175-o0dz">AST (Saudi Arabia)</option>
+                                    <option value="GMTCS" data-select2-id="select2-data-176-8ham">GMTCS (Senegal)</option>
+                                    <option value="CEST" data-select2-id="select2-data-177-e4sz">CEST (Serbia)</option>
+                                    <option value="SYC" data-select2-id="select2-data-178-79jp">SYC (Seychelles)</option>
+                                    <option value="SLE" data-select2-id="select2-data-179-7310">SLE (Sierra Leone)</option>
+                                    <option value="SGT" data-select2-id="select2-data-180-9pu9">SGT (Singapore)</option>
+                                    <option value="AST" data-select2-id="select2-data-181-rq5t">AST (Sint Maarten)</option>
+                                    <option value="CETS " data-select2-id="select2-data-182-gh1f">CETS  (Slovakia)</option>
+                                    <option value="CET" data-select2-id="select2-data-183-8p73">CET (Slovenia)</option>
+                                    <option value="SLB" data-select2-id="select2-data-184-g3j5">SLB (Solomon Islands)</option>
+                                    <option value="SOM" data-select2-id="select2-data-185-d720">SOM (Somalia)</option>
+                                    <option value="ZAF" data-select2-id="select2-data-186-xfrw">ZAF (South Africa)</option>
+                                    <option value="KOR" data-select2-id="select2-data-187-3vki">KOR (South Korea)</option>
+                                    <option value="EAT" data-select2-id="select2-data-188-wyhm">EAT (South Sudan)</option>
+                                    <option value="RST" data-select2-id="select2-data-189-evlt">RST (Spain)</option>
+                                    <option value="LKA" data-select2-id="select2-data-190-2fqf">LKA (Sri Lanka)</option>
+                                    <option value="EAT Sudan" data-select2-id="select2-data-191-7c25">EAT Sudan (Sudan)</option>
+                                    <option value="SUR" data-select2-id="select2-data-192-pqks">SUR (Suriname)</option>
+                                    <option value="SAST SZL" data-select2-id="select2-data-193-gv1c">SAST SZL (Swaziland)</option>
+                                    <option value="SWE" data-select2-id="select2-data-194-ztsq">SWE (Sweden)</option>
+                                    <option value="CET" data-select2-id="select2-data-195-qccd">CET (Switzerland)</option>
+                                    <option value="SAST" data-select2-id="select2-data-196-cba1">SAST (Syria)</option>
+                                    <option value="TWN" data-select2-id="select2-data-197-zxd3">TWN (Taiwan)</option>
+                                    <option value="TJT" data-select2-id="select2-data-198-hopm">TJT (Tajikistan)</option>
+                                    <option value="TZA" data-select2-id="select2-data-199-f40p">TZA (Tanzania)</option>
+                                    <option value="ICT" data-select2-id="select2-data-200-wtah">ICT (Thailand)</option>
+                                    <option value="TGO" data-select2-id="select2-data-201-8u9z">TGO (Togo)</option>
+                                    <option value="TKT" data-select2-id="select2-data-202-4704">TKT (Tokelau)</option>
+                                    <option value="TOT" data-select2-id="select2-data-203-qevr">TOT (Tonga)</option>
+                                    <option value="AST" data-select2-id="select2-data-204-txqs">AST (Trinidad and Tobago)</option>
+                                    <option value="TUN" data-select2-id="select2-data-205-sqj3">TUN (Tunisia)</option>
+                                    <option value="EET" data-select2-id="select2-data-206-1m35">EET (Turkey)</option>
+                                    <option value="TMT" data-select2-id="select2-data-207-izm4">TMT (Turkmenistan)</option>
+                                    <option value="TVT" data-select2-id="select2-data-208-sylv">TVT (Tuvalu)</option>
+                                    <option value="UGA" data-select2-id="select2-data-209-xqyd">UGA (Uganda)</option>
+                                    <option value="UKR" data-select2-id="select2-data-210-p4ag">UKR (Ukraine)</option>
+                                    <option value="GST Gulf" data-select2-id="select2-data-211-8ugv">GST Gulf (United Arab Emirates)</option>
+                                    <option value="GMT" data-select2-id="select2-data-212-sbqe">GMT (United Kingdom)</option>
+                                    <option value="CST" data-select2-id="select2-data-213-0ne7">CST (United States)</option>
+                                    <option value="UYT" data-select2-id="select2-data-214-ldmh">UYT (Uruguay)</option>
+                                    <option value="WAST" data-select2-id="select2-data-215-xc7a">WAST (Uzbekistan)</option>
+                                    <option value="VUT" data-select2-id="select2-data-216-3ruy">VUT (Vanuatu)</option>
+                                    <option value="VET" data-select2-id="select2-data-217-e6h1">VET (Venezuela)</option>
+                                    <option value="THA" data-select2-id="select2-data-218-swhm">THA (Vietnam)</option>
+                                    <option value="ICT" data-select2-id="select2-data-219-u060">ICT (Vietnam)</option>
+                                    <option value="AST" data-select2-id="select2-data-220-lbuv">AST (British Virgin Islands)</option>
+                                    <option value="ESH" data-select2-id="select2-data-221-gd42">ESH (Western Sahara)</option>
+                                    <option value="AST Yem" data-select2-id="select2-data-222-l5jm">AST Yem (Yemen)</option>
+                                    <option value="ZMB" data-select2-id="select2-data-223-klpg">ZMB (Zambia)</option>
+                                    <option value="ZWE" data-select2-id="select2-data-224-xloh">ZWE (Zimbabwe)</option>
+                                    <option value="BST" data-select2-id="select2-data-225-mvck">BST (Isle of Man)</option>
+                                    <option value="MMT" data-select2-id="select2-data-226-lh5d">MMT (Myanmar)</option>
+                                    <option value="AMT" data-select2-id="select2-data-227-umf6">AMT (Armenia)</option>
+                                    <option value="EDT" data-select2-id="select2-data-228-gnv7">EDT (Turks and Caicos)</option>
+                                    <option value="AST" data-select2-id="select2-data-229-244z">AST (Curacao)</option>
+                                
+                            </select>
+                        </li>
+
+
+
+
+                    </ul>
+
+
+                    <br>
+
+
+
+                </div>
+                <div class="row">
+
+                    <div class="col-md-9 pt-20 table-res" id="_tbleCstm" style="display:none;">
+                        <div class="tbleCstm">
+                            <table class="table table-responsive table-bordered" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Day</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="tdCntent">
+                                                <span class="srtdat">
+
+                                                </span>
+                                                <span style="margin-left:10px;margin-right:10px">to</span>
+                                                <span class="end-dt">
+
+
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="tdCntent">
+                                            <span class="strtm"></span>
+                                            <span style="margin-left:10px;margin-right:10px"> to </span>
+                                            <span class="endtm"></span>
+                                        </td>
+
+                                    </tr>
+
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" id="OneOnoneSheduleid" style="display:none">
+
+                    <label>Training Schedule:</label>&nbsp;&nbsp;
+                    <span id="spnTime"></span>
+                </div>
+
+
+
+                <div class="gst">
+                    <p>♱ Excluding VAT/GST <br></p><p class="new-text pt-1">Classroom Training price is on request<br></p>
+
+                </div>
+
+                @if (_Online_1_On_1_fee > 0)
+                {
+                    <button class="but-enroll btn" onclick="GetOneOnOneBookNow()">Enroll Now</button>
+                    <button style="display:none !important;" data-bs-toggle="modal" data-bs-target="#Enrollmodal" id="btnOneOnOne">Buy Now</button>
+                }
+                else
+                {
+                    <button style="width:263px;" class="but-enroll btn" onclick="GetOneOnOneBookNow()">Request Price</button>
+                    <button style="display:none !important;" data-bs-toggle="modal" data-bs-target="#Enrollmodal" id="btnOneOnOne">Buy Now</button>
+                }
+            </div>
+            <div class="modal fade" id="Enrollmodal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg modal-custom">
+                    <div class="modal-content" id="oneononebookform">
+
+
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" id="EnrollmodalGT" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg modal-custom">
+                    <div class="modal-content" id="gtbook">
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-9 pt-20 table-res" id="_tbleCstm" style="display:none;">
+                    <div class="tbleCstm">
+                        <table class="table table-responsive table-bordered" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="tdCntent">
+                                            <span class="srtdat">
+
+                                            </span>
+                                            <span style="margin-left:10px;margin-right:10px">to</span>
+                                            <span class="end-dt">
+
+
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="tdCntent">
+                                        <span class="strtm"></span>
+                                        <span style="margin-left:10px;margin-right:10px"> to </span>
+                                        <span class="endtm"></span>
+                                    </td>
+
+                                </tr>
+
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                <ul class="pt-20 custom-list">
+                    <li class="f-18 first">Live Online Training (Duration : 24 Hours)</li>
+                    <li>Per Participant</li>
+                    <li>Including Official Coursebook </li>
+                </ul>
+
+                <style>
+                    .filteractive {
+                        background: #0694d1;
+                        color: white !important;
+                    }
+                </style>
+                <div class="filter-new" id="filtersection">
+                    <h4>Filter By:</h4>
+
+                    <div class="fliter-section">
+                        <a class="filteractive1" href="javascript:void(0)" onclick="GetOnlineSchedule(this)">Online</a>
+                        <a class="filteractive1" href="javascript:void(0)" id="classTrainingBtn" onclick="GetClassSchedule(this)">Class Room</a>
+                        <a class="filteractive1" href="javascript:void(0)" onclick="GetOnlineThisMonthSchedule(this)">This Month</a>
+                        <a class="filteractive1" href="javascript:void(0)" onclick="GetOnlineNextMonthSchedule(this)">Next Month</a>
+                    </div>
+                </div>
+                <div class="line-bottom scrolls visible-scroll" id="GroupTrainingSchedule">
+                    @Html.Partial("pv_GroupTrainingDates", Model)
+                </div>
+                <div class="text-center">
+                    @*@if (_Online_GT_fee > 0)
+                    {*@
+                        <button id="btngt1" class="but-enroll btn nowrap" data-bs-toggle="modal" data-bs-target="#EnrollmodalGT" onclick="GetGroupTrainigBuyNow()">Enroll Now</button>
+                    <!--}
+                    else
+                    {-->
+                        @*<button id="btngt" style="width:263px;" class="but-enroll btn btngtDateOnRequest" data-bs-toggle="modal" data-bs-target="#EnrollmodalGT" onclick="getFeeOnRequestForm(@Model.CourseId,'@Model.CourseName',@Model.VendorId,'@Model.country')">Request Price</button>*@
+                    <!--}-->
+
+                    @*<div class="text-center">
+                        <button type="submit" id="btnBuyNow" class="btn but-enroll" onclick="GetGroupTrainigBuyNow()">Buy Now</button>
+                        <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>*@
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $('.clockpicker').clockpicker({
+        autoclose: true,
+        twelvehour: true
+    });
+</script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+@*<script src="https://js.stripe.com/v3/"></script>*@
+
+<script>
+
+    var StartDay = '@StartDay';
+    var remark = '';
+
+    $(document).ready(function () {
+
+        InitializeSlider();
+        GroupTrainingChange();
+        OneonOneRadioChange();
+        fnGetTimeZone();
+        ResetModal();
+        InitializeDatePicker();
+        //stripePayment();
+        $(".group-training-close").click(function () {
+            ResetModal();
+        });
+
+        $("input[name='rdoGroupTraining']").on("change", function () {
+            if ($(this).is(":checked")) {
+                $("#dateErrorMessage").empty();
+            }
+        });
+
+        $("#myRange").change(function () {
+            $("#rangeTime").val(this.value);
+            $('.slider-time').html(TimeFormat(this.value));
+            var time = $('.slider-time').html();
+            $("#Time").val(time);
+            fnGetDatetype_Slider_New();
+
+        });
+
+
+
+    });
+
+    function ShowPriceSection(i, i1) { }
+
+    //function ShowPriceSection(i, i1) {
+
+    //    if (i === '#gtprice') {
+    //        //fnGroupTrainingSchedule();
+    //    }
+
+    //    $("#btn_dropononecours").hide();
+    //    $("#onnehome-tab").show();
+    //    $(".ps").hide();
+    //    $(i).show();
+    //    $("#btn_dropononecours").removeClass("active")
+    //    $(".ps1").removeClass("active")
+    //    $(i1).addClass("active")
+    //    $("#innerbody").removeClass("scrolls");
+    //    if (i == '#gtprice' || i == '#crtprice') {
+    //        $("#innerbody").addClass("scrolls");
+    //    }
+    //    if (i == '#oneprice') {
+    //        $("#btn_dropononecours").addClass("active")
+    //        $("#onnehome-tab").hide();
+    //        $("#btn_dropononecours").show();
+    //    }
+
+
+    //}
+
+    function fnGetTimeZone() {
+
+        $.ajax({
+            type: "GET",
+            url: '/Course/GetTimeZone',
+            data: {
+                Country: '@countryName' },
+            success: function (data) {
+                $.each(data.TimeZone, function (i, item) {
+
+                    $('#ZoneOneOnOneId').append($('<option/>', {
+                        value: item.Value,
+                        text: item.Text
+                    }));
+                });
+                $('#ZoneOneOnOneId').val(data.ZoneById);
+
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+    }
+
+    function fnGetDatetype_Slider_New() {
+        GetWeekDate_New($("#datepicker2").val());
+        fnGetDatetype_new();
+    }
+
+    function TimeFormat(value) {
+
+        var hours1 = Math.floor(value / 60);
+        var minutes1 = value - (hours1 * 60);
+        if (hours1.length == 1) hours1 = '0' + hours1;
+        if (minutes1.length == 1) minutes1 = '0' + minutes1;
+        if (minutes1 == 0) minutes1 = '00';
+        if (hours1 >= 12) {
+            if (hours1 == 12 && minutes1 == '00') {
+                hours1 = hours1;
+                minutes1 = minutes1 + " AM";
+            } else {
+                hours1 = hours1 - 12;
+                minutes1 = minutes1 + " PM";
+            }
+        } else {
+            hours1 = hours1;
+            minutes1 = minutes1 + " AM";
+        }
+        if (hours1 == 0) {
+            hours1 = 12;
+            minutes1 = minutes1;
+        }
+        if (hours1 < 10) {
+            hours1 = "0" + hours1;
+        }
+        return hours1 + ':' + minutes1;
+    }
+
+    function getFormattedDate(date) {
+        let year = date.getFullYear();
+        var m = (1 + date.getMonth()).toString();
+        var d = date.getDate().toString();
+        let month = ("0" + m).slice(-2);
+        let day = ("0" + d).slice(-2);
+        return month + '/' + day + '/' + year;;
+    }
+
+    function GetWeekDate_New(date) {
+
+        date = new Date(date)
+        var day = date.getDay();
+        if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+            if (day == 0 && StartDay == 'Sunday') {
+                date = date.setDate(date.getDate() + 1);
+                date = new Date(date);
+            }
+
+            if (day == 5 && StartDay == 'Friday') {
+
+                date = date.setDate(date.getDate() + 1);
+                date = new Date(date);
+            }
+
+        } else {
+            if (day == 1) {
+                date = date.setDate(date.getDate() + 5);
+                date = new Date(date);
+            }
+            if (day == 2) {
+                date = date.setDate(date.getDate() + 4);
+                date = new Date(date);
+            }
+            if (day == 3) {
+                date = date.setDate(date.getDate() + 3);
+                date = new Date(date);
+            }
+            if (day == 4) {
+                date = date.setDate(date.getDate() + 2);
+                date = new Date(date);
+            }
+            if (day == 5) {
+                date = date.setDate(date.getDate() + 1);
+                date = new Date(date);
+            }
+
+        }
+        $("#datepicker2").val(getFormattedDate(date))
+
+    }
+    function fnGetDatetype_new() {
+
+
+    var _strdate = "";
+    var _enddate = "";
+    var _fromTime = "";
+    var _ToTime = "";
+    var _strMonth = "";
+    var _endMonth = "";
+    var _startday = "";
+    var _endday = "";
+    var _startYear = "";
+    var _endYear = "";
+    if ($("#ZoneId").val() == "") {
+        bootbox.alert("Please select time zone.")
+        return false;
+    }
+
+    let Strval = "";
+    let StrvalSpan = "";
+    /*  let fromTime = $(".slider-time").html();*/
+    let fromTime = $(".slider-time").val();
+    fromTime = fromTime.replace(/ /g, " ").toLocaleUpperCase();
+
+    /*let _Duration = @Duration;*/
+    let _Duration = @Duration;
+
+
+    var arr = [];
+    if ($("input[name=OneOnOne]:checked").val() == 1) {
+        var ToTime = _To_1_On_1_Time(4);
+        _Duration = _Duration * 2;
+        Strval = $("#datepicker2").val() + " " + fromTime + " To " + ToTime + " " + $("#ZoneId option:selected").text();
+        if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1Date(i);
+
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+
+                    if (strMonth == endMonth) {
+                        /*  StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                        StrvalSpan = "<span><b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+
+                        _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                        _startYear = new Date(strdate).getFullYear();
+                        //     _endday = new Date(enddate).toString().split(' ')[0];
+                        _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                        _endYear = new Date(enddate).getFullYear();
+
+                        _strdate = strdate.split('-')[0];
+                        _enddate = enddate.split('-')[0];
+                        _fromTime = fromTime;
+                        _ToTime = ToTime;
+                        _strMonth = strdate.split('-')[1];
+                        _endMonth = enddate.split('-')[1];
+                        arr = [];
+                    } else {
+                        /*StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " "+ strdate.split('-')[1]+ " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                        StrvalSpan = "<span><b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                        _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                        _startYear = new Date(strdate).getFullYear();
+                        //     _endday = new Date(enddate).toString().split(' ')[0];
+                        _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                        _endYear = new Date(enddate).getFullYear();
+                        _strdate = strdate.split('-')[0];
+                        _enddate = enddate.split('-')[0];
+                        _fromTime = fromTime;
+                        _ToTime = ToTime;
+                        _strMonth = strdate.split('-')[1];
+                        _endMonth = enddate.split('-')[1];
+
+                    }
+
+
+                }
+            }
+        } else {
+
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1WeekEndDate(i);
+
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        /*StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                        StrvalSpan = "<span><b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                        _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                        _startYear = new Date(strdate).getFullYear();
+                        //     _endday = new Date(enddate).toString().split(' ')[0];
+                        _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                        _endYear = new Date(enddate).getFullYear();
+                        _strdate = strdate.split('-')[0];
+                        _enddate = enddate.split('-')[0];
+                        _fromTime = fromTime;
+                        _ToTime = ToTime;
+                        _strMonth = strdate.split('-')[1];
+                        _endMonth = enddate.split('-')[1];
+                        arr = [];
+                    } else {
+                        /*StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                        StrvalSpan = "<span><b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                        _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                        _startYear = new Date(strdate).getFullYear();
+                        //     _endday = new Date(enddate).toString().split(' ')[0];
+                        _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                        _endYear = new Date(enddate).getFullYear();
+                        _strdate = strdate.split('-')[0];
+                        _enddate = enddate.split('-')[0];
+                        _fromTime = fromTime;
+                        _ToTime = ToTime;
+                        _strMonth = strdate.split('-')[1];
+                        _endMonth = enddate.split('-')[1];
+                    }
+
+
+                }
+            }
+        }
+
+
+
+    }
+    if ($("input[name=OneOnOne]:checked").val() == 2) {
+
+        var ToTime = _To_1_On_1_Time(8);
+        Strval = $("#datepicker2").val() + " " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text();
+
+        if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1Date(i);
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        if (strdate == enddate) {
+
+                            /*  StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0]  + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                            StrvalSpan = "<span><b>" + strdate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                            _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                            _startYear = new Date(strdate).getFullYear();
+                            //     _endday = new Date(enddate).toString().split(' ')[0];
+                            _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                            _endYear = new Date(enddate).getFullYear();
+                            _strdate = strdate.split('-')[0];
+                            _enddate = enddate.split('-')[0];
+                            _fromTime = fromTime;
+                            _ToTime = ToTime;
+                            _strMonth = strdate.split('-')[1];
+                            _endMonth = enddate.split('-')[1];
+                        } else {
+                            /*StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                            StrvalSpan = "<span><b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                            _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                            _startYear = new Date(strdate).getFullYear();
+                            //     _endday = new Date(enddate).toString().split(' ')[0];
+                            _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                            _endYear = new Date(enddate).getFullYear();
+                            _strdate = strdate.split('-')[0];
+                            _enddate = enddate.split('-')[0];
+                            _fromTime = fromTime;
+                            _ToTime = ToTime;
+                            _strMonth = strdate.split('-')[1];
+                            _endMonth = enddate.split('-')[1];
+                        }
+                        arr = [];
+                    } else {
+                        /* StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                        StrvalSpan = "<span><b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                        _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                        _startYear = new Date(strdate).getFullYear();
+                        //     _endday = new Date(enddate).toString().split(' ')[0];
+                        _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                        _endYear = new Date(enddate).getFullYear();
+                        _strdate = strdate.split('-')[0];
+                        _enddate = enddate.split('-')[0];
+                        _fromTime = fromTime;
+                        _ToTime = ToTime;
+                        _strMonth = strdate.split('-')[1];
+                        _endMonth = enddate.split('-')[1];
+
+                    }
+
+
+                }
+            }
+        } else {
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1WeekEndDate(i);
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        if (strdate === enddate) {
+                            /*  StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0]  + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                            StrvalSpan = "<span><b>" + strdate.split('-')[0] + " " + enddate.split('-')[1] + "</b> <br/>" + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                            _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                            _startYear = new Date(strdate).getFullYear();
+                            //     _endday = new Date(enddate).toString().split(' ')[0];
+                            _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                            _endYear = new Date(enddate).getFullYear();
+                            _strdate = strdate.split('-')[0];
+                            _enddate = enddate.split('-')[0];
+                            _fromTime = fromTime;
+                            _ToTime = ToTime;
+                            _strMonth = strdate.split('-')[1];
+                            _endMonth = enddate.split('-')[1];
+
+                        } else {
+                            /* StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                            StrvalSpan = "<span><b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                            _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                            _startYear = new Date(strdate).getFullYear();
+                            //     _endday = new Date(enddate).toString().split(' ')[0];
+                            _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                            _endYear = new Date(enddate).getFullYear();
+                            _strdate = strdate.split('-')[0];
+                            _enddate = enddate.split('-')[0];
+                            _fromTime = fromTime;
+                            _ToTime = ToTime;
+                            _strMonth = strdate.split('-')[1];
+                            _endMonth = enddate.split('-')[1];
+                        }
+                        arr = [];
+                    } else {
+                        /*StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";*/
+                        StrvalSpan = "<span><b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+                        _startday = new Date(strdate).toLocaleDateString('default', { weekday: 'short' }); //new Date(strdate).toString().split(' ')[0];
+                        _startYear = new Date(strdate).getFullYear();
+                        //     _endday = new Date(enddate).toString().split(' ')[0];
+                        _endday = new Date(enddate).toLocaleDateString('default', { weekday: 'short' }); //.toString().split(' ')[0];
+                        _endYear = new Date(enddate).getFullYear();
+                        _strdate = strdate.split('-')[0];
+                        _enddate = enddate.split('-')[0];
+                        _fromTime = fromTime;
+                        _ToTime = ToTime;
+                        _strMonth = strdate.split('-')[1];
+                        _endMonth = enddate.split('-')[1];
+                    }
+
+
+                }
+            }
+        }
+    }
+    if (typeof ($("input[name=OneOnOne]:checked").val()) != "undefined" && $("#datepicker2").val() != "") {
+        $("#_tbleCstm").show();
+    }
+
+
+
+
+
+    $("#spnTime").html(StrvalSpan);
+    $("#TrainingSheduleDate").val(StrvalSpan);
+    $(".srtdat").html(_strdate + " " + _strMonth + " (" + _startday + ")" + " " + _startYear);
+    $(".end-dt").html(_enddate + " " + _endMonth + " (" + _endday + ")" + " " + _endYear);
+    $(".strtm").html(_fromTime);
+    $(".endtm").html(_ToTime);
+    //_strdate = strdate.split('-')[0];
+    //_enddate = enddate.split('-')[0];
+    //_fromTime = fromTime;
+    //_ToTime = ToTime;
+    //_strMonth = strdate.split('-')[1];
+    //_endMonth = enddate.split('-')[1];
+
+
+}
+
+    function fnGetDatetype_new1() {
+
+        if ($("#ZoneOneOnOneId").val() == "") {
+        bootbox.alert("Please select time zone.")
+        return false;
+    }
+
+    let Strval = "";
+    let StrvalSpan = "";
+    let fromTime = $(".slider-time").val();
+    fromTime = fromTime.replace(/ /g, " ").toLocaleUpperCase();
+
+    let _Duration = 30;
+
+    var arr = [];
+    if ($("input[name=OneOnOne]:checked").val() == 1) {
+        var ToTime = _To_1_On_1_Time(4);
+        _Duration = _Duration * 2;
+        Strval = $("#datepicker2").val() + " <br/>" + fromTime + " To " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text();
+
+
+        if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1Date(i);
+
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b><br/> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        arr = [];
+                    } else {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b><br/> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                    }
+
+
+                }
+            }
+        } else {
+
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1WeekEndDate(i);
+
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b><br/> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        arr = [];
+                    } else {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> <br/>" + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                    }
+
+
+                }
+            }
+        }
+
+
+
+    }
+    if ($("input[name=OneOnOne]:checked").val() == 2) {
+
+        var ToTime = _To_1_On_1_Time(8);
+        Strval = $("#datepicker2").val() + "<br/> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text();
+
+        if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1Date(i);
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        if (strdate == enddate) {
+                            StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + enddate.split('-')[1] + "</b><br/> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        } else {
+                            StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b><br/> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        }
+                        arr = [];
+                    } else {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b><br/> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                    }
+
+
+                }
+            }
+        } else {
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1WeekEndDate(i);
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        if (strdate === enddate) {
+                            StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + enddate.split('-')[1] + "</b> <br/>" + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        } else {
+                            StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> <br/>" + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        }
+                            arr = [];
+                    } else {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b><br/> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                    }
+
+
+                }
+            }
+        }
+        }
+        if (typeof ($("input[name=OneOnOne]:checked").val()) != "undefined" && $("#datepicker_t").val() != "") {
+            $("#_tbleCstm").show();
+        }
+
+
+    $("#spnTime").html(StrvalSpan);
+        $("#TrainingSheduleDate").val(StrvalSpan);
+        remark =  $('<div>').html($("#spnTime").html()).text() + " 1-On-1 Training. " ;
+    }
+
+    function _To_1_On_1_Time(input) {
+
+        var myDate = "";
+        if ($(".slider-time").val() == "12:00 PM") {
+            var _time = "23:59:59";
+            myDate = new Date($("#datepicker2").val() + " " + _time);
+        }
+        if ($(".slider-time").html() == "12:00 AM") {
+            var _time = "12:00:00";
+            if ($("#rangeTime").val() == "0") {
+                _time = "00:00:00"
+            }
+            myDate = new Date($("#datepicker2").val() + " " + _time);
+        }
+        else {
+            myDate = new Date($("#datepicker2").val() + " " + $(".slider-time").val());
+        }
+
+        var result = new Date(myDate.setHours(myDate.getHours() + input));
+
+        var ampm = (result.getHours() >= 12) ? "PM" : "AM";
+        var hours = (result.getHours() >= 12) ? result.getHours() - 12 : result.getHours();
+
+
+        if (hours == 0) {
+            hours = 12;
+        }
+
+        var mnt = result.getMinutes();
+
+        if (mnt == 59) {
+            mnt = 0;
+            hours = hours + 1;
+        }
+
+
+        return zeroPad(hours, 2) + ':' + zeroPad(mnt, 2) + " " + ampm;
+
+    }
+
+    function zeroPad(num, places) {
+        var zero = places - num.toString().length + 1;
+        return Array(+(zero > 0 && zero)).join("0") + num;
+    }
+
+    function Add_1_On_1Date(IncVal) {
+
+        IncVal = IncVal == 0 ? 0 : 1;
+        let date = new Date($("#datepicker2").val());
+        date = date.setDate(date.getDate() + IncVal);
+        date = new Date(date);
+        var _day = date.getDay();
+
+        if (_day == 0 && StartDay == 'Sunday') {
+            date = date.setDate(date.getDate() + 1);
+            date = new Date(date);
+        }
+
+        if (_day == 5 && StartDay == 'Friday') {
+
+            date = date.setDate(date.getDate() + 1);
+            date = new Date(date);
+        }
+
+        var dd = getFormattedDate(date);
+       // $("#datepicker2").val(dd)
+        dd = getFormattedDateBuy(date);
+        return dd;
+    }
+
+    function Add_1_On_1WeekEndDate(IncVal) {
+
+        IncVal = IncVal == 0 ? 0 : 1;
+        let date = new Date($("#datepicker2").val());
+        date = date.setDate(date.getDate() + IncVal);
+        date = new Date(date);
+        var _day = date.getDay();
+        if (_day == 1) {
+            date = date.setDate(date.getDate() + 5);
+            date = new Date(date);
+        }
+        if (_day == 2) {
+            date = date.setDate(date.getDate() + 4);
+            date = new Date(date);
+        }
+        if (_day == 3) {
+            date = date.setDate(date.getDate() + 3);
+            date = new Date(date);
+        }
+        if (_day == 4) {
+            date = date.setDate(date.getDate() + 2);
+            date = new Date(date);
+        }
+        if (_day == 5) {
+            date = date.setDate(date.getDate() + 1);
+            date = new Date(date);
+        }
+
+        var dd = getFormattedDate(date);
+        $("#datepicker2").val(dd)
+        dd = getFormattedDateBuy(date);
+        return dd;
+
+    }
+
+    function getFormattedDateBuy(date) {
+
+        let year = date.getFullYear().toString().substr(-2);
+        var m = (1 + date.getMonth()).toString();
+        var d = date.getDate().toString();
+        let month = ("0" + m).slice(-2);
+        let day = ("0" + d).slice(-2);
+
+        month = date.toLocaleString('default', { month: 'short' })
+        return day + '-' + month + '-' + year;
+    }
+
+    function _OnSuccess() {
+        if (checkIsValid()) {
+
+            $("#btnBuyNow").hide();
+            $("#_btnBuyNow").show();
+            var studentEnquiryDetails = @Html.Raw(enquiryDetails);
+            var Country = $("#CurrentCountry").val().toLowerCase();
+
+            var checkbox = document.getElementById("payReservationAmount");
+            var isPaymentEmployer = checkbox.checked;
+
+           // var remark = $('input[name="rdoGroupTraining"]:checked').val();
+            $.ajax({
+                url: '/Course/BookMySeat',
+                type: 'POST',
+                data: {
+                    enquiryId: studentEnquiryDetails.ID,
+                    currency: '@currency',
+                    amount: '@Online_GT_fee',
+                    isPaymentEmployer: isPaymentEmployer,
+                    employerAmount: '@amount',
+                    remark: remark,
+                    studentId: $('#hdnClientId').val(),
+                    duration:@Duration
+                },
+                success: function (data) {
+                    ResetModal();
+                    var response = data.Data;
+                    if (response.IsVerified) {
+                        if (response.IsStatus) {
+                            if (studentEnquiryDetails.VendorId == 4 && (Country == "australia" || Country == "canada" || Country == "united kingdom" || Country == "united states" || Country == "australia" || Country == "united arab emirates")) {
+                                $(".group-training-close").click();
+                                GetCourseFeeData();
+                            } else {
+                                $(".group-training-close").click();
+                                if (response.PaymentType == "Rozor") {
+                                    razorpay(response);
+                                } else if (response.PaymentType == "Strip") {
+                                    $("#divStrip").html(response.StripHTMLString)
+                                    setTimeout(
+                                        function () {
+                                            $(".stripe-button-el").click();
+                                        }, 5000);
+                                }
+                            }
+                        }
+                        else {
+                            GetCourseFeeData();
+                        }
+                    }
+                    else {
+                        $(".group-training-close").click();
+                        bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+                    }
+                },
+                error: function () {
+                    ResetModal();
+                    console.log('Error fetching data.');
+                }
+            });
+        }
+    }
+
+    function razorpay(Payment) {
+
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr",
+            "amount": Payment.amount,
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": Payment.id,
+            "handler": function (response) {
+                $.LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-refresh fa-spin",
+                    fontawesomeColor: "#468ac4"
+                });
+                successfulPayment(response);
+            },
+            "prefill": {
+                "name": Payment.name,
+                "email": Payment.email
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+
+    function successfulPayment(response) {
+        $.ajax({
+            url: 'https://www.koenig-solutions.com/Home/PaymentSuccessfullFromLET',
+            method: 'POST',
+            data: JSON.stringify(response),
+            contentType: 'application/json',
+            success: function (data) {
+                $.LoadingOverlay("hide");
+                GetCourseFeeData();
+            },
+            error: function (error) {
+                $.LoadingOverlay("hide");
+                console.error('API call failed:', error);
+            }
+        });
+    }
+
+    function checkIsValid() {
+
+        if ($('input[name="OneOnOne"]:checked').length > 0 || $('input[name="OneOnOneWeekDayWeekEnd"]:checked').length > 0) {
+            if ($('input[name="OneOnOne"]:checked').length > 0 && $('input[name="OneOnOneWeekDayWeekEnd"]:checked').length == 0) {
+                bootbox.alert("Please select week days/week end.");
+                return false;
+            }
+            else if ($('input[name="OneOnOne"]:checked').length == 0 && $('input[name="OneOnOneWeekDayWeekEnd"]:checked').length > 0) {
+                bootbox.alert("Please select Hours");
+                return false;
+            }
+            else if ($("#datepicker2").val() == '') {
+                bootbox.alert("Please select Date");
+                return false;
+            }
+            remark = remark + " Duration: " + $('input[name="OneOnOne"]:checked').val() + " " + $('input[name="OneOnOneWeekDayWeekEnd"]:checked').val()
+        }
+        else {
+            if (!$("input[name='rdoGroupTraining']:checked").length) {
+                bootbox.alert("Please select a date.");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function GroupTrainingChange() {
+        $('input[name="rdoGroupTraining"]').change(function () {
+            if ($('input[name="rdoGroupTraining"]:checked').length > 0) {
+                $("#datepicker2").val("");
+                $("#OneOnoneSheduleid").hide();
+                $('input[name="OneOnOne"]').prop('checked', false);
+                $('input[name="OneOnOneWeekDayWeekEnd"]').prop('checked', false);
+                remark = $('input[name="rdoGroupTraining"]:checked').val();
+            }
+        });
+    }
+
+    function OneonOneRadioChange() {
+        $('input[type="radio"][name="OneOnOne"], input[type="radio"][name="OneOnOneWeekDayWeekEnd"]').change(function () {
+            if($(this).is(':checked')){
+                $('input[name="rdoGroupTraining"]').prop('checked', false);
+                $("#datepicker2").val('');
+                $("#OneOnoneSheduleid").hide();
+                if ($("#ZoneOneOnOneId").val() != "" && typeof ($("input[name=OneOnOne]:checked").val()) != "undefined" && $("#datepicker2").val() != "") {
+                    fnGetDatetype_new();
+                }
+            }
+        });
+    }
+
+    function InitializeSlider() {
+        $("#rangeTime").val(540);
+        $('.slider-time').html(TimeFormat(540));
+    }
+
+    function InitializeDatePicker() {
+        var today = new Date();
+        var tomorrow = new Date();
+        var tomorrow1 = new Date();
+        tomorrow1.setDate(today.getDate() + 62);
+
+        defaultDate = tomorrow;
+
+        if (today.getDate() >= 26) {
+            defaultDate = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        }
+
+        //$("#datepicker2").datepicker({
+        //    defaultDate: defaultDate,
+        //    changeMonth: false,
+        //    changeYear: false,
+        //    minDate: tomorrow,
+        //    maxDate: tomorrow1,
+        //    onSelect: function (dateText, el) {
+        //        fnGetDatetype_Slider_New();
+        //    }
+        //});
+    }
+
+
+    function GetAllSchedule() {
+        $("#gtprice").show();
+        $("#crtprice").hide();
+     
+            fnremoveactivecls(input);
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/StudentDetail/GetSchedule',
+                    data: { CourseId: _CourseId, country: _Country, OfficialCoursewar: _OfficialCoursewar, Hours: _Hourshr },
+                    async: false,
+                    success: function (data) {
+                        $("#GroupTrainingSchedule").html("");
+                        $("#GroupTrainingSchedule").html(data);
+                        var groupDetailCount = $('.scrolls #group-detail').length;
+                        if (groupDetailCount > 3) {
+                            $('.scrolls').addClass('visible-scroll');
+                        }
+                        var location = $("input[name='rdoGroupTraining']:checked").attr("traingmode");
+                        $("#btnct").hide();
+                        $("#btngt").hide();
+                        if (Number(location) == 1) {
+                            $("#btnct").show();
+
+                        }
+                        else {
+                            $("#btngt").show();
+
+                        }
+                      
+
+                        $(".gt").show();
+                        $(".ct").hide();
+
+                    }
+                    , error: function (data) {
+                        console.log(data)
+
+                    }
+                });
+       
+    }
+
+    function GetOnlineSchedule(input) {
+        ResetText();
+        $("#gtprice").show();
+        $("#crtprice").hide();
+        if ($(input).hasClass("filteractive")) {
+            $(".filteractive1").removeClass("filteractive");
+            GetAllSchedule();
+
+        } else {
+            fnremoveactivecls(input);
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/StudentDetail/GetOnlineSchedule',
+                    data: { CourseId: _CourseId, country: _Country, OfficialCoursewar: _OfficialCoursewar, Hours: _Hourshr },
+                    async: false,
+                    success: function (data) {
+                        $("#GroupTrainingSchedule").html("");
+                        $("#GroupTrainingSchedule").html(data);
+                        var groupDetailCount = $('.scrolls #group-detail').length;
+                        if (groupDetailCount > 3) {
+                            $('.scrolls').addClass('visible-scroll');
+                        }
+                        var location = $("input[name='rdoGroupTraining']:checked").attr("traingmode");
+                        $("#btnct").hide();
+                        $("#btngt").hide();
+                        if (Number(location) == 1) {
+                            $("#btnct").show();
+
+                        }
+                        else {
+                            $("#btngt").show();
+
+                        }
+                        //var ctype = $("input[name='rdoGroupTraining']:checked").attr("cttype");
+                        //if (ctype === "4") {
+                        //    var ctprice = $("input[name='rdoGroupTraining']:checked").attr("ctprice");
+                        //    var ctcurrency = $("input[name='rdoGroupTraining']:checked").attr("ctcurrency");
+                        //    $(".gt").hide();
+                        //    $("#spnctprice").html(ctprice);
+                        //    $("#ctcur").html(ctcurrency);
+                        //    $(".ct").show();
+                        //} else {
+
+                        //}
+
+                        $(".gt").show();
+                        $(".ct").hide();
+
+                    }
+                    , error: function (data) {
+                        console.log(data)
+
+                    }
+                });
+        }
+
+    }
+
+    function ResetText() {
+        $("#btngt1").text('Enroll Now');
+    }
+    function GetClassSchedule(input) {
+        $("#gtprice").hide();
+        $("#crtprice").show();
+        $("#btngt1").text('Request Price');
+
+        if ($(input).hasClass("filteractive")) {
+            $(".filteractive1").removeClass("filteractive");
+            ResetText();
+            GetAllSchedule();
+
+        } else {
+            fnremoveactivecls(input);
+
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/StudentDetail/GetClassroomSchedule',
+                    data: { CourseId: _CourseId, country: _Country, OfficialCoursewar: _OfficialCoursewar, Hours: _Hourshr },
+                    async: false,
+                    success: function (data) {
+                        $("#GroupTrainingSchedule").html("");
+                        $("#GroupTrainingSchedule").html(data);
+                        var groupDetailCount = $('.scrolls #group-detail').length;
+                        if (groupDetailCount > 3) {
+                            $('.scrolls').addClass('visible-scroll');
+                        }
+                        //var location = $("input[name='rdoGroupTraining']:checked").attr("traingmode");
+
+                        $("#btngt").hide();
+                        $("#btnct").show();
+                        if ($("#ctDateOnRequest").length > 0) {
+                            $("#btnct").text("Request Price/Date");
+                            $("#btnct").css("width", 326);
+                        } else {
+                            var ctype = $("input[name='rdoGroupTraining']:checked").attr("cttype");
+                            if (ctype === "4") {
+                                var ctprice = $("input[name='rdoGroupTraining']:checked").attr("ctprice");
+                                var ctcurrency = $("input[name='rdoGroupTraining']:checked").attr("ctcurrency");
+                                $("#spnctprice").html(ctprice);
+                                $("#ctcur").html(ctcurrency);
+                                $("#btnct").css("width", 263);
+                            }
+
+                        }
+                        $(".gt").hide();
+                        $(".ct").show();
+
+
+                    }
+                    , error: function (data) {
+                        console.log(data)
+
+                    }
+                });
+        }
+    }
+
+    function GetOnlineThisMonthSchedule(input) {
+        ResetText();
+        $("#gtprice").show();
+        $("#crtprice").hide();
+        if ($(input).hasClass("filteractive")) {
+            $(".filteractive1").removeClass("filteractive");
+            GetAllSchedule();
+
+        } else {
+            fnremoveactivecls(input);
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/StudentDetail/GetOnlineThisMonthSchedule',
+                    data: { CourseId: _CourseId, country: _Country, OfficialCoursewar: _OfficialCoursewar, Hours: _Hourshr },
+                    async: false,
+                    success: function (data) {
+                        $("#GroupTrainingSchedule").html("");
+                        $("#GroupTrainingSchedule").html(data);
+                        var groupDetailCount = $('.scrolls #group-detail').length;
+                        if (groupDetailCount > 3) {
+                            $('.scrolls').addClass('visible-scroll');
+                        }
+                        var location = $("input[name='rdoGroupTraining']:checked").attr("traingmode");
+                        $("#btnct").hide();
+                        $("#btngt").hide();
+                        if (Number(location) == 1) {
+                            $("#btnct").show();
+
+                        }
+                        else {
+                            $("#btngt").show();
+
+                        }
+                        var ctype = $("input[name='rdoGroupTraining']:checked").attr("cttype");
+                        if (ctype === "4") {
+                            var ctprice = $("input[name='rdoGroupTraining']:checked").attr("ctprice");
+                            var ctcurrency = $("input[name='rdoGroupTraining']:checked").attr("ctcurrency");
+                            $(".gt").hide();
+                            $("#spnctprice").html(ctprice);
+                            $("#ctcur").html(ctcurrency);
+                            $(".ct").show();
+                        } else {
+                            $(".gt").show();
+                            $(".ct").hide();
+                        }
+
+                    }
+                    , error: function (data) {
+                        console.log(data)
+
+                    }
+                });
+        }
+    }
+
+    function GetOnlineNextMonthSchedule(input) {
+        ResetText();
+        $("#gtprice").show();
+        $("#crtprice").hide();
+        if ($(input).hasClass("filteractive")) {
+            $(".filteractive1").removeClass("filteractive");
+            GetAllSchedule();
+
+        } else {
+            fnremoveactivecls(input);
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: '/StudentDetail/GetOnlineNextMonthSchedule',
+                    data: { CourseId: _CourseId, country: _Country, OfficialCoursewar: _OfficialCoursewar, Hours: _Hourshr },
+                    async: false,
+                    success: function (data) {
+                        $("#GroupTrainingSchedule").html("");
+                        $("#GroupTrainingSchedule").html(data);
+                        var groupDetailCount = $('.scrolls #group-detail').length;
+                        if (groupDetailCount > 3) {
+                            $('.scrolls').addClass('visible-scroll');
+                        }
+                        var location = $("input[name='rdoGroupTraining']:checked").attr("traingmode");
+                        $("#btnct").hide();
+                        $("#btngt").hide();
+                        if (Number(location) == 1) {
+                            $("#btnct").show();
+
+                        }
+                        else {
+                            $("#btngt").show();
+
+                        }
+                        var ctype = $("input[name='rdoGroupTraining']:checked").attr("cttype");
+                        if (ctype === "4") {
+                            var ctprice = $("input[name='rdoGroupTraining']:checked").attr("ctprice");
+                            var ctcurrency = $("input[name='rdoGroupTraining']:checked").attr("ctcurrency");
+                            $(".gt").hide();
+                            $("#spnctprice").html(ctprice);
+                            $("#ctcur").html(ctcurrency);
+                            $(".ct").show();
+                        } else {
+                            $(".gt").show();
+                            $(".ct").hide();
+                        }
+
+                    }
+                    , error: function (data) {
+                        console.log(data)
+
+                    }
+                });
+        }
+    }
+
+    function fnAllGroupTrainingSchedule() {
+        ResetText();
+        $("#gtprice").show();
+        $("#crtprice").hide();
+        debugger
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/StudentDetail/GetGroupTrainingSchedule',
+                data: { CourseId: _CourseId, country: _Country, OfficialCoursewar: _OfficialCoursewar, Hours: _Hourshr },
+                async: false,
+                success: function (data) {
+                    $("#GroupTrainingSchedule").html(data);
+                    var groupDetailCount = $('.scrolls #group-detail').length;
+                    if (groupDetailCount > 3) {
+                        $('.scrolls').addClass('visible-scroll');
+                    }
+                    var location = $("input[name='rdoGroupTraining']:checked").attr("traingmode");
+                    $("#btnct").hide();
+                    $("#btngt").hide();
+                    if (Number(location) == 1) {
+                        $("#btnct").show();
+
+                    }
+                    else {
+                        $("#btngt").show();
+
+                    }
+                    var ctype = $("input[name='rdoGroupTraining']:checked").attr("cttype");
+                    if (ctype === "4") {
+                        var ctprice = $("input[name='rdoGroupTraining']:checked").attr("ctprice");
+                        var ctcurrency = $("input[name='rdoGroupTraining']:checked").attr("ctcurrency");
+                        $(".gt").hide();
+                        $("#spnctprice").html(ctprice);
+                        $("#ctcur").html(ctcurrency);
+                        $(".ct").show();
+                    } else {
+                        $(".gt").show();
+                        $(".ct").hide();
+                    }
+                    if (window.location.href.indexOf("#schedulec") > -1) {
+                        $("#opaque").hide();
+                        setTimeout(function () {
+                            hideOnNextScroll = true;
+                        }, 2000);
+
+                    }
+                }
+                , error: function (data) {
+                    console.log(data)
+
+                }
+            });
+
+
+    }
+    function fnremoveactivecls(input) {
+
+        $(".filteractive1").removeClass("filteractive");
+        $(input).addClass("filteractive");
+    }
+
+    function GetGroupTrainigBuyNow() {
+        $("#ctbook").html("");
+        ShowLoader();
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/StudentDetail/GroupTrainigBuyNow',
+                data: { courseId: _CourseId, country: _Country, VendorId: _VendorId, type: 'co', TrainingType: 'Groupt Training', Duration: _Hourshr, Amount: $("#spngtPrice").html(), ChangeCurrency: '@currency' },
+                async: false,
+                success: function (data) {
+                    debugger
+                    HideLoader();
+                    $("#gtbook").html(data);
+                    if ($("#btngt1").text() == 'Request Price') {
+                        $(".fee-table").hide();
+                        $("#PopupBookNow").text('Request Price');
+                        $("#Reservationchbx").hide();
+                    }
+                    else {
+                        $(".fee-table").show();
+                        $("#PopupBookNow").text('Enroll Now');
+                        $("#Reservationchbx").show();
+                    }
+                   
+                    //$("#CertificationName").val(GTExamName);
+                    var StrvalSpan = "";
+                    var GroupTrainingdate = $("input[name='rdoGroupTraining']:checked").val();
+                    var location = $("input[name='rdoGroupTraining']:checked").attr("location");
+                    var _GroupTrainingdate = GroupTrainingdate.split('_')[0];
+                    var _GroupTrainingTime = GroupTrainingdate.split('_')[1];
+                    var _GroupTrainingdate = _GroupTrainingdate.split(',');
+                    for (var i = 0; i < _GroupTrainingdate.length; i++) {
+                        StrvalSpan += "<b>" + _GroupTrainingdate + "</b> " + _GroupTrainingTime.split('-')[0] + " - " + _GroupTrainingTime.split('-')[1] + "</span>";
+                    }
+                    var _DisplayGroupTrainingdate = GroupTrainingdate.split('_');
+                    // $("#tddate").html(_GroupTrainingdate);
+                    //  $("#pDateRange").html("<b>" + _GroupTrainingdate + "</b> " + _GroupTrainingTime.split('-')[0] + " - " + _GroupTrainingTime.split('-')[1]);
+                    // $("#lblGTDateRange").html(StrvalSpan);
+                    $("#DateRange").val(StrvalSpan);
+                    // $("#VendorName").val(_VendorName);
+                    var trdate = _DisplayGroupTrainingdate[0];
+                    var trTime = _DisplayGroupTrainingdate[1];
+                    var startDay = _DisplayGroupTrainingdate[2];
+                    var endDay = _DisplayGroupTrainingdate[3];
+                    var startMonth = _DisplayGroupTrainingdate[6];
+                    var endMonth = _DisplayGroupTrainingdate[7];
+                    var _timeZone = _DisplayGroupTrainingdate[8];
+                    var startYear = _DisplayGroupTrainingdate[4];
+                    var endYear = _DisplayGroupTrainingdate[5];
+                    var _trdate = trdate.split('-')
+                    var _trTime = trTime.split('-');
+                    $("#gtlocation").html(location);
+                    $("#gtstrtm").html(_trTime[0]);
+                    $("#gtendtm").html(_trTime[1].replace(_timeZone, ''));
+                    if (_trdate.length > 1) {
+                        var _trdate1 = _trdate[0].split(' ')[0];
+                        $("#gtsrtdat").html(_trdate1 + ' ' + startMonth + ' (' + startDay + ') ' + startYear);
+                        var _trdate2 = _trdate[1].split(' ')[0];
+                        $("#gtend-dt").html(_trdate2 + ' ' + endMonth + ' (' + endDay + ') ' + endYear);
+                    } else {
+                        var _trdate1 = _trdate[0].split(' ')[0]
+                        $("#gtsrtdat").html(_trdate1 + ' ' + startMonth + ' (' + startDay + ') ' + startYear);
+                        $("#gtend-dt").html(_trdate1 + ' ' + startMonth + ' (' + startDay + ') ' + startYear);
+                    }
+                    if ($('#chkgtpriceAddExam').is(":checked")) {
+                        $("#ExamType").val("With Exam");
+                    } else {
+                        $("#ExamType").val("Without Exam")
+                    }
+                   // $("#VendorName").val(_VendorName)
+                }
+                , error: function (data) {
+                    console.log(data)
+
+                }
+            });
+    }
+
+
+    function GetOneOnOneBookNow() {
+
+        if ($("#datepicker2").val() == "") {
+            // bootbox.alert("Please select date!")
+            bootbox.alert("Please select date!");
+            return false;
+
+        }
+        ShowLoader();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetOneOnOneBookNow',
+                data: { courseId: _CourseId, country: _Country, VendorId: _VendorId, cname: '', CourseURL: $("#courseUrl").val(), TimeZone: $("#ZoneId").val(), type: '', TrainingType: '', Duration: _Hourshr, Amount: $("#spnOprice").html(), Currency: '@currency' },
+                async: false,
+                success: function (data) {
+                    HideLoader();
+                    $("#oneononebookform").html(data);
+                    $("#ISPublicPrivate").val('1-on-1');
+                    $("#DateType").val($('input[name="OneOnOne"]:checked').val());
+                    $("#TrainingWeekDateType").val($('input[name="OneOnOneWeekDayWeekEnd"]:checked').val());
+                    $("#TrainingWeekDateType").val($('input[name="OneOnOne"]:checked').val());
+                    $("#DateRange").val($("#TrainingSheduleDate").val());
+                    $("#pDateRange").html($("#TrainingSheduleDate").val());
+                    $("#srtdat").html($(".srtdat").html());
+                    $("#end-dt").html($(".end-dt").html());
+                    $("#strtm").html($(".strtm").html());
+                    $("#endtm").html($(".endtm").html());
+                    /* $("#exampleModalLabeone").html($("#btn_dropononecours").html() + "1-on-1 Training");*/
+                    $("#exampleModalLabeone").html("1-on-1 Training");
+                    if ($('#chkonepriceAddExam').is(":checked")) {
+                        $("#ExamType").val("With Exam");
+                        $("#CertificationName").val(OneOnoNeExamName);
+                    } else {
+                        $("#ExamType").val("Without Exam")
+                    }
+                    //_CourseNames
+                    $("#btnOneOnOne").click();
+                }
+                , error: function (data) {
+                    console.log(data)
+
+                }
+            });
+    }
+
+</script>
+
+<script>
+    var today = new Date();
+    var tomorrow = new Date();
+    tomorrow.setDate(today.getDate() + 1);
+
+    //$("#datepicker2").datepicker({
+    //    minDate: tomorrow,
+    //    altField: $(this).focus(),
+    //    onSelect: function (dateText, inst) {
+    //        if ($("input[name=OneOnOne]").is(":checked")) {
+    //            if ($("input[name=OneOnOneWeekDayWeekEnd]").is(":checked")) {
+    //                GetWeekDate_New(dateText)
+    //                fnGetDatetype_new();
+
+
+    //            } else {
+    //                bootbox.alert("Please select week days/week end.")
+    //                $("#datepicker2").val("");
+    //                return false;
+    //            }
+    //        } else {
+    //            bootbox.alert("Please select Hours.")
+    //            $("#datepicker2").val("");
+    //            return false;
+    //        }
+    //    }
+    //});
+
+    $('.slider-time').on('change', function () {
+        var time = $(".slider-time").val();
+        var ampm = time.slice(-2);
+        time = time.replace(ampm, "");
+        $(".slider-time").val(time + " " + ampm);
+        GetWeekDate_New($("#datepicker2").val())
+        fnGetDatetype_new();
+    })
+
+    var input = $('#input-a');
+    input.clockpicker({
+        autoclose: true,
+        twelvehour: true
+    });
+
+  
+</script>

@@ -1,0 +1,100 @@
+﻿@model Koenig.Web.Models.AustraliaOnRequest
+
+@using (Ajax.BeginForm("PostNewRequestSendEmail", "MicrosoftFundamentalsESI", new AjaxOptions { HttpMethod = "POST",  OnSuccess = "fnOnreqSuccess(data);", OnFailure = "Errmsg(data);" }, new { id = "RgForm" }))
+{
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="row">
+                    <div class="col-lg-9">
+                        <h4 class="modal-title">On Requet Date form</h4>
+                    </div>
+                    <div class="col-lg-3">
+                        <button type="button" class="close btnOnRequestPopupClose" data-dismiss="modal">&times;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(x => x.CourseName)
+                @Html.HiddenFor(x => x.CourseId)
+                @Html.AntiForgeryToken()
+                <div class="row">
+                    <div class="col-lg-12">
+                        <label id="lblCourseName" class=""></label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Name, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Name) })
+                            @Html.ValidationMessageFor(x => x.Name)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Email, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Email) })
+                            @Html.ValidationMessageFor(x => x.Email)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Phone, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Phone) })
+                            @Html.ValidationMessageFor(x => x.Phone)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Date, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Date) })
+                            @Html.ValidationMessageFor(x => x.Date)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextAreaFor(x => x.Remark, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Remark) })
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <a href="javascript:void();" class="btn btn-success" id="btnspinOnRquest" style="display:none;font-size: 14px!important;">
+                    <i class="fa fa-spinner fa-spin"></i> Submit
+                </a>
+                <input type="submit" id="btnOnRequestSunmit" value="Submit" class="btn btn-success" name="Submit" />
+                <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnOnRequestPopupClose">Close</button>
+            </div>
+
+        </div>
+    </div>
+}
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    $(function () {
+        $("#Date").datepicker({ minDate: 2 });
+        $(".btnOnRequestPopupClose").click(function () {
+            $("#OnRequestForm").hide();
+
+        });
+        $("#btnOnRequestPopupClose").click(function () {
+            $("#OnRequestForm").hide();
+
+        });
+    })
+</script>

@@ -1,0 +1,133 @@
+﻿@model List<Koenig.Web.Models.TechnologyModel>
+
+
+@if (Model.Count > 0)
+{
+    <div class="box">
+        <div class="container">
+            <div class="row">
+                @foreach (var item in Model)
+                {
+
+                    int CourseCount = 0;
+
+                    if (item.CourseCount != null)
+                    {
+                        int.TryParse(item.CourseCount, out CourseCount);
+                    }
+                    <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 mb-4">
+
+                        <div class="box-part text-center border_Color">
+
+                            @*@if (item.VendorIdList.Count == 1)
+                            {
+
+                                foreach (var item1 in item.VendorIdList)
+                                {
+                                    int vid = 0;
+                                    int.TryParse(item1.Trim(), out vid);
+
+                                    string logo = ((Koenig.Web.Controllers.CourseController)this.ViewContext.Controller).VendorLogo(1, vid);
+                                    if (!string.IsNullOrEmpty(logo))
+                                    {
+                                        logo = "https://www.koenig-solutions.com" + logo.Replace("../course_logolp/", "/vendor_logo/");
+                                    }
+
+                                    <img src="@logo" class="logo-silder-height-single" />
+
+                                }
+                            }
+                            else
+                            {
+                                var temp = 0;
+                                <div id="carouselExampleSlidesOnly" class="carousel slide tech-logo-slider exam-pass-tech-all-tech" data-ride="carousel">
+
+                                    <div class="carousel-inner">
+
+                                        @foreach (var item1 in item.VendorIdList)
+                                        {
+
+                                            int vid = 0;
+                                            int.TryParse(item1.Trim(), out vid);
+
+                                            string logo = ((Koenig.Web.Controllers.CourseController)this.ViewContext.Controller).VendorLogo(1, vid);
+                                            if (!string.IsNullOrEmpty(logo))
+                                            {
+                                                logo = "https://www.koenig-solutions.com" + logo.Replace("../course_logolp/", "/vendor_logo/");
+                                            }
+                                            if (@temp == 0)
+                                            {
+                                                if (!string.IsNullOrWhiteSpace(logo))
+                                                {
+                                                    <div class="carousel-item active">
+                                                        <img class="d-block logo-silder-height" src="@logo" alt="First slide">
+                                                    </div>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                if (!string.IsNullOrWhiteSpace(logo))
+                                                {
+                                                    <div class="carousel-item">
+                                                        <img class="d-block logo-silder-height" src="@logo" alt="First slide">
+                                                    </div>
+                                                }
+                                            }
+
+                                            temp = 1;
+
+                                        }
+
+                                    </div>
+
+                                </div>
+                            }*@
+
+
+                            <div class="title all-tech-head">
+                                <h1><a href="@item.Url" style="color:#3d4042!important;">@item.TECHNAME</a></h1>
+                            </div>
+
+                            <div class="text">
+                                @if (CourseCount > 1)
+                                {
+                                    <h2><span>Courses: <a href="@item.Url">@item.CourseCount</a></span></h2>
+                                }
+                                else
+                                {
+                                    <h2><span>Course: <a href="@item.Url">@item.CourseCount</a></span></h2>
+                                }
+
+                            </div>
+                            <div class="text all-tech-text">
+                                @if (item.VendorIdList.Count == 1)
+                                {
+                                    <h3>
+                                        <span>Vendor:@item.VendorName</span>
+                                    </h3>
+                                }
+                                else
+                                { <h3>
+                                        <span>Vendor(s):@item.VendorName</span>
+                                    </h3>
+                                }
+
+                            </div>
+                            @*<div class="text">
+                                    <a href="@item.Url">Course Details</a>
+                                </div>*@
+                            <div class="text">
+                                @*<button class="btn btn-primary"><i style="color:white!important" class="fa fa-envelope-o"></i> &nbsp;Enquery Now</button>*@
+                                <button class="btn btn-primary" data-toggle="modal" data-target="#TehcenqueryModal" onclick="fnEnquiry('@item.TECHNAME','@item.Url')"><i style="color:white!important" class="fa fa-envelope-o"></i> &nbsp;Enquire Now</button>
+                            </div>
+
+
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+ 

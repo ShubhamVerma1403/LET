@@ -1,0 +1,1237 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+}
+
+<style>
+    #QubitDv a {
+        text-decoration: none;
+    }
+
+    .txtDecoNone a {
+        text-decoration: none;
+    }
+
+    .txtDecoNone1 {
+        text-decoration: none;
+    }
+
+    a {
+        cursor: pointer;
+    }
+
+    .anchor-pass {
+        text-decoration: underline;
+    }
+</style>
+
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css" />
+
+<style>
+    .tblElementPadding {
+    }
+
+    .ui-autocomplete {
+        position: absolute;
+        z-index: 2000000000;
+        cursor: default;
+        padding: 0;
+        margin-top: 2px;
+        list-style: none;
+        background-color: #ffffff;
+        border: 1px solid #ccc;
+        -webkit-border-radius: 5px;
+        -moz-border-radius: 5px;
+        border-radius: 5px;
+        -webkit-box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        -moz-box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+
+        .ui-autocomplete > li {
+            padding: 3px 20px;
+        }
+
+            .ui-autocomplete > li.ui-state-focus {
+                background-color: #DDD;
+            }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+</style>
+
+<input type="hidden" id="hdnCourseId" value="@Model.enquiry[0].courseId" />
+<input type="hidden" id="hdnVendorId" value="@Model.enquiry[0].VendorId" />
+<input type="hidden" id="hdnCountry_Id" value="@Model.enquiry[0].Country_ID" />
+<input type="hidden" id="hdnCountryId" value="@Model.enquiry[0].countryid" />
+<input type="hidden" id="hdnCurrency" value="@Model.enquiry[0].Currency" />
+
+<input type="hidden" id="hdnTrainerBatchId" value="0" />
+<input type="hidden" id="hdnClientEmail" value="@Model.enquiry[0].emailid" />
+<input type="hidden" id="hdnClientId" value="@Model.enquiry[0].StdId" />
+
+<input type="hidden" id="hdnClientName" value="0" />
+<input type="hidden" id="hdnCName" value="@Model.enquiry[0].CName" />
+<input type="hidden" id="hdnScid" value="0" />
+<input type="hidden" id="hdnMode" value="-1" />
+
+<input type="hidden" id="hdnTrainerEmpId" value="0" />
+<input type="hidden" id="hdnTrainerEmailId" value="0" />
+
+<input type="hidden" id="hdnIsFreelancerCourse" value="@Model.enquiry[0].IsFreelancerCourse" />
+
+<div class="row main-box mb-4 justify-content-around">
+
+    <div class="col-md-11 p-3">
+        <div class="round-box">
+            <h6 class="mb-0">
+                Your enquiry for a training course was recorded on @Convert.ToDateTime(@Model.enquiry[0].EnquiryDate).Date.ToString("dd-MMM-yyyy").
+            </h6>
+        </div>
+    </div>
+
+    <div class="col-md-12 bg-light-blue p-4">
+        <table class="table table-bordered custom-table mb-0">
+            <tbody>
+                <tr>
+                    <td colspan="2">
+                        <b> Following are the Details :</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <b><i class="fa-solid fa-book"></i> Course </b>
+                        @if (!String.IsNullOrEmpty(@Model.enquiry[0].CourseDownloadContentUrl))
+                        {
+                            string _UploadFilePath = @Model.enquiry[0].CourseDownloadContentUrl.Split('/').LastOrDefault();
+
+                            <a class="primary-theme-button txtDecoNone1" id="IDCourseContent" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank" onclick="commonLOG('Course Content Link Clicked Via LET Enquiry', 'Course Content Link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                Course Contents
+                                <i class="fa fa-download" aria-bs-hidden="true"></i>
+                            </a>
+                        }
+                    </td>
+                    <td>
+                        @if (String.IsNullOrEmpty(@Model.enquiry[0].CourseUrl))
+                        {
+                            <a id="IdCourseName" href="#" target="_blank">
+                                @Model.enquiry[0].CName
+                            </a>
+                        }
+                        else
+                        {
+                            <a id="IdCourseName" href="@Model.enquiry[0].CourseUrl" target="_blank" onclick="commonLOG('Course URL Clicked Via LET Enquiry', 'Course URL Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                @Model.enquiry[0].CName
+                            </a>
+                        }
+
+
+                        @if (String.IsNullOrEmpty(@Model.enquiry[0].CourseUrl))
+                        {
+                            <a href="" class="primary-theme-button txtDecoNone1" data-bs-toggle="modal" data-bs-target="#popupUpdateCourseDetail" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Update Course Link Clicked Via LET Enquiry', 'Update Course Link Clicked Via LET Enquiry', 'LET ENQUIRY');">Update</a>
+
+                            using (Ajax.BeginForm("UpdateCourseDetail", "StudentDetail",
+                            new AjaxOptions
+                            {
+                                OnSuccess = "enquiryUpdateCourseReq",
+                                OnFailure = "OnCountryUpdateReqFailure",
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                            }))
+                            {
+                                <div class="modal fade" id="popupUpdateCourseDetail" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="exampleModalLabel">Update course detail</h5>
+                                                <button type="button" onclick="clear()" id="btnclose" class="close" data-bs-dismiss="modal">&times;</button>
+                                            </div>
+                                            <div class="modal-body">
+                                                @Html.AntiForgeryToken()
+                                                <div class="row">
+                                                    <div class="col-md-12 form-group">
+                                                        <label>Update course of intent to you</label>
+                                                        <input type="text" id="txtCourseName" name="CourseName" class="form-control" autocomplete="on" />
+                                                        <input type="hidden" id="hfCourse" name="CourseId" />
+                                                        <input type="hidden" id="c-enquiryId" name="c-enquiryId" value="@Model.enquiry[0].ID" />
+                                                    </div>
+                                                    @Html.HiddenFor(m => m.ClientId)
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="submit" class="btn btn-primary" onclick="commonLOG('Update Course Link Submit Button Clicked Via LET Enquiry', 'Update Course Link Submit Button Clicked Via LET Enquiry', 'LET ENQUIRY');">Save changes</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+
+
+
+                        @if (!string.IsNullOrEmpty(Model.enquiry[0].CoursePreRequisites))
+                        {
+                            <a href="" class="primary-theme-button txtDecoNone1" data-bs-toggle="modal" data-bs-target="#preRequisite" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('View Pre Requisite Clicked Via LET Enquiry', 'View Pre Requisite Clicked Via LET Enquiry', 'LET ENQUIRY');"> View Pre-requisites </a>
+
+                            <div class="modal fade" id="preRequisite" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Pre-requisites</h5>
+                                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+
+                                        </div>
+                                        <div class="modal-body" id="EnqPreRequisite">
+                                            @MvcHtmlString.Create(Model.enquiry[0].CoursePreRequisites)
+                                        </div>
+                                        <div class="modal-footer" id="f1">
+                                            @*<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>*@
+                                        </div>
+                                        <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                                            <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        }
+
+
+                        @if (!string.IsNullOrEmpty(Model.enquiry[0].FlexiSampleUrl))
+                        {
+                            string vurl = "";
+                            if (Model.enquiry[0].FlexiSampleUrl.Contains("v="))
+                            {
+                                vurl = Model.enquiry[0].FlexiSampleUrl.Replace("v=", "/").Split('/').LastOrDefault();
+                            }
+                            else
+                            {
+                                vurl = @Model.enquiry[0].FlexiSampleUrl.Split('/').LastOrDefault();
+                            }
+
+                            @*<a href="" class="primary-theme-button txtDecoNone1" data-bs-toggle="modal" data-bs-target="#myModal" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('View Sample Video Clicked Via LET Enquiry', 'View Sample Video Clicked Via LET Enquiry', 'LET ENQUIRY');">View Sample Video </a>*@
+                            @*<div class="col-md-12">
+                                    <div class="row justify-content-center pt-1 pt-md-0">
+                                        <div class="pills-section pt-2 col-md-4 justify-content-start">
+                                            <h4 class="mt-3" style="color: #0686cd; font-weight: 500;">Sample Video</h4>
+                                            <div class="embed-responsive embed-responsive-16by9" id="youtubevideo">
+                                                <iframe id="video" class="embed-responsive-item" src="https://www.youtube.com/embed/@vurl" title="Koenig intro" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>*@
+
+                            @*<div class="modal fade video-modal" id="myModal" role="dialog" aria-bs-labelledby="myModalLabel" aria-bs-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h4 class="modal-title" id="myModalLabel">Sample Video</h4>
+                                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 10px;margin-top: -6px;">&times;</button>
+                                        </div>
+                                        <div class="modal-body p-0">
+                                            <div class="embed-responsive embed-responsive-16by9" id="youtubevideo">
+                                                <iframe id="video" class="embed-responsive-item" src="https://www.youtube.com/embed/@vurl" title="Koenig intro" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>*@
+
+                        }
+
+
+                    </td>
+                </tr>
+
+
+                @if (!String.IsNullOrEmpty(Model.enquiry[0].ExamFee))
+                {
+                    <tr>
+                        <td>
+                            <b><i class="fa-solid fa-certificate"></i> Certification Exam :</b>
+                        </td>
+                        <td>
+                            <label> @Model.enquiry[0].ExamCode  Cost- @Model.enquiry[0].ExamFee @Model.enquiry[0].ExamFeeCurrency</label>
+                        </td>
+                    </tr>
+                }
+
+                <tr id="dvCourseFee">
+                    @*@try
+                        {
+                            @Html.Action("CourseFee", "StudentDetail", new { courseid = Model.enquiry[0].courseId, country = Model.enquiry[0].Country_ID, countryName = Model.enquiry[0].countryid, region = "", Currency = Model.enquiry[0].Currency, IsFreelancerCourse = Model.enquiry[0].IsFreelancerCourse })
+                        }
+                        catch (Exception ex)
+                        {
+                        }*@
+
+                </tr>
+
+                @if (!String.IsNullOrEmpty(@Model.enquiry[0].CourseUrl))
+                {
+                    <tr>
+                        <td>
+                            <b><i class="fa-solid fa-user"></i> Vendor</b>
+                        </td>
+                        <td>
+
+                            @if (String.IsNullOrEmpty(@Model.enquiry[0].VendorUrl))
+                            {
+                                <label id="IdVendorName" class="col-md-2"> @Model.enquiry[0].VendorName</label>
+                            }
+                            else
+                            {
+                                <a id="IdVendorName" class="col-md-2" href="@Model.enquiry[0].VendorUrl" target="_blank" onclick="commonLOG('Vendor page link Clicked Via LET Enquiry', 'Vendor page Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                    @Model.enquiry[0].VendorName
+                                </a>
+                            }
+
+                            @if (String.IsNullOrEmpty(@Model.enquiry[0].VendorUrl))
+                            {
+                                <a href="" class="primary-theme-button" data-bs-toggle="modal" data-bs-target="#popupUpdateVendorDetail" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Update Vendor Clicked Via LET Enquiry', 'Update Vendor Clicked Via LET Enquiry', 'LET ENQUIRY');">Update</a>
+
+
+                                <!-- Modal -->
+                                using (Ajax.BeginForm("UpdateVendorDetail", "StudentDetail",
+                                new AjaxOptions
+                                {
+                                    OnSuccess = "enquiryLoginVendorUpdateReq",
+                                    OnFailure = "OnCountryUpdateReqFailure",
+                                    HttpMethod = "POST",
+                                    InsertionMode = InsertionMode.Replace,
+                                }))
+                                {
+                                    <div class="modal fade" id="popupUpdateVendorDetail" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="exampleModalLabel">Update vendor detail</h5>
+                                                    <button type="button" onclick="clear()" id="btnclose" class="close" data-bs-dismiss="modal">&times;</button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    @Html.AntiForgeryToken()
+                                                    <div class="row">
+                                                        <div class="col-md-12 form-group">
+                                                            <label>Update vendor course</label>
+                                                            <input type="text" id="txtVendor" name="VendorName" class="form-control" />
+                                                            <input type="hidden" id="hfVendor" name="VendorId" />
+                                                            <input type="hidden" id="v-enquiryId" name="v-enquiryId" value="@Model.enquiry[0].ID" />
+
+                                                        </div>
+                                                        @Html.HiddenFor(m => m.ClientId)
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="submit" class="btn btn-primary" onclick="commonLOG('Update Vendor Submit Button Clicked Via LET Enquiry', 'Update Vendor Submit Button Clicked Via LET Enquiry', 'LET ENQUIRY');">Save changes</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+
+
+                <tr>
+                    <td>
+                        <b><i class="fa fa-globe" aria-hidden="true"></i> Your Country</b>
+                        <br />
+                        <a style="cursor: pointer;text-decoration:underline;" data-bs-toggle="modal" data-bs-target="#popUpHelpUsKnowUBetter" onclick="GetHelpUsKnowBetterForm()">Help us know you better</a>
+                        @using (Ajax.BeginForm("SendHelpUsKnowBetter", "StudentDetail",
+                              new AjaxOptions
+                              {
+                                  OnSuccess = "OnReqSuccess",
+                                  OnFailure = "OnReqFailure",
+                                  HttpMethod = "POST",
+                                  OnBegin = "ShowLoader",
+                                  OnComplete = "HideLoader",
+                                  InsertionMode = InsertionMode.Replace,
+                              }))
+                        {
+                            <div class="modal fade" id="popUpHelpUsKnowUBetter" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header d-flex justify-content-end">
+                                            <a class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</a>
+                                        </div>
+                                        <div class="modal-body" style="overflow-x:auto">
+                                            <a href="javascript:void()" id="_btnNewSub5" class="btn-block">Loading Please Wait....</a>
+                                            <div id="hnkb-dv" style="color:black;">
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+
+                    </td>
+                    <td>
+                        <label id="IdCountryName" class="col-md-1">@Model.enquiry[0].countryid</label>
+
+                        @if (String.IsNullOrEmpty(@Model.enquiry[0].countryid))
+                        {
+                            <a href="" class="primary-theme-button" data-bs-toggle="modal" data-bs-target="#popupUpdateDetail" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Update Country link Clicked Via LET Enquiry', 'Update Country link Clicked Via LET Enquiry', 'LET ENQUIRY');">Update</a>
+
+                            <!-- Modal -->
+                            using (Ajax.BeginForm("updateDetail", "StudentDetail",
+                            new AjaxOptions
+                            {
+                                OnSuccess = "enquiryCountryReq",
+                                OnFailure = "OnCountryUpdateReqFailure",
+                                HttpMethod = "POST",
+                                InsertionMode = InsertionMode.Replace,
+                            }))
+                            {
+                                <div class="modal fade" id="popupUpdateDetail" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="exampleModalLabel">Update your detail here</h5>
+                                                <button type="button" onclick="clear()" id="btnclose" class="close" data-bs-dismiss="modal">&times;</button>
+                                            </div>
+                                            <div class="modal-body">
+                                                @Html.AntiForgeryToken()
+                                                <div class="row">
+                                                    <div class="col-md-12 form-group">
+                                                        <label>Update your country</label>
+                                                        @Html.DropDownListFor(x => x.CountryID, Model.ListCountry, "Select Country", new { @class = "form-control", @id = "CountryEnq" })
+
+                                                    </div>
+                                                    @Html.HiddenFor(m => m.ClientId)
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="submit" class="btn btn-primary" onclick="commonLOG('Save Country Submit Button Clicked Via LET Enquiry', 'Save Country Submit Button Clicked Via LET Enquiry', 'LET ENQUIRY');">Save changes</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+
+                    </td>
+                </tr>
+
+
+                <tr>
+                    <td>
+                        <b> Your prefered Language (we will try to allocate trainer who speaks your language)</b>
+                    </td>
+                    <td>
+                        <span id="spnPreferedLang">
+
+                        </span>
+                    </td>
+                </tr>
+
+                @if (!String.IsNullOrEmpty(Model.enquiry[0].CCEEmail))
+                {
+                <tr>
+                    <td>
+                        <b><i class="fa-solid fa-user"></i> Your Customer Experience Manager</b>
+                    </td>
+                    <td>
+                        @Model.enquiry[0].CCEName (@Model.enquiry[0].CCEEmail)
+                        @if (!string.IsNullOrEmpty(@Model.enquiry[0].CCEPhone))
+                        {
+                            <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">
+                            <a link="" href="https://wa.me/@Model.enquiry[0].CCEPhone.Replace("+91", "").Trim()" target="_blank" onclick="commonLOG('CCE Whatapp No link Clicked Via LET Enquiry', 'CCE Whatapp No link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                @Model.enquiry[0].CCEPhone
+                            </a>
+                        }
+                    </td>
+                </tr>
+                }
+
+                <tr>
+                    <td>
+                        <b><i class="fa-solid fa-chalkboard-user"></i> Update your phone# to help us communicate urgent information related to your training.</b>
+                    </td>
+                    <td>
+                        <input type="text" id="Ins_phCode" placeholder="code" value="@Model.enquiry[0].TelCode" style="width:60px;" />
+                        <input type="text" id="Ins_PhoneNo" placeholder="Phone Number" style="width:120px;" />
+                        <a class="primary-theme-button" id="InsUpdatePhNo">Update</a>
+                    </td>
+                </tr>
+
+                @if (!String.IsNullOrEmpty(@Model.enquiry[0].CName))
+                {
+                    <tr>
+                        <td colspan="2">
+                            <a href="" onclick="openRequestTrialClass(@Model.enquiry[0].courseId, '@Model.enquiry[0].countryid', 'co', 'ILO', '@Model.enquiry[0].Name');" data-bs-toggle="modal" data-bs-target="#myDemo" data-bs-backdrop="static" data-bs-keyboard="false">Book a Demo</a>
+
+                            <div class="modal fade video-modal" id="myDemo" role="dialog" aria-bs-labelledby="myModalLabel" aria-bs-hidden="true">
+                                <div class="modal-dialog modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h4 class="modal-title" id="myModalLabel">Request a Demo</h4>
+                                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 10px;margin-top: -6px;">&times;</button>
+                                        </div>
+                                        <div class="modal-body p-0">
+                                            <div id="demoDiv">
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+
+    </div>
+
+
+    @if (!String.IsNullOrEmpty(@Model.enquiry[0].CourseUrl))
+    {
+        <div class="col-md-12 p-2 mt-1">
+            <div class="row">
+                <div class="col-md-12 p-2 d-flex justify-content-center align-items-center">
+                    <div>
+                        @*@if (Model.enquiry[0].Course_IsILORecording == true && Model.enquiry[0].FlexiCost > 0)
+                        {
+                            <h6 class="text-center border-btm-white blue-text-box">
+                                <label>Purchase <a href="https://www.koenig-solutions.com/flexi/@Model.enquiry[0].courseUrl" target="_blank" onclick="commonLOG('Purchase Flexi URL Link Clicked Via LET Enquiry', 'Purchase Flexi URL Link Clicked Via LET Enquiry', 'LET ENQUIRY');">Flexi</a> for @Model.enquiry[0].CName for only @Model.enquiry[0].FlexiCurrency @Model.enquiry[0].FlexiCost. <a href="https://www.koenig-solutions.com/@Model.enquiry[0].courseUrl" target="_blank" onclick="commonLOG('More Detail link Clicked Via LET Enquiry', 'More Detail link Clicked Via LET Enquiry', 'LET ENQUIRY');">... More Details</a>  </label>
+                            </h6>
+                        }
+
+                        @if (Model.enquiry[0].IsQubitsAvailable == true)
+                        {
+                            <h6 class="text-center border-btm-white blue-text-box">
+                                <label>While you wait, <a href="#" onclick="showQubits()">test your knowledge</a></label>
+                            </h6>
+                        }*@
+
+                        <h6 class="text-center border-btm-white blue-text-box" id="dvEnqFutureAssignment">
+                        </h6>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="col-md-12" id="dvWebinar">
+
+    </div>
+
+    <div class="col-md-12 mt-3" id="dvCAD_List">
+        <div class="row">
+            <div class="col-lg-12">
+                <div>
+                    <h3>Do you have any of these Questions?</h3>
+                </div>
+                <hr />
+            </div>
+            <div id="dvCAD">
+
+            </div>
+        </div>
+     </div>
+
+            @*<div class="col-md-11 p-4" id="dvMO">
+
+            </div>*@
+
+            <div class="col-md-12 bg-light-blue p-4" id="QubitDv">
+
+            </div>
+            @*<div class="col-md-12 mt-2" id="QubitSubjectiveDv">
+
+            </div>*@
+            <div class="col-12 col-sm-12 col-xs-12 mb-20">
+
+            </div>
+
+
+
+            <section id="faqc" class="mt-4 txtDecoNone1">
+                <div id="_faqc">
+                    @try
+                    {
+                    <div>
+                        @Html.Action("GetNewCourseFAQ", "Course", new { CourseId = Model.enquiry[0].courseId, country = Model.enquiry[0].countryid, OfficialCoursewar = "", QubitsTest = Model.enquiry[0].QubitsPaperSet, RemoteLabs = 0, SimilarCourseList = Model.enquiry[0].similarCourseModel, Vendor = Model.enquiry[0].VendorName, CourseName = Model.enquiry[0].CName, Duration = Model.enquiry[0].CourseDuration, ExamInclude = "", ExamCode = Model.enquiry[0].ExamCode, VendorId = Model.enquiry[0].VendorId, opt = 1 })
+                    </div>
+                    }
+                    catch(Exception ex)
+                    {
+                    }
+                </div>
+            </section>
+
+            <div class="col-md-11 p-3">
+                <div class="round-box">
+                    <h6 class="mb-0">
+                        Please save your login details for this page. You will get access from the page to courseware etc. after registration.
+                    </h6>
+                </div>
+            </div>
+
+        </div>
+
+        @*<div class="content-body p-0">
+            <div class="row mb-20">
+
+                @if (!String.IsNullOrEmpty(@Model.enquiry[0].infographic))
+                    {
+                        <div style="text-align: center;">
+                            <img loading="lazy" src="https://rms.koenig-solutions.com/Sync_data/Infographic/@Model.enquiry[0].infographic" style="width: 80%;height: 70%">
+                        </div>
+                    }
+            </div>
+        </div>*@
+
+
+
+        <script>
+            function ShowLoader() {
+                $.LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-refresh fa-spin",
+                    fontawesomeColor: "#468ac4"
+                });
+            }
+            function HideLoader() {
+                $.LoadingOverlay("hide");
+            }
+        </script>
+        <script>
+            function LabrequestAlert(date, date1) {
+                bootbox.alert("Can only be extended on " + date + " and  " + date1);
+            }
+        </script>
+
+
+        @* MO ON SL *@
+
+        @*<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">*@
+
+
+        @*<script src="/Scripts/jquery-ui.min.js"></script>*@
+
+        @*<style>
+
+            #rectangleGreen {
+                width: 10px;
+                height: 10px;
+                background: green;
+            }
+
+            #rectangleRed {
+                width: 10px;
+                height: 10px;
+                background: red;
+            }
+
+
+
+            #rectangleBook {
+                width: 10px;
+                height: 10px;
+                background: blue;
+            }
+
+            .rectangleperpal {
+                width: 10px;
+                height: 10px;
+                background: blue;
+            }
+
+            .Green1 {
+                color: green;
+            }
+
+            .Green {
+                fill: green;
+            }
+
+
+            .Purple1 {
+                color: #800080;
+            }
+
+            .blue1 {
+                color: #007bff;
+            }
+
+            .Purple {
+                fill: #800080;
+            }
+
+            .Selected_Date a {
+                background-color: blue !important;
+                background-image: none !important;
+                color: #ffffff !important;
+            }
+
+
+            .ui-state-hover {
+                border: 0 !important;
+            }
+        </style>*@
+
+
+        <script>
+            var clear = () => {
+
+            }
+
+            var OnSuccess = (data) => {
+                $("#btnclose").click();
+                bootbox.alert(data);
+            }
+
+            var OnFailure = (data) => {
+                bootbox.alert(data);
+            }
+
+        </script>
+
+        <script type="text/javascript">
+
+    $(function () {
+
+        $("#txtVendor").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '/StudentDetail/AutoCompleteVendor/',
+                    data: "{'prefix': '" + request.term + "'}",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return { label: item.txt, value: item.txt, id: item.id };
+                        }))
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    }
+                });
+            },
+            select: function (e, i) {
+                $("#hfVendor").val(i.item.id);
+                $("#txtVendor").val(i.item.label);
+            },
+            minLength: 2
+        });
+
+        $("#txtCourseName").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '/StudentDetail/AutoCompleteCourseName/',
+                    data: "{'prefix': '" + request.term + "'}",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+
+                        response($.map(data, function (item) {
+                            return { label: item.txt, value: item.txt, id: item.id };
+                        }))
+
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    }
+                });
+            },
+            select: function (e, i) {
+                $("#hfCourse").val(i.item.id);
+                $("#txtCourseName").val(i.item.label);
+            },
+            minLength: 2
+        });
+
+    });
+
+    //   window.onload = function () {
+    $(function () {
+        document.getElementById("dvFAQopt").style.display = "none";
+        document.getElementById("QubitDv").style.display = "none";
+        //$.ajax({
+        //    url: '/StudentDetail/RelatedCourse/',
+        //    data: "{'courseid': '" + $('#hdnCourseId').val() + "','vid': '" + $('#hdnVendorId').val() + "'}",
+        //    type: "POST",
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+        //        $('#dvRelatedCourse').html('');
+        //        $('#dvRelatedCourse').html(data);
+        //    },
+        //    error: function (response) {
+        //    },
+        //    failure: function (response) {
+        //    }
+        //});
+
+
+        //$.ajax({
+        //    url: '/StudentDetail/MoDates/',
+        //    data: "{'courseid': '" + $('#hdnCourseId').val() + "'}",
+        //    //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+        //    //dataType: "json",
+        //    type: "POST",
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+
+        //        $('#dvMO').html('');
+        //        $('#dvMO').html(data);
+
+        //    },
+        //    error: function (response) {
+
+        //    },
+        //    failure: function (response) {
+
+        //    }
+        //});
+
+        $.ajax({
+            url: '/StudentDetail/Webinar/',
+            data: "{'vid': '" + $('#hdnVendorId').val() + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#dvWebinar').html('');
+                $('#dvWebinar').html(data);
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+
+        $.ajax({
+            url: '/StudentDetail/CADDetail/',
+            data: "{'vid': '" + $('#hdnVendorId').val() + "','courseid': '" + $('#hdnCourseId').val() + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {              
+                if ($.trim(data) != '') {              
+                    $('#dvCAD').html('');
+                    $('#dvCAD').html(data);
+                }
+                else {                    
+                    $('#dvCAD_List').hide();                    
+                }
+             
+            },
+            error: function (response) {
+              
+            },
+            failure: function (response) {
+              
+            }
+        });
+
+        $.ajax({
+            url: '/StudentDetail/FutureAssignment/',
+            data: "{'courseid': '" + $('#hdnCourseId').val() + "','country': '" + $('#IdCountryName').text() + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+
+                if (data == "" || data.length<15) {
+                    $("#dvEnqFutureAssignment").css("display", "none");
+                }
+                else {
+                    $("#dvEnqFutureAssignment").css("display", "block");
+                    $('#dvEnqFutureAssignment').html('');
+                    $('#dvEnqFutureAssignment').html(data);
+                }
+
+            },
+            error: function (response) {
+
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+        //$('#QubitSubjectiveDv').html('');
+        //$.ajax({
+        //    url: '/StudentDetail/GetQubitsFAQDetail/',
+        //    data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid': '" + $('#hdnScid').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#hdnCourseId').val() + "','TEmail': '" + $('#hdnTrainerEmailId').val() + "','TEmpId': '" + $('#hdnTrainerEmpId').val() + "'}",
+        //    //dataType: "json",
+        //    type: "POST",
+        //    async: true,
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+        //        if (data.length > 0) {
+        //            $('#QubitSubjectiveDv').html('');
+        //            $('#QubitSubjectiveDv').html(data);
+        //        }
+        //    },
+        //    error: function (response) {
+
+        //    },
+        //    failure: function (response) {
+
+        //    }
+        //});
+
+        $('#dvCourseFee').html('');
+        $.ajax({
+            url: '/StudentDetail/PreferedLanguage/',
+            data: "{'stdid': '" + $('#hdnStdIdAll').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#spnPreferedLang').html(data);
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+
+        $('#dvCourseFee').html('');
+        $.ajax({
+            url: '/StudentDetail/CourseFee/',
+            data: "{'courseid': '" + $('#hdnCourseId').val() + "','country': '" + $('#hdnCountry_Id').val() + "','countryName': '" + $('#hdnCountryId').val() + "','region': '','Currency': '" + $('#hdnCurrency').val() + "','IsFreelancerCourse': '" + $('#hdnIsFreelancerCourse').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                if (data.length > 0) {
+                    $('#dvCourseFee').html('');
+
+                    $('#dvCourseFee').html(data);
+                }
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+
+
+
+
+
+
+        //$('#cFeeDetail').html('');
+        //$.ajax({
+        //    url: '/StudentDetail/CourseFee/',
+        //    data: "{'courseid': '" + $('#hdnCourseId').val() + "','country': '" + $('#hdnCountry_Id').val() + "','countryName': '" + $('#hdnCountryId').val() + "','Currency': '" + $('#hdnCurrency').val() + "' }",
+        //    //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+        //    //dataType: "json",
+        //    type: "POST",
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+        //        $('#cFeeDetail').html('');
+        //        $('#cFeeDetail').html(data);
+        //    },
+        //    error: function (response) {
+
+
+        //    },
+        //    failure: function (response) {
+
+        //    }
+        //});
+
+
+
+
+        //if ($('#hdnSecondaryEmailFlag').val().length > 0) {
+        //    $('#lblSecondary1').hide();
+        //    $('#lblSecondary2').show();
+        //    $('#IDSecondaryEmail').show();
+        //    //$('#btnEnqUpdateSecondaryEmail').hide();
+        //    //$('#btnEnqDeleteSecondaryEmail').show();
+        //}
+        //else {
+        //    $('#lblSecondary1').show();
+        //    $('#lblSecondary2').hide();
+        //    //$('#btnEnqUpdateSecondaryEmail').show();
+        //   // $('#btnEnqDeleteSecondaryEmail').hide();
+        //    $('#IDSecondaryEmail').text('');
+        //    $('#IDSecondaryEmail').hide();
+        //}
+
+        //};
+
+
+        $('#lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val() + "</b>");
+    });
+
+
+    function enquiryUpdateCourseReq(response) {
+
+        if (response.Status) {
+            $(".close").click();
+            $('#IdCourseName').text(response.courseName);
+            $("#IdCourseName").attr("href", response.courseUrl);
+            if (document.getElementById("EnqPreRequisite") !== null) {
+                $('#Prerequisite').innerHTML = response.pre;
+            }
+
+            if (document.getElementById("IDCourseContent") !== null) {
+                $("#IDCourseContent").attr("href", 'https://www.koenig-solutions.com/CourseContent/custom/' + response.uploadFilePath.split('/').pop());
+            }
+
+            bootbox.alert("Updated Successfully.");
+            //bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //});
+
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+
+
+    function showQubits() {
+        document.getElementById("QubitDv").style.display = "none";
+
+        $('#QubitDv').html('');
+
+        $.ajax({
+            url: '/StudentDetail/GetQubitsDetail/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#hdnCourseId').val() + "','cName': '" + $('#hdnClientName').val() + "','cName': '" + $('#hdnCName').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': 'False'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function () {
+                $.LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-refresh fa-spin",
+                    fontawesomeColor: "#468ac4"
+                });
+            },
+            complete: function () {
+                $.LoadingOverlay("hide");
+            },
+            success: function (data) {
+                // $('#QubitDvLoader').hide();
+                // alert(data);
+
+
+                if ($.trim(data) == "" || data == null) {
+                    document.getElementById("QubitDv").style.display = "block";
+                    $('#QubitDv').html('');
+                    alert('No Record Found!!!');
+                }
+                else {
+                    document.getElementById("QubitDv").style.display = "block";
+                    $('#QubitDv').html('');
+                    $('#QubitDv').html(data);
+                }
+                commonLOG('Test Your Knowledge button Clicked - Qubits', 'Test Your Knowledge button Clicked - Qubits', 'LET Enquiry');
+            },
+            error: function (response) {
+                //if ($('#QubitDvLoader').length > 0) {
+                //    $('#QubitDvLoader').hide();
+                //}
+            },
+            failure: function (response) {
+                //if ($('#QubitDvLoader').length > 0) {
+                //    $('#QubitDvLoader').hide();
+                //}
+            }
+        });
+
+
+    }
+
+
+
+    function openRequestTrialClass(courseId, Country, cType, TType,Name) {
+                
+        $.ajax({
+            url: '/StudentDetail/RequestTrialClassILO/',
+            //data: "{ courseId: "+courseId+", country: '"+Country+"', type: '"+cType+"', TrainingType: '"+TType+"' }",
+             data: "{'courseId': " + courseId + ",'country': '" + Country + "','type': '" + cType + "','TrainingType': '" + TType + "','Name':'"+Name+"'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function () {
+                $.LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-refresh fa-spin",
+                    fontawesomeColor: "#468ac4"
+                });
+            },
+            complete: function () {
+                $.LoadingOverlay("hide");
+            },
+            success: function (data) {
+                $('#demoDiv').html('');
+                $('#demoDiv').html(data);
+                commonLOG('Book a Demo Button Clicked', 'Book a Demo Button Clicked', 'LET ENQUIRY');
+                // alert(data);
+            },
+            error: function (response) {
+                $('#demoDiv').html("Something went wrong !!!! Please try Again");
+                //if ($('#QubitDvLoader').length > 0) {
+                //    $('#QubitDvLoader').hide();
+                //}
+            },
+            failure: function (response) {
+                $('#demoDiv').html("Something went wrong !!!! Please try Again");
+                //if ($('#QubitDvLoader').length > 0) {
+                //    $('#QubitDvLoader').hide();
+                //}
+            }
+        });
+
+
+            ////alert(url);
+            //$("#dialog-edit-vender").html("");
+            //$("#dialog-edit-vender").dialog({
+            //    title: 'Request a Demo Class',
+            //    autoOpen: false,
+            //    resizable: true,
+            //    height: 480,
+            //    width: 700,
+            //    top: 300,
+            //    //show: { effect: 'drop', direction: "up" },
+            //    modal: true,
+            //    draggable: true,
+            //    open: function (event, ui) {
+            //        debugger;
+            //        $(this).load(url);
+            //    },
+            //    close: function (event, ui) {
+            //        $(this).dialog('close');
+            //    }
+            //});
+
+            ////  let  ContinentPhone = '<i class="fa fa-phone"></i><a href="tel:'+$("#hdndemoContinentPhone").val()+'">' +$("#hdndemoContinentPhone").val()+'</a>';
+            ////var EmailIcon = 'Request a Demo Class &nbsp;&nbsp; <i class="fa fa-envelope-o" style="color:white;"></i> <a href="mailto:info@koenig-solutions.com" style="color:white;">info@koenig-solutions.com</a> ';
+            ////$(".ui-dialog-title").html("");
+            ////$(".ui-dialog-title").append(EmailIcon);
+            //$("#dialog-edit-vender").dialog('open');
+            //return false;
+
+        }
+
+    function GetHelpUsKnowBetterForm() {
+        $('#_btnNewSub5').show();
+        $('#hnkb-dv').html('');
+        $.ajax({
+            async: true,
+            url: '/StudentDetail/HelpUsKnowBetterForm',
+            data: { cid: $('#hdnClientId').val(), countryId: $('#hdnCountry_Id').val() },
+            contentType: 'application/html; charset=utf-8',
+            type: 'GET',
+            dataType: 'html'
+        })
+            .success(function (result) {
+                $('#hnkb-dv').html(result);
+                $('#_btnNewSub5').hide();
+            })
+            .error(function (xhr, status) {
+                console.log(status);
+            });
+
+        commonLOG('Help us know you better Clicked', 'Link Clicked Help us know you better', 'LET ENQUIRY');
+    }
+
+        </script>
+
+        <script>
+
+            $(function () {
+
+                $("#InsUpdatePhNo").click(function () {
+                    var ph_code = $("#Ins_phCode").val();
+                    var ph_no = $("#Ins_PhoneNo").val();
+
+                    $.ajax(
+                        {
+                            type: 'POST',
+                            url: '/StudentDetail/StudentUpdatePh',
+                            //data: {
+                            //    stdID_all: $('#hdnStdIdAll').val()
+                            //},
+                            data: { ph_code: ph_code, ph_no: ph_no, stdid: $('#hdnClientId').val() }, //input parameters to action
+
+                            beforeSend: function () {
+                                $.LoadingOverlay("show", {
+                                    image: "",
+                                    fontawesome: "fa fa-refresh fa-spin",
+                                    fontawesomeColor: "#468ac4"
+                                });
+                            },
+                            complete: function () {
+                                $.LoadingOverlay("hide");
+                            },
+                            success: function (data) {
+                                commonLOG('Phone Updated Via LET Student Login', 'Phone Updated Via LET Student Login', 'LET STUDENT LOGIN');
+                                bootbox.alert("Updated Successfully !!!!");
+                            },
+                            error: function (xhr, status, error) {
+                                //Handle failure here
+                            }
+
+                        })
+
+                });
+            });
+
+        </script>
+
+
+        <script>
+            function OnReqSuccess(response) {
+                if (response.Status = 'Success') {
+                    $(".close").click();
+                    alert(response.message);
+                    $(".close").click();
+                } else {
+                    $(".close").click();
+                    bootbox.alert(response.message);
+                }
+            }
+
+            function OnReqFailure(response) {
+                if (response.Status = 'Success') {
+                    $(".close").click();
+                    alert(response.message);
+                    $(".close").click();
+                } else {
+                    $(".close").click();
+                    bootbox.alert(response.message);
+                }
+            }
+        </script>

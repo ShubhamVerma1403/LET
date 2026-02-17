@@ -1,0 +1,133 @@
+﻿@model Koenig.Web.Models.WebPaymentModel
+@{
+    int amount = 10 * 100;
+    Layout = "~/Views/Shared/_LayoutClient.cshtml";
+    ViewBag.NoIndex = "Noindex";
+}
+@section BreadCrumb
+            {
+    <li class="breadcrumb-item">
+        <a href="#">Web Payment</a>
+    </li>
+}
+<div class="row mb-5 mt-5">
+    <div class="col-md-3"></div>
+    <div class="col-md-6">
+
+        @using (Html.BeginForm("PostWebPayment", "Comman", FormMethod.Post, new { id = "NewUpdateForm" }))
+        {
+            @Html.AntiForgeryToken()
+
+
+        <div class="container">
+
+
+            @Html.AntiForgeryToken()
+
+            @Html.HiddenFor(m => m.Amount, new { Value = Model.Amount })
+            @Html.HiddenFor(m => m.Country, new { Value = "India" })
+            @Html.HiddenFor(m => m.Paymentstatus, new { Value = Model.Amount })
+            @Html.HiddenFor(m => m.ChangeCurency, new { Value = Model.ChangeCurency })
+            @Html.HiddenFor(m => m.Order_Id)
+            @Html.HiddenFor(m => m.Paymentid)
+            @Html.HiddenFor(m => m.Signature)
+            @Html.HiddenFor(m => m.Paymentstatus)
+            <div class="form-group">
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group">
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group">
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone", @maxlength = 15 })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group">
+                @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+            </div>
+            <a href="javascript:void()" onclick="formSubmit()" class="btn btn-success btn-block" style="color:white!important;font-size: 24px !important;">PAY SECURELY</a>
+            <button class="btn btn-success stripe-button-el pull-right stripe-button" style="display:none" id="btnpay" type="submit">PAY SECURELY</button>
+        </div>
+
+        }
+
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    function razorpay() {
+        // like key "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+        // Test Key : rzp_test_1LVkYlVdJrSlcG
+        // "callback_url": "http://localhost:50407/Home/Paymentsuccess",
+
+        //old "key": "rzp_live_0dHmzdWwAJRpnr",
+        //debugger;
+        var options = {
+            "key": "rzp_live_kCLzn7RMcYoZ1W", // Enter the Key ID generated from the Dashboard
+            "amount": "@amount", // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": "@Model.OrderId", //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "handler": function (response) {
+                $('#Order_Id').val(response.razorpay_order_id);
+                $('#Paymentid').val(response.razorpay_payment_id);
+                $('#Signature').val(response.razorpay_signature);
+                $('#Paymentstatus').val('succeeded');
+                $('#btnpay').click();
+            },
+            "prefill": {
+                "name": $("#Name").val(),
+                "email": $("#Email").val(),
+                "contact": $("#Phone").val()
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+        rzp1.on('payment.failed', function (response) {
+            bootbox.alert("Payment failed")
+        });
+
+    }
+    function formSubmit() {
+        var form = $("#NewUpdateForm");
+        form.validate();
+        if (form.valid()) { 
+          //  $("#NewUpdateForm").hide();
+            razorpay();
+        }
+    }
+
+
+
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+
+
+</script>

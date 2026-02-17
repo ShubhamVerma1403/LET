@@ -1,0 +1,721 @@
+﻿
+<!DOCTYPE html>
+@using System.Configuration
+
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="@ViewBag.MetaDescription">
+    <meta name='keywords' content='@ViewBag.MetaKeyword' />
+    <meta name="author" content="">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <title>@ViewBag.Title</title>
+    @{
+        var Koenigsolutions = "@Koenigsolutions";
+        var koenigsolutions = "@koenigsolutions";
+
+        System.Globalization.TextInfo _textInfo1 = new System.Globalization.CultureInfo("en-US", false).TextInfo;
+
+        var newUrl = Request.Url.ToString();
+        var _NewUrl = newUrl.Split('/').LastOrDefault();
+        var Pname = _NewUrl.Replace("-", " ");
+        if (Koenig.Web.Utility.CustomCookies.Url != _NewUrl)
+        {
+            if (ViewBag.Title != null)
+            {
+                string name = ViewBag.Title;
+                if (name.Contains("|") == true)
+                {
+                    Pname = name.Contains("|") == true ? name.Split('|').FirstOrDefault() : name;
+                }
+                else if (name.Contains("/") == true)
+                {
+                    Pname = name.Contains("/") == true ? name.Split('/').FirstOrDefault() : name;
+                }
+                else
+                {
+                    Pname = name;
+                }
+            }
+
+            Koenig.Web.Utility.CustomCookies.PageName = _textInfo1.ToTitleCase(Pname);
+            Koenig.Web.Utility.CustomCookies.Url = _NewUrl;
+
+        }
+
+
+    }
+    <!--New Add-->
+    <meta property="og:locale" content="en-US" />
+    <meta property="og:site_name" content="Koenig-solutions.com" />
+    <meta property="og:url" content="@Request.Url.GetLeftPart(UriPartial.Path)">
+    <meta property="og:title" content="@ViewBag.Title">
+    <meta property="og:description" content="@ViewBag.MetaDescription">
+    <meta property="og:image" content="https://www.koenig-solutions.com/img/logo.png">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="app" />
+    <meta name="twitter:site:id" content="@Koenigsolutions" />
+    <meta name="twitter:creator" content="@Koenigsolutions" />
+    <meta property="twitter:app:name:iphone" content="Koenigsolutions" />
+    <meta property="twitter:app:id:iphone" content="437090598" />
+    <meta property="twitter:app:name:ipad" content="Koenig" />
+    <meta property="twitter:app:id:ipad" content="437090598" />
+    <meta property="twitter:app:name:googleplay" content="Koenig" />
+    <meta property="twitter:app:id:googleplay" content="com.koenigapp_react" />
+    <meta name="twitter:url" content="@Request.Url.GetLeftPart(UriPartial.Path)">
+    <meta name="twitter:site" content="@koenigsolutions" />
+    <meta name="twitter:title" content="@ViewBag.Title">
+    <meta name="twitter:description" content="@ViewBag.MetaDescription">
+    <meta name="twitter:image" content="https://www.koenig-solutions.com/img/logo.png">
+
+
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/favicon-16x16.png">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,500,700&display=swap" rel="stylesheet" lazyload>
+    @Styles.Render("~/bundles/layout-static-muzi")
+
+    <script type="text/javascript">
+
+
+
+        function downloadGaAtOnload() {
+
+            var PAGE_DELAY_CONFIG = { "gtm": 6000, "gamooga": 6000, "we": 6000 };
+
+            //GTM init
+            var delay = window.CUSTOM_DELAY || window.pageLoadDelay || 0;
+            if (!delay) {
+                delay = (typeof PAGE_DELAY_CONFIG === "object" && !isNaN(PAGE_DELAY_CONFIG.gtm)) ? PAGE_DELAY_CONFIG.gtm : 0;
+            }
+            setTimeout(function () {
+
+                gtmLoadScript();
+
+
+            }, delay)
+        }
+
+        if (window.addEventListener)
+            window.addEventListener("load", downloadGaAtOnload, false);
+        else if (window.attachEvent)
+            window.attachEvent("onload", downloadGaAtOnload);
+        else window.onload = downloadGaAtOnload;
+
+        function gtmLoadScript() {
+            // set user_params.utm_params. This should run before gtm trigger
+            //fetchUTMSource();
+            (function (w, d, s, l, i) {
+                w[l] = w[l] || [];
+                w[l].push({
+                    'gtm.start': new Date().getTime(),
+                    event: 'gtm.js'
+                });
+                var f = d.getElementsByTagName(s)[0],
+                    j = d.createElement(s), dl = l != 'user_params' ? '&l=' + l : '';
+                j.async = true;
+                j.src = '//www.googletagmanager.com/gtm.js?id=' + i + dl;
+                f.parentNode.insertBefore(j, f);
+                //alert('hi');
+            })(window, document, 'script', 'dataLayer', 'GTM-NFLVMQ');
+        }
+
+
+
+
+    </script>
+    @{
+        string zopimurl = _NewUrl.Split('?').FirstOrDefault();
+    }
+
+
+    <!-- End Google Tag Manager -->
+    <!-- End Google Tag Manager -->
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-983012827"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'AW-983012827');
+    </script>
+
+    @*<script>var clicky_site_ids = clicky_site_ids || []; clicky_site_ids.push(101288175);</script>
+    <script async src="//static.getclicky.com/js"></script>*@
+
+    @if (@ViewBag.SName != null)
+    {
+        <script type="application/ld+json">
+            {
+            "@@context": "https://schema.org/",
+            "@@type": "WebPage",
+            "name": "@ViewBag.SName",
+            "description": "@ViewBag.Sdescription",
+            "url": "@ViewBag.SURL"
+            }
+        </script>
+
+
+    }
+
+    @if (@ViewBag.SURL == null)
+    {
+        var CUrl = Request.Url.AbsoluteUri;
+        ViewBag.SURL = CUrl.TrimEnd('/');
+    }
+
+    @if (@ViewBag.SURL != null)
+    {
+        <link rel="canonical" href="@ViewBag.SURL" />
+    }
+
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "Organization",
+        "name" : "Koenig Solutions",
+        "url" : "@ViewBag.SURL",
+        "sameAs" : ["https://www.facebook.com/ KoenigSolutions/","https://www.twitter.com/koenigsolutions","https://www.youtube.com/user/KoenigSol","http://www.linkedin.com/company/koenig-solutions/","https://www.instagram.com/koenigsolutions/","https://in.pinterest.com/koenigsolutions/"],
+        "logo": " https://www.koenig-solutions.com/img/logo.png",
+        "legalName" : " Koenig Solutions Pvt. Ltd.",
+        "email":"info@koenig-solutions.com",
+        "address":[
+        { "@@type": "PostalAddress", "addressCountry": "India", "addressLocality": "Moti Nagar", "addressRegion": "New Delhi", "postalCode": "110015", "streetAddress": " B-39, Plot No. 70, KLJ Complex-1, Shivaji Marg " }
+        ,
+        { "@@type": "PostalAddress", "addressCountry": "USA", "addressLocality": "New York", "addressRegion": "New York City", "postalCode": "10022", "streetAddress": "477 Madison Avenue, 6th floor," }
+        ,
+        { "@@type": "PostalAddress", "addressCountry": "Australia", "addressLocality": "Sydney", "addressRegion": "New South Wales", "postalCode": "2000", "streetAddress": "Australia Sqaure PlazaLevel 12, 95 Pitt Street" }
+        ,
+        { "@@type": "PostalAddress", "addressCountry": "UAE", "addressLocality": "Dubai", "addressRegion": "Dubai", "postalCode": "503220", "streetAddress": "Block 3, Office G10, Dubai Knowledge" }
+        ,
+        { "@@type": "PostalAddress", "addressCountry": "UK", "addressLocality": "London", "addressRegion": "London", "postalCode": "EC2M 1QS", "streetAddress": "Level 17, Dashwood House,69 Old Broad Street" }
+        ,
+
+        { "@@type": "PostalAddress", "addressCountry": "Canada", "addressLocality": "New Westminster", "addressRegion": "BC", "postalCode": "V3L0H2", "streetAddress": "#1608-271 Francis Way" }
+        ],
+        "contactPoint" : [
+        { "@@type" : "ContactPoint", "telephone" : "+1(604)8251567", "contactType" : "Customer Service", "contactOption" : "Phone", "areaServed" : ["US","CA","MX"] }
+        ,
+        { "@@type" : "ContactPoint", "telephone" : "+(91)-8095-073-333", "contactType" : "Customer Service", "contactOption" : "Phone", "areaServed" : "IN" }
+        ,
+        { "@@type" : "ContactPoint", "telephone" : "+447786378779", "contactType" : "Customer Service", "contactOption" : "TollFree", "areaServed" : "UK" }
+        ,
+        { "@@type" : "ContactPoint", "telephone" : "+61290995670", "contactType" : "Customer Service", "contactOption" : "TollFree", "areaServed" : "AU" }
+        ,
+        { "@@type" : "ContactPoint", "telephone" : "+971524856717", "contactType" : "Customer Service", "contactOption" : "TollFree", "areaServed" : "UAE" }
+        ]
+        }
+    </script>
+    <!.............*************************************** Organization  Schema Code**********************************************.....>
+
+    <!............. *************************************** Local Business Schema Code ******************************************.....>
+
+    <!.................India Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions Pvt. Ltd.",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+(91)-8095-073-333",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " Koenig Campus B-39, Plot No. 70,KLJ Complex-1,Shivaji Marg",
+        "addressLocality" : "Moti Nagar",
+        "addressRegion" : "New Delhi",
+        "addressCountry" : "India",
+        "postalCode" : "110015"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +91-8095-073-333 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+    <!.................UK Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions Limited",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+447786378779",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " Pennine House Office 3A28 Leman St,",
+        "addressLocality" : "Whitechapel",
+        "addressRegion" : "London",
+        "addressCountry" : "UK",
+        "postalCode" : "E1 8ER"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +447786378779 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+    <!.................USA Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions Pvt. Ltd.",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+1(604)8251567",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " 100 Ring Road, Suite 300 (PH)Garden City",
+        "addressLocality" : "NY",
+        "addressRegion" : "NY",
+        "addressCountry" : "USA",
+        "postalCode" : "11530"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +1(604)8251567 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+    <!.................Australia Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions Pty Ltd",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+61290995670",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " WOTSO, L3, 55 Pyrmont Bridge RoadPyrmont",
+        "addressLocality" : "NSW",
+        "addressRegion" : "NSW",
+        "addressCountry" : "Australia",
+        "postalCode" : "2009"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +61290995670 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+    <!.................Dubai Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions FZ LLC",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+971524856717",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " Block 3, Office G10, Dubai Knowledge",
+        "addressLocality" : "Dubai",
+        "addressRegion" : "Dubai",
+        "addressCountry" : "UAE",
+        "postalCode" : "503220"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +971524856717 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+
+
+    <style>
+
+        .MuiInputBase-input {
+            font: inherit;
+            color: currentColor;
+            width: 100%;
+            border: 0;
+            height: 1.1876em;
+            margin: 0;
+            display: block;
+            padding: 6px 0 7px;
+            min-width: 0;
+            background: none;
+            box-sizing: content-box;
+            animation-name: mui-auto-fill-cancel;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #content {
+            align-items: center;
+            display: flex;
+            float: none;
+            flex-direction: column;
+            height: calc(100vh - var(--ntp-one-google-bar-height));
+            min-width: fit-content;
+            padding-top: var(--ntp-one-google-bar-height);
+            position: relative;
+            z-index: 1;
+        }
+
+        #content, .managementteam {
+            border: none;
+        }
+
+        .divQubitImgDesktop {
+            padding: 15px 0;
+            width: 100%;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .ui-autocomplete-input {
+            border-top-left-radius: 5px;
+            border-bottom-left-radius: 5px;
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            background-color: #eee;
+            width: 500px;
+            margin: 0 auto;
+        }
+
+        .greybg {
+            background-color: #eee;
+            border: 1px solid #eee;
+            width: 50px;
+        }
+
+        h3 {
+            padding-top: 0;
+            margin-top: 0;
+            margin-left: 10px;
+        }
+
+        #TotalQuestion {
+            padding-right: 20px;
+        }
+
+        .font {
+            font-size: 15px;
+            color: #808080;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Style the input container */
+        .input-container {
+            display: flex;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        /* Style the form icons */
+        .icon {
+            padding: 15px 4px 0 4px;
+            background: dodgerblue;
+            color: white;
+            min-width: 10px;
+            text-align: center;
+            border-top-right-radius: 5px;
+            border-bottom-right-radius: 5px;
+        }
+
+        /* Style the input fields */
+        .input-field {
+            width: 100%;
+            padding: 10px;
+            outline: none;
+        }
+
+            .input-field:focus {
+                border: 2px solid dodgerblue;
+            }
+
+        .fa-arrow-down:before {
+            content: "\f063";
+        }
+
+        .fa-arrow-down:before {
+            content: "\f063";
+        }
+
+        *, ::after, ::before {
+            box-sizing: border-box;
+        }
+
+        .r1 {
+            width: 50%;
+        }
+
+        .fixtop {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 4;
+            background-color: #fbfbfbec;
+            border: 1px solid #ccc;
+            width: 250px;
+            padding: 10px;
+        }
+
+        @@media screen and (min-device-width :200px) and (max-device-width :319px) {
+
+            .fixtop {
+                position: relative;
+                margin: 0 auto 20px auto;
+                right: 0;
+                width: 96%;
+            }
+        }
+
+
+
+        @@media screen and (min-device-width :320px) and (max-device-width :480px) {
+            .r1 {
+                width: 100%;
+            }
+
+            .fixtop {
+                right: 0;
+                position: relative;
+                margin: 0 auto 20px auto;
+                width: 96%;
+            }
+        }
+
+        @@media screen and (min-device-width :481px) and (max-device-width :766px) {
+
+            .fixtop {
+                position: relative;
+                margin: 0 auto 20px auto;
+                right: 0;
+                width: 96%;
+            }
+        }
+
+        @@media screen and (min-device-width :767px) and (max-device-width :900px) {
+
+            .fixtop {
+                position: relative;
+                margin: 0 auto 20px auto;
+                right: 0;
+                width: 96%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+    <section id="menu-sec">
+
+        <div class="container">
+            <div class="row">
+
+                <div class="col-lg-3 col-md-5 padsk">
+                    <div class="logo float-left">
+
+                        <a href="/" class="scrollto"><img src="@Url.Content("~/img/logo.png")" alt="" width="135" height="39" class="img-fluid"></a>
+
+                        @*<p class="countryChang">@textInfo1.ToTitleCase(CountryName)</p>*@
+
+
+                    </div>
+                </div>
+
+
+            </div>
+
+
+
+
+
+
+        </div>
+
+    </section>
+    <section class="">
+        <div class="container" id="content">
+            <div class="row">
+                <div class="col-xs-12 divQubitImgDesktop divQubitImgMobile">
+                    <img src="https://www.qubits42.com/qb.png" alt="QUBITS" class="QubitImgDesktop" style="height: 166px; width: 278px;">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-12 divQubitImgDesktop divQubitImgMobile">
+                    <span><strong><u><b>Welcome to the <a href="https://www.qubits42.com/" target="_blank">Qubits42.com!</a></b></u></strong></span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-12">
+                    <p style="padding:10px">
+                        <br />
+
+                        Qubits is the Question Bank of IT Questions. You can test your Knowledge of AWS using the below process:
+                        <br /> <br />
+                        <b>Steps:</b><br />
+                        <b>1.</b>	Select the course name from Drop down<br />
+                        <b>2.</b>	Total # of Question available for that course will be displayed<br />
+                        <b>3.</b>	Enter the # of Questions for which you want to give the test<br />
+                        <b>4.</b>	Click on Start and start the test<br />
+                        <b>5.</b>	Good Luck!!!<br />
+                    </p>
+                </div>
+            </div>
+
+            <div class="row r1">
+                <div class="col-12">
+                    <div class="col-12 divQubitImgDesktop divQubitImgMobile input-container">
+
+                        <input class="input-field" placeholder="Select AWS Course" type="text" value="" id="txtCourse" />
+                        <i class="fa fa-arrow-down icon" onclick="CourseFocus();"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-12 divQubitImgDesktop divQubitImgMobile">
+
+
+
+                    Total Questions <span id="TotalQuestion"></span>
+
+                    Select # of questions for test <input type="number" id="paperSet" class="greybg" value="" />
+
+
+                    <button onclick="redirect()" class="btn btn-primary">Start</button>
+                    @*<span style="cursor:pointer" onclick="redirect()"><h3 style="opacity: 0.8; color: rgb(51, 51, 51); display:inline;" >Start</h3><i aria-hidden="true" class="arrow right large icon" style="opacity: 0.8; margin-top: 12px; display: flex;"></i><i aria-hidden="true" class="circle notch large loading icon" style="opacity: 0.8; margin-top: 12px; display: none;"></i></span>*@
+
+
+
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+    <br />
+
+    <br />
+
+    <input type="hidden" id="cid" />
+
+
+    @Scripts.Render("~/bundles/common-js")
+    @Scripts.Render("~/bundles/bootstrap")
+    <script src="~/Scripts/jquery-ui-1.12.1.min.js"></script>
+    <script src="~/Scripts/app/bootbox.min.js"></script>
+    <link href="~/Content/jquery-ui.css" rel="stylesheet" />
+    <script>
+        function CourseFocus() {
+            $("#txtCourse").focus();
+        }
+        $(document).ready(function () {
+            $("#txtCourse").autocomplete({
+                delay: 0,
+                source: function (request, response) {
+                    $.ajax({
+                        url: "/Widget/GetQNewCourse",
+                        type: "POST",
+                        dataType: "json",
+                        data: { prefix: request.term },
+                        success: function (data) {
+                            response($.map(data, function (item) {
+                                return { label: item.CName, value: item.CId, TotalQuestion: item.total_question };
+                            }))
+                        }
+                    })
+                },
+                select: function (e, i) {
+                    $("#cid").val(i.item.value)
+                    $("#txtCourse").val(i.item.label)
+                    $("#TotalQuestion").html(i.item.TotalQuestion)
+                    return false;
+                },
+                minLength: 0
+
+
+            }).focus(function () {
+                $(this).data("uiAutocomplete").search($(this).val());
+            });
+            checkReferrer();
+        })
+
+        function redirect() {
+            var paperSet = 20;
+            if ($("#paperSet").val() != "") {
+                paperSet = $("#paperSet").val();
+            }
+            if ($("#cid").val() != "") {
+                $.ajax({
+                    type: 'Get',
+                /* url: 'http://api.koenig-solutions.com:8182/api/qubits/get_random_qubit_question',*/
+                    url: '@Url.Action("GetPaperSet", "Course")',
+                    data: { 'c_id': $("#cid").val().trim(), 'no': paperSet }, //input parameters to action
+                    success: function (data) {
+                        //https://www.qubits42.com/test/1428/1819741
+                       // window.location.href = "https://www.qubits42.com/Random_test?c_id=" + $("#cid").val().trim() + "&paper_set=" + data + ""
+                        window.location.href = "https://www.qubits42.com/test/" + $("#cid").val().trim() + "/" + data;
+                    }
+                })
+            }
+        }
+
+      function checkReferrer() {
+            var ref = document.referrer;
+             $.ajax({
+            type: 'Get',
+            url: '@Url.Action("ReferrerUrl", "Home")',
+             data: {Url:ref }, //input parameters to action
+                 async: true,
+                 success: function (data) {
+
+
+            }
+                });
+        }
+    </script>
+</body>
+</html>

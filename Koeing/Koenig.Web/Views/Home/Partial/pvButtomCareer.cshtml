@@ -1,0 +1,221 @@
+﻿@model Koenig.Web.Models.CareerEnquireModel
+@*@using CaptchaMvc.HtmlHelpers
+    @using CaptchaMvc;*@
+@{
+
+    string country = string.Empty;
+
+    if (Request.UrlReferrer != null)
+    {
+        if (!string.IsNullOrEmpty(Request.UrlReferrer.Query))
+        {
+
+            var Query = Request.UrlReferrer.Query.Replace("?", "");
+            var Queryarr = Query.Split('&');
+            var QueryValue = Queryarr.Where(x => x.ToLower().Contains("country")).FirstOrDefault();
+            if (!string.IsNullOrEmpty(QueryValue))
+            {
+                country = QueryValue.Split('=')[1];
+
+            }
+        }
+    }
+
+    if (Request.QueryString != null)
+    {
+        country = Request.QueryString["country"];
+    }
+
+    var quer = Request.QueryString;
+
+    if (string.IsNullOrEmpty(country))
+    {
+        country = SelectHelper.GetCountryName().ToLower();
+    }
+    if (string.IsNullOrEmpty(country))
+    {
+        country = "india";
+    }
+    if (new string[] { "bangladesh", "bhutan", "burma (myanmar)", "burma", "sri lanka", "nepal", "myanmar", "india" }.Contains(country.ToLower()))
+    {
+        country = "india";
+    }
+
+    country = country.Replace("%20", " ");
+
+    if (country.ToLower() == "uk")
+    {
+        country = "united kingdom";
+    }
+    else if (country.ToLower() == "nz")
+    { country = "new zealand"; }
+    else if (country.ToLower() == "us")
+    { country = "united states"; }
+    else if (country.ToLower() == "usa")
+    { country = "united states"; }
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+    Model.Country = country;
+
+}
+ 
+
+@using (Ajax.BeginForm("CareerBottomEnquiry", "Home", new AjaxOptions
+{
+    HttpMethod = "Post",
+    OnSuccess = "OnBottamEnqSuccess",
+   
+}, new { enctype = "multipart/form-data" }))
+
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountry" })
+    @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCity" })
+    @Html.HiddenFor(m => m.FormId, new { Value = 11 })
+    <div class="form-row" id="updatearea">
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiry" })
+            @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "Select Your Nearest City", new { @class = "form-control", @id = "CityEnquiry" })
+            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @placeholder = "Enter Query\\Your Requirement" })
+        </div>
+        <div class="form-group col-md-6 mb-2">
+            <label>Upload Resume</label>
+            @Html.TextBoxFor(m => m.Resume, new { @class = "form-control", type = "file", @onchange = "this.style.color = '#495057';", @style = "padding: 0.175rem 0.75rem; color:transparent;" })
+            @Html.ValidationMessageFor(m => m.Resume, "", new { @class = "text-danger" })
+        </div>
+        @*<div class="form-group col-md-6 mb-2">
+            @Html.CheckBoxFor(x => x.IsCallBack, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+            <label style="margin:0 0 0 31px;">Request a call back?</label>
+        </div>*@
+
+    <div class="form-group col-md-6 cap-div mb-2">
+        <p style="color:red;"> @ViewBag.ErrMessage</p>
+        <button type="submit" class="btn btn-warning mb-0 pt-1 pb-1 pl-4 pr-4" style="margin-top: 12px;margin-left: 24px;">Submit </button>
+    </div>
+
+        @*<div class="form-group col-md-6">
+            <p style="color:red;"> @ViewBag.ErrMessage</p>
+            <button type="submit" class="btn btn-warning mb-0 pt-1 pb-1 pl-4 pr-4">Submit </button>
+        </div>*@
+
+    </div>
+
+}
+
+<script src="~/Scripts/jquery.validate.min.js" defer></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js" defer></script>
+<script src="~/Scripts/jquery.unobtrusive-ajax.min.js" defer></script>
+
+<script>
+    $(document).ready(function () {
+         if ('@Model.CountryId' == '93') {
+            $('#CityEnquiry').show();
+        }
+        else {
+            $('#CityEnquiry').hide();
+        }
+        hideOnLoad(); // add this line
+        //alert('Hi');
+       // $('#CityEnquiry').hide();
+        // alert('Hi');
+        $('#CountryEnquiry').change(function () {
+            var value = $(this).val();
+            $("#hfCountry").val($("#CountryEnquiry option:selected").text());
+            //alert($('#hfCountry').val())
+            if (value == '93') {
+                $('#CityEnquiry option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquiry').show();
+                $('#ValCityEnquiry').show();
+            } else if (value != '93') {
+                $('#CityEnquiry').hide();
+                $('#ValCityEnquiry').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquiry').change(function () {
+            $("#hfCity").val($("#CityEnquiry option:selected").text());
+        });
+    });
+
+    function hideOnLoad() {
+
+        $('#CityEnquiry').hide();
+        $('#ValCityEnquiry').hide();
+        if ($('#CountryEnquiry').val() == '93') {
+            $('#CityEnquiry').show();
+            $('#ValCityEnquiry').show();
+        }
+        else {
+            $('#CityEnquiry').val('1');
+        }
+
+    }
+
+</script>
+
+<script type="text/javascript">
+
+      function OnBottamEnqSuccess(response)
+      {
+
+          if (response.IsVerified == true) {
+              window.location.href = '@Url.Action("Thankyou", "Home")';
+          } else {
+              bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+          }
+    }
+
+    function validateForm()
+      {
+         $.validator.unobtrusive.parse('form');
+      }
+
+    $(function () {
+            $('input').on('keypress', function (e) {
+                if (e.which == 32) {
+                    if ($(this).val().trim() == "") {
+                        $(this).val("");
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }
+            });
+
+
+        });
+
+</script>
+
+

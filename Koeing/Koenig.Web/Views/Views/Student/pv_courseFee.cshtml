@@ -1,0 +1,350 @@
+﻿@model  List<Koenig.Web.Models.GroupTrainingAssignmentModel>
+@{
+
+    string country = Convert.ToString(ViewBag.country);
+
+    string Online_GT_fee = Convert.ToString(ViewBag.Online_GT_fee);
+    string Online_1_On_1_fee = Convert.ToString(ViewBag.Online_1_On_1_fee);
+
+    string Currency = Convert.ToString(ViewBag.CurrencyId);
+
+    int _Online_1_On_1_fee = 0;
+    int.TryParse(Online_1_On_1_fee.Split('.').FirstOrDefault(), out _Online_1_On_1_fee);
+    int _Online_GT_fee = 0;
+    int.TryParse(Online_GT_fee.Split('.').FirstOrDefault(), out _Online_GT_fee);
+
+    var enquiry = ViewBag.StudentEnquiryDetails.enquiry[0];
+    var reservationAmount = ViewBag.ReservationAmount;
+
+}
+
+<input type="text" hidden id="isReserveBtn" value="false" />
+<input type="text" hidden id="Fees" value="@_Online_GT_fee" />
+<input type="text" hidden id="feeCurrency" value="@Currency" />
+
+@if (_Online_GT_fee > 0 || _Online_1_On_1_fee > 0)
+{
+    if (Model != null && Model.Count > 0)
+    {
+        var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").Distinct().ToList();
+        List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+        List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+        List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+
+
+        <div class="rounded-corner-white-box mt-20 mt-lg-0">
+            <div class="rounded-corner-white-box__header">
+                @if (enquiry.FormType > 0)
+                {
+                    <h5 class="mr-2">Payment Status: </h5><h5 class="text-danger"> @(enquiry.FormType == 25 ? "Completed" : "Pending")</h5>
+                }
+
+            </div>
+            <div class="rounded-corner-white-box__body w-100">
+                <h5 class="lbl-gray text-center pt-3">Course Fee:</h5>
+                @if (_Online_GT_fee > 0)
+                {
+                    <div class="sec-group-training">
+                        <img src="~/assets/newimages/group-training.svg" />
+                        <div class="w-100">
+
+                            <h5>Group Training :  @Currency @String.Format("{0:n0}", @_Online_GT_fee)</h5>
+                            <div class="d-lg-flex align-items-lg-center justify-content-lg-between w-100">
+                                @if (enquiry.FormType != 25 && enquiry.FormType > 0 && (_Online_GT_fee > 0 || _Online_1_On_1_fee > 0))
+                                {
+                                    @*<a href="" class="btn btn-new-border" data-bs-toggle="modal" data-bs-target="#getTrainingDates" id="GetdatesLink" data-bs-backdrop="static" data-bs-keyboard="false">Pay @ViewBag.CurrencyId @ViewBag.ReservationAmount to reserve your seat</a>*@
+                                    @*<a href="" class="reseve-my-seat" data-bs-toggle="modal" data-bs-target="#getTrainingDates" id="GetdatesLink" data-bs-backdrop="static" data-bs-keyboard="false">
+
+                                        </a>*@
+                                    <a href="javascript:void(0)" onclick="showHideDetailsDiv(1,true)" class="btn btn-new-border mb-md-10">Pay @ViewBag.CurrencyId @ViewBag.ReservationAmount to reserve your seat</a>
+                                    <a href="javascript:void(0)" onclick="showHideDetailsDiv(1)" class="btn btn-new">Enroll Now</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:none;" id="GroupTrainingDiv">
+                        @Html.Partial("pv_GroupAssignmentTrainingDates", Model)
+                    </div>
+                }
+                <div>
+                    <hr class="light-gray-color-bbd my-0" />
+                </div>
+                @if (_Online_1_On_1_fee > 0)
+                {
+                    <div class="sec-group-training">
+                        <img src="~/assets/newimages/one-o-one-training.svg" />
+                        <div class="w-100">
+                            <div class="d-lg-flex align-items-lg-center justify-content-lg-between w-100">
+                                <h5>1-on-1 Training : @Currency @String.Format("{0:n0}", @_Online_1_On_1_fee)  <br /> (From Any Date)</h5>
+                                <a href="javascript:void(0)" onclick="showHideDetailsDiv(2)" class="btn btn-new">Enroll Now</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:none;" id="OneonOneTrainingDiv">
+                        @*@Html.Partial("pv_GroupAssignmentTrainingDates", Model)*@
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+<script>
+
+    function HideFeeDiv() {
+        $("#OneonOneTrainingDiv").hide();
+        $("#GroupTrainingDiv").hide();
+    }
+
+    function showHideDetailsDiv(type,isReservation=false)
+     {
+        var getAllSelect2 = document.querySelectorAll("#myTabContent .select2-container");
+
+        if (type == 1) {
+
+            if ( $.trim($('#OneonOneTrainingDiv').html()) != '') {
+                var content1 = $('#OneonOneTrainingDiv').html();
+                $('#GroupTrainingDiv').html(content1);
+                $('#OneonOneTrainingDiv').empty();
+            }
+            $("#OneonOneTrainingDiv").hide();
+            $("#oneprice").hide();
+            $("#onepriceAddExam").hide();
+            $("#crtprice").hide();
+            $("#GroupTrainingDiv").show();
+            $("#gtprice").show();
+            $(".gt").show();
+            $("#gtpriceAddExam").show();
+            $('.nav-link').removeClass('active');
+            $('.tab-pane').removeClass('active show');
+            $('#profile-tab').addClass('active');
+            $('#profile').addClass('active show');
+            var isActive = $("#classTrainingBtn").hasClass('filteractive');
+
+            if (isActive) {
+                $("#gtprice").hide();
+                $("#crtprice").show();
+            }
+             else if (isReservation) {
+
+                 $("#gt").text('@Currency');
+                 $("#spngtPrice").text('@reservationAmount');
+                 $("#isReserveBtn").val(true);
+             }
+             else {
+                   var onlineGtFee = @_Online_GT_fee;
+                   $("#spngtPrice").text(onlineGtFee.toLocaleString('en-US'));
+                   $("#isReserveBtn").val(false);
+             }
+        }
+        else if (type == 2) {
+            if ($.trim($('#GroupTrainingDiv').html()) != '' ) {
+                var content1 = $('#GroupTrainingDiv').html();
+                $('#OneonOneTrainingDiv').html(content1);
+                $('#GroupTrainingDiv').empty();
+            }
+            $("#OneonOneTrainingDiv").show();
+            $("#oneprice").show();
+            $("#onepriceAddExam").show();
+            $("#GroupTrainingDiv").hide();
+            $("#gtprice").hide();
+            $("#gtpriceAddExam").hide();
+            $("#crtprice").hide();
+            $('.nav-link').removeClass('active');
+            $('.tab-pane').removeClass('active show');
+            $('#onnehome-tab').addClass('active');
+            $('#home').addClass('active show');
+            $("#datepicker2").datepicker({
+
+                minDate: tomorrow,
+                altField: $(this).focus(),
+                onSelect: function (dateText, inst) {
+                    debugger
+                    if ($("input[name=OneOnOne]").is(":checked")) {
+                        if ($("input[name=OneOnOneWeekDayWeekEnd]").is(":checked")) {
+                            GetWeekDate_New(dateText)
+                            fnGetDatetype_new();
+
+
+                        } else {
+                            bootbox.alert("Please select week days/week end.")
+                            $("#datepicker2").val("");
+                            return false;
+                        }
+                    } else {
+                        bootbox.alert("Please select Hours.")
+                        $("#datepicker2").val("");
+                        return false;
+                    }
+                }
+            });
+
+            $('.js-example-basic-single6').select2({
+                width: '150px',
+                dropdownParent: $('#myTabContent')
+            });
+
+            removeDuplicateClasses("select2-container");
+        }
+    }
+
+    function removeDuplicateClasses(className) {
+        const elements = Array.from(document.querySelectorAll(`#myTabContent .${className}`));
+        const seen = new Set();
+
+        elements.forEach(element => {
+            if (!element) return; // Skip if element is not found
+
+            const classList = Array.from(element.classList);
+            const isDuplicate = classList.some(cls => seen.has(cls));
+
+            if (isDuplicate) {
+                if (element.parentNode) { // Ensure the element is still in the DOM
+                    element.parentNode.removeChild(element); // Remove the element
+                }
+            } else {
+                classList.forEach(cls => seen.add(cls));
+            }
+        });
+    }
+
+    let gtf = true;
+    let GTExamName = '';
+          function GetGTExamBundal() {
+
+
+              if ($('#chkgtpriceAddExam').is(":checked")) {
+                  $.ajax(
+                      {
+                          type: 'POST',
+                          url: "/StudentDetail/GetExamBundal",
+                          data: { CourseId: _CourseId, country: _Country, CurrencyId: '@Currency' },
+                          success: function (data) {
+                              if (data != null && data.length > 0) {
+                                  debugger
+                                  var _spngtPrice = $("#spngtPrice").html().replace(",", "").trim();
+                                  _spngtPrice = Number(_spngtPrice) + Number(data[0].ExamCost.replace(",", "").trim());
+                                  _spngtPrice = numberWithCommas(_spngtPrice);
+                                  $("#spngtPrice").html(_spngtPrice);
+                                  GTExamName = data[0].ExamName;
+                                  gtf = true;
+                              } else {
+                                  //  $("#gtexmabundle").val(1);
+                              }
+
+                          }
+                          , error: function (data) {
+                              console.log(data)
+                          }
+                      });
+              } else {
+                  GTExamName = "";
+                  if (gtf == true) {
+                      gtf = false;
+                      debugger
+                      GetGConvertedPrice('@Currency')
+
+                  }
+
+              }
+          }
+          //let onef = true;
+          function GetONEONONEExamBundal() {
+
+              /* if ($('#onoexmabundle').val() == '2') {*/
+              if ($('#chkonepriceAddExam').is(":checked")) {
+                  $.ajax(
+                      {
+                          type: 'POST',
+                          url: "/StudentDetail/GetExamBundal",
+                          data: { CourseId: _CourseId, country: _Country, CurrencyId: '@Currency' },
+                          success: function (data) {
+                              if (data != null && data.length > 0) {
+                                  debugger;
+                                  //var _spngtPrice = $("#spngtPrice").html().replace(",", "").trim();
+                                  var _spngtPrice = $("#spnOprice").html().replace(",", "").trim();
+                                  _spngtPrice = Number(_spngtPrice) + Number(data[0].ExamCost.replace(",", "").trim());
+                                  _spngtPrice = numberWithCommas(_spngtPrice);
+                                  $("#spnOprice").html(_spngtPrice);
+                                  OneOnoNeExamName = data[0].ExamName;
+                                  onef = true;
+                              }
+                              //else {
+                              //    $("#onoexmabundle").val(1);
+                              //}
+
+                          }
+                          , error: function (data) {
+                              console.log(data)
+                          }
+                      });
+              } else {
+                  OneOnoNeExamName = "";
+                  if (onef == true) {
+                      onef = false;
+                      GetOConvertedPrice('@Currency')
+
+                  }
+
+              }
+          }
+    function numberWithCommas(x) {
+
+        return x.toString().replace(/(\d)(?=(\d\d\d)+(?!\d))/g, "$1,");
+    }
+    function GetOConvertedPrice(input) {
+
+        var OCurrecy = "";
+        if ($("#Show_domestic_or_international").val() == "Domestic") {
+            OCurrecy = "INR";
+        } else {
+            OCurrecy = "USD";
+        }
+
+
+        $.ajax({
+            type: 'POST',
+            url: '/Course/GetConvertedPrice',
+            data: { fromCurrency: '@Currency', Amount: '@Online_1_On_1_fee', ToCurrency: '@Currency' }, //input parameters to action
+            success: function (data) {
+
+                var ChangePrice = numberWithCommas(Number(data.Amount));
+                $("#spnOprice").html(ChangePrice)
+                //$("#spnAmount").html(ChangePrice)
+                GetONEONONEExamBundal();
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        })
+    }
+
+          function GetGConvertedPrice(input) {
+
+              var Currecy = "";
+              //if ($("#Show_domestic_or_international").val() == "Domestic") {
+              //    Currecy = "INR";
+              //} else {
+              //    Currecy = "USD";
+              //}
+
+
+              $.ajax({
+                  type: 'POST',
+                  url: '/Course/GetConvertedPrice',
+                  data: { fromCurrency: '@Currency', Amount: '@Online_GT_fee', ToCurrency:'@Currency' }, //input parameters to action
+                  success: function (data) {
+                      var ChangePrice = numberWithCommas(Number(data.Amount));
+                      $("#spngtPrice").html(ChangePrice)
+
+                      GetGTExamBundal();
+                  }
+                  , error: function (data) {
+                      console.log(data)
+
+                  }
+              })
+          }
+</script>
+

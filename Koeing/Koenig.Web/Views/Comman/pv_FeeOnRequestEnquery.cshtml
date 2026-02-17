@@ -1,0 +1,113 @@
+﻿@model Koenig.Web.Models.FeeOnRequestEnquireModel
+@using reCAPTCHA.MVC
+@{
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == Model.Country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+    if (Session["Name"] != null)
+    {
+        Model.Name = Convert.ToString(Session["Name"]);
+    }
+    if (Session["Name"] != null)
+    {
+        Model.Email = Convert.ToString(Session["Email"]);
+    }
+}
+@using (Html.BeginForm("PostFeeOnRequestEnquery", "Comman", FormMethod.Post, new { id = "feeUpdateForm" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="container">
+        <div class="form-row">
+            @Html.HiddenFor(m => m.CourseId)
+            @Html.HiddenFor(m => m.CourseName)
+            @Html.HiddenFor(m => m.VendorId)
+            @Html.HiddenFor(m => m.VendorName)
+
+            <div class="form-group col-lg-12">
+
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+                @*<label>Phone</label>*@
+                @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group col-lg-12">
+                @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Enter Query\\Your Requirement" })
+                @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group  col-lg-12" id="feeReqRecaptcha">
+                @Html.Recaptcha(theme: CaptchaTheme.Light)
+
+            </div>
+            <div class="form-group col-lg-12">
+
+                <button type="submit" style="color: white !important; background: #f15a29 !important" id="btnfeeformsubmit" class="btn btn-warning btn-block">Submit</button>
+                <a href="javascript:void()" id="btnfeesubmitloder" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+            </div>
+        </div>
+    </div>
+
+
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $("#feeUpdateForm").submit(function (e) {
+            var form = $("#feeUpdateForm");
+            form.validate();
+            if (form.valid()) {
+                if ($("#feeReqRecaptcha").find('.g-recaptcha-response').val() != '') {
+                    $("#btnfeeformsubmit").hide();
+                    $("#btnfeesubmitloder").show();
+                } else {
+
+                    bootbox.alert("Error: captcha is not valid.");
+                    return false;
+                }
+               
+            }
+
+        });
+        $('#CountryEnquiryform').change(function () {
+            $("#hfCountryform").val($("#CountryEnquiryform option:selected").text());
+        });
+
+    });
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+</script>
+
+
+

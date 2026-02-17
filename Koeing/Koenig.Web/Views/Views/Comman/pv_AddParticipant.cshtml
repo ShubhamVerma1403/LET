@@ -1,0 +1,29 @@
+﻿@model Koenig.Web.Models.clsStudentDetails
+@{ 
+    var countyName = Koenig.Web.Helpers.SelectHelper.ListCountry().Select(x=>new SelectListItem { Value = x.Text, Text = x.Text}).ToList();
+    var cityName = Koenig.Web.Helpers.SelectHelper.ListCity().Select(x => new SelectListItem { Value = x.Text, Text = x.Text }).ToList(); ;
+    Model.StudentCountry  = Convert.ToString(ViewBag.Country);
+}
+<div class="form-group col-lg-12">
+    @Html.TextBoxFor(m => m.StudentName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Student Name" })
+    @Html.ValidationMessageFor(m => m.StudentName, "", new { @class = "text-danger" })
+</div>
+<div class="form-group col-lg-12">
+    @Html.DropDownListFor(x => x.StudentCountry, countyName, "--Select Country--", new { @class = "form-control" })
+    @Html.ValidationMessageFor(m => m.StudentCountry, "", new { @class = "text-danger" })
+</div>
+<div class="form-group col-lg-12">
+    @Html.TextBoxFor(m => m.StudentEmail, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+    @Html.ValidationMessageFor(m => m.StudentEmail, "", new { @class = "text-danger" })
+</div>
+@if (Model.StudentCountry.ToLower() == "india")
+{
+<div class="form-group col-lg-12">
+    @Html.DropDownListFor(x => x.StudentCity, cityName, "--Select City--", new { @class = "form-control" })
+    @Html.ValidationMessageFor(m => m.StudentCity, "", new { @class = "text-danger" })
+</div>
+}
+<div class="form-group col-lg-12">
+    @Html.TextBoxFor(m => m.StudentPhone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+    @Html.ValidationMessageFor(m => m.StudentPhone, "", new { @class = "text-danger" })
+</div>

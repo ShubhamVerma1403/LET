@@ -1,0 +1,206 @@
+﻿@model Koenig.Web.Models.StudentBuyExam
+@{
+    SessionHelper sessionHelper = new SessionHelper();
+    string Name = sessionHelper.Name;
+    string Email = sessionHelper.Email;
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>
+
+<style>
+    .lblColorExam {
+        color: #337ab7;
+    }
+
+    .lblColorExam1 {
+        color: #00c292;
+    }
+</style>
+
+@if (Model == null)
+{
+    <b>No Record Found</b>
+}
+else
+{
+
+    <!-- Modal -->
+    <input type="hidden" id="_ExamId" value="@Model.ExamId" />
+
+
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.MRP_Amount)
+    @Html.HiddenFor(m => m.Cost_Amount)
+    @*@Html.HiddenFor(m => m.CurrencySymbol)*@
+    @Html.HiddenFor(m => m.country)
+    @Html.HiddenFor(m => m.ExamName)
+    @Html.HiddenFor(m => m.VoucherNo)
+    @Html.HiddenFor(m => m.VoucherId)
+    @Html.HiddenFor(m => m.ValidDate)
+    @Html.HiddenFor(m => m.ECustomerName)
+    @Html.HiddenFor(m => m.EEmail)
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group" style="display:none">
+                    @Html.DropDownListFor(x => x.VendorId, Model.ddlVendor, "Select Vendor", new { @onchange = "onchangeExam(this)", @class = "form-control js-example-basic-single" })
+                    @Html.ValidationMessageFor(m => m.VendorId, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group" style="display:none">
+                    @Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, "Select Country", new { @onchange = "GetExam(this)", @class = "form-control js-example-basic-single" })
+                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group" style="display:none">
+                    @Html.DropDownListFor(x => x.CurrencySymbol, Model.ddlCurrency, "Select Currency", new { @onchange = "GetExamFee('#ExamId')", @class = "form-control js-example-basic-single" })
+                    @Html.ValidationMessageFor(m => m.CurrencySymbol1, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group" style="display:none">
+                    @Html.DropDownListFor(x => x.ExamId, Enumerable.Empty<SelectListItem>(), "Select Exam", new { @onchange = "GetExamFee(this)", @class = "form-control js-example-basic-single" })
+                    @Html.ValidationMessageFor(m => m.ExamId, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group" id="lblexamFee" style="display:none">
+                    <label class="lblColorExam">Exam Code :</label>
+                    <label class="lblColorExam">@Model.ExamName</label>
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <label class="lblColorExam1">Our Fee:</label>
+                    <label class="lblColorExam1" id="lblfee"></label>
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <label class="lblMRP" id="lblMRP_lbl">Listed Fee:</label>
+                    <label id="lblMRP" style="text-decoration: line-through;color:maroon;"></label>
+                </div>
+            </div>
+        </div>
+        <br />
+        @*@if (Model.VendorId == 1|| Model.VendorId == 6|| Model.VendorId == 60)
+            {
+               <div class="row">
+                 <div class="col-md-12">
+                     <label> We also offer 2nd Shot free exam voucher for Microsoft. Enquire for details @Model.CCEEmail.</label>
+                  </div>
+               </div>
+            }*@
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group" id="lblviche" style="display:none">
+                    <label>Voucher:</label>
+                    <label id="lblvicheNo"></label>
+                </div>
+            </div>
+        </div>
+
+        @*<div class="form-group">
+                @Html.TextBoxFor(x => x.Phone, new { @class = "form-control", @placeholder = "Phone" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>*@
+    </div>
+
+    <div id="divStrip">
+
+    </div>
+
+
+
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+    function razorpay(Payment) {
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/logo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "callback_url": "https://www.koenig-solutions.com/Student/Paymentsuccess",
+            "prefill": {
+                @*"name": "@Name",
+                "email": "@Email"*@
+                "name": "",
+                "email": ""
+                //"contact": "9999999999"
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#F37254"
+            }
+        };
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+
+
+    </script>
+    <script>
+        function BuyExamSuccess(response) {
+            if (response.status) {
+                if (response.Payment.PaymentType == "Rozor") {
+                    $(".close").click();
+                    $.LoadingOverlay("hide");
+                    razorpay(response.Payment);
+                }
+                else if (response.Payment.PaymentType == "Strip") {
+                    $(".close").click();
+                    $("#divStrip").html(response.Payment.StripHTMLString)
+                    //$(".stripe-button-el").click();
+                    setTimeout(
+                        function () {
+                            //$('#dialog-edit-vender').dialog("close")
+                            $(".stripe-button-el").click();
+                            $.LoadingOverlay("hide");
+                        }, 2000);
+                }
+                //else {
+                //    window.location.href = response.Payment.Paymenturl;
+                //}
+
+            } else {
+                bootbox.alert("Thanks for your request. You will receive a reply within 2 hours, barring exceptional circumstances.");
+                $(".close").click();
+
+            }
+        }
+
+        function onbegin() {
+            $.LoadingOverlay("show", {
+                image: "",
+                fontawesome: "fa fa-refresh fa-spin",
+                fontawesomeColor: "#468ac4"
+            });
+        }
+    </script>
+
+
+
+    <script>
+        $(document).ready(function () {
+            $('.js-example-basic-single').select2({
+                width: '100%'
+            });
+        });
+    </script>
+
+}

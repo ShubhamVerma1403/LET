@@ -1,0 +1,114 @@
+﻿@model Koenig.Web.Models.GetsecuredGetcertifiedModel
+@*@using (Html.BeginForm("PostReserveYourFreeSeatNow", "Comman", FormMethod.Post, new { id = "NewUpdateForm" })){*@
+@using (Ajax.BeginForm("PayNow", "Comman",
+                         new AjaxOptions
+                         {
+                             OnSuccess = "_OnSuccess2",
+                         }, new { id = "NewUpdateForm2" }))
+{
+    @Html.HiddenFor(x => x.Time, new { id = "_Time" })
+    @Html.HiddenFor(x => x.Hours, new { id = "_Hours" })
+    @Html.HiddenFor(x => x.Amount, new { Value = "24000" })
+    @Html.HiddenFor(x => x.Currency, new { Value = "INR" })
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+        @Html.DropDownListFor(x => x.CourseName,
+    new SelectList(new List<SelectListItem> {
+         new SelectListItem { Text = "SC-200", Value = "SC-200"},
+         new SelectListItem { Text = "SC-300", Value = "SC-300"},
+         new SelectListItem { Text = "SC-900", Value = "SC-900"}
+     }, "Value", "Text"),
+    "Select Course",
+    new { @class = "form-control", @onchange = "fnGetDate(this)" })
+        @Html.ValidationMessageFor(m => m.CourseName, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.DropDownListFor(x => x.Schedule,
+    new SelectList(new List<SelectListItem>
+         {
+
+    }, "Value", "Text"),
+    "Select Schedule",
+    new { @class = "form-control", @onchange = "fnGetTme(this)" })
+        @Html.ValidationMessageFor(m => m.Schedule, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+
+        <button type="submit" title="Send Message" class="btn btn-warning">Submit</button>
+    </div>
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+     function _OnSuccess2(response) {
+
+        if (response._razorpayOrder.IsVerified) {
+            if (response._razorpayOrder.IsStatus) {
+
+                razorpay2(response._razorpayOrder);
+                $("#btnclosepup").click();
+
+            } else {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+
+
+            }
+        } else {
+            $("#btnclosepup").click();
+              window.location.href = '@Url.Action("Thankyou", "Home")';
+        }
+
+    }
+</script>
+
+<script>
+    function razorpay2(Payment) {
+        // like key "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+        // Test Key : rzp_test_1LVkYlVdJrSlcG
+        // "callback_url": "http://localhost:50407/Home/Paymentsuccess",
+
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount,
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "callback_url": "https://www.koenig-solutions.com/Home/Paymentsuccess",
+            "prefill": {
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": Payment.phone
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+
+
+</script>

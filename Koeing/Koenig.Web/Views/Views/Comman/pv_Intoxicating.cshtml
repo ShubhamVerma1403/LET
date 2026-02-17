@@ -1,0 +1,83 @@
+﻿@model List<Koenig.Web.Models.IntoxicatingFBModel>
+
+@if (Model != null && Model.Count > 0)
+{
+    var _model = Model.Select(x => new { x.DATE, x.Feedback,x.TrainerBatchId }).Distinct().ToList();
+    foreach (var item in _model)
+    {
+        //    string country = string.IsNullOrEmpty(item.Country) ? "" : " ( " + item.Country + " ) ";
+        //    string mode = string.IsNullOrEmpty(item.Mode) ? "" : " ( " + item.Mode + " ) ";
+
+        <tr>
+            @*<td>
+
+                @item.DATE.ToString("dd MMM yyyy")
+                <br />
+                    @item.Name
+                    <br />
+                    @item.cityname
+                    <br>
+                    @mode
+                    <br>
+                    <span>Rating-</span> @item.Rating
+
+            </td>*@
+            @*<td>
+                    @item.Course
+                </td>
+                <td>
+                    @if (item.IsOldFlag == true)
+                    {
+                        if (item.IsAttempted == 1)
+                        {
+
+                            <span>Main Trainer :<br /> @item.TrainerName <br /> (@item.TrainerReportingManager) <br /> New Joiner <br /> (@item.DOJ.ToString("dd MMM yyyy")) <br /> Student Attempted Qubits <br />@item.TrainerName</span>
+
+                        }
+                        else
+                        {
+                            <span>Main Trainer :<br />@item.TrainerName  <br> (@item.TrainerReportingManager) <br> New Joiner <br> (@item.DOJ.ToString("dd MMM yyyy")) </span>
+                        }
+                    }
+                    else
+                    {
+
+
+                        if (item.IsAttempted == 1)
+                        {
+                            <span> Main Trainer :<br />@item.TrainerName  <br> (@item.TrainerReportingManager) <br> New Joiner <br> (@item.DOJ.ToString("dd MMM yyyy"))  <br> Student Attempted Qubit </span>
+                        }
+                        else
+                        {
+                            <span>
+                                Main Trainer :<br />@item.TrainerName <br />(@item.TrainerReportingManager)
+                            </span>
+                        }
+                    }
+                </td>
+                @if (!string.IsNullOrEmpty(item.CCEManager))
+                {
+                    <td>
+                        @item.CCEName <br /> (@item.CCEManager)
+                    </td>}
+
+                else
+                {
+                    <td>
+                        @item.CCEName
+                    </td>
+                }*@
+
+            <td>
+                @*<br />@item.TrainerBatchId
+        Date:*@
+                @item.DATE.ToString("dd MMM yyyy")
+                <br />
+                <br />
+                @Html.Raw(item.Feedback)
+                <br />
+            </td>
+        </tr>
+    }
+
+}

@@ -1,0 +1,195 @@
+﻿@model Koenig.Web.Models.VendorCourseViewModel
+@using System.Text.RegularExpressions
+@{
+    ViewBag.Title = "Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item">
+        <a href="#">@Model.Headline</a>
+    </li>
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-12">
+            <div style="width:100%;padding:2px 15px 4px 15px;background-color:#008DD1;">
+                <h4 style="color: #fff;font-weight: 400;line-height: 24px;margin-bottom: 5px;margin-top:0px;">@Model.Vendor.VName Training & Certification Courses</h4>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            @MvcHtmlString.Create(@Model.TopText)
+        </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+        <div class="col-lg-12">
+            <table class="table table-condensed table-striped table-responsive table-bordered">
+                <thead>
+                    <tr style="background-color:#39494d;color:#fff;font-size:14px">
+                        <th style="width:50%">Certifications/Courses</th>
+                        <th style="width:50%">Available Dates</th>
+                    </tr>
+                </thead>
+                <tbody class="tbl-body">
+                    @foreach (var citem in Model.CourseList)
+                    {
+                        @Html.Partial(@"~\Views\Vendor\Partial\_CourseDetail.cshtml", citem)
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-lg-12" style="background-color:#e6dfdf;">
+            @if (!string.IsNullOrWhiteSpace(Model.BottomText))
+            {
+                @MvcHtmlString.Create(Model.BottomText)
+            }
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            @if (Model.vClientFeedBack.Count() > 0)
+            {
+
+            <div>
+                @*<h3> Verbatim Student Feedback</h3>*@
+                <h3> Student Feedback</h3>
+                <b>Q1</b> Say something about the Trainer? <b>Q2</b> How is Koenig different from other training Companies? <b>Q3</b> Will you come back to Koenig for training?
+            </div>
+                <hr />
+
+                <table class="table table-condensed table-striped table-responsive table-bordered">
+                    <tr style="background-color:#39494d;color:#fff;font-size:14px">
+                        <td width="15%">Student Name</td>
+                        <td width="15%">Country</td>
+                        <td width="10%">Month</td>
+                        <td width="45%">Feedback</td>
+                        <td width="15%">Rating</td>
+                    </tr>
+
+                    @foreach (var item in Model.vClientFeedBack)
+                    {
+                        <tr>
+                            <td>@item.StudentName</td>
+                            <td>@item.CountryName</td>
+                            <td>@item.Month</td>
+                            <td>@MvcHtmlString.Create(item.TextAnswer)</td>
+                            <td>
+                                @if (@item.StdId % 2 == 0)
+                                {
+                                    <div class="star-rating" style="color:Orange;">
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="star-rating" style="color:Orange;">
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star"></span>
+                                        <span class="fa fa-star-half"></span>
+                                    </div>
+
+                                }
+                            </td>
+
+                        </tr>
+                    }
+                </table>
+
+            }
+
+        </div>
+    </div>
+
+    @if (Model.vTechnologyFAQ.Count() > 0)
+    {
+        int lastIndex = Model.vTechnologyFAQ.Count - 1;
+        <script type='application/ld+json'>
+            {
+            "@@context": "https://schema.org",
+            "@@type": "FAQPage",
+            "mainEntity": [
+            @foreach (var item in Model.vTechnologyFAQ)
+            {
+                @MvcHtmlString.Create("{");
+
+                @MvcHtmlString.Create("\"@type\"");
+                @MvcHtmlString.Create(":\"Question\",");
+
+                @MvcHtmlString.Create("\"name\"");
+                @MvcHtmlString.Create(":\"");
+
+                @Regex.Replace(@item.Question, "<.*?>|&.*?;", string.Empty)
+                @MvcHtmlString.Create("\",");
+
+
+                @MvcHtmlString.Create("\"acceptedAnswer\":");
+                @MvcHtmlString.Create("{");
+                @MvcHtmlString.Create("\"@type\"");
+                @MvcHtmlString.Create(":\"Answer\",");
+                @MvcHtmlString.Create("\"text\"");
+                @MvcHtmlString.Create(":\"");
+                @Regex.Replace(@item.Answer, "<.*?>|&.*?;", string.Empty)
+                @MvcHtmlString.Create("\"");
+                @MvcHtmlString.Create("}");
+
+                @MvcHtmlString.Create("}");
+
+
+                if (Model.vTechnologyFAQ.IndexOf(item) != Model.vTechnologyFAQ.Count - 1)
+                {
+                    @MvcHtmlString.Create(",");
+                    //This is the last item
+                }
+            }
+            ]
+            }
+        </script>
+    }
+    <script async src="~/Scripts/jquery-2.2.4.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Add minus icon for collapse element which is open by default
+            $(".collapse.show").each(function () {
+                $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+            });
+
+            // Toggle plus minus icon on show hide of collapse element
+            $(".collapse").on('show.bs.collapse', function () {
+                $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+            }).on('hide.bs.collapse', function () {
+                $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+            });
+        });
+    </script>
+
+</div>
+
+<script type="text/javascript">
+    $(function () {
+        $(".renderaction").each(function (i, n) {
+            var $n = $(n),
+                url = $n.attr('data-actionurl'),
+                $this = $(this);
+            $.get(url, function (data) {
+                $this.html(data);
+            });
+        });
+    });
+
+</script>

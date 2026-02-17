@@ -1,0 +1,645 @@
+﻿@model List<Koenig.Web.Models.WebinarTableModel>
+
+@{
+    ViewBag.Title = "Koko - Koenig Solutions";
+    ViewBag.MetaDescription = "Koenig Solutions is the authorized certification partner of Microsoft, Redhat, VMware etc. Check out our website for more details.";
+    List<Koenig.Web.Models.WebinarTableListModel> _model = new List<Koenig.Web.Models.WebinarTableListModel>();
+    var CurrentDate = DateTime.Now;
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+}
+@{
+
+    _model = (from c in Model
+              group c by new
+              {
+                  c.CId,
+                  c.CName,
+                  c.Topic
+              } into gcs
+              select new Koenig.Web.Models.WebinarTableListModel()
+              {
+                  CId = gcs.Key.CId,
+                  CName = gcs.Key.CName,
+                  Topic = gcs.Key.Topic,
+                  WebinarTable = gcs.Select(x => new Koenig.Web.Models.WebinarTableModel
+                  {
+                      CId = x.CId,
+                      CName = x.CName,
+                      Topic = x.Topic,
+                      CityID = x.CityID,
+                      CountryID = x.CountryID,
+                      CourseURL = x.CourseURL,
+                      Date = x.Date,
+                      Duration = x.Duration,
+                      EmpId = x.EmpId,
+                      KeyPoint = x.KeyPoint,
+                      RecordedVideoLink = x.RecordedVideoLink,
+                      Time = x.Time,
+                      TimeZone = x.TimeZone,
+                      TrainerName = x.TrainerName,
+                      Type = x.Type,
+                      VendorId = x.VendorId,
+                      WebinarID = x.WebinarID,
+                      WebinarUrl = x.WebinarUrl,
+                      WebsiteHtml = x.WebsiteHtml,
+                      TrainerID = x.TrainerID,
+                  }).ToList()
+
+              }).ToList();
+
+    string Country = Convert.ToString(ViewBag.country);
+}
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Koko</a></li>
+}
+
+<!--==========================
+  About Us Section
+============================-->
+
+
+<style>
+    .bg-light {
+        padding: 20px;
+        background-color: #e7e7e7;
+    }
+
+    .blog-post h4 {
+        padding-top: 20px;
+    }
+
+    .marbt {
+        padding-bottom: 15px;
+    }
+
+        .marbt label span {
+            color: #FF0004;
+        }
+
+
+    #introPay {
+        width: 100%;
+        position: relative;
+        background: url(../img/bannerTraining.jpg) center top no-repeat;
+        background-size: cover;
+        padding: 200px 0 120px 0;
+    }
+
+    .md {
+        text-align: center;
+    }
+
+        .md h1 {
+            text-shadow: 1px 1px 1px #333333;
+            color: #fff;
+        }
+
+        .md h2.fsi {
+            font-size: 1.5rem !important;
+            color: #fff;
+            text-shadow: 1px 1px 1px #333333;
+        }
+
+    .enqForm {
+        width: 100%;
+        float: left;
+        margin-bottom: 35px;
+    }
+
+    .applynowForm .titleBar {
+        margin-left: 15px;
+        margin-top: 0;
+    }
+
+    .btn-warning {
+        background-color: #0094ff;
+        color: #ffffff;
+        font-weight: bold;
+        border-color: #0094ff;
+    }
+
+    .form-row > .col-md-6 {
+        padding-bottom: 10px;
+        max-width: 100% !important;
+        flex: 0 0 100% !important;
+    }
+
+    .setFit {
+        width: 100%;
+        height: 200px;
+        padding: .375rem .75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #495057;
+        background-color: #fff;
+        background-clip: padding-box;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+    }
+
+
+    .h4, h4 {
+        font-size: 1.3rem;
+    }
+
+    @@media only screen and (min-device-width :320px) and (max-device-width :480px) {
+        .gp .col {
+            flex-basis: auto;
+        }
+    }
+</style>
+<link href="~/Content/Upcoming.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<style>
+    .breadcrumb-item {
+        align-items: center;
+        justify-content: center;
+    }
+
+
+    .form-control {
+        height: calc(2.25rem + 2px);
+    }
+
+    h2.content-heading {
+        margin-bottom: 20px;
+    }
+
+    .bg-shade2 {
+        border: 1px solid #dddddd;
+        /* background-color: #b7e9f7;*/
+        margin: 15px 0 0;
+        min-height: 190px;
+        height: 100%;
+        padding: 15px 30px 25px 15px;
+        border-radius: 4px;
+        box-shadow: 1px 1px 1px #b1b1b1;
+        background: #f2fcff; /* Old browsers */
+        background: -moz-radial-gradient(center, ellipse cover, #f2fcff 1%, #b7e9f7 100%); /* FF3.6-15 */
+        background: -webkit-radial-gradient(center, ellipse cover, #f2fcff 1%,#b7e9f7 100%); /* Chrome10-25,Safari5.1-6 */
+        background: radial-gradient(ellipse at center, #f2fcff 1%,#b7e9f7 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+        filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#f2fcff', endColorstr='#b7e9f7',GradientType=1 ); /* IE6-9 fallback on horizontal gradient */
+    }
+
+    .text-c {
+        color: #000000;
+        text-align: center;
+        font-family: Calibri;
+    }
+
+    .bg-shade2 h4.heading {
+        font-weight: normal;
+        font-size: 18px;
+    }
+
+    .btnJoin {
+        position: absolute;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin a {
+            background-color: #4caf50;
+            border: none;
+            border-radius: 2px;
+            color: #ffffff !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin a:hover {
+                background-color: #e0a800;
+            }
+
+
+
+    .btnJoin1 {
+        margin-top: 26%;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin1 a {
+            background-color: #4caf50;
+            border: none;
+            border-radius: 2px;
+            color: #ffffff !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin1 a:hover {
+                background-color: #e0a800;
+            }
+
+    .dur {
+        height: 80px;
+    }
+
+    .colsp {
+        position: absolute;
+        right: 25px;
+        top: 40px;
+        font-size: 26px !important;
+        color: #007bff;
+        margin-top: -13px;
+    }
+
+    .text-c a {
+        color: #000000;
+    }
+
+    .text-c ul li {
+        text-align: left;
+    }
+
+    .shed {
+        box-shadow: inset 0px -11px 8px -10px #ccc;
+    }
+
+    .dur + .dur {
+        height: 30px;
+    }
+
+        .dur + .dur + .dur {
+            height: 60px;
+        }
+
+    @@media only screen and (min-device-width:320px) and (max-device-width:560px) {
+
+        .main-heading > h3 a {
+            float: left;
+            width: 100%;
+        }
+    }
+
+
+
+
+    @@media (max-device-width :768px) {
+        .main-heading h3 {
+            float: left;
+            height: auto;
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="main-heading">
+        <h3>Koko</h3>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="row">
+                <div class="col-md-12">
+                    <h1>MEET KOKO FOR COURSE ADVICE </h1>
+                    <!--iframe width="100%" height="415" src="https://www.youtube.com/embed/p05TYR2Oo8Q?version=3&autoplay=1&mute=1&controls=0&showinfo=0&loop=5&playlist=0" title="KOKO" frameborder="0" allowfullscreen></!--iframe-->
+                    @*<iframe width="100%" height="415" src="https://www.youtube.com/embed/p05TYR2Oo8Q?autoplay=1" title="KOKO" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>*@
+
+                    <div class="row" id="accordion" role="tablist" aria-multiselectable="true">
+
+                        @foreach (var model1 in _model)
+                        {
+                            //if (model1.WebinarTable != null && model1.WebinarTable.Count > 1)
+                            //{
+
+                            int count = 0;
+
+                            string Topic = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.Topic).FirstOrDefault();
+                            string WebsiteHtml = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.WebsiteHtml).FirstOrDefault();
+                            string TrainerName = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.TrainerName).FirstOrDefault();
+                            string EmpId = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.EmpId.ToString()).FirstOrDefault();
+                            string VendorId = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.VendorId.ToString()).FirstOrDefault();
+                            string CId = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.CId.ToString()).FirstOrDefault();
+                            decimal? Duration = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.Duration).FirstOrDefault();
+                            string _info = string.Concat(EmpId.ToString(), ",", VendorId.ToString(), ",", CId.ToString());
+                            string info = Koenig.Web.ControllerFactory.CryptorEngine.EncodeToBase64(_info);
+                            <div class="col-lg-4 col-md-6 pb-4">
+                                <div class="text-c bg-shade2">
+                                    <a class="" onclick="toggleTag(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(model1.CId)" aria-expanded="false" aria-controls="collapseThree">
+                                        <i class='fa fa-caret-down colsp'></i>
+                                        <b>@Topic</b>
+                                    </a>
+
+                                    <div id="collapseOne@(model1.CId)" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+                                        <div class="panel-body">
+                                            <b>
+                                                @Html.Raw(WebsiteHtml)
+                                            </b>
+                                        </div>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(TrainerName))
+                                    {
+                                        <p style="margin-bottom: 0.5rem;">
+                                            <b>Presenter</b> :- <a target="_blank" style="color: #007bff!important; text-decoration:underline!important" href="https://rms.koenig-solutions.com/reviewresume.aspx?i=@info">@TrainerName</a>
+                                        </p>
+                                    }
+                                    <div class="dur" style="height:30px">
+                                        <b>Duration:</b><span>
+
+                                            @if (Duration == null || Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@Decimal.ToInt32(Duration ?? 0) Hours</span>
+                                            }
+
+                                        </span>
+
+                                    </div>
+
+                                    @foreach (var item in model1.WebinarTable)
+                                    {
+                                        var Convertdatetime = ((Koenig.Web.Controllers.CourseController)this.ViewContext.Controller).GetConvertedTime(item.Date.GetValueOrDefault(), item.Time, item.TimeZone, Country);
+                                        var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+                                        var date = new DateTime(item.Date.GetValueOrDefault().Year, item.Date.GetValueOrDefault().Month, item.Date.GetValueOrDefault().Day, Convertime.Hour, Convertime.Minute, Convertime.Second);
+                                        string rname = "r" + item.CId.ToString();
+                                        <div class="dur">
+                                            <div style="color: #000000;">
+                                                @if (count == 0)
+                                                {
+                                                    <input type="radio" checked="checked" value="@item.WebinarID" id="@rname" name="@rname" /> <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span><span>at</span><span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                                    if (!string.IsNullOrEmpty(@item.WebinarUrl))
+                                                    {
+                                                        var dateOne = DateTime.Now;
+                                                        var diff = Convertime.Subtract(dateOne);
+
+                                                        if (item.Date.GetValueOrDefault().Date == CurrentDate.Date && diff.Hours <= 2)
+                                                        {
+                                                            <a href="@item.WebinarUrl" target="_blank">
+                                                                Click to Join
+                                                            </a>
+                                                        }
+                                                    }
+
+
+                                                }
+                                                else
+                                                {
+                                                    <input type="radio" value="@item.WebinarID" id="@rname" name="@rname" /> <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span><span>at</span><span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                                    if (!string.IsNullOrEmpty(@item.WebinarUrl))
+                                                    {
+                                                        if (item.Date.GetValueOrDefault().Date == CurrentDate.Date && Convertime < DateTime.Now)
+                                                        {
+                                                            <a href="@item.WebinarUrl" target="_blank">
+                                                                Click to Join
+                                                            </a>
+                                                        }
+                                                    }
+                                                }
+
+                                            </div>
+                                        </div>
+                                        count++;
+                                    }
+                                    <div class="btnJoin">
+                                        <a href="javascript:void();" onclick="WebRegFormv1('r@(model1.CId)')" class="book-btn-mobile">Register Now !</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                        }
+                    </div>
+
+                    <article class="blog-post">
+
+                        <br />
+                        <h4>Submit your technical background, skills required and career objective.</h4>
+
+
+                        <br />
+                        <div class="row">
+
+                            <section class="enqForm">
+
+
+                                <div class="col-md-12">
+                                    <div class="careerform">
+                                        <div class="applynowForm" style="margin-top:0;">
+                                            <!--div class="titleBar">Enquiry Now</div-->
+                                            <div class="col-md-12">
+                                                @Html.Partial(@"~\Views\Widget\BottomEnquirykoko.cshtml", new Koenig.Web.Models.EnquireModel())
+                                                <div>
+                                                </div>
+
+                                                <div class="row row-eq-height justify-content-center">
+                                                </div>
+                                            </div>
+
+                                            <div id="ctl00_ContentPlaceHolder1_progressBar" style="display:none;" role="status" aria-hidden="true">
+
+                                                <div class="pleaseWait">
+                                                    <img src="@Url.Content("~/Training-Calendar/images/loader.gif")" alt="Loading" class="bind">
+                                                </div>
+                                                <div class="bgBox"></div>
+                                            </div>
+                                            <div class="overlay1">
+                                            </div>
+                                        </div>
+
+                                        <div class="overlay1">
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </section>
+
+
+
+                        </div>
+
+                        <!--
+                        <h4>
+                            Past suggestion of KOKO
+                        </h4>
+                        <br />
+
+
+
+                        <table class="table table-condensed table-striped table-bordered" id="tbldataCarrer">
+
+
+                            <tbody>
+
+
+                                <tr>
+                                    <td align="left" valign="top">
+                                        <div class="row">
+                                            <div class="col-lg-10">
+                                                <strong>Why do we use it?</strong><br>
+                                                It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English.
+                                            </div>
+
+
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td align="left" valign="top">
+                                        <div class="row">
+                                            <div class="col-lg-10">
+                                                <strong>What is Lorem Ipsum?</strong><br>
+                                                Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.
+                                            </div>
+
+
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+
+                                <tr>
+                                    <td align="left" valign="top">
+                                        <div class="row">
+                                            <div class="col-lg-10">
+                                                <strong>Where does it come from?</strong><br>
+                                                Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old. Richard McClintock, a Latin professor at Hampden-Sydney College in Virginia, looked up one of the more obscure Latin words, consectetur, from a Lorem Ipsum passage, and going through the cites of the word in classical literature, discovered the undoubtable source.
+                                            </div>
+
+
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+                                <tr>
+                                    <td align="left" valign="top">
+                                        <div class="row">
+                                            <div class="col-lg-10">
+                                                <strong>Where can I get some?</strong><br>
+                                                There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form, by injected humour, or randomised words which don't look even slightly believable. If you are going to use a passage of Lorem Ipsum, you need to be sure there isn't anything embarrassing hidden in the middle of text.
+                                            </div>
+
+
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+
+
+
+                            </tbody>
+                        </table>
+                            -->
+                    </article>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    <input style="display:none!important;" id="btnregiweb" type="button" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" value="reg" />
+    <!-- Modal -->
+    <div class="modal fade" id="webinorRegistraion" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Koko Session Registration</h5>
+                    <button type="button" id="webiclose" class="close" data-dismiss="modal" aria-label="Close" onclick="closeWebReg()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="_webinorRegistraion">
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <br>
+    <br>
+</div>
+
+
+<script>
+    function WebRegFormv1(input) {
+
+        if ($("input:radio[name='" + input + "']").is(":checked")) {
+            var WebId = $("input[name='" + input + "']:checked").val();
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/KokoWebRegForm',
+                    data: { country: '@Country', WebId: WebId }, //input parameters to action
+                    async: false,
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_webinorRegistraion').html("");
+                        $('#_webinorRegistraion').html(data);
+                        $("#btnregiweb").click();
+
+                    },
+                    error: function (err) {
+                        console.log(err);
+                    }
+                });
+        } else {
+            bootbox.alert("Please select webinar date!")
+
+        }
+    }
+    function toggleTag(input) {
+
+        if ($(input).find("i").hasClass('fa-caret-down')) {
+            $(input).find(".fa").addClass("fa-caret-up").removeClass("fa-caret-down");
+        } else {
+            $(input).find(".fa").addClass("fa-caret-down").removeClass("fa-caret-up");
+        }
+    }
+  function OnWebSuccess(res) {
+
+        if (res.IsStatus) {
+            window.location.href = '@Url.Action("Thankyou", "Home")';
+        } else {
+            bootbox.alert(res.Message);
+            $("#btnsubmit").show();
+            $("#_btnNewSub").hide();
+
+        }
+    }
+    function OnWebBegin() {
+        $("#btnsubmit").hide();
+        $("#_btnNewSub").show();
+    }
+
+    function closeWebReg() {
+        $('#_webinorRegistraion').html("");
+        $("#webMoreclose").click();
+    }
+</script>

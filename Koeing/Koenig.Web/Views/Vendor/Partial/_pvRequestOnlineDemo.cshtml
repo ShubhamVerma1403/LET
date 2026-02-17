@@ -1,0 +1,585 @@
+﻿@model Koenig.Web.Models.RequestOnlineDemoModel
+
+ 
+<style>
+    .ui-dialog {
+        padding: 0;
+    }
+    .ui-widget-header {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    
+
+</style>
+<div class="container">
+
+    @*@using (Ajax.BeginForm("RequestOnlineDemo", "Course",
+                           new AjaxOptions
+                           {
+                               OnSuccess = "_OnSuccess",
+                               OnBegin = "validateForm"
+
+                           }, new { id = "form" }))
+        {*@
+
+    @using (Html.BeginForm("NewRequestOnlineDemo", "course", FormMethod.Post, new { id = "UpdateFormDemo" }))
+    {
+
+
+    <div class="container px-0">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+        @Html.HiddenFor(m => m.TrainingType, new { Value = "ILO" })
+        @Html.HiddenFor(m => m.Type, new { Value = Model.Type })
+        @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+        @Html.HiddenFor(m => m.FormId, new { Value = 17 })
+        @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCitySchedule" })
+        @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountrySchedule" })
+        @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })
+
+
+
+        <div class="form-group">
+            <div class="row">
+                <div class="col-md-6">
+                    <label>Please Select Date</label>
+                    <div id="datepicker"></div>
+                    @Html.TextBoxFor(m => m.DateRange, new { @class = "form-control", @placeholder = "Date" })
+                    @Html.ValidationMessageFor(m => m.DateRange, "", new { @class = "text-danger" })
+                    <span class="text-danger" id="_DateRange"></span>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group" style="padding-top: 4px;">
+
+                        <br />
+                        <p>
+
+                            Select Time : <span class="slider-time">At any time</span> @*- <span class="slider">At any time</span>*@
+                        </p>
+                        <div class="sliders_step1">
+                            <div class="slidecontainer">
+                                <input type="range" min="0" step="30" max="1440" value="50" class="slider" id="myRange">
+                            </div>
+
+                        </div>
+                        @Html.HiddenFor(x => x.Time)
+                        @Html.ValidationMessageFor(m => m.Time, "", new { @class = "text-danger" })
+                        <span class="text-danger" id="_Time"></span>
+                        <br />
+                        <br />
+                        <label>Your Time Zone</label>
+                        @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Select Time Zone", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })
+
+                    </div>
+                </div>
+
+            </div>
+
+
+        </div>
+
+        <div class="form-group">
+            @Html.TextBox("Course_Name", "", new { @class = "form-control", @autocomplete = "off", @placeholder = "Course Name Search Box" })
+            @*@Html.ValidationMessageFor(m => m.CourseName, "", new { @class = "text-danger" })*@
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, "--Select Country--", new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "Select City", new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone", @maxlength = 15 })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email Id" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+
+        @if(Model.Country.ToLower().Equals("india")|| Model.Country.ToLower().Equals("south africa"))
+        {
+
+        <div class="form-group">
+            <label>Provide Details about your technical background and course objectives:</label>
+            @*@Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Enter Query\\Your Requirement" })*@
+            @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off" })
+            @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+        </div>
+        }
+        <button type="submit" id="Demobtnformsubmit" class="btn btn-primary btn-block">Request Your Demo Class</button>
+        <a href="javascript:void()" id="Demobtnsubmitloder" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+
+
+    </div>
+
+    }
+</div>
+
+
+<style>
+    @@media (min-width: 576px) {
+        .modal-dialog {
+            max-width: 650px !important;
+            margin: 1.75rem auto;
+        }
+    }
+
+    #ui-id-1 {
+        z-index: 99999 !important;
+    }
+</style>
+<style>
+
+
+    @@media only screen and (min-device-width :320px) and (max-device-width :480px) {
+        #datepicker > .ui-corner-all {
+            width: 100% !important;
+        }
+
+        .ui-datepicker table {
+            width: 100%;
+            font-size: .9em;
+            border-collapse: collapse;
+            display: table;
+            margin: 0 0 .4em;
+        }
+
+        .ui-slider {
+            position: relative;
+            text-align: left;
+            width: 100% !important;
+        }
+    }
+
+    #myBtn {
+        background: none !important;
+        border: none;
+        padding: 0 !important;
+        font-family: arial, sans-serif;
+        color: #069;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    #DateRange {
+        display: none !important;
+    }
+
+    .wickedpicker {
+        z-index: 9999999 !important
+    }
+
+
+    #time-range p {
+        font-family: "Arial", sans-serif;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .ui-slider-horizontal {
+        height: 8px;
+        background: #D7D7D7;
+        border: 1px solid #BABABA;
+        box-shadow: 0 1px 0 #FFF, 0 1px 0 #CFCFCF inset;
+        clear: both;
+        margin: 8px 0;
+        -webkit-border-radius: 6px;
+        -moz-border-radius: 6px;
+        -ms-border-radius: 6px;
+        -o-border-radius: 6px;
+        border-radius: 6px;
+    }
+
+    .ui-slider {
+        position: relative;
+        text-align: left;
+    }
+
+    .ui-slider-horizontal .ui-slider-range {
+        top: -1px;
+        height: 100%;
+    }
+
+    .ui-slider .ui-slider-range {
+        position: absolute;
+        z-index: 1;
+        height: 8px;
+        font-size: .7em;
+        display: block;
+        border: 1px solid #5BA8E1;
+        box-shadow: 0 1px 0 #AAD6F6 inset;
+        -moz-border-radius: 6px;
+        -webkit-border-radius: 6px;
+        -khtml-border-radius: 6px;
+        border-radius: 6px;
+        background: #81B8F3;
+        background-image: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgi…pZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
+        background-size: 100%;
+        background-image: -webkit-gradient(linear, 50% 0, 50% 100%, color-stop(0%, #A0D4F5), color-stop(100%, #81B8F3));
+        background-image: -webkit-linear-gradient(top, #A0D4F5, #81B8F3);
+        background-image: -moz-linear-gradient(top, #A0D4F5, #81B8F3);
+        background-image: -o-linear-gradient(top, #A0D4F5, #81B8F3);
+        background-image: linear-gradient(top, #A0D4F5, #81B8F3);
+    }
+
+    .ui-slider .ui-slider-handle {
+        border-radius: 50%;
+        background: #F9FBFA;
+        background-image: url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgi…pZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JhZCkiIC8+PC9zdmc+IA==');
+        background-size: 100%;
+        background-image: -webkit-gradient(linear, 50% 0, 50% 100%, color-stop(0%, #C7CED6), color-stop(100%, #F9FBFA));
+        background-image: -webkit-linear-gradient(top, #C7CED6, #F9FBFA);
+        background-image: -moz-linear-gradient(top, #C7CED6, #F9FBFA);
+        background-image: -o-linear-gradient(top, #C7CED6, #F9FBFA);
+        background-image: linear-gradient(top, #C7CED6, #F9FBFA);
+        width: 22px;
+        height: 22px;
+        -webkit-box-shadow: 0 2px 3px -1px rgba(0, 0, 0, 0.6), 0 -1px 0 1px rgba(0, 0, 0, 0.15) inset, 0 1px 0 1px rgba(255, 255, 255, 0.9) inset;
+        -moz-box-shadow: 0 2px 3px -1px rgba(0, 0, 0, 0.6), 0 -1px 0 1px rgba(0, 0, 0, 0.15) inset, 0 1px 0 1px rgba(255, 255, 255, 0.9) inset;
+        box-shadow: 0 2px 3px -1px rgba(0, 0, 0, 0.6), 0 -1px 0 1px rgba(0, 0, 0, 0.15) inset, 0 1px 0 1px rgba(255, 255, 255, 0.9) inset;
+        -webkit-transition: box-shadow .3s;
+        -moz-transition: box-shadow .3s;
+        -o-transition: box-shadow .3s;
+        transition: box-shadow .3s;
+    }
+
+    .ui-slider .ui-slider-handle {
+        position: absolute;
+        z-index: 2;
+        width: 22px;
+        height: 22px;
+        cursor: default;
+        border: none;
+        cursor: pointer;
+    }
+
+        .ui-slider .ui-slider-handle:after {
+            content: "";
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            top: 50%;
+            margin-top: -4px;
+            left: 50%;
+            margin-left: -4px;
+            background: #30A2D2;
+            -webkit-box-shadow: 0 1px 1px 1px rgba(22, 73, 163, 0.7) inset, 0 1px 0 0 #FFF;
+            -moz-box-shadow: 0 1px 1px 1px rgba(22, 73, 163, 0.7) inset, 0 1px 0 0 white;
+            box-shadow: 0 1px 1px 1px rgba(22, 73, 163, 0.7) inset, 0 1px 0 0 #FFF;
+        }
+
+    .ui-slider-horizontal .ui-slider-handle {
+        top: -.5em;
+        margin-left: -.6em;
+    }
+
+    .ui-slider a:focus {
+        outline: none;
+    }
+
+    #datepicker > .ui-corner-all {
+        width: 100%;
+    }
+</style>
+<style>
+    .slidecontainer {
+        width: 100%;
+    }
+
+    .slider {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 15px;
+        border-radius: 5px;
+        background: #d3d3d3;
+        outline: none;
+        opacity: 0.7;
+        -webkit-transition: .2s;
+        transition: opacity .2s;
+    }
+
+        .slider:hover {
+            opacity: 1;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+</style>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+
+<script>
+
+    function zeroPad(num, places) {
+        var zero = places - num.toString().length + 1;
+        return Array(+(zero > 0 && zero)).join("0") + num;
+    }
+    function formatDT(__dt) {
+        var year = __dt.getFullYear();
+        var month = zeroPad(__dt.getMonth() + 1, 2);
+        var date = zeroPad(__dt.getDate(), 2);
+        var hours = zeroPad(__dt.getHours(), 2);
+        var minutes = zeroPad(__dt.getMinutes(), 2);
+        var seconds = zeroPad(__dt.getSeconds(), 2);
+
+        return hours + ':' + minutes;
+    };
+
+</script>
+<script type="text/javascript">
+    function _OnSuccess(response) {
+         if (response.IsVerified) {            
+            $('#dialog-edit-vender').dialog("close")
+            window.location.href = '@Url.Action("Thankyou", "Home")';
+           
+        } else {
+             $('#dialog-edit-vender').dialog("close")
+             bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        }
+    }
+
+    function validateForm() {
+       
+        if ($("#DateRange").val() == "") {
+            $("#_DateRange").html("The Date is required.")
+            return false;
+        }
+        else if ($("#Time").val() == "") {
+            $("#_Time").html("The time is required.");
+            return false;
+        }
+        else if ($("#CourseName").val() == "") {
+            bootbox.alert("Please select course name using course name search box.")
+            return false;
+        }
+        else {
+            return true;
+        }
+    }
+
+</script>
+
+<script>
+    $(function () {
+        var today = new Date();
+        var tomorrow = new Date();
+        tomorrow.setDate(today.getDate() + 1);
+        $("#datepicker").datepicker({
+            changeMonth: true,
+            changeYear: true,
+            minDate: tomorrow,
+            onSelect: function (dateText, inst) {
+                var _date = getFormattedDate(dateText);
+                $("#DateRange").val(_date)
+                $("#_DateRange").html("");
+            }
+        });
+    });
+
+
+    function getFormattedDate(date) {
+        date = new Date(date);
+        let year = date.getFullYear().toString().substr(-2);
+        var m = (1 + date.getMonth()).toString();
+        var d = date.getDate().toString();
+        let month = ("0" + m).slice(-2);
+        let day = ("0" + d).slice(-2);
+        month = date.toLocaleString('default', { month: 'short' })
+        //return month + '/' + day + '/' + year;
+        return day + '-' + month + '-' + year;
+    }
+</script>
+<script>
+    $(document).ready(function () {
+
+        $("#UpdateFormDemo").submit(function (e) {
+
+
+           
+            if ($("#DateRange").val() == "") {
+                $("#_DateRange").html("The Date is required.")
+                e.preventDefault();
+               // return false;
+            }
+            else if ($("#Time").val() == "") {
+                $("#_Time").html("The time is required.");
+                e.preventDefault();
+               // return false;
+            }
+            else if ($("#CourseName").val() == "") {
+                bootbox.alert("Please select course name using course name search box.")
+                e.preventDefault();
+               // return false;
+            }
+            else {
+                //return true;
+                $("#Demobtnformsubmit").hide();
+                $("#Demobtnsubmitloder").show();
+            }
+
+            
+        });
+
+        hideOnLoad(); // add this lineCityId
+
+        if ('@Model.CountryId' == '93') {
+
+            $('#CityId').show();
+        }
+        else {
+
+            $('#CityId').hide();
+        }
+
+
+         $("#Course_Name").autocomplete({
+
+            source: function (request, response) {
+                $.ajax({
+                    url: "/Home/CourseSearch",
+                    type: "POST",
+                    dataType: "json",
+                    data: { prefix: request.term },
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return { label: item.CName, value: item.CName, Id: item.CId };
+                        }))
+                    }
+                })
+            },
+             select: function (e, i) {                 
+                 $("#CourseId").val(i.item.Id);
+                 $("#CourseName").val(i.item.label);
+                 $("#Course_Name").val(i.item.label);
+                 return false;
+            },
+            minLength: 1,
+
+        });
+        $('#CountryId').change(function () {
+            var value = $(this).val();
+            $("#hfCountrySchedule").val($("#CountryId option:selected").text());
+            if (value == '93') {
+
+                $('#CityId option:eq(0)').attr('selected', 'selected');
+
+                 $('#CityId').show();
+                $('#ValCityEnquiry').show();
+                $("#CityEnquirySchedule-error").show();
+            } else if (value != '93') {
+                $('#CityId').hide();
+                $('#ValCityEnquiry').hide();
+                $("#CityEnquirySchedule-error").hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+        $('#CityId').change(function () {
+            $("#hfCitySchedule").val($("#CityId option:selected").text());
+
+        });
+        $('#ZoneId').change(function () {
+            $("#TimeZone").val($("#ZoneId option:selected").text());
+
+        });
+    });
+
+    function hideOnLoad() {
+
+
+    }
+    $(function () {
+            $('input').on('keypress', function (e) {
+                if (e.which == 32) {
+                    if ($(this).val().trim() == "") {
+                        $(this).val("");
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }
+            });
+
+
+    });
+
+
+    $(function () {
+    var dt = new Date();
+
+        $("#myRange").val((dt.getHours() * 60) + dt.getMinutes());
+        var val = $("#myRange").val();
+        $('.slider-time').html(TimeFormat(val));
+        $("#Time").val($('.slider-time').html());
+        var slider = document.getElementById("myRange");
+    slider.oninput = function () {
+        $('.slider-time').html(TimeFormat(this.value));
+        var time = $('.slider-time').html();
+        $("#Time").val(time);
+        fnGetDatetype();
+    }
+    })
+
+    function TimeFormat(value) {
+         var hours1 = Math.floor(value / 60);
+        var minutes1 =  value- (hours1 * 60);
+        if (hours1.length == 1) hours1 = '0' + hours1;
+        if (minutes1.length == 1) minutes1 = '0' + minutes1;
+        if (minutes1 == 0) minutes1 = '00';
+        if (hours1 >= 12) {
+            if (hours1 == 12) {
+                hours1 = hours1;
+                minutes1 = minutes1 + " PM";
+            } else {
+                hours1 = hours1 - 12;
+                minutes1 = minutes1 + " PM";
+            }
+        } else {
+            hours1 = hours1;
+            minutes1 = minutes1 + " AM";
+        }
+        if (hours1 == 0) {
+            hours1 = 12;
+            minutes1 = minutes1;
+        }
+        return hours1 + ':' + minutes1;
+    }
+    @*$(document).ready(function () {
+
+        let ContinentPhone = '<i class="fa fa-phone" style="color:white;"></i><a style="color:white;" href="tel:@Model.ContinentPhone">@Model.ContinentPhone</a>';
+        //var EmailIcon = 'Request a Demo Class &nbsp;&nbsp; <i class="fa fa-envelope-o" style="color:white;"></i> <a href="mailto:info@koenig-solutions.com" style="color:white;">info@koenig-solutions.com</a> ';
+
+
+        $(".ui-dialog-title").html("");
+        $(".ui-dialog-title").append(EmailIcon + ContinentPhone);
+    })*@
+</script>

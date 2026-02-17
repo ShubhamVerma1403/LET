@@ -1,0 +1,290 @@
+@model Koenig.Web.Models.StudentModel
+    @{ 
+        var vendorId = Model.vendorId;
+
+        Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+        var examCodes = _unitOfWork.KoenigDB.usp_buy_exam(Model.StudentAssignment.CourseId, Model.StudentAssignment.ClientId).ToList();
+
+    }
+<style>
+    .ui-datepicker-calendar td {
+        background-color: white;
+    }
+
+    .ui-datepicker-calendar tr {
+        background-color: white;
+    }
+</style>
+<div class="OtherInformationMain">
+    <div>
+
+
+
+
+        <div class="OtherInformationInnerDiv">
+            @if (Model.TrainerType != null && ((Model.TrainerType == "K" && vendorId != 4 && vendorId != 32 && Model.StudentAssignment.TrainerBatchId != 159001) || Model.TrainerType == "F"))  // hide trainer name for VMware and AWS
+            {
+                <div class="pdCustom">
+                    <div class="OtherInformationRow">
+                        <div class="OtherInformationtitleMain">
+                            <p class="OtherInformationtitleRound">Trainer Information</p>
+                        </div>
+                        <div class="OtherInformationTopIcn">
+                            <img src="~/assets/newimages/trainerInfo.png" alt="userFile" width="43" height="43" />
+                        </div>
+                    </div>
+                    @if (((Model.StudentAssignment.Mode == "1" || Model.StudentAssignment.Mode == "2" || Model.StudentAssignment.Mode == "3" || Model.StudentAssignment.Mode == "0" || Model.StudentAssignment.Mode == "14" || Model.StudentAssignment.Mode == "") && Model.StudentAssignment.TrainerType.ToLower() == "f")
+            || ((Model.StudentAssignment.Mode != "1" && Model.StudentAssignment.Mode != "2" && Model.StudentAssignment.Mode != "3" && Model.StudentAssignment.Mode != "0" && Model.StudentAssignment.Mode != "14" && Model.StudentAssignment.Mode == "" && Model.TrainerType == "F")))
+                    {
+
+                        <div class="OtherInformationtitle">
+                            <p><a href="mailto:FM@koenig-solutions.com" title="mailto:FM@koenig-solutions.com">FM@koenig-solutions.com</a></p>
+                        </div>
+                    }
+                    else if (string.IsNullOrEmpty(Model.StudentAssignment.TrainerEmail))
+                    {
+                        <div class="OtherInformationtitle">
+                            <p>Not Yet Allocated</p>
+                        </div>
+
+                    }
+                    else
+                    {
+                        <div class="OtherInformationtitle">
+                            <p>@Model.StudentAssignment.TrainerName</p>
+                        </div>
+                        <div class="OtherInformationBtnMain">
+                            @if (Model.TrainerType == "K")
+                            {
+                                @*<button class="OtherInformationBtn"></button>*@
+                                <button class="OtherInformationBtn" onclick="openCalender();" @*data-bs-toggle="modal" data-bs-target="#viewTrainerSchedule" data-bs-backdrop="static" data-bs-keyboard="false"*@
+                                        @*onclick="commonLOG('View Schedule', 'View Schedule Clicked', 'View Schedule')"*@>
+                                    Trainer Schedule
+                                </button>
+
+                            }
+                            <button class="OtherInformationBtn" onclick="window.location.href='mailto:@Model.StudentAssignment.TrainerEmail'">Email</button>
+                            @if (Model.TrainerType == "K")
+                            {
+                                @*<button class="OtherInformationBtn">Download Resume</button>*@
+                                <a href="" class="OtherInformationBtn" onclick="ViewResume('@Model.StudentAssignment.TrainerEmpId', event,'View Resume Clicked','Clicked on View Resume Link','Clicked on View Resume Link')">Download Resume</a>
+                            }
+                        </div>
+
+
+
+                    }
+                    @*<div class="modal fade" id="viewTrainerSchedule" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">*@
+
+
+                    <div id="mainCaldr">
+                        <div class="ViewTrainerSchedule">
+                            <p>View Trainer Schedule</p>
+                            <button class="ViewTrainerScheduletoggleBtn"><i class="fa-solid fa-minus" onclick="closeCalender();"></i></button>
+                        </div>
+                        <div class="ViewTrainerSchedulecalender">
+                            <div class="div_1 course-class" style="">
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-12">
+                                        <br />
+                                        <div id="datepicker_t"></div>
+                                    </div>
+                                </div>
+                                <div class="w-100">&nbsp;</div>
+                                <div class="datesFltr">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div style="width: 10px; height: 10px; background-color: green; display: inline-block; border-radius: 50px;">
+                                            </div>
+                                            <span>Available for 1-on-1</span>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div style="width: 10px; height: 10px; background-color: #0694d1; border: 1px solid #0694d1; display: inline-block; border-radius: 50px;"></div> <span>You can join the group training batch</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            }
+        </div>
+
+        <div class="OtherInformationInnerDiv">
+            <div class="pdCustom">
+                <div class="OtherInformationRow">
+                    <div class="OtherInformationtitleMain">
+                        <p class="OtherInformationtitleRound">After Course Technical Support</p>
+                    </div>
+                    <div class="OtherInformationTopIcn">
+                        <img src="~/assets/newimages/supportIcon.png" alt="userFile" width="45" height="37" />
+                    </div>
+                </div>
+
+                <div class="OtherInformationBtnMain mt25">
+                    <button class="OtherInformationBtn  custmBTNpding cstmwd" onclick="window.location.href='mailto:asd@koenig-solutions.com'">Email <i class="fa-regular fa-envelope"></i></button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div>
+        <div class="OtherInformationInnerDiv  m27" style="display:none;" id="ILT-detail12">
+
+        </div>
+        @if (Model.scType == 2)   // GSI display gayatri detail
+        {
+
+            <div class="OtherInformationInnerDiv mb-4 m27">
+
+                <div class="pdCustom">
+                    <div class="OtherInformationRow">
+                        <div class="OtherInformationtitleMain">
+                            <p class="OtherInformationUser"><i class="fa-solid fa-user-tie"></i> Gayatri Chauhan</p>
+                        </div>
+                        <div class="OtherInformationTopIcn">
+                            <img src="~/assets/newimages/callChat.png" alt="userFile" width="44" height="44" />
+                        </div>
+                    </div>
+
+                    <div class="OtherInformationtitle">
+                        <p class="userDesignation">Your Customer Success Manager</p>
+                    </div>
+                    <div class="OtherInformationBtnMain">
+
+
+                        <button class="OtherInformationBtn" onclick="window.location.href='tel:8595764646';">  +91 8595764646 <i class="fa-solid fa-phone"></i></button>
+
+                        <button class="OtherInformationBtn" onclick="window.location.href='https://wa.me/8595764646';">  @*@Model.StudentAssignment.CceContactNumber*@ WhatsApp  <i class="fa-brands fa-whatsapp"></i></button>
+
+
+
+                        <button class="OtherInformationBtn" onclick="window.location.href='mailto:gayatri.chauhan@koenig-solutions.com';"> Email <i class="fa-regular fa-envelope"></i></button>
+
+
+                    </div>
+                </div>
+            </div>
+
+
+        }
+
+        else if (!string.IsNullOrEmpty(Model.StudentAssignment.CCEName))
+        {
+            <div class="OtherInformationInnerDiv mb-4 m27">
+
+                <div class="pdCustom">
+                    <div class="OtherInformationRow">
+                        <div class="OtherInformationtitleMain">
+                            <p class="OtherInformationUser"><i class="fa-solid fa-user-tie"></i> @Model.StudentAssignment.CCEName</p>
+                        </div>
+                        <div class="OtherInformationTopIcn">
+                            <img src="~/assets/newimages/callChat.png" alt="userFile" width="44" height="44" />
+                        </div>
+                    </div>
+
+                    <div class="OtherInformationtitle">
+                        <p class="userDesignation">Your Customer Success Manager</p>
+                    </div>
+                    <div class="OtherInformationBtnMain">
+                        @if (!string.IsNullOrEmpty(Model.StudentAssignment.CceContactNumber) && Model.StudentAssignment.CceContactNumber != "0")
+                        {
+                            var cceOrgNo = Model.StudentAssignment.CceContactNumber;
+
+                            if (cceOrgNo.Contains(','))
+                            {
+                                cceOrgNo = cceOrgNo.Split(',')[0];
+                            }
+
+                            if (cceOrgNo.Length > 0)
+                            {
+                                if (cceOrgNo.Contains("+91"))
+                                {
+                                    cceOrgNo = cceOrgNo.Replace("+91", "").Replace("-", "").Replace(" ", "");
+                                }
+                                else
+                                {
+                                    cceOrgNo = cceOrgNo.Replace("-", "").Replace(" ", "");
+                                }
+                            }
+
+                            if (Model.StudentAssignment.CceContactNumber.Contains("+91"))
+                            {
+                                <button class="OtherInformationBtn" onclick="window.location.href='tel:@Model.StudentAssignment.CceContactNumber';">  @Model.StudentAssignment.CceContactNumber <i class="fa-solid fa-phone"></i></button>
+
+                                <button class="OtherInformationBtn" onclick="window.location.href='https://wa.me/@cceOrgNo';">  @*@Model.StudentAssignment.CceContactNumber*@ WhatsApp <i class="fa-brands fa-whatsapp"></i> </button>
+
+
+                            }
+                            else
+                            {
+                                <button class="OtherInformationBtn" onclick="window.location.href='https://wa.me/@cceOrgNo';">  @*@Model.StudentAssignment.CceContactNumber*@ WhatsApp  <i class="fa-brands fa-whatsapp"></i></button>
+
+                            }
+
+                            <button class="OtherInformationBtn" onclick="window.location.href='mailto:(@Model.StudentAssignment.CCEmail)';"> Email <i class="fa-regular fa-envelope"></i></button>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="OtherInformationInnerDiv m27">
+            <div class="pdCustom">
+                <div class="OtherInformationRow">
+                    <div class="OtherInformationtitleMain">
+                        <p class="OtherInformationtitleRound">Upcoming Webinars</p>
+                    </div>
+                    <div class="OtherInformationTopIcn">
+                        <img src="~/assets/newimages/playBtnIcon.png" alt="userFile" width="42" height="38" />
+                    </div>
+                </div>
+
+                <div class="OtherInformationBtnMain mt25">
+                    <a href="https://www.koenig-solutions.com/upcoming-webinars" target="_blank" onclick="commonLOG('Koenig Webinars', 'Koenig Webinars Link Clicked', 'LET STUDENT LOGIN')">
+                        <button class="OtherInformationBtn custmBTNpding" onclick="window.open('https://www.koenig-solutions.com/upcoming-webinars', '_blank')">Koenig Webinars</button>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="OtherInformationInnerDiv mb-4 hidden" id="ILT_BYOL" style="width:100% !important;" >
+        <div class="pdCustom">
+            <div class="OtherInformationRow">
+                <div class="OtherInformationtitleMain">
+                    <p class="OtherInformationtitleRound">Laptop Requirement</p>
+                </div>
+                <div class="OtherInformationTopIcn">
+                    <img src="/assets/newimages/LaptopReq.svg" alt="LaptopReq" width="49" height="37">
+                </div>
+            </div>
+            <p class="LRPara">
+                At Koenig, we follow the BYOL <b>(Bring Your Own Laptop)</b> policy to help our students practice conveniently even when they are not at the training center. It is recommended to use a personal laptop. If you plan to use a corporate laptop, check your device for firewall restrictions and corporate IP limitations and IT policies for external connectivity. Inform your IT department to enable access to Koenig emails, links, and network to ensure a smooth learning experience.
+            </p>
+        </div>
+    </div>
+
+
+
+
+</div>
+<style>
+    #mainCaldr{
+        display:none;
+    }
+</style>
+<script>
+    function openCalender() {
+        document.getElementById('mainCaldr').style.display="block";
+         $("#datepicker_t").datepicker("refresh");
+    }
+    function closeCalender() {
+        document.getElementById('mainCaldr').style.display = "none";
+    }
+</script>

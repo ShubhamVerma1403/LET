@@ -1,0 +1,274 @@
+﻿@model List<Koenig.Web.Models.WhatsNewModel>
+@{
+    ViewBag.Title = "What's New - Koenig Solutions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.MetaDescription = "Know about the latest news, courses and training available at Koenig Solutions. Read more!";
+    var Last6Month = Model.Where(x => x.CreatedOn > DateTime.Now.AddMonths(-6)).ToList();
+    var RestcourseList = Model.Where(x => x.CreatedOn < DateTime.Now.AddMonths(-6)).ToList();
+    Koenig.Web.Utility.CustomCookies.PageName = "Whats New";
+    Koenig.Web.Utility.CustomCookies.Url = "whats-new";
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">What's New</a></li>
+}
+<style>
+    details br {
+        height: 10px;
+    }
+
+    .collapse-heading summary {
+        display: flex;
+    }
+
+    .collapse-heading summary h5 {
+        display: flex;
+        align-items: center;
+        color: #008dd1;
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+    .collapse-heading summary h5:hover {
+        text-decoration: underline;
+    }
+
+    @* .collapse-heading summary h5::before {
+        content: '';
+        width: 0;
+        height: 0;
+        margin-right: 8px;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 8px solid;
+    }
+
+    .collapse-heading details[open] summary h5::before {
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-bottom: 8px solid;
+        border-top: none;
+    } *@
+
+    ul {
+        padding: 0 0 15px 0 !important;
+    }
+
+    li {
+        list-style: none;
+    }
+    .top-media-links {
+        font-size: 16px;
+        line-height: 30px;
+        margin-bottom: 4px;
+    }
+    .top-media-links a {
+        color: #008dd1;
+    }
+</style>
+<section id="contact" class="main-section">
+
+    <div class="container px-0">
+
+        <div class="main-heading">
+            <h3>What's New</h3>
+        </div>
+        @Html.Partial(@"~/Views/Home/Partial/pv_PRwhatsnew.cshtml")
+
+        @* <h5 class="col-md-10 mx-auto text-center mb-4">
+                Koenig prides itself in offering a wide variety of courses. If you do not find your course of interest listed here, contact us, we will add it for your benefit.<br>
+                <span class="d-block mt-2"><a href="javascript:void()" data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()">Register Now!</a></span>
+            </h5> *@
+        <h5 class="top-media-links">
+            <a href="/it-boot-camp-goa" target="_blank" @* style="color: inherit;" *@>Koenig relocates its headquarters to Goa for one year. Goa is also Koenig's hub for classroom training in India.</a>
+            <br>
+
+            <a rel="nofollow" target="_blank" href="https://www.prlog.org/12904753-launch-of-qubits-wordle-koenig-solutions.html">
+                Launch of Qubits Wordle - Koenig Solutions
+            </a>
+            <br>
+            <a rel="nofollow" target="_blank" href="https://www.issuewire.com/koenigs-1-on-1-training-gains-traction-1722195399435447">
+                Koenig's 1-on-1 Training Gains Traction
+            </a>
+            <br>
+            <a rel="nofollow" target="_blank" href="https://www.prlog.org/12894894-koenig-launches-fusion-of-consultation-and-training.html">
+                Koenig Launches Fusion of Consultation and Training
+            </a>
+            <br>
+            <a rel="nofollow" target="_blank" href="https://www.prlog.org/12893037-koenig-crafted-courses-are-filling-niche.html">
+                Koenig Crafted Courses Are Filling a Niche
+            </a>
+            <br>
+            <a rel="nofollow" target="_blank" href="https://www.issuewire.com/koenig-offers-a-unique-guarantee-7-days-or-free-1712410464154097">
+                Koenig offers a Unique Guarantee - The 7-Days Promise
+            </a>
+        </h5>
+
+
+        <div class="row">
+
+            <div class="col-lg-12 whatsnews">
+
+
+                <ul class="row">
+                    @{
+
+
+                        var Last2Month = Last6Month.Where(x => x.CreatedOn > DateTime.Now.AddMonths(-2)).ToList();
+                        var Last4Month = Last6Month.Where(x => x.CreatedOn < DateTime.Now.AddMonths(-2)).ToList();
+
+                        var TopList = Last2Month.Select(x => x.whatsNewList).FirstOrDefault();
+                        var ButtomList = Last2Month.Select(x => x.whatsNewList).LastOrDefault();
+                        var ButtomList1 = ButtomList.Count() / 2;
+                        var TopList1 = ButtomList.Take(TopList.Count - ButtomList1).ToList();
+                        var ButtomList3 = ButtomList.Skip(TopList.Count - ButtomList1).ToList();
+
+                        int d = 0;
+
+                    }
+
+                    <li class="col-lg-6">
+                        @if (TopList.Where(x => x.CreatedOn.GetValueOrDefault().Month == DateTime.Now.Month).Any())
+                        {
+
+                            <h3>@DateTime.Now.ToString("MMM yyyy")</h3>
+                        }
+                        else
+                        {
+                            d = 1;
+                            <h3>@TopList.Select(x => x.CreatedOn).FirstOrDefault().GetValueOrDefault().ToString("MMM yyyy")</h3>
+
+                        }
+                        <ul>
+                            @foreach (var item1 in TopList)
+                            {
+                                <li>
+                                    <a target="_self" href="/@item1.CourseURL">@item1.CName</a>
+                                    @if (item1.NewVersion > 0 && !string.IsNullOrEmpty(item1.NewVersionUrl))
+                                    {
+                                        <a target="_self" href="/@item1.NewVersionUrl" style="color:black!important">(New Version)</a>
+
+                                    }
+
+                                </li>
+                            }
+                            @foreach (var item1 in TopList1)
+                            {
+                                <li>
+                                    <a target="_self" href="/@item1.CourseURL">@item1.CName</a>
+                                    @if (item1.NewVersion > 0 && !string.IsNullOrEmpty(item1.NewVersionUrl))
+                                    {
+                                        <a target="_self" href="/@item1.NewVersionUrl" style="color:black!important">(New Version)</a>
+
+                                    }
+
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                    <li class="col-lg-6">
+                        @if (d == 1)
+                        {
+                            d = 2;
+                            <h3>@DateTime.Now.AddMonths(-d).ToString("MMM yyyy")</h3>
+                        }
+                        else
+                        {
+                            <h3>@ButtomList3.Select(x => x.CreatedOn).FirstOrDefault().GetValueOrDefault().ToString("MMM yyyy")</h3>
+                        }
+
+                        <ul>
+                            @foreach (var item1 in ButtomList3)
+                            {
+                                <li>
+                                    <a target="_self" href="/@item1.CourseURL">@item1.CName</a>
+                                    @if (item1.NewVersion > 0 && !string.IsNullOrEmpty(item1.NewVersionUrl))
+                                    {
+                                        <a target="_self" href="/@item1.NewVersionUrl" style="color:black!important">(New Version)</a>
+                                    }
+
+                                </li>
+                            }
+                        </ul>
+                    </li>
+
+                    @foreach (var item in Last4Month)
+                    {
+                        <li class="col-lg-6">
+                            @if (d > 0)
+                            {
+                                d = d + 1;
+                                <h3>@DateTime.Now.AddMonths(-d).ToString("MMM yyyy")</h3>
+
+                            }
+                            else
+                            {
+                                <h3>@item.CreatedOn.GetValueOrDefault().ToString("MMM yyyy")</h3>
+                            }
+                            <ul>
+                                @foreach (var item1 in item.whatsNewList)
+                                {
+                                    <li>
+                                        <a target="_self" href="/@item1.CourseURL">@item1.CName</a>
+                                        @if (item1.NewVersion > 0 && !string.IsNullOrEmpty(item1.NewVersionUrl))
+                                        {
+                                            <a target="_self" href="/@item1.NewVersionUrl" style="color:black!important">(New Version)</a>
+
+                                        }
+
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ul>
+
+                <div style="display:none" id="Cid">
+                    <ul class="row">
+                        @foreach (var item in RestcourseList)
+                        {
+                            <li class="col-lg-6">
+                                @if (d > 0)
+                                {
+                                    d = d + 1;
+                                    <h3>@DateTime.Now.AddMonths(-d).ToString("MMM yyyy")</h3>
+
+                                }
+                                else
+                                {
+                                    <h3>@item.CreatedOn.GetValueOrDefault().ToString("MMM yyyy")</h3>
+                                }
+
+                                <ul>
+                                    @foreach (var item1 in item.whatsNewList)
+                                    {
+                                        <li>
+                                            <a target="_self" href="/@item1.CourseURL">@item1.CName</a>
+                                            @if (item1.NewVersion > 0 && !string.IsNullOrEmpty(item1.NewVersionUrl))
+                                            {
+                                                <a target="_self" href="/@item1.NewVersionUrl" style="color:black!important">(New Version)</a>
+
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div class="text-center">
+                    <input type="button" value="View More" id="btnmore"class="btn btn-primary" onclick="fnhide();" />
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function fnhide() {
+        document.getElementById('Cid').style.display = 'block'
+        document.getElementById('btnmore').style.display = 'none'
+    }
+</script>
+<!-- #about -->

@@ -1,0 +1,1670 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    ViewBag.Title = "Student Details";
+    Layout = "~/Views/Shared/_LayoutStudentNew.cshtml";
+    DateTime CurrentDate = DateTime.Now;
+}
+
+<style>
+    .ui-autocomplete {
+        position: absolute;
+        z-index: 2000000000;
+        cursor: default;
+        padding: 0;
+        margin-top: 2px;
+        list-style: none;
+        background-color: #ffffff;
+        border: 1px solid #ccc;
+        -webkit-border-radius: 5px;
+        -moz-border-radius: 5px;
+        border-radius: 5px;
+        -webkit-box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        -moz-box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+
+        .ui-autocomplete > li {
+            padding: 3px 20px;
+        }
+
+            .ui-autocomplete > li.ui-state-focus {
+                background-color: #DDD;
+            }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+</style>
+
+<style>
+    .event a {
+        background-color: green;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .event2 a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: white !important;
+        /*background: red !important;*/
+    }
+
+    .ui-datepicker {
+        width: unset !important;
+    }
+
+    #rectangleGreen {
+        width: 10px;
+        height: 10px;
+        background: green;
+    }
+
+    #rectangleRed {
+        width: 10px;
+        height: 10px;
+        background: red;
+    }
+
+    #rectangleBook {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .rectangleperpal {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .Green1 {
+        color: green;
+    }
+
+    .Green {
+        fill: green;
+    }
+
+
+    .Purple1 {
+        color: #800080;
+    }
+
+    .blue1 {
+        color: #007bff;
+    }
+
+    .Purple {
+        fill: #800080;
+    }
+
+    .Selected_Date a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .ui-datepicker td span, .ui-datepicker td a {
+        text-align: center;
+    }
+
+
+    table.ui-datepicker-calendar tbody tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead th {
+        border-bottom: 0;
+    }
+
+    .ui-datepicker table {
+        font-size: 12px;
+        font-family: Arial;
+    }
+
+    #datepicker_t {
+        width: 100%;
+    }
+
+    .ui-datepicker > .ui-widget-header {
+        background: #007bff !important;
+        color: #ffffff;
+    }
+
+    .ui-datepicker-prev > span.ui-icon {
+        background: url(../../../images/prev1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-next > span.ui-icon {
+        background: url(../../../images/next1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-prev-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-datepicker-next-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-state-hover {
+        border: 0 !important;
+    }
+
+    .ui-datepicker .ui-widget-header {
+        background: #008dd1 !important;
+        color: #fff !important;
+    }
+
+    .ui-datepicker .ui-datepicker-header {
+        position: relative;
+        padding: 0.2em 0;
+    }
+</style>
+
+<style>
+    .accordion-body {
+        font-size: 14px;
+        letter-spacing: .5px;
+    }
+</style>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    /* Style the input container */
+    .input-container {
+        display: flex;
+        width: 100%;
+        margin-bottom: 15px;
+    }
+
+    /* Style the form icons */
+    .icon {
+        padding: 15px 4px 0 4px;
+        background: dodgerblue;
+        color: white;
+        min-width: 10px;
+        text-align: center;
+    }
+
+    /* Style the input fields */
+    .input-field {
+        width: 100%;
+        padding: 10px;
+        outline: none;
+    }
+
+        .input-field:focus {
+            border: 2px solid dodgerblue;
+        }
+
+    .fa-arrow-down:before {
+        content: "\f063";
+    }
+
+    .fa-arrow-down:before {
+        content: "\f063";
+    }
+
+    *, ::after, ::before {
+        box-sizing: border-box;
+    }
+
+    .event a {
+        background-color: green ;
+        /*background-color: #70e670 !important;*/
+        /* background-color: #007bff !important;*/
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .event2 a {
+        background-color: red !important;
+        background-image: none !important;
+        color: #ffffff !important;
+        background: red !important;
+    }
+
+    .Selected_Date a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    #rectangleGreen {
+        width: 10px;
+        height: 10px;
+        background: green;
+    }
+
+    #rectangleRed {
+        width: 10px;
+        height: 10px;
+        background: red;
+    }
+
+    .halfSheduleView {
+        overflow: hidden;
+        overflow-y: scroll;
+        max-height: 332px;
+    }
+
+    .gtc {
+        color: green
+    }
+</style>
+  <input type="hidden" id="hdnStdIdAll" value="@Model.ClientId" />
+  <input type="hidden" id="hdnIndexIsEnquiry" value="@Model.IsEnquiryLogin.ToString()" />
+  <input type="hidden" id="hdnIndexStudentLoginType" value="@Model.StudentLoginType" />
+  <input type="hidden" id="hdnIndexStudentLoginType" value="@Model.StudentAssignment.StdName" />
+
+@if (Model.StudentAssignment != null)
+{
+    if (Model.StudentAssignment.TrainerBatchId != 0)
+    {
+        <input type="hidden" id="hdnIndexTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+        <input type="hidden" id="hdnIndexMode" value="@Model.StudentAssignment.Mode" />
+        <input type="hidden" id="hdnIndexIsTC" value="@Model.StudentAssignment.IsTC.ToString()" />
+        <input type="hidden" id="hdnSno" value="@Model.StudentAssignment.sno.ToString()" />
+    }
+    else
+    {
+        <input type="hidden" id="hdnIndexTrainerBatchId" value="0" />
+        <input type="hidden" id="hdnIndexMode" value="@Model.StudentAssignment.Mode" />
+        <input type="hidden" id="hdnIndexIsTC" value="@Model.StudentAssignment.IsTC.ToString()" />
+        <input type="hidden" id="hdnSno" value="@Model.StudentAssignment.sno.ToString()" />
+    }
+}
+else
+{
+    <input type="hidden" id="hdnIndexTrainerBatchId" value="0" />
+    <input type="hidden" id="hdnIndexMode" value="-1" />
+    <input type="hidden" id="hdnIndexIsTC" value="False" />
+    <input type="hidden" id="hdnSno" value="0" />
+}
+
+
+@if (Model.StudentAssignmentList != null)
+{
+    if (Model.IsEnquiryLogin == false && Model.StudentAssignmentList.Count > 0)
+    {
+        <div class="primary-clr container-fluid">
+            <div class="row m-0 justify-content-center">
+                <div class="col-md-7 mb-3">
+                    @Html.DropDownList("ListItem", null, new { onchange = "fnGetAssignment(this.value)", @class = "form-select primary-clr-text select-prop mb-3" })
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+<div class="row mt-3 mb-2">   
+    <div class="col-md-10 justify-content-center">
+         <marquee><span style="color:red">NEW</span> - @ViewBag.tcTXT</marquee>
+        @*<button id="BtnTrainerSchedule" class="btn top-card" type="button" data-bs-toggle="modal" data-bs-target="#viewTrainerSchedule" data-bs-backdrop="static" data-bs-keyboard="false">
+                <i class="fa-solid fa-book"></i> &nbsp; Trainer Schedule
+            </button>*@
+        @*<a href="" data-bs-toggle="modal" data-bs-target="#viewTrainerSchedule" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('View Schedule', 'View Schedule Clicked', 'View Schedule')">(View his/her Schedule)</a>*@
+    </div>
+    <div class="col-md-2 justify-content-center">
+        <button id="BtnFilter" onclick="getPartnerList()" class="btn top-card" type="button" data-bs-toggle="modal" data-bs-target="#modalFilter" data-bs-backdrop="static" data-bs-keyboard="false">
+            Filter &nbsp; <i class="fa fa-filter"></i>
+        </button>
+    </div>
+    @*<div class="col-md-2 justify-content-center">
+            <button id="BtnWeeklyReport" onclick="weeklyReport()" class="btn top-card" type="button" data-bs-toggle="modal" data-bs-target="#modalWeeklyReport" data-bs-backdrop="static" data-bs-keyboard="false">
+                <i class="fa-solid fa-book"></i> &nbsp; Weekly Report
+            </button>
+        </div>*@
+</div>
+
+<div class="modal fade" id="modalFilter" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="text-align:left;">
+            <div class="modal-header" style="color:black;">
+                <h6 class="modal-title">Filter</h6>
+                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+            </div>
+            <div class="modal-body" style="max-height:100%;color:black;">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label>From </label>
+                        <input type="date" class="form-control" id="frmDate" name="frmDate" />
+                    </div>
+                    <div class="col-md-6">
+                        <label>To</label>
+                        <input type="date" class="form-control" id="toDate" name="toDate" />
+                    </div>
+                    <div id="dvPartner" class="col-md-12 row">
+
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>Program Id</label>
+                        <input type="text" name="txtPartnerId" id="txtProgramId" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label></label>
+                    </div>
+                    <br />
+                    <div class="col-md-6">
+                        <button type="submit" class="btn btn-primary form-control" id="btnApplyFilter">Search</button>
+                    </div>
+                    <div class="col-md-6">
+                        <button id="BtnWeeklyReport" onclick="weeklyReport()" class="btn btn-primary form-control" type="button">
+                            <i class="fa-solid fa-book"></i> &nbsp; Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top:none;" id="f1">
+            </div>
+            <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="modal fade" id="modalWeeklyReport" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog  modal-xl" role="document">
+        <div class="modal-content" style="text-align:left;">
+            <div class="modal-header" style="color:black;">
+                <h6 class="modal-title">Weekly Report</h6>
+                @using (Html.BeginForm("Export", "StudentDetail", FormMethod.Post))
+                {
+                    <input type="hidden" name="xls_clientId" id="xls_clientId" value="0" />
+                    <input type="hidden" name="xls_frmDate" id="xls_frmDate" value="1900-01-01" />
+                    <input type="hidden" name="xls_toDate" id="xls_toDate" value="1900-01-01" />
+                    <input type="hidden" name="xls_PartnerList" id="xls_PartnerList" value="-1" />
+                    <input type="hidden" name="xls_SpocList" id="xls_SpocList" value="-1" />
+                    <input type="hidden" name="xls_Mode" id="xls_Mode" value="-1" />
+                    <input type="hidden" name="xls_ProgramId" id="xls_ProgramId" value="-1" />
+                    <input type="submit" value="Export" />
+                }
+
+                @using (Html.BeginForm("ExportDayWise", "StudentDetail", FormMethod.Post))
+                {
+                    <input type="hidden" name="xls_clientId1" id="xls_clientId1" value="0" />
+                    <input type="hidden" name="xls_frmDate1" id="xls_frmDate1" value="1900-01-01" />
+                    <input type="hidden" name="xls_toDate1" id="xls_toDate1" value="1900-01-01" />
+                    <input type="hidden" name="xls_PartnerList1" id="xls_PartnerList1" value="-1" />
+                    <input type="hidden" name="xls_SpocList1" id="xls_SpocList1" value="-1" />
+                    <input type="hidden" name="xls_Mode1" id="xls_Mode1" value="-1" />
+                    <input type="hidden" name="xls_ProgramId1" id="xls_ProgramId1" value="-1" />
+                    <input type="submit" value="Export Day Wise Attendance" />
+                }
+
+                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+            </div>
+            <div class="modal-body" style="max-height:100%;color:black;">
+                <div id="rptRecord" class="justify-content-center" style="width:99%;overflow:auto;">
+
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top:none;" id="f1">
+            </div>
+            <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDayWiseReport" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog  modal-xl" role="document">
+        <div class="modal-content" style="text-align:left;">
+            <div class="modal-header" style="color:black;">
+                <h6 class="modal-title">Report</h6>
+                <button type="button" class="closeMe" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+            </div>
+            <div class="modal-body" style="max-height:100%;color:black;">
+                <div id="rptDayWiseRecord" class="justify-content-center" style="width:99%;overflow:auto;">
+
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top:none;" id="f1">
+            </div>
+            <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@if (Model.StudentAssignmentList != null)
+{
+    if (Model.IsEnquiryLogin == false && Model.StudentAssignmentList.Count > 0)
+    {
+        <div class="row justify-content-center" style="margin-right:0px;">
+            <div class="col-md-11 mt-2 mb-2">
+                <div class="accordion" id="accordionExample">
+                    @if (Model.StudentAssignment != null)
+                    {
+                        if (Model.StudentAssignment.TrainerBatchId != 0)
+                        {
+                            <div class="accordion-item">
+                                @{
+                                    var id_cls_1 = "clsp";
+                                    var id_dv_1 = "heading";
+                                    var col_dv_1 = "collapse";
+                                    var assig_dv_1 = "Assignment";
+
+                                    assig_dv_1 = assig_dv_1 + Model.StudentAssignment.sno;
+                                    col_dv_1 = col_dv_1 + Model.StudentAssignment.sno;
+                                    id_dv_1 = id_dv_1 + Model.StudentAssignment.sno;
+                                    id_cls_1 = id_cls_1 + Model.StudentAssignment.sno;
+
+                                    int count = (from row in Model.StudentAssignmentList
+                                                 where row.IsTC == true
+                                                 select row).Count();
+
+                                }
+
+                                <h2 class="accordion-header sticky-top" id="@id_dv_1">
+                                    @if (count > 1)
+                                    {
+                                        <button id="@id_cls_1" class="accordion-button" type="button" name="clsp" data-bs-toggle="collapse" data-bs-target="#@col_dv_1" aria-expanded="true" aria-controls="@col_dv_1" onclick="fnGetAssignment_accordion('@Model.StudentAssignment.searchkey', '@assig_dv_1')">
+
+                                            @if (Model.StudentAssignment.pax > 10)
+                                            {
+                                                <span>@Model.StudentAssignment.CName (@Model.StudentAssignment.TrainerBatchId) - @Convert.ToDateTime(Model.StudentAssignment.StartDate).Date.ToString("dd MMM yyyy") To @Convert.ToDateTime(Model.StudentAssignment.EndDate).Date.ToString("dd MMM yyyy") - @Model.StudentAssignment.abbre - (@Model.StudentAssignment.pax Pax) - (This course was supported by an additional trainer) </span>
+                                            }
+                                            else if (@Model.StudentAssignment.pax > 0)
+                                            {
+                                                <span>@Model.StudentAssignment.CName (@Model.StudentAssignment.TrainerBatchId) - @Convert.ToDateTime(Model.StudentAssignment.StartDate).Date.ToString("dd MMM yyyy") To @Convert.ToDateTime(Model.StudentAssignment.EndDate).Date.ToString("dd MMM yyyy") - @Model.StudentAssignment.abbre - (@Model.StudentAssignment.pax Pax) </span>
+                                            }
+                                            else
+                                            {
+                                                <span>@Model.StudentAssignment.CName (@Model.StudentAssignment.TrainerBatchId) - @Convert.ToDateTime(Model.StudentAssignment.StartDate).Date.ToString("dd MMM yyyy") To @Convert.ToDateTime(Model.StudentAssignment.EndDate).Date.ToString("dd MMM yyyy") - @Model.StudentAssignment.abbre  </span>
+                                            }
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button id="@id_cls_1" class="accordion-button" type="button" name="clsp" data-bs-toggle="collapse" data-bs-target="#@col_dv_1" aria-expanded="true" aria-controls="@col_dv_1" onclick="fnGetAssignment_accordion('@Model.StudentAssignment.searchkey', '@assig_dv_1')">
+                                        </button>
+                                    }
+
+                                </h2>
+
+
+                                <div id="@col_dv_1" class="accordion-collapse collapse show cmCol" aria-labelledby="@id_dv_1" data-bs-parent="#accordionExample">
+                                    <div class="accordion-body">
+                                        <div id="@assig_dv_1" class="All-Assignment-Div">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    @{ var l = 0; var id_dv = ""; var col_dv = ""; var assig_dv = ""; var id_cls = "clsp";}
+
+                    @foreach (var vv in Model.StudentAssignmentList)
+                    {
+                        if (vv.TrainerBatchId != Model.StudentAssignment.TrainerBatchId && vv.IsTC == true)
+                        {
+                            {
+                                l = l + 1;
+                                id_cls = "clsp" + +vv.sno;
+                                id_dv = "heading" + +vv.sno;
+                                col_dv = "collapse" + +vv.sno;
+                                assig_dv = "Assignment" + vv.sno;
+                            }
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header sticky-top" id=@id_dv>
+                                    <button id="@id_cls" class="accordion-button collapsed" name="clsp" type="button" data-bs-toggle="collapse" data-bs-target="#@col_dv" aria-expanded="false" aria-controls="@col_dv" onclick="fnGetAssignment_accordion('@vv.searchkey','@assig_dv')">
+
+                                        @if (vv.pax > 10)
+                                        {
+                                            <span>
+                                                @vv.CName (@vv.TrainerBatchId) - @Convert.ToDateTime(vv.StartDate).Date.ToString("dd MMM yyyy") To @Convert.ToDateTime(vv.EndDate).Date.ToString("dd MMM yyyy") - @Model.StudentAssignment.abbre
+                                                - (@vv.pax Pax)
+                                                (This course was supported by an additional trainer)
+                                            </span>
+                                        }
+                                        else if (vv.pax > 0)
+                                        {
+                                            <span>
+                                                @vv.CName (@vv.TrainerBatchId) - @Convert.ToDateTime(vv.StartDate).Date.ToString("dd MMM yyyy") To @Convert.ToDateTime(vv.EndDate).Date.ToString("dd MMM yyyy") - @Model.StudentAssignment.abbre
+                                                - (@vv.pax Pax)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>@vv.CName (@vv.TrainerBatchId) - @Convert.ToDateTime(vv.StartDate).Date.ToString("dd MMM yyyy") To @Convert.ToDateTime(vv.EndDate).Date.ToString("dd MMM yyyy") - @Model.StudentAssignment.abbre</span>
+                                        }
+
+                                    </button>
+                                </h2>
+                                <div id="@col_dv" class="accordion-collapse collapse cmCol" aria-labelledby="@id_dv" data-bs-parent="#accordionExample">
+                                    <div class="accordion-body">
+                                        <div id="@assig_dv" class="All-Assignment-Div"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<div class="row justify-content-center" style="margin-right:0px;display:none;" id="dvMftCourse">
+
+</div>
+
+@*<div class="row justify-content-center" style="margin-right:0px;">
+    <div class="col-md-11 mt-1 mb-2">
+        <div class="col-md-11 main-card mb-3">
+            <div class="row">
+                <div class="col-md-12">
+                    You can also Opt for Productivity Enhancement Program (PEP) for MS Office Courses
+                    <a href="~/CourseContent/LET/pep_Us.pdf" onclick="commonLOG('PEP US PDF Download', 'PEP US PDF Download ', 'Pdf Downlaoaded PEP')" style="cursor: pointer;text-decoration:underline;">Download Broucher</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>*@
+
+
+@*<div class="row justify-content-center">
+    <div class="col-md-11 mt-1 mb-2">
+        <div class="col-md-12 main-card mb-3" id="BTBDv">
+        </div>
+    </div>
+</div>*@
+
+@if (!string.IsNullOrEmpty(Model.StudentAssignment.StdEmail) && Model.StudentAssignment.StdEmail == "jayita.b@tcs.com" || Model.StudentAssignment.StdEmail.Contains("@tcs.com"))
+{
+
+}
+else
+{
+   <div class="row justify-content-center" style="margin-right:0px;">
+    <div class="col-md-11 mt-1 mb-2">
+        <div class="col-md-12 main-card mb-3">
+            <div class="col-md-12 mb-3">
+                <b>Check Availability of Trainer</b>
+            </div>
+            <div class="col-md-12">
+                <div class="col-md-12 mt-1 mb-3">
+                    <div class="form-group row">
+                        <div class="col-md-1"></div>
+                        <div class="col-md-3" style="text-align:right;margin-top:10px;">
+                            @*<label class="label"><b>Check Availibility:</b></label>*@
+                            <label class="label"><b>Select Course:</b></label>
+                        </div>
+
+                        <div class="col-sm-4">
+                            <input class="input-field" placeholder="Select Course" id="txtCourse" type="text" autocomplete="off">
+                            @*<i class="fa fa-arrow-down icon" onclick="CourseFocus();"></i>*@
+                        </div>
+                        <div class="col-md-4"></div>
+                    </div>
+                </div>
+                <div class="col-md-12 mt-4 mb-3" style="display:none;" id="divcal">
+                    <div class="form-group row">
+                        <div class="col-md-4"></div>
+                        <div class="col-md-6">
+                            <label class="label"><b>Trainer Availibility:</b></label>
+                            <div id="datepicker_t"></div>
+                            <div class="row" style="padding-left: 6%; margin-top:16px;">
+                                <div class="col-12" style="display:flex;">
+                                    <div class="row" style="margin-right:30px;">
+                                        <div id="rectangleGreen" style="padding-right:0px!important;"></div>
+                                        <div style="margin-top: -6px;padding-left: 5px;width:fit-content!Important;">Available</div>
+                                    </div>
+                                    <div class="row">
+                                        <div id="rectangleRed" style="padding-right:0px!important;"></div>
+                                        <div style="margin-top: -6px;padding-left: 5px;width:fit-content!Important;">Not Available</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-md-2"></div>
+                    </div>
+
+                </div>
+
+
+                @*<div class="col-md-12 mt-4 mb-3">
+                        <div class="form-group row">
+                            <div class="col-md-3"></div>
+                            <div class="col-md-6" id="div_Date_1">
+
+                            </div>
+                            <div class="col-md-3"></div>
+                        </div>
+                    </div>*@
+
+
+            </div>
+
+        </div>
+    </div>
+   </div>
+}
+
+
+<!-- Modal Popup -->
+<div id="PopUpRateYourEnq" class="modal fade" role="dialog" data-bs-keyboard="false" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                @*<a href="@Url.Action("LogOut","Account")" class="text-theme" style="font-size: 30px;margin-top: -10px;">&times;</a>*@
+                <button type="button" onclick="location.href='@Url.Action("LogOut", "Account")'" id="btnclose_final" data-bs-dismiss="modal">@*<i class="fa-solid fa-x"></i>*@</button>
+                <h4 class="modal-title" id="exampleModalLabel">Rate your Experience</h4>
+            </div>
+            <div class="modal-body" style="overflow-x: auto">
+                <label id="rating-msg" style="color:darkred;"></label>
+                <br />
+                <div class="col-md-12 rate row">
+                    <input type="radio" id="star5" name="rate" value="5" />
+                    <label for="star5" title="text" style="width:40px;">5 stars</label>
+                    <input type="radio" id="star4" name="rate" value="4" />
+                    <label for="star4" title="text" style="width:40px;">4 stars</label>
+                    <input type="radio" id="star3" name="rate" value="3" />
+                    <label for="star3" title="text" style="width:40px;">3 stars</label>
+                    <input type="radio" id="star2" name="rate" value="2" />
+                    <label for="star2" title="text" style="width:40px;">2 stars</label>
+                    <input type="radio" id="star1" name="rate" value="1" />
+                    <label for="star1" title="text" style="width:40px;">1 star</label>
+
+                </div>
+                <div class="col-md-12 form-group" id="rate-remark-dv" style="display:none;">
+                    <label>How can we improve your experience?</label>
+                    <textarea rows="5" cols="5" name="rating-for-remark" id="rating-remark" class="form-control"></textarea>
+                    <input type="hidden" id="hdnRating" value="0" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="#" class="btn btn-primary" onclick="rSubmit()">Submit</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*<script src="~/Scripts/LET/checkout_v1.js" type="text/javascript"></script>
+    <script src="~/Scripts/LET/overlay.js" type="text/javascript"></script>*@
+
+<script>
+    $(function () {
+        if ($('#hdnIndexIsEnquiry').val() == "False") {
+            if ($('#hdnIndexTrainerBatchId').val() != 0) {
+                //var strSearch = $('#hdnIndexTrainerBatchId').val() + "|" + $('#hdnIndexMode').val() + "|" + $('#hdnIndexIsTC').val() + "|" + $('#hdnSno').val();
+                fnGetAssignment('@Model.StudentAssignment.searchkey');
+            }
+        }
+        else {
+            // redirect to enquiry/ student
+        }
+
+    });
+</script>
+
+<script>
+
+    function fnGetAssignment(Id) {
+        $('.All-Assignment-Div').empty();
+        var _sno = Id.split('_')[1];
+        var _utc = Id.split('_')[2];                        
+        $("#collapse" + _sno).show();
+        $("button[name='clsp']").addClass("collapsed");
+        $('#clsp' + _sno).removeClass('collapsed');
+
+        if (_utc == "True" || _utc == "1") {
+
+           
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/StudentAssignment',
+                    data: { sel: Id }, //input parameters to action
+                    beforeSend: function () {
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#Assignment' + _sno).html("");
+                        $('#Assignment' + _sno).html(data);
+
+                        //$("html, body").animate({
+                        //    scrollTop: $('#Assignment' + sno).offset().top
+                        //}, 500) /* 500 milliseconds*/
+
+                        commonLOG("LET-TC", "Load TC Page", "LET TC Assignment Load");
+
+                        //$("#process").hide();
+                    },
+                    error: function (xhr, status, error) {
+                        //Handle failure here
+                    }
+                });
+        }
+        else {   
+            // window.location.href = "/StudentDetail/Index1/" + stdID_all + "/" + hdnIndexStudentLoginType + '/' + Id1 + '/' + IsTC;
+            window.location.href = "/StudentDetail/Index1?dEnc=" + encodeURIComponent(Id);
+        }
+    }
+
+    function fnGetAssignment_accordion(Id, assig_dv) {
+        $('.All-Assignment-Div').empty();
+        /* Clear all Data   */
+        if (document.getElementById(assig_dv).childNodes.length < 100) {
+            
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/StudentAssignment',
+                    data: { sel: Id }, //input parameters to action
+                    beforeSend: function () {
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#' + assig_dv).html("");
+                        $('#' + assig_dv).html(data);
+                        //$("#process").hide();
+
+                        commonLOG("LET-TC", "Change Accordion", "LET TC Change assignment");
+                    },
+                    error: function (xhr, status, error) {
+                        //Handle failure here
+                    }
+                });
+
+        }
+    }
+
+</script>
+
+<script>
+    function ReferenceSaved(response) {
+        if (response.status) {
+            $(".close").click();
+            //$("#alternateEmail").val("");
+            //$("#confirmAlternateEmail").val("");
+            bootbox.alert(response.message);
+        } else {
+            bootbox.alert(response.message);
+        }
+    }
+</script>
+
+
+<script>
+
+    $(".closeMe").click(function () {
+
+        $('#modalDayWiseReport').modal('hide');
+
+        $('#modalWeeklyReport').modal('show');
+
+    });
+
+    $(".closeMe1").click(function () {
+        $('#txtCourse').val('');
+        $('#viewTrainerSchedule').modal('hide');
+        $('#divcal').hide();
+
+
+    });
+
+</script>
+
+
+<script>
+
+    function showGSIAssignmentDetailPopup(id) {
+        $('#rptDayWiseRecord').html('');
+        $.ajax({
+            url: '/StudentDetail/GetGSIAssignmentDetail',
+            data: "{'Id': '" + id + "','mode':'" + $('#hdnIndexMode').val() + "' }",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#rptDayWiseRecord').html('');
+                $('#rptDayWiseRecord').html(data);
+                //rptDayWiseRecord
+                //modalDayWiseReport
+
+                $('#modalWeeklyReport').modal('hide');
+                $('#modalDayWiseReport').modal('show');
+
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+
+    }
+
+</script>
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+
+    function rSubmit() {
+
+        $('#rating-msg').text('');
+        var rating = $('#hdnRating').val();
+        var remark = '';
+
+        if (rating == '1' || rating == '2' || rating == '3') {
+            remark = $('#rating-remark').val();
+        }
+
+        if (rating == '0') {
+            $('#rating-msg').text('Please provide the Rating !!!!');
+        }
+        else if ((rating == '1' || rating == '2' || rating == '3') && remark == '')
+        {
+            $('#rating-msg').text('How can we improve your experience? ');
+        }
+        else {
+            // for Tracking
+            $.ajax({
+                url: '/StudentDetail/SubmitRating/',
+                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "', 'clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','rating': '" + $('#hdnRating').val() + "','remark':'" + remark + "','cemail': '" + $('#hdnCCEEMail').val() + "','IlomEmail':'' }",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                beforeSend: function () {
+                    //$('#ajax-loader-cust').show();
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                    //$('#ajax-loader-cust').hide();
+                },
+                success: function (data) {
+                    $('#PopUpRateYourEnq').hide();
+                    if (data.Status == "Success") {
+                        bootbox.alert("Thank You");
+                        commonLOG("LET-TC", "submit rating", "LET TC feedback submit ration");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing.");
+                    }
+                    setTimeout(function () {  location.href='@Url.Action("LogOut", "Account")'; }, 2000);
+
+                },
+                error: function (response) {
+
+                },
+                failure: function (response) {
+
+                }
+            });
+
+        }
+    }
+
+
+    function commonLOG(TrackerType, Activity, remark) {
+            var LoginType = 'TC LOGIN';
+            // for Tracking
+            $.ajax({
+                url: '/StudentDetail/LOG_C/',
+                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "', 'clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','TrackerType': '" + TrackerType + "','Activity':'" + Activity + "' ,'LoginType':'" + LoginType + "' ,'remark':'" + remark + "' }",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                },
+                error: function (response) {
+
+                },
+                failure: function (response) {
+
+                }
+            });
+        }
+
+    $("#btnApplyFilter").click(function () {
+        var IsValid = 0;
+        var msg = "";
+        $('.All-Assignment-Div').empty();
+        var fromDate = $('#frmDate').val();
+        var toDate = $('#toDate').val();
+        var sVal = $('#PartnerList').find('option:selected').val();
+
+        if (fromDate == '' && toDate == '' && sVal == "-1") {
+            IsValid = 1;
+            msg = 'Input Required !!!!';
+        }
+
+        if (fromDate == '') {
+            if (toDate != '') {
+                IsValid = 1;
+                msg = 'Start Date Required !!!!';
+            }
+        }
+        else {
+            if (toDate == '') {
+                IsValid = 1;
+                msg = 'End Date Required !!!!';
+            }
+        }
+
+        if (toDate != '' && fromDate != '') {
+            var StDate = new Date($('#frmDate').val());
+            var EnDate = new Date($('#toDate').val());
+            if (StDate > EnDate) {
+                IsValid = 1;
+                msg = 'Start Date cannot be greater than End Date !!!!';
+            }
+        }
+
+        var stdID_all = $("#hdnStdIdAll").val();
+        var hdnIndexStudentLoginType = $("#hdnIndexStudentLoginType").val();
+
+
+        if (IsValid == 0) {
+
+            if (fromDate == "") {
+                fromDate = "1900-01-01";
+            }
+
+            if (toDate == "") {
+                toDate = "1900-01-01";
+            }
+            commonLOG("LET-TC", "Filter Apply Button Clicked", "LET TC Filter Apply Button Clicked");
+            window.location.href = "/StudentDetail/IndexFilter/" + stdID_all + "/" + hdnIndexStudentLoginType + '/' + fromDate + '/' + toDate + '/' + sVal;
+        }
+        else {
+            alert(msg);
+        }
+
+    });
+
+    function weeklyReport() {
+
+        var IsValid = 0;
+        var msg = "";
+        $('.All-Assignment-Div').empty();
+        var fromDate = $('#frmDate').val();
+        var toDate = $('#toDate').val();
+        var sVal = $('#PartnerList').find('option:selected').val();
+        var sVal_Spoc = $('#SpocList').find('option:selected').val();
+
+        var txtProgramId = $('#txtProgramId').val();
+
+        if (fromDate == '' && toDate == '' && sVal == "-1" && sVal_Spoc == "-1") {
+            IsValid = 1;
+            msg = 'Input Required !!!!';
+        }
+
+        if (fromDate == '') {
+            if (toDate != '') {
+                IsValid = 1;
+                msg = 'Start Date Required !!!!';
+            }
+        }
+        else {
+            if (toDate == '') {
+                IsValid = 1;
+                msg = 'End Date Required !!!!';
+            }
+        }
+
+        if (toDate != '' && fromDate != '') {
+            var StDate = new Date($('#frmDate').val());
+            var EnDate = new Date($('#toDate').val());
+            if (StDate > EnDate) {
+                IsValid = 1;
+                msg = 'Start Date cannot be greater than End Date !!!!';
+            }
+        }
+
+        var stdID_all = $("#hdnStdIdAll").val();
+        var hdnIndexStudentLoginType = $("#hdnIndexStudentLoginType").val();
+
+
+        if (IsValid == 0) {
+
+            if (fromDate == "") {
+                fromDate = "1900-01-01";
+            }
+
+            if (toDate == "") {
+                toDate = "1900-01-01";
+            }
+
+            $('#modalWeeklyReport').modal('show');
+            $('#modalFilter').modal('hide');
+
+            $('#rptRecord').html('');
+            
+            $.ajax({
+                url: '/StudentDetail/GetWeeklyReport1',
+                data: "{'id': '" + $('#hdnStdIdAll').val() + "','Sl': '" + hdnIndexStudentLoginType + "','Fd': '" + fromDate + "','Td': '" + toDate + "','Pr': '" + sVal + "','spoc':'" + sVal_Spoc + "' ,'mode':'" + $('#hdnIndexMode').val() + "','ProgramId':'" + $('#txtProgramId').val() +"' }",
+                // dataType: "json",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                beforeSend: function () {
+                    //$('#ajax-loader-cust').show();
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                    //$('#ajax-loader-cust').hide();
+                },
+                success: function (data) {
+                    
+                    $('#rptRecord').html(data);
+                    $('#frmDate').val("");
+                    $('#toDate').val("");
+
+
+                    $('#xls_frmDate').val(fromDate);
+                    $('#xls_toDate').val(toDate);
+                    $('#xls_PartnerList').val(sVal);
+                    $('#xls_SpocList').val(sVal_Spoc);
+                    $('#xls_clientId').val($('#hdnStdIdAll').val());
+                    $('#xls_Mode').val($('#hdnIndexMode').val());
+
+                    $('#xls_frmDate1').val(fromDate);
+                    $('#xls_toDate1').val(toDate);
+                    $('#xls_PartnerList1').val(sVal);
+                    $('#xls_SpocList1').val(sVal_Spoc);
+                    $('#xls_clientId1').val($('#hdnStdIdAll').val());
+                    $('#xls_Mode1').val($('#hdnIndexMode').val());
+                    // log
+                    commonLOG("LET-TC", "Filter Report Button Clicked", "LET TC Filter Report Button Clicked");
+
+                    //alert(data);
+                },
+                error: function (response) {
+
+                },
+                failure: function (response) {
+                }
+            });
+
+        }
+        else {
+
+            $('#modalFilter').modal('show');
+            $('#modalWeeklyReport').modal('hide');
+        }
+
+    }
+
+    function getPartnerList() {
+
+        $.ajax({
+            url: '/StudentDetail/GetPartnerClientDetail',
+            data: "{'id': '" + $('#hdnStdIdAll').val() + "','mode':'" + $('#hdnIndexMode').val() + "' }",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function () {
+                //$('#ajax-loader-cust').show();
+                $.LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-refresh fa-spin",
+                    fontawesomeColor: "#468ac4"
+                });
+            },
+            complete: function () {
+                $.LoadingOverlay("hide");
+                //$('#ajax-loader-cust').hide();
+            },
+            success: function (result) {
+                $('#dvPartner').html(result);
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+            }
+        });
+
+    }
+
+</script>
+
+
+@*
+    <script type="text/javascript">
+      // window.addEventListener('beforeunload', function (e) {
+      // e.preventDefault();
+      // // e.returnValue = 'Hi';
+      // e.alert('Hi');
+      //});
+    </script>
+*@
+
+
+@*<script type="text/javascript">
+        var isClose = false;
+        //this code will handle the F5 or Ctrl+F5 key
+        alert('Hi');
+        //need to handle more cases like ctrl+R whose codes are not listed here
+        document.onkeydown = checkKeycode
+        function checkKeycode(e) {
+            var keycode;
+            if (window.event)
+                keycode = window.event.keyCode;
+            else if (e)
+                keycode = e.which;
+            if (keycode == 116) {
+                isClose = true;
+            }
+        }
+        function somefunction() {
+            isClose = true;
+        }
+        function doUnload() {
+            if (!isClose) {
+                alert('window is closing');
+            }
+        }
+    </script>*@
+
+
+
+
+
+<script>
+    var country = "India";// "country";
+    var Timezone = "IST";// "Zone";
+    var _dates = [];
+    var VendorSelectedDate = [];
+    var _vendorSelectedDate = "";
+
+    var defaultDate = null;
+    $(document).ready(function () {
+        fnGetButtomEnquery();
+        $("#txtCourse").autocomplete({
+            delay: 0,
+            source: function (request, response) {
+                $.ajax({
+                    url: "/Widget/GetNewCourse",
+                    type: "POST",
+                    dataType: "json",
+                    data: { prefix: request.term },
+                    success: function (data) {
+                        if (data != null) {
+                            $("#CourceName").val("");
+                            response($.map(data, function (item) {
+                                return { label: item.CName, value: item.CId, duration: item.StDuration };
+                            }))
+                        }
+
+                    }
+                })
+
+            },
+            select: function (e, i) {
+
+                $("#txtCourse").val(i.item.label);
+                $("#CourceName").val(i.item.label);
+                $("#CourseId").val(i.item.value);
+                $("#Newcname").val(i.item.label);
+                $("#vduration").val(i.item.duration);
+                // $("#CId").val(i.item.value)
+                _dates = fnGetAvailableTrainer(i.item.value);
+
+                commonLOG('Check Availability of Trainer Schedule - LET TC', 'Check Availability of Trainer Schedule - LET TC', 'Check Availability of Trainer Schedule - LET TC |' + i.item.label + '|' + i.item.value);
+                // GetScheduleDate(i.item.value)
+
+                $('#datepicker_t').datepicker("refresh");
+                $("#divcal").show();
+                return false;
+            },
+            minLength: 0,
+            autoSelect: true,
+            autoFocus: true,
+        }).focus(function () {
+            $(this).data("uiAutocomplete").search($(this).val());
+        });
+
+        $(".ui-autocomplete-input").bind("focusout", function (event) {
+
+            if ($("#CourceName").val() != null) {
+                var autZonenecomplete = $(this).data("ui-autocomplete");
+                if (!autocomplete.options.autoSelect || autocomplete.selectedItem) { return; }
+                autocomplete.widget().children(".ui-menu-item").each(function () {
+                    var item = $(this).data("ui-autocomplete-item");
+                    if (item != null) {
+                        autocomplete.selectedItem = item;
+
+                        $("#txtCourse").val(item.label);
+                        $("#CourceName").val(item.label);
+                        $("#CourseId").val(item.value);
+                        $("#Newcname").val(item.label);
+                        $("#vduration").val(item.duration);
+                        _dates = fnGetAvailableTrainer(item.value);
+                        GetScheduleDate(item.value)
+                        $('#datepicker_t').datepicker("refresh");
+                        $("#divcal").show();
+                        return false;
+                    }
+                });
+                if (autocomplete.selectedItem) {
+                    autocomplete._trigger("select", event, { item: autocomplete.selectedItem });
+                }
+            }
+        });
+
+        var today = new Date();
+        var tomorrow = new Date();
+        var NextMonth = new Date();
+        var tomorrow1 = new Date();
+        tomorrow1.setDate(today.getDate() + 90);
+        defaultDate = tomorrow;
+        if (today.getDate() >= 26) {
+            var nexrMonthDate = NextMonth.setMonth(tomorrow.getMonth() + 1, 1);
+            defaultDate = new Date(nexrMonthDate);
+        }
+        $("#datepicker_t").datepicker({
+            defaultDate: defaultDate,
+            changeMonth: false,
+            changeYear: false,
+            minDate: tomorrow,
+            maxDate: tomorrow1,
+            numberOfMonths: 2,
+            beforeShowDay: highlightDays,
+            onSelect: function (dateText, el) {
+
+                VendorSelectedDate = [];
+                _vendorSelectedDate = "";
+                var day = el.selectedDay,
+                    mon = el.selectedMonth,
+                    year = el.selectedYear;
+                var el2 = $(el.dpDiv).find('[data-year="' + year + '"][data-month="' + mon + '"]').filter(function () {
+                    return $(this).find('a').text().trim() == day;
+                });
+
+                if ($(el2[0]).hasClass("event2") == false) {
+
+                    /*  if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {*/
+
+                    var new_Duration = Number($("#vduration").val());
+                    //if ($("input[name=OneOnOne]:checked").val() == 1) {
+                    //    new_Duration = (Number($("#DurationPerDay").val()) * 2) - 1;
+
+                    //} else {
+                    //    new_Duration = Number($("#DurationPerDay").val()) - 1;
+                    //}
+
+
+                    if (VendorSelectedDate.length == 0) {
+                        if (_dates.indexOf(conertDT(dateText)) != -1) {
+                            if (_vendorSelectedDate != dateText) {
+                                VendorSelectedDate.push(fn_Vendor_1_On_1_Date_Add(dateText, 0));
+                                // _vendorSelectedDate = dateText;
+                                if (new_Duration > 0) {
+                                    fullDate = dateText;
+                                    for (i = 1; i < new_Duration; i++) {
+                                        var _fullDate = fullDate;
+                                        for (var i2 = i; i2 < 30; i2++) {
+                                            var newdt = fn_Vendor_1_On_1_Date_Add(_fullDate, i2);
+                                            if (CheckDate(newdt)) {
+                                                _fullDate = newdt;
+                                                break;
+                                            } else {
+                                                _fullDate = newdt;
+                                            }
+                                        }
+
+                                        if (VendorSelectedDate.indexOf(conertDT(_fullDate)) == -1) {
+                                            VendorSelectedDate.push(_fullDate);
+                                        }
+
+                                        fullDate = _fullDate;
+                                    }
+                                }
+                            } else {
+                                _vendorSelectedDate = "";
+                            }
+
+                        }
+                    } else {
+                        if (VendorSelectedDate.indexOf(conertDT(dateText)) == -1) {
+                            if (new_Duration != VendorSelectedDate.length - 1) {
+                                var d1 = dateText;;
+                                var d2 = "";
+                                var l1 = true;
+
+                                while (l1) {
+
+
+                                    for (var k = 0; k < 31; k++) {
+                                        var newdt = fn_Vendor_1_On_1_Date_Add(d1, k);
+                                        if (CheckDate(newdt)) {
+                                            d2 = newdt;
+                                            if (VendorSelectedDate.indexOf(conertDT(d2)) == -1) {
+                                                break;
+                                            }
+                                        } else {
+                                            d2 = newdt;
+                                        }
+                                    }
+                                    if (VendorSelectedDate.indexOf(conertDT(d2)) == -1) {
+                                        VendorSelectedDate.push(d2);
+                                        l1 = false;
+                                    }
+
+                                    d1 = d2;
+
+                                }
+
+
+                            } else {
+                                bootbox.alert("Please unchecked the selected date as per duration.");
+                            }
+                        } else {
+                            var SelectedDatev_1 = VendorSelectedDate.filter(function (dd) {
+                                return dd != dateText;
+                            });
+                            VendorSelectedDate = SelectedDatev_1;
+                        }
+                    }
+
+                }
+
+                diplayDate();
+
+            }
+
+        });
+    });
+
+
+
+    function rdoval(input) {
+
+        //clrDatenew2();
+
+        VendorSelectedDate = [];
+        VendorSelectedDate = "";
+        $('#datepicker_t').datepicker("refresh");
+        var GroupTrainingdate = $(input).val()
+        var _GroupTrainingdate = GroupTrainingdate.split('_')[0];
+        var _GroupTrainingTime = GroupTrainingdate.split('_')[1];
+        var _GroupTrainingdate = _GroupTrainingdate.split(',');
+        var StrvalSpan = "";
+
+        for (var i = 0; i < _GroupTrainingdate.length; i++) {
+            StrvalSpan += "<span><b>" + _GroupTrainingdate + " " + _GroupTrainingTime.split('-')[0] + " to " + _GroupTrainingTime.split('-')[1] + "</b></span>";
+        }
+
+        $("#bdateDisplay").html(StrvalSpan);
+        $("#Date").val(StrvalSpan);
+        $("#blbl").html("Your Booking: </br> Reserve Seat(s) In: ")
+        $("#Subject").val("We have reserved seat for you:")
+        showlblbDate();
+
+    }
+
+    function diplayDate() {
+
+        $("input[name=rdoGroupTraining]").prop("checked", false)
+        var startdate = getFormattedDateVendor_2(VendorSelectedDate[0])
+        var enddate = getFormattedDateVendor_2(VendorSelectedDate[VendorSelectedDate.length - 1])
+        var StrvalSpan = "";
+        var strdate = startdate;
+        var enddate = enddate;
+        var strMonth = strdate.split('-')[1];
+        var endMonth = enddate.split('-')[1];
+        if (strMonth == endMonth) {
+            StrvalSpan = "<span><b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b></span>";
+            arr = [];
+        } else {
+            StrvalSpan = "<span><b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + " </b></span>";
+        }
+        $("#bdateDisplay").html(StrvalSpan);
+        $("#Date").val(StrvalSpan);
+        $("#blbl").html("Your Booking :</br> Reserve Trainer For :")
+        $("#Subject").val("We have reserved trainer for you:")
+        showlblbDate();
+    }
+    function getFormattedDateVendor_2(date) {
+        date = new Date(date);
+        let year = date.getFullYear().toString().substr(-2);
+        var m = (1 + date.getMonth()).toString();
+        var d = date.getDate().toString();
+        let month = ("0" + m).slice(-2);
+        let day = ("0" + d).slice(-2);
+        month = date.toLocaleString('default', { month: 'short' })
+        //return month + '/' + day + '/' + year;
+        return day + '-' + month + '-' + year;
+    }
+    function CheckDate(date) {
+        if (_dates.indexOf(conertDT(date)) != -1) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+    function getVendorFormattedDate(date) {
+        let year = date.getFullYear();
+        var m = (1 + date.getMonth()).toString();
+        var d = date.getDate().toString();
+        let month = ("0" + m).slice(-2);
+        let day = ("0" + d).slice(-2);
+        return month + '/' + day + '/' + year;
+    }
+
+    function fn_Vendor_1_On_1_Date_Add(date, IncVal) {
+
+        IncVal = IncVal == 0 ? 0 : 1;
+        let newdate = new Date(date);
+
+        newdate = newdate.setDate(newdate.getDate() + IncVal);
+        newdate = new Date(newdate);
+        var _day = newdate.getDay();
+        //if (_day == 0) {
+        //    newdate = newdate.setDate(newdate.getDate() + 1);
+        //    newdate = new Date(newdate);
+        //}
+        //if (_day == 6) {
+        //    newdate = newdate.setDate(newdate.getDate() + 2);
+        //    newdate = new Date(newdate);
+        //}
+        var dd = getVendorFormattedDate(newdate);
+        return dd;
+    }
+
+    function conertDT(dt) {
+
+        var today = new Date(dt);
+        var dd = today.getDate();
+
+        var mm = today.getMonth() + 1;
+        var yyyy = today.getFullYear();
+        if (dd < 10) {
+            dd = '0' + dd;
+        }
+
+        if (mm < 10) {
+            mm = '0' + mm;
+        }
+        today = mm + '/' + dd + '/' + yyyy;
+
+        return today;
+    }
+
+    //function GetScheduleDate(input) {
+    //    $.ajax({
+    //        url: "/Course/GetScheduleDateValuedClients",
+    //        type: "POST",
+    //        data: { CourseId: input, country: country },
+    //        success: function (data) {
+    //            $("#div_Date_1").html(data);
+    //            $("#scname").text($("#Newcname").val());
+    //        }
+    //    })
+    //}
+
+    function fnGetButtomEnquery() {
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Course/GetvaluedclientsButtomEnquery',
+                data: { Country: country }, //input parameters to action
+                
+                beforeSend: function () {
+                    $('#frmeeq').show();
+                    var img = '<img src="../img/ajax-loader.gif" />';
+                    $('#frmeeq').html(img);
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#frmeeq').html(data.HTMLString);
+                }
+                , error: function (data) {
+                    console.log(data)
+
+                }
+            });
+    }
+
+    function CourseFocus() {
+        $("#txtCourse").focus();
+    }
+
+    function fnGetAvailableTrainer(input) {
+        var trianer = [];
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Course/GetAvailableTrainer',
+                data: { Id: input },
+                
+                success: function (data) {
+
+                    $.each(data, function (index, value) {
+                        // var data = { "title": value.title, "start": value.start };
+
+                        trianer.push(value.start);
+
+                    });
+
+                }
+                , error: function (data) {
+                    console.log(data)
+
+                }
+            });
+
+        return trianer;
+    }
+
+    //function highlightDays(date) {
+    //    for (var i = 0; i < _dates.length; i++) {
+    //        if (new Date(_dates[i]).toString() == date.toString()) {
+
+    //            return [true, "event", 'Available'];
+    //        }
+    //    }
+    //    return [true, "event2", 'Not Available'];
+
+    //}
+
+    function showlblbDate() {
+        $("#lblBDate").show();
+    }
+
+
+    function highlightDays(date) {
+
+
+        for (var i = 0; i < _dates.length; i++) {
+            if (VendorSelectedDate.length > 0) {
+                if (VendorSelectedDate.indexOf(conertDT(date)) != -1) {
+                    return [true, "Selected_Date", 'Booked By You'];
+                }
+                else if (new Date(_dates[i]).toString() == date.toString()) {
+                    return [true, "event", 'Available'];
+                }
+
+            } else {
+                if (new Date(_dates[i]).toString() == date.toString()) {
+                    return [true, "event", 'Available'];
+                }
+            }
+
+        }
+        return [true, "event2", 'Not Available'];
+
+    }
+
+    function ModuleListMailed(response) {
+        if (response.status) {
+            $(".close").click();
+            alert(response.message);
+        } else {
+            $(".close").click();
+            alert(response.message);
+        }
+    }
+
+</script>
+
+

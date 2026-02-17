@@ -1,0 +1,323 @@
+﻿@model Koenig.Web.Models.AutoResumeModel
+@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string PhotoPath1 = Model.EmployeeDetaill != null ? Model.EmployeeDetaill.PhotoPath1.ToString().Replace("../", "") : "";
+}
+
+@section BreadCrumb
+{
+}
+
+@*<div class="row">
+        <div class="col-lg-12">
+            <ul class="nav" id="main-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="@Url.Action("AutoResume","Widget",new {key=ViewBag.key })">Download as PDF</a>
+                </li>              
+            </ul>
+        </div>
+    </div>*@
+
+<div class="row">
+    <div class="col-lg-12">
+        <div id="pnlPerson">
+            <div id="upCCECaption">
+                <div id="divpdf" class="container" style="margin-top: 65px;">
+                    <div>
+                        <div id="div1" style="width: 100%">
+                            <table class="table table-hover table-striped" style="width: 100%; margin-bottom: 0px; border: 1px solid #0077b1;">
+                                <thead>
+                                    <tr>
+                                        <th style="background: #0077b1; font-weight: 400; color: #fff;">
+                                            <b>
+                                                @*<span id="lblName" style="font-size: 24px;">@MvcHtmlString.Create(Model.EmployeeDetaill.FirstName) @MvcHtmlString.Create(Model.EmployeeDetaill.LastName)</span>*@
+                                            </b>
+                                        </th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div id="divcertificationlogos">
+                        <table class="table" style="width: 100%; margin-bottom: 0px;">
+                            <tbody>
+                                <tr>
+                                    <td style="width: 200px;vertical-align:top!important;background-color:#f2f2f2!important">
+
+                                        @if (Model.EmployeeDetaill.path == 1)
+                                        {
+                                            @*<img id="imgEmployee" src="http://rms.koenig-solutions.com:20151/Sync_data/AutoResume/imagePhoto/@PhotoPath1" onerror="this.onerror=null;this.src='https://www.koenig-solutions.com/images/noprofile.jpg';" style="border-style:Solid;width:180px;border: 1px solid black; text-align: center;">*@
+                                            <img id="imgEmployee" src="https://rms.koenig-solutions.com/Sync_data/AutoResume/imagePhoto/@PhotoPath1" onerror="this.onerror=null;this.src='https://www.koenig-solutions.com/images/noprofile.jpg';" style="border-style:Solid;width:180px;border: 1px solid black; text-align: center;">
+                                        }
+                                        else if (Model.EmployeeDetaill.path == 2)
+                                        {
+                                            @*<img id="imgEmployee" src="http://rms.koenig-solutions.com:20152/@PhotoPath1" onerror="this.onerror=null;this.src='https://www.koenig-solutions.com/images/noprofile.jpg';" style="border-style:Solid;width:180px;border: 1px solid black; text-align: center;">*@
+                                            <img id="imgEmployee" src="https://rms.koenig-solutions.com/@PhotoPath1.Replace("~/","")" onerror="this.onerror=null;this.src='https://www.koenig-solutions.com/images/noprofile.jpg';" style="border-style:Solid;width:180px;border: 1px solid black; text-align: center;">
+                                        }
+                                        else
+                                        {
+                                            @*<img id="imgEmployee" src="http://rms.koenig-solutions.com:20151/Sync_data/AutoResume/imagePhoto/@PhotoPath1" onerror="this.onerror=null;this.src='https://www.koenig-solutions.com/images/noprofile.jpg';" style="border-style:Solid;width:180px;border: 1px solid black; text-align: center;">*@
+                                            <img id="imgEmployee" src="http://rms.koenig-solutions.com/Sync_data/AutoResume/imagePhoto/@PhotoPath1" onerror="this.onerror=null;this.src='https://www.koenig-solutions.com/images/noprofile.jpg';" style="border-style:Solid;width:180px;border: 1px solid black; text-align: center;">
+                                        }
+
+                                    </td>
+                                    <td style="background-color:#f2f2f2!important;border-top: 1px solid #f2f2f2!important;">
+                                        <table id="dllogo" cellspacing="0" style="border-collapse:collapse;">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="background-color:#f2f2f2!important;border-top: 1px solid #f2f2f2!important;">
+                                                        <div class="row">
+                                                            @foreach (var item in Model.EmployeeLogoList)
+                                                            {
+                                                              
+                                                                <div class="col-lg-2">
+                                                                    <img src="http://rms.koenig-solutions.com/Sync_data/AutoResume/logoUpload/@item.logoPath">&nbsp;
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                    <div>
+                        <h3>Summary</h3>
+                        <div id="divSaveSummaryDisplay" style="width: 100%">
+                            <div style="text-align:justify;width:100%;">
+                                <table class="table table-hover table-striped" style="width:100%;margin-bottom:0px;">
+                                    <thead><tr><th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;"></th></tr></thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                @if (Model.SummaryExperience != null)
+                                                {
+                                                    @Html.Raw(Model.SummaryExperience.autoSummary)@Model.SummaryExperience.Years<span> Year</span>
+
+                                                    int Months = 0;
+                                                    int.TryParse(Model.SummaryExperience.Months, out Months);
+                                                    <span>
+                                                        @if (Months > 0)
+                                                        {
+                                                            <span>@Months Months</span>
+                                                        }
+                                                    </span>
+                                                }
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3>Previous Experience</h3>
+                        <div id="divPreviousExperience" style="width: 100%">
+                            <div style="text-align:justify;width:100%;">
+                                <table class="table table-hover table-striped" style="width:100%;margin-bottom:0px;">
+                                    <thead><tr><th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;"></th></tr></thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                @if (Model.SummaryExperience != null)
+                                                {
+                                                    @Html.Raw(Model.SummaryExperience.auroPreExperience)
+                                                }
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div id="divcertification" style="width: 100%">
+                            <h3>Certifications</h3>
+                            <div style="text-align:justify;width:100%;">
+                                <table class="table table-hover table-striped" style="width:100%;margin-bottom:0px;">
+                                    <thead>
+                                        <tr><th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.EmployeeLogoList)
+                                        {
+                                            <tr><td>@item.certificationName</td></tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div><br>
+                        </div>
+                    </div>
+
+                    <div id="onsiteTrainingDelivered">
+                        <h3>Training Delivered</h3>
+                        <div id="divOnsiteTrainingDelivered" style="width: 100%">
+                            <div style="text-align:justify;width:100%;">
+                                <table class="table table-condensed table-striped table-bordered training-delivered">
+                                    <thead>
+                                        <tr>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Customer Name</th>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Course Name</th>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Country Name</th>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Month-year</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.TrainingDelivered)
+                                        {
+                                            <tr>
+                                                <td>@item.CustomerName</td>
+                                                <td>@item.CourseName</td>
+                                                <td>@item.CountryName</td>
+                                                <td>@item.Monthyear</td>
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                            <br>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3>Skills</h3>
+                        <div id="divSkills" style="width: 100%">
+                            <div style="text-align:justify;width:100%;">
+                                <table class="table table-hover table-striped" style="width:100%;margin-bottom:0px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @for (int i = 0; i < Model.Skills.Count; i++)
+                                        {
+                                            <tr style="background-color: #f9f9f9;">
+
+                                                @if (i % 2 == 0)
+                                                {
+                                                    <td style='padding: 10px;'> @Model.Skills[i].VName : @Model.Skills[i].CName</td>
+
+                                                }
+                                                @{int j = i + 1; }
+
+                                                @if (j % 2 != 0 && j < Model.Skills.Count)
+                                                {
+                                                    <td style='padding: 10px;'> @Model.Skills[j].VName : @Model.Skills[j].CName</td>
+
+                                                }
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div><br>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3>Corporates Clients </h3>
+                        <div id="divCoorporatesClients" style="width: 100%">
+                            <div style="text-align:justify;width:100%;">
+                                <table class="table table-hover table-striped table-responsive" style="width: 100%;margin-bottom:0px;">
+                                    <thead height="10">
+                                        <tr>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">&nbsp;</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @if (Model.CorporatesClients != null)
+                                        {
+
+                                            for (int i = 0; i < Model.CorporatesClients.Count; i++)
+                                            {
+                                                <tr style="background-color: #f9f9f9;">
+
+                                                    @if (i % 2 == 0)
+                                                    {
+                                                        <td style='padding: 10px;'> @Model.CorporatesClients[i].URL : @Model.CorporatesClients[i].URL</td>
+
+                                                    }
+                                                    @{int j = i + 1; }
+
+                                                    @if (j % 2 != 0 && j < Model.CorporatesClients.Count)
+                                                    {
+                                                        <td style='padding: 10px;'> @Model.CorporatesClients[j].URL : @Model.CorporatesClients[j].URL</td>
+
+                                                    }
+                                                </tr>
+                                            }
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div><br>
+                        </div>
+                    </div>
+
+                    <div style="width: 100%;">
+                        <h3>Student Feedback</h3>
+                        <div id="studentFeedback" style="width: 100%">
+                            <div style="text-align:justify;width:100%;">
+                                <table class="table table-condensed table-striped table-responsive table-bordered student-feedback-in-auto-resume" style="width:100%;margin-bottom: 0px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Student Name</th>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Country</th>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Month</th>
+                                            <th style="background: #0077b1;font-weight: 400;color: #fff;border: 1px solid #0077b1;">Feedback</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                        @foreach (var item in Model.StudentFeedback)
+                                        {
+                                            <tr>
+                                                <td>@item.StudentName</td>
+												<td>
+													@if (item.CountryName != null && item.CountryName != "")
+													{
+														@item.CountryName
+													}
+													else
+													{
+														<span> &nbsp;</span>
+													}
+												</td>
+                                                <td>@item.CourseSDate</td>
+                                                <td>@item.TextAnswer</td>
+                                            </tr>
+
+                                        }
+                                      
+
+                                    </tbody>
+                                </table>
+                            </div><br>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+        </div>
+    </div>
+</div>

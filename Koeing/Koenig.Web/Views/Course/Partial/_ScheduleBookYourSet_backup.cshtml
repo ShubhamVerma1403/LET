@@ -1,0 +1,671 @@
+﻿@model Koenig.Web.Models.ReserveSetModel
+
+@using (Ajax.BeginForm("ScheduleBookYourSet", "Course",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "OnSuccess",
+                       OnBegin = "validateForm"
+
+                   }))
+{
+    <div class="container">
+        @Html.AntiForgeryToken()
+        @*@Html.Hidden("CourseId")*@
+        @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+        @Html.HiddenFor(m => m.TrainingType, new { Value = Model.TrainingType })
+        @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+        @Html.HiddenFor(m => m.Type, new { Value = Model.Type })
+        @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCitySchedule" })
+        @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountrySchedule" })
+        @Html.HiddenFor(m => m.ActuallCountry, new { Value = Model.ActuallCountry })
+
+
+        <div class="form-group mb-2">
+            <a href='@Url.Action("Details", "Course", new { courseUrl = @Model.CourseURL })' target="_blank" style="text-decoration:underline;color:blue;"> @Model.CourseName</a>
+
+            @if (!string.IsNullOrWhiteSpace(@Model.UploadFilePath))
+            {
+                <a href='@Model.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                   target="_blank" style="text-decoration:none;">
+                    Course Content <img src="~/images/download.png" />
+                </a>
+
+            }
+        </div>
+
+
+
+        <div class="form-group">
+            @Html.ValidationMessageFor(m => m.DateRange, "", new { @class = "text-danger" })
+            <br />
+            @if (Model.TrainingType == "ILO1")
+            {
+
+                if (Model.DateList.Count > 0)
+                {
+                    var Datestr = string.Empty;
+                    int count = 0;
+                    foreach (var m in Model.DateList.Where(a => a.StartDate.Date <= System.DateTime.Now.Date.AddDays(90) || a.Location == "weekend"))
+                    {
+                        string _Location = string.Empty;
+                        if (m.Location == "weekend")
+                        {
+                            _Location = m.Datewithfromat.Split('(')[1].Split(')')[0];
+
+                        }
+                        else
+                        {
+                            _Location = m.Location;
+                        }
+
+                        if (Model.TrainingType == "ILO")
+                        {
+
+                            var _Datewithfromat = m.Datewithfromat.Split(' ');
+                            m.Datewithfromat = string.Concat(_Datewithfromat[0], " ", _Datewithfromat[1]);
+                            if (count == 0)
+                            {
+                                Datestr = m.Datewithfromat;
+                                count = count + 1;
+                                @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+                            }
+                            else if (Datestr != m.Datewithfromat)
+                            {
+                                Datestr = m.Datewithfromat;
+                                @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+
+                            }
+                        }
+                        else
+                        {
+                            @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@_Location.Trim()');">(Venue)</a>@MvcHtmlString.Create(" +Online")<br />
+                        }
+                    }
+                    if (Model.DateList.Count(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) && a.Location != "weekend") > 0 || Model.otherDates.Count > 0)
+                    {
+                        Datestr = "";
+                        count = 0;
+                        <span id="dots"></span>
+                        <span id="more" style="display:none">
+                            @foreach (var m in Model.DateList.Where(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) && a.Location != "weekend"))
+                            {
+                                @*@Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;") @m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />*@
+
+                                if (Model.TrainingType == "ILO")
+                                {
+                                    var _Datewithfromat = m.Datewithfromat.Split(' ');
+                                    m.Datewithfromat = string.Concat(_Datewithfromat[0], " ", _Datewithfromat[1]);
+
+                                    if (count == 0)
+                                    {
+                                        Datestr = m.Datewithfromat;
+                                        count = count + 1;
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+                                    }
+                                    else if (Datestr != m.Datewithfromat)
+                                    {
+                                        Datestr = m.Datewithfromat;
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+
+                                    }
+
+                                    @*@Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />*@
+                                }
+                                else
+                                {
+                                    @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;") @m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                }
+                            }
+
+                            @*----------------------------*@
+
+                            @if (Model.otherDates != null)
+                            {
+                                if (Model.otherDates.Count > 0)
+                                {
+                                    foreach (var m in Model.otherDates)
+                                    {
+
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;") @m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                    }
+
+                                }
+                            }
+                            @*------------------------------*@
+                        </span>
+                        <input type="button" class="btn btn-success float-right mb-2" value="view more" id="myBtn" onclick="myviewmore()" />
+                    }
+
+                }
+                else  //FirstList Not have Dat
+                {
+
+                    if (Model.otherDates != null)
+                    {
+                        if (Model.otherDates.Count > 0)
+                        {
+                            foreach (var m in Model.otherDates.Where(a => a.StartDate.Date <= System.DateTime.Now.Date.AddDays(90) || a.Location == "weekend"))
+                            {
+                                string _Location = string.Empty;
+                                if (m.Location == "weekend")
+                                {
+                                    _Location = m.Datewithfromat.Split('(')[1].Split(')')[0];
+
+                                }
+                                else
+                                {
+                                    _Location = m.Location;
+                                }
+                                @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@_Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                            }
+                            if (Model.otherDates.Count(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) || a.Location != "weekend") > 0)
+                            {
+                                <span id="dots"></span>
+                                <span id="more" style="display:none">
+                                    @foreach (var m in Model.otherDates.Where(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) || a.Location != "weekend"))
+                                    {
+
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                    }
+                                </span>
+                                <input type="button" class="btn btn-success" value="View more" id="myBtn" onclick="myviewmore()" />
+                            }
+                        }
+                    }
+
+                }
+                if (Model.DateList.Count > 0)
+                {
+                    if (Model.Country.ToLower() != "india")
+                    {
+                        <br />
+                        <span><span>†</span>1-on-1 training – From Any Date.</span>
+                    }
+                }
+            }
+            else if (Model.TrainingType == "ILT1")
+            {
+                if (Model.DateList.Count > 0)
+                {
+                    var Datestr = string.Empty;
+                    int count = 0;
+                    foreach (var m in Model.DateList.Where(a => a.StartDate.Date <= System.DateTime.Now.Date.AddDays(90) || a.Location == "weekend"))
+                    {
+                        string _Location = string.Empty;
+                        if (m.Location == "weekend")
+                        {
+                            _Location = m.Datewithfromat.Split('(')[1].Split(')')[0];
+
+                        }
+                        else
+                        {
+                            _Location = m.Location;
+                        }
+
+                        if (Model.TrainingType == "ILO")
+                        {
+
+                            var _Datewithfromat = m.Datewithfromat.Split(' ');
+                            m.Datewithfromat = string.Concat(_Datewithfromat[0], " ", _Datewithfromat[1]);
+                            if (count == 0)
+                            {
+                                Datestr = m.Datewithfromat;
+                                count = count + 1;
+                                @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+                            }
+                            else if (Datestr != m.Datewithfromat)
+                            {
+                                Datestr = m.Datewithfromat;
+                                @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+
+                            }
+                        }
+                        else
+                        {
+                            @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@_Location.Trim()');">(Venue)</a>@MvcHtmlString.Create(" +Online")<br />
+                        }
+                    }
+                    if (Model.DateList.Count(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) && a.Location != "weekend") > 0 || Model.otherDates.Count > 0)
+                    {
+                        Datestr = "";
+                        count = 0;
+                        <span id="dots"></span>
+                        <span id="more" style="display:none">
+                            @foreach (var m in Model.DateList.Where(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) && a.Location != "weekend"))
+                            {
+
+                                if (Model.TrainingType == "ILO")
+                                {
+                                    var _Datewithfromat = m.Datewithfromat.Split(' ');
+                                    m.Datewithfromat = string.Concat(_Datewithfromat[0], " ", _Datewithfromat[1]);
+
+                                    if (count == 0)
+                                    {
+                                        Datestr = m.Datewithfromat;
+                                        count = count + 1;
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+                                    }
+                                    else if (Datestr != m.Datewithfromat)
+                                    {
+                                        Datestr = m.Datewithfromat;
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+
+                                    }
+                                }
+                                else
+                                {
+                                    @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;") @m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                }
+                            }
+
+                            @*----------------------------*@
+
+                            @if (Model.otherDates != null)
+                            {
+                                if (Model.otherDates.Count > 0)
+                                {
+                                    foreach (var m in Model.otherDates)
+                                    {
+
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;") @m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                    }
+
+                                }
+                            }
+                            @*------------------------------*@
+                        </span>
+                        <input type="button" class="btn btn-success float-right mb-2" value="view more" id="myBtn" onclick="myviewmore()" />
+                    }
+
+                }
+                else  //FirstList Not have Dat
+                {
+
+                    if (Model.otherDates != null)
+                    {
+                        if (Model.otherDates.Count > 0)
+                        {
+                            foreach (var m in Model.otherDates.Where(a => a.StartDate.Date <= System.DateTime.Now.Date.AddDays(90) || a.Location == "weekend"))
+                            {
+                                string _Location = string.Empty;
+                                if (m.Location == "weekend")
+                                {
+                                    _Location = m.Datewithfromat.Split('(')[1].Split(')')[0];
+
+                                }
+                                else
+                                {
+                                    _Location = m.Location;
+                                }
+                                @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@_Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                            }
+                            if (Model.otherDates.Count(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) || a.Location != "weekend") > 0)
+                            {
+                                <span id="dots"></span>
+                                <span id="more" style="display:none">
+                                    @foreach (var m in Model.otherDates.Where(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) || a.Location != "weekend"))
+                                    {
+
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                    }
+                                </span>
+                                <input type="button" class="btn btn-success" value="View more" id="myBtn" onclick="myviewmore()" />
+                            }
+                        }
+                    }
+
+                }
+                if (Model.DateList.Count > 0)
+                {
+                    if (Model.Country.ToLower() != "india")
+                    {
+                        <br />
+                        <span><span>†</span>1-on-1 training – From Any Date.</span>
+                    }
+                }
+
+            }
+            else
+            {
+                if (Model.DateList.Count > 0)
+                {
+                    var Datestr = string.Empty;
+                    int count = 0;
+
+                    var DateList = Model.DateList.Select(x => new { x.StartDate, x.EndDate }).ToList().Distinct().ToList();
+                    <div class="row">
+
+                        <div class="col-6">
+                            <b>8 Hour/Day</b><br />
+                            
+                        </div>
+                        <div class="col-6">
+                            <b>4 Hour/Day</b><br />
+                            @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@_Location.Trim()');">(Venue)</a>@MvcHtmlString.Create(" +Online")<br />
+                        </div>
+                    </div>
+
+                    foreach (var m in Model.DateList.Where(a => a.StartDate.Date <= System.DateTime.Now.Date.AddDays(90) || a.Location == "weekend"))
+                    {
+                        string _Location = string.Empty;
+                        if (m.Location == "weekend")
+                        {
+                            _Location = m.Datewithfromat.Split('(')[1].Split(')')[0];
+
+                        }
+                        else
+                        {
+                            _Location = m.Location;
+                        }
+
+                        @*if (Model.TrainingType == "ILO")
+                    {
+
+                        var _Datewithfromat = m.Datewithfromat.Split(' ');
+                        m.Datewithfromat = string.Concat(_Datewithfromat[0], " ", _Datewithfromat[1]);
+                        if (count == 0)
+                        {
+                            Datestr = m.Datewithfromat;
+                            count = count + 1;
+                            @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+                        }
+                        else if (Datestr != m.Datewithfromat)
+                        {
+                            Datestr = m.Datewithfromat;
+                            @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+
+                        }
+                    }
+                    else
+                    {
+
+                    }*@
+
+
+
+
+                    }
+                    if (Model.DateList.Count(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) && a.Location != "weekend") > 0 || Model.otherDates.Count > 0)
+                    {
+                        Datestr = "";
+                        count = 0;
+                        <span id="dots"></span>
+                        <span id="more" style="display:none">
+                            @foreach (var m in Model.DateList.Where(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) && a.Location != "weekend"))
+                            {
+
+                                if (Model.TrainingType == "ILO")
+                                {
+                                    var _Datewithfromat = m.Datewithfromat.Split(' ');
+                                    m.Datewithfromat = string.Concat(_Datewithfromat[0], " ", _Datewithfromat[1]);
+
+                                    if (count == 0)
+                                    {
+                                        Datestr = m.Datewithfromat;
+                                        count = count + 1;
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+                                    }
+                                    else if (Datestr != m.Datewithfromat)
+                                    {
+                                        Datestr = m.Datewithfromat;
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat@MvcHtmlString.Create(" Online")<br />
+
+                                    }
+                                }
+                                else
+                                {
+                                    @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;") @m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                }
+                            }
+
+                            @*----------------------------*@
+
+                            @if (Model.otherDates != null)
+                            {
+                                if (Model.otherDates.Count > 0)
+                                {
+                                    foreach (var m in Model.otherDates)
+                                    {
+
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;") @m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                    }
+
+                                }
+                            }
+                            @*------------------------------*@
+                        </span>
+                        <input type="button" class="btn btn-success float-right mb-2" value="view more" id="myBtn" onclick="myviewmore()" />
+                    }
+
+                }
+                else  //FirstList Not have Dat
+                {
+
+                    if (Model.otherDates != null)
+                    {
+                        if (Model.otherDates.Count > 0)
+                        {
+                            foreach (var m in Model.otherDates.Where(a => a.StartDate.Date <= System.DateTime.Now.Date.AddDays(90) || a.Location == "weekend"))
+                            {
+                                string _Location = string.Empty;
+                                if (m.Location == "weekend")
+                                {
+                                    _Location = m.Datewithfromat.Split('(')[1].Split(')')[0];
+
+                                }
+                                else
+                                {
+                                    _Location = m.Location;
+                                }
+                                @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@_Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                            }
+                            if (Model.otherDates.Count(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) || a.Location != "weekend") > 0)
+                            {
+                                <span id="dots"></span>
+                                <span id="more" style="display:none">
+                                    @foreach (var m in Model.otherDates.Where(a => a.StartDate.Date > System.DateTime.Now.Date.AddDays(90) || a.Location != "weekend"))
+                                    {
+
+                                        @Html.RadioButtonFor(l => l.DateRange, m.Datewithfromat) @MvcHtmlString.Create("&nbsp;")@m.Datewithfromat<a href="javascript:void();" style="color:blue;" onclick="fnGetVenue('@m.Location.Trim()');">(Venue)</a> @MvcHtmlString.Create(" +Online") <br />
+                                    }
+                                </span>
+                                <input type="button" class="btn btn-success" value="View more" id="myBtn" onclick="myviewmore()" />
+                            }
+                        }
+                    }
+
+                }
+                if (Model.DateList.Count > 0)
+                {
+                    if (Model.Country.ToLower() != "india")
+                    {
+                        <br />
+                        <span><span>†</span>1-on-1 training – From Any Date.</span>
+                    }
+                }
+
+            }
+
+        </div>
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @*@Html.TextBoxFor(m => m.Country, new { @class = "form-control", @placeholder = "Country" })*@
+            @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "--Select Country--", new { @class = "form-control", @id = "CountryEnquirySchedule" })
+            @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "Select Your Nearest City", new { @class = "form-control", @id = "CityEnquirySchedule" })
+            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @placeholder = "Contact Number", @maxlength = 10 })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @placeholder = "Enter your Email Id" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Reserve Your Seat Now</button>
+    </div>
+}
+
+<div id="VenueDetail">
+    <div id="tblVenueDetail">
+    </div>
+</div>
+
+@*<script src="~/Scripts/jquery-1.10.2.min.js"></script>*@
+@*<script src="~/Scripts/jquery-ui-1.12.1.min.js"></script>*@
+@*<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>*@
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+@*<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>*@
+
+
+<style>
+
+    #myBtn {
+        background: none !important;
+        border: none;
+        padding: 0 !important;
+        /*optional*/
+        font-family: arial, sans-serif;
+        /*input has OS specific font-family*/
+        color: #069;
+        text-decoration: none;
+        cursor: pointer;
+    }
+</style>
+
+
+
+<script type="text/javascript">
+    function OnSuccess(response) {
+        window.location.href = response.PaymentUrl;
+    }
+
+    function validateForm() {
+        $.validator.unobtrusive.parse('form');
+        //  return $('form').validate().form();
+    }
+
+</script>
+
+<script>
+    $(document).ready(function () {
+        // alert('Hi');
+        hideOnLoad(); // add this line
+
+        $('#CityEnquirySchedule').hide();
+
+        $('#CountryEnquirySchedule').change(function () {
+            //alert('Hi');
+            var value = $(this).val();
+            $("#hfCountrySchedule").val($("#CountryEnquirySchedule option:selected").text());
+            if (value == '93') {
+                //alert('Aditya');
+                $('#CityEnquirySchedule option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquirySchedule').show();
+                $('#ValCityEnquiry').show();
+            } else if (value != '93') {
+                $('#CityEnquirySchedule').hide();
+                $('#ValCityEnquiry').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquirySchedule').change(function () {
+            $("#hfCitySchedule").val($("#CityEnquirySchedule option:selected").text());
+
+        });
+    });
+
+    function hideOnLoad() {
+        $('#CityEnquirySchedule').hide();
+        $('#ValCityEnquiry').hide();
+        if ($('#CountryEnquirySchedule').val() == '93') {
+            $('#CityEnquirySchedule').show();
+            $('#ValCityEnquiry').show();
+        }
+        else {
+            $('#CityEnquirySchedule').val('1');
+            $('#ValCityEnquiry').hide();
+        }
+
+    }
+
+</script>
+
+
+<script>
+  function  fnGetVenue(input){
+       
+        $("#VenueDetail").dialog({
+                title: 'Venue Detail',
+                autoOpen: false,
+                resizable: false,
+                height: 250,
+                width: 500,
+               show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                  $.ajax({
+            url: '@Url.Action("GetVenue","Course")',
+            type: 'POST',
+            data: {Id:input},
+                      success: function (data) {
+                           
+                          $("#tblVenueDetail").html(data);
+
+
+            },
+            error: function (data) {
+                        bootbox.alert(data.statusText);
+                    }
+                });
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+        });
+        $("#VenueDetail").dialog('open');
+
+       return false;
+    }
+
+
+    function myviewmore() {
+        var dots = document.getElementById("dots");
+        var moreText = document.getElementById("more");
+        var btnText = document.getElementById("myBtn");
+
+        if (dots.style.display ==="none")
+        {
+            //alert('hello');
+            dots.style.display = "inline";
+            //btnText.innerHTML = "Read more";
+            btnText.value = "view more";
+            moreText.style.display = "none";
+
+        }
+        else
+        {
+           // alert('hi');
+            dots.style.display = "none";
+            //btnText.innerHTML = "Read less";
+            btnText.value = "view less";
+            moreText.style.display = "inline";
+
+        }
+    }
+</script>

@@ -1,0 +1,283 @@
+﻿@model Koenig.Web.Models.ButtomEnquireModel
+@using reCAPTCHA.MVC
+@{
+
+    string country = string.Empty;
+
+    country = Model.Country;
+    country = string.IsNullOrEmpty(country) ? "India" : country;
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.NewCityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.City = cityName;
+
+}
+
+
+<style>
+    .text-Center {
+        text-align: center
+    }
+    .custom-accordion-unique {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .accordion-toggle-unique {
+        display: none;
+    }
+
+    .accordion-title-unique {
+        padding: 10px;
+        cursor: pointer;
+        background-color: #f5f5f5;
+        border-bottom: 1px solid #ddd;
+        display: flex;
+        align-items: center;
+        color:black;
+    }
+
+        .accordion-title-unique i {
+            margin-right: 10px;
+        }
+
+    .accordion-content-unique {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+    }
+
+    .accordion-toggle-unique:checked + .accordion-title-unique {
+        background-color: #ddd;
+    }
+
+        .accordion-toggle-unique:checked + .accordion-title-unique + .accordion-content-unique {
+            max-height: 1000px; /* Adjust as needed */
+        }
+
+</style>
+
+@*@using (Ajax.BeginForm("BottomEnquiry", "Course", new AjaxOptions
+    {
+        HttpMethod = "Post",
+        OnSuccess = "OnAllBottamEnqSuccess",
+        OnBegin = "onBeginSubmit",
+        OnFailure = "buttomfailure"
+    }))
+
+    {*@
+
+@using (Html.BeginForm("NewBottomEnquiry", "StudentDetail", FormMethod.Post, new { id = "BottomUpdateForm1" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountry" })
+    @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCity" })
+    @Html.HiddenFor(m => m.FormId, new { Value = 14 })
+    @Html.HiddenFor(m => m.TechId, new { @id = "enquireModel_TechId" })
+    @Html.HiddenFor(m => m.VendorId, new { @id = "enquireModel_VendorId" })
+    @Html.HiddenFor(m => m.CourseId, new { @id = "enquireModel_CourseId" })
+    <div class="form" id="updatearea">
+        <div class="row">
+            <div class="form-group col-md-6 mb-2">
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group col-md-6 mb-2">
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group col-md-6 mb-2">
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+
+
+
+            <div class="form-group col-md-6 mb-2">
+                @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiry" })
+                @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+            </div>
+            @if (Request.Browser.IsMobileDevice)
+            {
+                <div class="form-group col-md-6">
+                    <div class="row">
+                        <div class="form-group col-md-4 mt-2 mb-2">
+                            <label style="color:white">  Preferred Messenger</label>
+                        </div>
+                        <div class="form-group col-md-2 mt-2 mb-2" style="max-width: 6%;">
+                            @Html.CheckBoxFor(x => x.IsCallBack, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin:0 0 0 31px;color:white">Call</label>
+                        </div>
+                        <div class="form-group col-md-3 mt-2 mb-2">
+                            @Html.CheckBoxFor(x => x.IsEmail, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin:0 0 0 31px;color:white">Email Only</label>
+                        </div>
+                        <div class="form-group col-md-2 mt-2 mb-2">
+                            @Html.CheckBoxFor(x => x.IsWhatsapp, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin:0 0 0 31px;color:white">WhatsApp</label>
+                        </div>
+                        <div class="form-group col-md-1 mt-2 mb-2" style="max-width: 10%!important;">
+                            @Html.CheckBoxFor(x => x.IsText, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin:0 0 0 31px;color:white">Text</label>
+                        </div>
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="form-group col-md-6">
+
+                    <div class="form-group col-md-4 mt-2 mb-2" style="max-width: 28.666667%!important;">
+                        <label>  Preferred Messenger</label>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-md-2 mt-2 mb-2" style="max-width: 15%;">
+                            @Html.CheckBoxFor(x => x.IsCallBack, new {  @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin: 0 0 0 31px; padding-left: 5px;">Call</label>
+                        </div>
+                        <div class="form-group col-md-3 mt-2 mb-2" style="max-width: 23.666667% !important;padding-right: 0;">
+                            @Html.CheckBoxFor(x => x.IsEmail, new {  @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin: 0 0 0 31px; padding-left: 5px;">Email Only</label>
+                        </div>
+                        <div class="form-group col-md-3 mt-2 mb-2" style="max-width: 25.666667% !important;">
+                            @Html.CheckBoxFor(x => x.IsWhatsapp, new { @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin:0 0 0 31px;padding-left:5px;">WhatsApp</label>
+                        </div>
+                        <div class="form-group col-md-1 mt-2 mb-2" style="max-width: 10.666667%!important;">
+                            @Html.CheckBoxFor(x => x.IsText, new {  @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin: 0 0 0 31px; padding-left: 5px;">Text</label>
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+
+            <div class="form-group col-md-6 mb-2">
+                @Html.TextAreaFor(m => m.Remark, new { @rows = "2", @class = "form-control", @placeholder = "Enter Query\\Your Requirement" })
+
+            </div>
+
+            <div class="form-group col-md-6 mb-2" style="margin-top: 10px;">
+                <div class="custom-accordion">
+                    <input type="checkbox" id="toggleUnique1" class="accordion-toggle-unique">
+                    <label for="toggleUnique1" class="accordion-title-unique" >
+                        <i class="fa fa-plus"></i> Add Name and Email Address of participant (If different from you)
+                    </label>
+                    <div class="accordion-content-unique" style="background-color:white">
+                        <div class="form-group" style="padding:10px;">
+                            @Html.TextBoxFor(x => x.ParticipantName, new { @class = "form-control", @placeholder = "Name" })
+                            @Html.ValidationMessageFor(m => m.ParticipantName, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group" style="padding:10px;">
+                            @Html.TextBoxFor(x => x.ParticipantEmail, new { @class = "form-control", @placeholder = "Email" })
+                            @Html.ValidationMessageFor(m => m.ParticipantEmail, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+       
+
+
+            @*<div class="form-group col-md-6 mb-2">
+            @Html.CheckBoxFor(x => x.IsCallBack, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+            <label style="margin:0 0 0 31px;color:white">Request a call back?</label>
+        </div>*@
+            @*<div class="form-group col-md-6 mb-2" id="buttonENQ">
+                @Html.Recaptcha(theme: CaptchaTheme.Light)
+
+            </div>*@
+        </div>
+        <div class="col-md-6" style="padding-top: 19px; text-align: right;">
+            <a href="https://www.koenig-solutions.com/privacy-policy" target="_blank" style="color:white; text-decoration:underline;">Privacy Policy</a>
+        </div>
+
+        <div class="form-group col-md-6 mb-1" style="">
+            <p style="color:red;"> @ViewBag.ErrMessage</p>
+            <button type="submit" style=" font-size: 16px!important; background: #f05a29!important; color: white!important;" id="Buttombtnformsubmit" class="btn btn-warning mb-0 pt-1 pb-1 pl-4 pr-4">Submit </button>
+            <a href="javascript:void()" id="Buttombtnsubmitloder" class="btn btn-primary btn-block mb-0 pt-1 pb-1 pl-4 pr-4" style=" font-size: 16px !important; background: #f05a29 !important; color: white !important;display: none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+        </div>
+    </div>
+
+}
+
+<script>
+    var bCountryId =@Model.CountryId;
+
+    function togglebutton(input) {
+        if ($(input).hasclass("fa-plus")) {
+            $(input).removeclass("fa-plus")
+            $(input).addclass("fa-minus")
+        } else {
+
+            $(input).removeclass("fa-minus")
+            $(input).addclass("fa-plus")
+        }
+    }
+    $(document).ready(function () {
+        $("#BottomUpdateForm1").submit(function (e) {
+            e.preventDefault();
+            var form = $("#BottomUpdateForm1");
+            form.validate();
+            if (form.valid()) {
+
+               // if ($("#buttonENQ").find('.g-recaptcha-response').val() != '') {
+                    $("#Buttombtnformsubmit").hide();
+                    $("#Buttombtnsubmitloder").show();
+                    //ShowLoader();
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: $(this).attr('method'),
+                        data: $(this).serialize(),
+                        success: function (data) {
+                           // HideLoader();
+                            $('.closeEnquireModalButton').click();
+                            $('#ModalMoreInfo').modal('hide');
+                            if (data.IsStatus) {
+                                alert('Submitted Successfully !!');
+                            } else if (data.ErrorMessage != '') {
+                                alert(data.ErrorMessage);
+                            }
+                            else {
+                                alert('Something went wrong. Please try again later.');
+                            }
+                        },
+                        error: function () {
+                            $('#ModalMoreInfo').modal('hide');
+                            alert('Something went wrong. Please try again later.');
+                        }
+                    });
+                //} else {
+                //   // HideLoader();
+                //    bootbox.alert("Error: captcha is not valid.");
+                //    return false;
+                //}
+
+            }
+        });
+    });
+
+
+</script>
+
+<script data-cookieconsent="ignore" src="~/Scripts/jquery.validate.min.js" defer></script>
+<script data-cookieconsent="ignore" src="~/Scripts/jquery.validate.unobtrusive.min.js" defer></script>
+<script data-cookieconsent="ignore" src="~/AppJs/ButtonEnquery.js" defer></script>
+
+
+

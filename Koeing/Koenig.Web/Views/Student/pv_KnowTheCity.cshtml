@@ -1,0 +1,111 @@
+﻿@model List<Koenig.Web.Models.CityPDFDetails>
+
+<title>@Model[0].City</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        padding: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        border: 1px solid #dddddd;
+        text-align: left;
+        padding: 8px;
+    }
+
+    th {
+        background-color: #f2f2f2;
+    }
+
+    .city-name {
+        font-weight: bold;
+        margin-top: 70px;
+        font-size: 24px;
+        text-align: center;
+    }
+
+    .important-instructions {
+        font-weight: lighter;
+        padding: 20px !important;
+        padding-top: 0px !important;
+    }
+
+    .padded-cell {
+        padding: 12px !important;
+    }
+</style>
+
+<div class="city-name">@Model[0].City</div>
+
+
+<div style="padding:20px!important;">
+    <p>Here are some important Instructions: </p>
+</div>
+
+@{
+    bool firstIteration = true;
+}
+
+@foreach (var city in Model)
+{
+
+<div class="important-instructions" style="@((!firstIteration) ? "page-break-before: always;padding:40px!important;" : "")">
+    @*<div class="city-name">@city.City</div>*@
+
+    <table style="margin:20px!important;">
+        @if (!string.IsNullOrEmpty(city.Ratings))
+        {
+            <tr>
+                <th colspan="2" style="color:red">For @city.Ratings Star</th>
+            </tr>
+        }
+        @{var cityInfoList = new List<(string Label, string Value, bool Condition)>
+                                                    {
+                            ("Airport Transfers", city.AirportTransfers, !string.IsNullOrEmpty(city.AirportTransfers)),
+                            ("Airport To Hotel", city.AirportToHotel, !string.IsNullOrEmpty(city.AirportToHotel)),
+                            ("Sim Card", city.SimCard, !string.IsNullOrEmpty(city.SimCard)),
+                            ("Training Centre", city.Trainingcenter, !string.IsNullOrEmpty(city.Trainingcenter)),
+                            ("Accommodation Details", city.AccommodationDetails, !string.IsNullOrEmpty(city.AccommodationDetails)),
+                            ("Check-in Process", city.CheckInProcess, !string.IsNullOrEmpty(city.CheckInProcess)),
+                            ("Meals", city.Meals, !string.IsNullOrEmpty(city.Meals)),
+                            ("Travel To Centre", city.TravelToCentre, !string.IsNullOrEmpty(city.TravelToCentre)),
+                            ("System Requirement", city.SystemRequirement, !string.IsNullOrEmpty(city.SystemRequirement)),
+                            ("Center Manager", city.CenterManager, !string.IsNullOrEmpty(city.CenterManager)),
+                            ("Parking", city.Parking, !string.IsNullOrEmpty(city.Parking)),
+                            ("Special Discounts", city.SpecialDisconuts, !string.IsNullOrEmpty(city.SpecialDisconuts)),
+                            ("Complimentary Shuttle Service", city.ComplimentaryShuttleService, !string.IsNullOrEmpty(city.ComplimentaryShuttleService))
+                            };
+
+            foreach (var (label, value, condition) in cityInfoList)
+            {
+                if (!condition)
+                {
+                    continue;
+                }
+
+                <tr>
+                    <td style="width:20%; padding:15px!important;">
+                        <strong>@label</strong>
+                        @(city.City == "Singapore" && label== "Airport Transfers"
+        ? "(please contact center coordinator to arrange accommodation reservation)"
+        : "")
+                    </td>
+
+                    <td style="padding:20px!important;">@MvcHtmlString.Create(value)</td>
+                </tr>
+            }
+        }
+
+
+    </table>
+    @{
+        firstIteration = false;
+    }
+</div>
+}

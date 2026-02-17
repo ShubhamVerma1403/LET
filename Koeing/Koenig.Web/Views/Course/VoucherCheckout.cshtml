@@ -1,0 +1,356 @@
+﻿
+@{
+    ViewBag.Title = "Cart - Koenig Solutions";
+    ViewBag.MetaDescription = "Cart - Koenig Solutions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Checkout</a></li>
+}
+<style>
+    #form0 {
+        width: 100%;
+    }
+
+    input,
+    textarea {
+        border: 1px solid #eeeeee;
+        box-sizing: border-box;
+        margin: 0;
+        outline: none;
+        padding: 10px;
+    }
+
+        input[type="button"] {
+            -webkit-appearance: button;
+            cursor: pointer;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+    .input-group1 {
+        clear: both;
+        margin: 5px 0;
+        position: relative;
+        display: block;
+    }
+
+        .input-group1 input[type='button'] {
+            background-color: #eeeeee;
+            min-width: 38px;
+            width: auto;
+            transition: all 300ms ease;
+        }
+
+        .input-group1 .button-minus,
+        .input-group1 .button-plus {
+            font-weight: bold;
+            height: 38px;
+            padding: 0;
+            width: 38px;
+            position: relative;
+        }
+
+        .input-group1 .quantity-field {
+            position: relative;
+            height: 38px;
+            left: -6px;
+            text-align: center;
+            width: 62px;
+            display: inline-block;
+            font-size: 13px;
+            margin: 0 0 5px;
+            resize: vertical;
+        }
+
+    .button-plus {
+        left: -13px;
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+        -webkit-appearance: none;
+    }
+</style>
+
+<section id="contact" class="main-section">
+    <div class="container">
+        @using (Ajax.BeginForm("BuyExamVoucher", "Course",
+new AjaxOptions
+{
+    OnSuccess = "BuyExamSuccess",
+    OnFailure = "BuyExamFailure",
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+}))
+        {
+            <div class="main-heading">
+                <h1>Cart</h1>
+            </div>
+            <div class="card">
+                <div class="row">
+                    <div class="col-md-8">
+                        <table class="table table-borderless text-center">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        Name
+                                    </th>
+                                    <th>
+                                        Qty
+                                    </th>
+                                    <th>
+                                        Price
+                                    </th>
+                                    <th>
+                                        Remove
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsInCartPopup">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="text-center"><u>Personsal Details</u></h6>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td>
+                                    Name:
+                                </td>
+                                <td>
+                                    <input class="form-control" id="ename" name="ename" required type="text" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Email:
+                                </td>
+                                <td>
+                                    <input id="eemail" class="form-control" name="eemail" required type="email" />
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <a href="../oracle-exam-voucher" class="btn btn-primary">Continue Shopping</a>
+                    <button type="submit" id="btnsubmit" class="btn btn-secondary">Checkout</button>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<div id="divStrip">
+
+</div>
+<style>
+    .stripe-button-el {
+        display: none !important;
+    }
+</style>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+<script>
+    function BuyExamSuccess(response) {
+
+        if (response.status) {
+            if (response.Payment.PaymentType == "Rozor") {
+                $(".close").click();
+                razorpay(response.Payment);
+            }
+            else if (response.Payment.PaymentType == "Strip") {
+                $("#divStrip").html(response.Payment.StripHTMLString)
+                //$(".stripe-button-el").click();
+                setTimeout(
+                    function () {
+                        //$('#dialog-edit-vender').dialog("close")
+                        $(".stripe-button-el").click();
+                    }, 2000);
+            }
+            //else {
+
+            //    window.location.href = response.Payment.Paymenturl;
+            //}
+
+        } else {
+            bootbox.alert("Thanks for your request. You will receive a reply within 2 hours, barring exceptional circumstances.");
+            $(".close").click();
+
+        }
+    }
+
+    function razorpay(Payment) {
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/logo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            //"callback_url": "http://kspl.net/Student/Paymentsuccess",
+            "callback_url": "https://www.koenig-solutions.com/Course/Paymentsuccess",
+            "prefill": {
+                @*"name": "@Name",
+                "email": "@Email"*@
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": "9999999999"
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#F37254"
+            }
+        };
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+</script>
+
+<script>
+    $(function () {
+        BindCart();
+        $('.input-group1').on('click', '.button-plus', function (e) {
+            incrementValue(e);
+        });
+
+        $('td .input-group1').on('click', '.button-minus', function (e) {
+            decrementValue(e);
+        });
+    });
+
+
+
+
+
+    function BindCart() {
+        itemInCookie = GetCookie("cartItemList");
+        if (itemInCookie != "" || itemInCookie.trim() != "[]") {
+            var cookieItems = JSON.parse(itemInCookie);
+            if (cookieItems.length == 0) {
+                $("#itemsInCartPopup").html(`<tr>
+                                <td colspan="4" class="text-center">
+                                    <br />
+                                    <div style="background: #e9ecef;padding-left:10px">
+                                        Your Shopping Cart is Empty. Continue Shopping.
+                                    </div>
+                                </td>
+                            </tr>`);
+                return;
+            }
+            var tblRow = ""
+            var total = 0;
+            for (var i = 0; i < cookieItems.length; i++) {
+                total = total + parseInt(cookieItems[i][3]);
+                tblRow = tblRow + "<tr>"
+                    + "<td>Exam Voucher: " + cookieItems[i][0] + "</td >"
+                    + `<td>
+                        <div class="input-group1">
+                                <input type="button" value="-" class="button-minus" data-field="quantity">
+                                <input type="number" step="1" max="" value="`+ cookieItems[i][1] + `" name="quantity" class="quantity-field">
+                                <input type="button" value="+" class="button-plus" data-field="quantity">
+                            </div>`
+                    + "</td >"
+                    + "<td> " + cookieItems[i][2] + " " + numberWithCommas(cookieItems[i][3]) + "</td >"
+                    + `<td onclick='RemoveCartItem("` + cookieItems[i][0] + `")'><i class="fa fa-trash" style='color:red'></i></td >`
+                    + "</tr>";
+            }
+            tblRow = tblRow + "<tr><td></td><td></td><td></td></tr><tr><td><b>" + cookieItems.length + " item(s) in cart</b></td>"
+                + "<td colspan='2'><b>Total: " + cookieItems[0][2] + " " + numberWithCommas(total) + "</b></td></tr>";
+            $("#itemsInCartPopup").html("");
+            $("#itemsInCartPopup").html(tblRow);
+        } else {
+            $("#itemsInCartPopup").html(`<tr>
+                                <td colspan="4" class="text-center">
+                                    <br />
+                                    <div style="background: #e9ecef;padding-left:10px">
+                                        Your Shopping Cart is Empty. Continue Shopping.
+                                    </div>
+                                </td>
+                            </tr>`);
+        }
+    }
+
+    function GetCookie(cname) {
+        var name = cname + "=";
+        var ca = document.cookie.split(';');
+        for (var i = 0; i < ca.length; i++) {
+            var c = ca[i];
+            while (c.charAt(0) == ' ') {
+                c = c.substring(1);
+            }
+            if (c.indexOf(name) == 0) {
+                return c.substring(name.length, c.length);
+            }
+        }
+        return "";
+    }
+    function numberWithCommas(x) {
+        return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function incrementValue(e) {
+        e.preventDefault();
+        var fieldName = $(e.target).data('field');
+        var parent = $(e.target).closest('div');
+        var currentVal = parseInt(parent.find('input[name=' + fieldName + ']').val(), 10);
+
+        if (!isNaN(currentVal)) {
+            //parent.find('input[name=' + fieldName + ']').val(currentVal + 1);
+            parent.find('input[name=' + fieldName + ']').val(1);
+        } else {
+            parent.find('input[name=' + fieldName + ']').val(0);
+        }
+    }
+
+    function decrementValue(e) {
+        e.preventDefault();
+        var fieldName = $(e.target).data('field');
+        var parent = $(e.target).closest('div');
+        var currentVal = parseInt(parent.find('input[name=' + fieldName + ']').val(), 10);
+
+        if (!isNaN(currentVal) && currentVal > 1) {
+            //parent.find('input[name=' + fieldName + ']').val(currentVal - 1);
+            parent.find('input[name=' + fieldName + ']').val(1);
+        } else {
+            parent.find('input[name=' + fieldName + ']').val(1);
+        }
+    }
+
+    function RemoveCartItem(item) {
+        itemInCookie = GetCookie("cartItemList");
+        if (itemInCookie != "") {
+            var cookieItems = JSON.parse(itemInCookie);
+            for (var i = 0; i < cookieItems.length; i++) {
+                if (cookieItems[i][0] == item) {
+                    DeleteRow(cookieItems, ++i)
+                    break;
+                }
+            }
+        }
+    }
+    function DeleteRow(arr, row) {
+        arr = arr.slice(0);
+        arr.splice(row - 1, 1);
+        SetCookie("cartItemList", JSON.stringify(arr));
+        BindCart();
+    }
+    function SetCookie(cname, cvalue) {
+        document.cookie = cname + "=" + cvalue + ";path=/";
+    }
+</script>

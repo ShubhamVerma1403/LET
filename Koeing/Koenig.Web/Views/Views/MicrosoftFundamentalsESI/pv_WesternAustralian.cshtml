@@ -1,0 +1,232 @@
+﻿
+@model Koenig.Web.Models.MicroSoftViewModel
+@{
+
+
+    string Name = string.Empty;
+    string Email = string.Empty;
+    string Phone = string.Empty;
+    System.Globalization.CultureInfo AUS = new System.Globalization.CultureInfo("en-AU");
+
+    if (Model.CourseList != null && Model.CourseList.Count > 0)
+    {
+        Name = Model.CourseList.Select(x => x.FirstName).FirstOrDefault();
+        Email = Model.CourseList.Select(x => x.AliasEmail).FirstOrDefault();
+        Phone = Model.CourseList.Select(x => x.OffPhone).FirstOrDefault();
+    }
+    Model.AbbreviationsCode = "AWST";
+}
+
+
+
+<div class="">
+
+
+    <div class="col-sm-12 col-md-12 marbot">
+        <div class="morInfoBox">
+            <div class="row">
+                <div class="infoimg">
+                    <img class="img-responsive" src="~/assets/img/blueinfo.jpg" alt="microsoft banner">
+                </div>
+
+                <div class="infoText">
+                    <p class="fontSet">Free Webinar for Western Australia Government:</p>
+                    <ul>
+                        <li>@(string.IsNullOrEmpty(Name) == true ? "Kunal" : Name) </li>
+                        <li><a href="mailto:@(string.IsNullOrEmpty(Email) == true ? "kunal.Singh@koenig-solutions.com" : Email)" target="_top">@(string.IsNullOrEmpty(Email) == true ? "kunal.Singh@koenig-solutions.com" : Email)</a></li>
+                        <li><a href="tel:@(string.IsNullOrEmpty(Phone) == true ? "+61 416190484" : Phone)">@(string.IsNullOrEmpty(Phone) == true ? "+61 416190484" : Phone) </a></li>
+
+                    </ul>
+                </div>
+
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+
+    <div class="row">
+
+        <div class="col-lg-12 tableFIx">
+            <div class="tableB">
+                <table class="table table-condensed table-striped table-responsive">
+                    <thead>
+                        <tr style="background-color:#0077b1;color:#fff;font-size:14px">
+                            <th style="width:30%">Courses</th>
+                            <th style="width:60%">Schedule</th>
+                            <th style="width:10%"></th>
+                        </tr>
+                    </thead>
+                    @if (Model.CourseList != null)
+                    {
+                        foreach (var item in Model.CourseList)
+                        {
+
+                            var CourseName = @item.CourseName.Replace("(", "").Replace(")", "");
+                            var CCode = item.CCode ?? "";
+
+                            <tr>
+                                <td style="vertical-align:top!important;">
+                                    <b>
+                                        @if (!CourseName.ToLower().Contains(CCode.ToLower()))
+                                        {
+                                            CourseName = string.Concat(item.CCode, ": ", CourseName);
+                                        }
+
+
+
+
+                                        @item.CourseName
+                                    </b>
+                                    <br />
+                                    @*<br /> <a href="@Url.Action("Index","Course",new {course= @item.CourseURL.Replace(".aspx","") })" target="_blank" data-toggle="tooltip" title="More Detail" class="btn btn-primary btnRegistered marTp">
+                                            More Detail <span class="glyphicon glyphicon-new-window"></span>
+                                        </a>*@
+                                    @if (!string.IsNullOrWhiteSpace(item.UploadFilePath))
+                                    {
+                                        <a class="btn btn-primary btnRegistered marTp" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", item.UploadFilePath))' target="_blank">
+                                            Course Contents  <span class="glyphicon glyphicon-download-alt" title="Course Content"></span>
+                                        </a>
+                                    }
+                                    <br />
+                                    @if (item.StDuration == 1)
+                                    {
+                                        <b>Duration : </b>@MvcHtmlString.Create(string.Format("{0} {1}", item.StDuration, "day"))
+                                    }
+                                    else
+                                    {
+                                        <b>Duration : </b>@MvcHtmlString.Create(string.Format("{0} {1}", item.StDuration, "days"))
+                                    }
+                                    <br />
+
+                                    @if (Model.PaymentFlag.GetValueOrDefault())
+                                    {
+                                        <b>Fee :</b>
+                                        <input type="hidden" id="Currency_@item.CourseId" value="USD">
+                                        <input type="hidden" id="Amount_@item.CourseId" value="@item.AustraliaFee">
+                                        @MvcHtmlString.Create(string.Format(AUS, "<ins>{0:C0}</ins>", item.AustraliaFee))
+
+                                    }
+
+                                </td>
+                                <td>
+                                    <table style="width:100%!important;" class="table table-condensed table-striped tdRow" id="tbl_@item.CourseId">
+                                        <tbody>
+                                            <tr>
+                                                <td></td>
+                                                <td><b>Start Date</b></td>
+                                                <td><b>End Date</b></td>
+                                                <td style="display:none;"><b>Location</b></td>
+                                                <td><b>Hours/Day</b></td>
+                                                <td><b>Training Mode</b></td>
+                                                <td><b>Time</b></td>
+                                            </tr>
+
+                                            @if (item.DateFees != null && item.DateFees.Count > 0)
+                                            {
+                                                int i = 0;
+                                                foreach (var item1 in item.DateFees.Where(y => y.StartDate <= System.DateTime.Now.Date.AddDays(90)).OrderBy(x => x.StartDate).ToList().GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                                                {
+                                                    if (item1.StartDate != null)
+                                                    {
+                                                        if (item1.StartDate.GetValueOrDefault().DayOfWeek == DayOfWeek.Sunday)
+                                                        {
+                                                            continue;
+                                                        }
+
+                                                    }
+                                                    string Row = "r_" + (i++).ToString() + "_";
+                                                    string Time = string.Empty;
+                                                    Time= "09:00 AM - 05:00 PM " + Model.AbbreviationsCode;
+
+                                                    //Time = Convert.ToDateTime(item1.StartTime).ToString("hh:mm tt") + " " + Convert.ToDateTime(item1.EndTime).ToString("hh:mm tt") + " " + Model.AbbreviationsCode;
+                                                    <tr>
+                                                        <td style="text-align:right;padding: 0 0 0 0;">
+
+                                                            <input type="radio" rowid="@Row" name="rdo_@item.CourseId" value="@MvcHtmlString.Create(string.Format("{0}-{1}-{2}", item1.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"), item1.EndDate.GetValueOrDefault().ToString("MM/dd/yyyy"), Time))">
+                                                        </td>
+                                                        <td>
+                                                            <input type="hidden" id="hdn_@Row@item.CourseId" value="@item1.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy")" />
+                                                            <input type="hidden" id="hdnEn_@Row@item.CourseId" value="@item1.EndDate.GetValueOrDefault().ToString("MM/dd/yyyy")" />
+                                                            <input type="hidden" id="hdn_@Row@item.CourseId" value="@item1.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy")" />
+                                                            <input type="hidden" id="StartDate_@Row@item.CourseId" value="@item1.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy")" />
+                                                            <input type="hidden" id="StartTime_@Row@item.CourseId" value="@Time" />
+                                                            @item1.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy")
+                                                        </td>
+                                                        <td>
+                                                            <input type="hidden" id="EndDate_@Row@item.CourseId" value="@item1.EndDate.GetValueOrDefault().ToString("MM/dd/yyyy")" />
+                                                            @item1.EndDate.GetValueOrDefault().ToString("MM/dd/yyyy")
+                                                        </td>
+                                                        <td>
+                                                            @item1.ToatlHour
+                                                        </td>
+                                                        <td>
+                                                            ILO
+                                                        </td>
+                                                        <td>
+                                                            @Html.Raw(Time)
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <tr>
+                                                    <td></td>
+                                                    <td>On Request</td>
+                                                    <td>On Request</td>
+                                                    <td>On Request</td>
+                                                    <td>On Request</td>
+                                                    <td>On Request</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+
+                                </td>
+                                <td style="vertical-align:top!important">
+
+                                    @if (item.DateFees != null && item.DateFees.Count > 0)
+                                    {
+                                        <a href="javascript:void(0);" data-toggle="tooltip" title="Register Now" class="btn btn-primary btnRegistered" style="font-size: 12px!important;" tid="tbl_@item.CourseId" cname='@CourseName' cid="@item.CourseId">
+                                            Reserve Your Seat Now  <span class="glyphicon glyphicon-user"></span>
+
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a href="#" data-toggle="tooltip" title="Register Now" class="btn btn-primary OnRequestForm" style="font-size: 12px!important;" tid="tbl_@item.CourseId" cname='@CourseName' cid="@item.CourseId">
+                                            Reserve Your Seat Now <span class="glyphicon glyphicon-user"></span>
+                                        </a>
+                                    }
+
+
+                                    @*<a href="#" data-toggle="tooltip" title="Register Now" class="btn btn-primary btnPrivateRegistered" pName='@item.CourseName' pId="@item.CourseId">
+                                            Book Private Event <span class="glyphicon glyphicon-calendar"></span>
+                                        </a>*@
+
+                                </td>
+                            </tr>
+                        }
+
+                    }
+
+                    <tbody>
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+
+
+
+
+</div>

@@ -1,0 +1,1415 @@
+﻿@model Koenig.Web.Models.SocialResponsibility
+@{
+    ViewBag.Title = "Koenig Koshish a CSR Initiative| Koenig Solutions";
+    ViewBag.MetaDescription = "Koenig has suspended the community teaching projects in the intent of safety. We will be back to support the community as soon as it is feasible.";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var StudentEnroll = Model.VocationalProjectList.Where(x => x.StudentEnroll > 0).Select(X => X.StudentEnroll).FirstOrDefault();
+    var StudentPlacement = Model.VocationalProjectList.Where(x => x.StudentPlacement > 0).Select(X => X.StudentPlacement).FirstOrDefault();
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Koenig Koshish (CSR)</a></li>
+}
+<style>
+    .his-message {
+        padding: 10px 7px;
+        text-align: center;
+        color: #444;
+        min-width: 206px;
+        min-height: 60px;
+    }
+
+    .timeyear {
+        background: #f5f5f5;
+        border: 1px solid #dfdfdf;
+        float: left;
+        margin-top: 20px;
+        width: auto;
+    }
+
+    .bx-viewport {
+        height: auto !important;
+    }
+
+    .rm-fdb table th:nth-child(1) {
+        width: 33% !important;
+    }
+</style>
+<link href="~/Content/lightbox.min.css" rel="stylesheet" />
+<section id="contact" class="main-section">
+    <div class="container">
+        <div class="main-heading">
+            <h1>
+                Koenig Koshish (CSR) (Suspended since March 2020 due to Corona virus)
+            </h1>
+            <P>After serving the community for a glorious 13 years (since 2007), Koenig has suspended the community teaching projects in the intent of safety. We will be back to support the community as soon as it is feasible.</P>
+        </div>
+        <h2 class="content-heading awards-bg">Koenig Koshish (A CSR initiative by Koenig Solutions)</h2>
+        <div class="row">
+            <div class="col-md-12">
+                <P>Koenig Koshish - An Endeavor to Spread Happiness through Education</P>
+                <div class="row">
+                    <div class="col-md-6">
+                        @if (Model.LiveCSRList != null && Model.LiveCSRList.Count > 0)
+                        {
+                            int sum = 0;
+                            <h2 class="content-heading awards-bg">Live Status(School Project)</h2>
+                            <div class="row">
+                                <div class="col-md-12 rm-fdb">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width:15%!important">Class</th>
+                                                <th>Subject Name</th>
+                                                <th>Student Enrolled </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.LiveCSRList.OrderBy(x => x.className).ToList())
+                                            {
+                                                <tr>
+                                                    <td>@item.className<span>th</span></td>
+                                                    <td>@item.subjectName</td>
+                                                    <td>@item.StudentEnroll</td>
+                                                </tr>
+                                                sum = sum + item.StudentEnroll.GetValueOrDefault();
+                                            }
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td>Total</td>
+                                                <td></td>
+                                                <td>@sum</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        @if (StudentEnroll > 0 || StudentPlacement > 0)
+                        {
+                            <h2 class="content-heading awards-bg">Live Status(Vocational Project)</h2>
+                            <div class="row">
+                                <div class="col-md-12 rm-fdb">
+                                    <table>
+                                        <thead class="table">
+                                            <tr>
+                                                <th>Student Enrolled</th>
+                                                <th>Students Placed In Last 6 Month </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+
+                                            <tr>
+                                                <td>@StudentEnroll</td>
+                                                <td>@StudentPlacement</td>
+                                            </tr>
+
+                                        </tbody>
+                                    </table>
+                                    <br />
+                                    @if (StudentPlacement > 0)
+                                    {
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Student </th>
+                                                    <th>Company</th>
+                                                    <th>Salary(Monthly)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.VocationalProjectDetailList)
+                                                {
+                                                    <tr>
+                                                        <td>@item.DateOfJoining.GetValueOrDefault().ToString("dd MMM yyyy")</td>
+                                                        <td>@item.Name</td>
+                                                        <td>@item.CorporateName</td>
+                                                        <td style="text-align:right">@MvcHtmlString.Create(string.Format(Indian, "{0:C0}", item.StartingSalary))</td>
+                                                    </tr>
+                                                }
+
+
+                                            </tbody>
+                                        </table>}
+                                </div>
+                            </div>
+
+                            <h2 class="content-heading awards-bg">Recent Feedback</h2>
+                            <div class="row">
+                                <div class="col-md-12 rm-fdb">
+                                    <table class="table" id="tblfeedback">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Name </th>
+                                                <th>Feedback</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="3" style="text-align:center"><input type="button" class="btn btn-primary" value="View More" id="btnfeeback" onclick="GetFeedbakc()" /></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <br />
+                <div class="row">
+                    <div class="col-md-7">
+                        <div class="csr">
+                            <a href="https://play.google.com/store/apps/details?id=com.koenig.koshish" target="_blank"><h3 class="main-content-heading" style="margin-top:0;"><p>Download Koenig Koshish Android App (Curated Videos for CBSE)</p></h3></a>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="csr">
+                            <a href="https://www.facebook.com/KoenigKoshish" target="_blank">
+                                <h3 class="main-content-heading" style="margin-top:0;">
+                                    <p style="background: #3b5998;border-radius: 6px;">Connect with Koenig Koshish facebook</p>
+                                </h3>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <h2 class="content-heading awards-bg">Koenig Koshish so far..</h2>
+            <div class="row">
+
+                <div class="col-md-12">
+                    <div class="timeline">
+                        <div class="timelineyear">
+                            <div class="dot"></div>
+                            <div class="timeyear">
+                                <div class="his-year">
+                                    <span class="arrowtimeline">
+                                        <img src="@Url.Content("~/images/arrowtimeline.png")" alt="Arrowtimeline" />
+                                    </span>Year 2019
+                                </div>
+                                <div class="his-message">
+                                    <div class="timelinebox">
+                                        <ul>
+                                            <li>
+                                                11 Tuition Centers
+                                                (1629 Students)
+                                            </li>
+                                            <li>
+                                                1 Vocational Training Center
+                                                (180 aspirants)
+                                            </li>
+
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timelineyear timelineyeartop">
+                            <div class="dot"></div>
+                            <div class="timeyear ">
+                                <div class="his-message">
+                                    <div class="timelinebox">
+                                        <ul>
+                                            <li>14 Tuition Centers (1600 students)</li>
+                                            <li>2 Vocational Training Centers (500 aspirants)</li>
+                                            <li>Competitive Exam Training Center</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="his-year his-yearred">
+                                    <span class="arrowtimeline">
+                                        <img src="@Url.Content("~/images/arrowtimelinedown.png")" alt="Arrowtimeline" />
+                                    </span>Year 2018
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="timelineyear">
+                            <div class="dot"></div>
+                            <div class="timeyear">
+                                <div class="his-year">
+                                    <span class="arrowtimeline">
+                                        <img src="@Url.Content("~/images/arrowtimeline.png")" alt="Arrowtimeline" />
+                                    </span>Year 2016
+                                </div>
+                                <div class="his-message">
+                                    <div class="timelinebox">
+                                        <ul>
+                                            <li>16 Tuition Centers (2000 students)</li>
+                                            <li>2 Vocational Training Centers (500 aspirants)</li>
+                                            <li>Competitive Exam Training Center</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timelineyear timelineyeartop">
+                            <div class="dot"></div>
+                            <div class="timeyear ">
+                                <div class="his-message">
+                                    <div class="timelinebox">
+                                        <ul>
+                                            <li>13 Tuition Centers (1650 students)</li>
+                                            <li>2 Vocational Training Centers (500 aspirants)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="his-year his-yearred">
+                                    <span class="arrowtimeline">
+                                        <img src="@Url.Content("~/images/arrowtimelinedown.png")" alt="Arrowtimeline" />
+                                    </span>Year 2015
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timelineyear">
+                            <div class="dot"></div>
+                            <div class="timeyear">
+                                <div class="his-year">
+                                    <span class="arrowtimeline">
+                                        <img src="@Url.Content("~/images/arrowtimeline.png")" alt="Arrowtimeline" />
+                                    </span>Year 2014
+                                </div>
+                                <div class="his-message">
+                                    <div class="timelinebox">
+                                        <ul>
+                                            <li>10 Tuition Centers (1200 students)</li>
+                                            <li>1 Vocational Training Center (300 aspirants)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timelineyear timelineyeartop">
+                            <div class="dot"></div>
+                            <div class="timeyear ">
+                                <div class="his-message">
+                                    <div class="timelinebox">
+                                        <ul>
+                                            <li>6 Tuition Centers (800 students)</li>
+                                            <li>1 Vocational Training Center (200 aspirants)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="his-year his-yearred"><span class="arrowtimeline"><img src="@Url.Content("~/images/arrowtimelinedown.png")" alt="Arrowtimeline" /></span>Year 2013</div>
+                            </div>
+                        </div>
+                        <div class="timelineyear">
+                            <div class="dot"></div>
+                            <div class="timeyear">
+                                <div class="his-year"><span class="arrowtimeline"><img src="@Url.Content("~/images/arrowtimeline.png")" alt="Arrowtimeline" /></span>Year 2010</div>
+                                <div class="his-message">
+                                    <div class="timelinebox">
+                                        <ul>
+                                            <li>4 Tuition Centers (350 students)</li>
+                                            <li>1 Vocational Training Center (50 aspirants)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="timelineyear timelineyeartop">
+                            <div class="dot"></div>
+                            <div class="timeyear">
+                                <div class="his-message">
+                                    <div class="timelinebox">
+                                        <ul>
+                                            <li>1 Tuition Centers (80 students)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="his-year"><span class="arrowtimeline"><img src="@Url.Content("~/images/arrowtimelinedown.png")" alt="Arrowtimeline" /></span>Year 2007</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="second-main-heading" style="width: 100%;">
+                <h3 style="margin-bottom: 0px;">What’s New in 2019?</h3>
+            </div>
+            <ul class="web-listing fullrow margin-top-5 mt-3">
+                <li>Smart classroom extended to 6 centers. Covered all 7th to 10th classes.</li>
+                <li>Made Koenig Koshish facebook page.</li>
+                <li>Started taking videos feedback of the students, parents & visitors.</li>
+                <li>Training on making Apps and Robotic Programming to the students – Sunday Special.</li>
+                <li>Free Curriculum Books Distributed to 278 underprivileged students.</li>
+                <li>Celebrated International Yoga Day on 21st June with 200+ Koenig Koshish kids.</li>
+                <li>Organised Public Speaking Contest.</li>
+            </ul>
+            <h2 class="content-heading awards-bg">Public Speaking Contest</h2>
+            <div class="row">
+                <div class="col-md-12">
+                    <p class="mb-2">Public Speaking Contest was organized by Koenig Koshish on 28th June 2019. 22 Finalists of Koenig Koshish Centers from Shalamar, Haiderpur and Shakurpur Villages participated in Public Speaking Contest held on 28th June 2019. Ms. Pooja Aggarwal. Mr. Vardaan Aggarwal , Mr. Chander Malik (Founder & CEO | Programming Club), Ms. Rashmi Tyagi (CEO | STEAMEDU) & Mr. Dhram Raj Panwar (CTO | Programming Club) &  Some Koenig Trainers were invited as Judges for this event. The esteemed Judges applauded their communicative skills and confidence. It was a good effort from Koenig Koshish Teachers who trained them to speak fearlessly on various social issues.</p>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/psc1.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/psc1.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/psc2.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/psc2.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/psc3.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/psc3.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/psc4.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/psc4.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/psc6.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/psc6.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/psc7.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/psc7.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                       
+
+                    </div>
+                </div>
+            </div>
+
+
+            <h2 class="content-heading awards-bg">What’s New in 2018?</h2>
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="web-listing fullrow margin-top-5">
+                        <li>Introduced Smart Classes with Video, Mentoring and Topic based Test on a daily basis</li>
+                        <li>Training on making Apps and Robotic Programming to the students</li>
+                        <li>Yoga and Art-n-craft training as part of extra-curricular activities</li>
+                        <li>Free Curriculum Books Distributed to 350 underprivileged students</li>
+                    </ul>
+
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/1.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/1.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/2.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/2.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/3.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/3.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/4.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/4.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/6.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/6.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="text-botm">
+                                <img src="@Url.Content("~/images/csr/7.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                                <div class="overlay">
+                                    <a href="@Url.Content("~/images/csr/7.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                        <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="clearfix"></div>
+            <div class="col-md-12">
+
+                <p class="mb-2">Koenig Koshish is the Corporate Social Responsibility project of Koenig Solutions Ltd, which aims to Make this World a better place through Education.  </p>
+                <p class="mb-2">This initiative is a sincere effort of Koenig Solutions to pay back to the society by making an attempt to eradicate the root of all evil - Lack of Education.  </p>
+                <p class="mb-2">
+                    Koenig was also honored with Microsoft Citizenship Partner of the Year Award for its philanthropic efforts.
+                    <br>
+                    <a href="https://www.youtube.com/watch?v=KD--fapVm3g" target="_blank" style="
+    color: #229cd7;
+">Watch Video</a>
+                </p>
+            </div>
+        </div>
+
+        
+
+        <div class="second-main-heading">
+            <h3>Our Award Winning Initiatives</h3>
+        </div>
+        <h2 class="content-heading awards-bg">School Tuition Project</h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">Koenig Solutions organizes free of cost tuition classes for the underprivileged school children who need the extra support and guidance. There are a total of 14 such school projects run by Koenig that support the education of nearly 1600 school students. Successfully running this project for nearly a decade, showed us that students are very keen on gaining knowledge. They attend classes battling all odds - scorching heat, distance barriers and passive support from parents as well. In the light of such enthusiasm from these deprived children, Koenig Koshish feels more motivated and inspired to contribute more.   <a href="https://www.youtube.com/watch?v=xolMK5gi8GQ" target="_blank" style="color: #229cd7;">View Video</a></p>
+            </div>
+            <div class="clearfix"></div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/csr3-b.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/csr3-b.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/csr7-b.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/csr7-b.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/csr8-b.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/csr8-b.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">Vocational Computer Training</h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">By providing free vocational IT training to the unemployed youths, Koenig is empowering them and showing them the right path to success and financial independence. Thus, helping them raise their standards of living. MS Office and Photoshop Training is provided to young boys and girls, who are looking for a means to earn a respectable living. </p>
+            </div>
+            <div class="clearfix"></div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/v1.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/v1.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/v2.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/v2.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/v3.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/v3.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <iframe width="100%" height="250" src="https://www.youtube.com/embed/noACWwrmsUg" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <iframe width="100%" height="250" src="https://www.youtube.com/embed/UXk8HDrwCNQ" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <iframe width="100%" height="250" src="https://www.youtube.com/embed/xolMK5gi8GQ" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="second-main-heading" style="width: 100%;">
+            <h3 style="margin-bottom: 10px;">Book Distribution</h3>
+        </div>
+
+
+
+        @*<h2 class="content-heading awards-bg">Book Distribution</h2>*@
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">Koenig periodically organizes Book Distribution events for these children who cannot afford to buy school books. More than 400 school books are distributed every year to these kids.</p>
+            </div>
+        </div>
+
+
+
+
+        <h2 class="content-heading awards-bg">2019</h2>
+        <div class="row">
+
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn1.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn1.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn2.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn2.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn3.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn3.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn4.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn4.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn5.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn5.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn6.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn6.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn7.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn7.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn8.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn8.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn9.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn9.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn10.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn10.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn11.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn11.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn12.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn12.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn13.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn13.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn14.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn14.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bdn15.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bdn15.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <h2 class="content-heading awards-bg">2018</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd1.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd1.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd2.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd2.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd3.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd3.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">2017</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd4.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd4.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd5.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd5.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd6.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd6.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">2016</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd7.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd7.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd8.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd8.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd9.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd9.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">2015</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd10.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd10.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd11.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd11.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd12.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd12.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">2014</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd13.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd13.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd14.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd14.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd15.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd15.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">2013</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd16.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd16.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd17.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd17.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd18.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd18.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">2012</h2>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd19.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd19.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd20.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd20.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/bd21.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/bd21.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">Competitive Exam Preparation</h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">A need - analysis session uncovered another area where help was required. We realized that coaching for government jobs will provide village youth with much required job security and stability. Our educational program for the underprivileged youth also includes competitive coaching classes for undergraduate students.</p>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">English Communication</h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">We organize special English Communication Sessions by language experts to ensure that students brush up their basics and learn to communicate effectively in English. Koenig experts help enhance the language and communication skills thereby improving their employability as well.</p>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">Interview Skills</h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">While theoretical knowledge is necessary, soft skills can't be ignored either. Koenig HR personnel and technical experts hold sessions for these students from time to time to polish their interview cracking skills.</p>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">Career Counselling Sessions</h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">For underprivileged school students studying in class IX, X, XI, and XII, Koenig provides professional advisory and counseling sessions to assist them in finding the right career option for them by tapping their strengths and talents, and overcoming their weaknesses. </p>
+
+                <img src="~/images/csr/career-counselling-session.jpg" alt="" class="img-fluid img-thumbnail">
+                @*<p class="margin-top-5">After completing school education, students face a huge dilemma as to what to do further. Since parents of such students are not capable to guide them, Koenig provides professional advisory and counseling sessions to assist them in finding the right career option.</p>*@
+
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">Workshops & Guidance Sessions</h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">Our personalized guidance, counseling ensures that students succeed in their chosen path, both in education and beyond.  </p>
+                <p class="margin-top-5"><strong>Purity Workshop:</strong> To enlighten the young souls on the ethics of life so that they become responsible citizens of the society. </p>
+                <p class="margin-top-5"><strong>Motivational Seminars:</strong> To give them a little push in the right direction, we organize various motivational sessions for the CSR students. </p>
+                <p class="margin-top-5"><strong>Sanitary Education &amp; Hygienic living:</strong> “Teach love, generosity, good manners and some of that will drift from the classrooms to their homes and who knows, these children might educate their parents”.</p>
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">Talent Hunt </h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">In our society, millions of children have uncountable hidden talents that remain unexposed. Koenig regularly hosts various events and talent hunt drives to find the hidden gems amongst the less privileged people, and polish them for a better future. Children get the opportunity to showcase their talent in various categories - Drawing, Essay Writing, Quiz and Slogan Competition, Social Plays, Singing and Dancing etc.</p>
+                
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="text-botm">
+                            <img src="/images/csr/TalentHunt.jpg" alt="csr" class="img-fluid img-thumbnail">
+                            <div class="overlay">
+                                <a href="/images/csr/TalentHunt.jpg" class="icon" data-lightbox="roadtrip" title="">
+                                    <img src="/images/zoom-in.png" class="zoom-icon" style="width:23%">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="text-botm">
+                            <img src="/images/csr/th2.jpg" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                            <div class="overlay">
+                                <a href="/images/csr/th2.jpg" class="icon" data-lightbox="roadtrip" title="">
+                                    <img src="/images/zoom-in.png" class="zoom-icon" style="width:23%">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                
+                
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">Koenig Koshish Vision 2020:</h2>
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">To educate 100,000 underprivileged students of Delhi</p>
+                <img src="@Url.Content("~/images/csr-vis.jpg")" alt="Koenig History" class="img-fluid img-thumbnail">
+            </div>
+        </div>
+
+        <h2 class="content-heading awards-bg">Other Initiatives</h2>
+
+        <div class="row">
+
+            <div class="col-md-12">
+                <p class="margin-top-5">Apart from education, Koenig regularly hosts various other annual CSR programs such as blood donation camps in its premises. The most recent blood donation camp received a stupendous response from Koenig-ites. Over 125 units of blood was collected in one day!</p>
+
+
+                <div class="col-md-4">
+                    <div class="text-botm">
+                        <img src="@Url.Content("~/images/csr/blood-donation.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                        <div class="overlay">
+                            <a href="@Url.Content("~/images/csr/blood-donation.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                                <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+            <div class="clearfix"></div>
+
+
+
+
+
+
+            @*<div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/csr3-b.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/csr3-b.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/csr7-b.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/csr7-b.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="text-botm">
+                    <img src="@Url.Content("~/images/csr/csr8-b.jpg")" alt="csr" class="img-fluid img-thumbnail img-objectfit">
+                    <div class="overlay">
+                        <a href="@Url.Content("~/images/csr/csr8-b.jpg")" class="icon" data-lightbox="roadtrip" title="">
+                            <img src="@Url.Content("~/images/zoom-in.png")" class="zoom-icon" style="width:23%">
+                        </a>
+                    </div>
+                </div>
+            </div>*@
+
+           
+            
+            <div class="clearfix"></div>
+
+            <div class="col-md-12">
+                @*<h2 class="content-heading awards-bg">Vastra Daan(Clothes Donation)</h2>*@
+                <p class="margin-top-5">Additionally, Koenig also actively engages in arranging activities such as Eye donation and an initiative called Vastra Daan in association with Goonj (a leading NGO). All Koenig-ites gather their old clothes and shoes in huge numbers to be given away to the needy.</p>
+            </div>
+
+           
+                <div class="col-md-6">
+                    <div class="text-botm">
+                        <img src="/images/csr/vastra-daan.jpg" alt="csr" class="img-fluid img-thumbnail">
+                        <div class="overlay">
+                            <a href="/images/csr/vastra-daan.jpg" class="icon" data-lightbox="roadtrip" title="">
+                                <img src="/images/zoom-in.png" class="zoom-icon" style="width:23%">
+                            </a>
+                        </div>
+                        <div class="content">
+                            <p>Vastra Daan (Clothes Donation)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="text-botm">
+                        <img src="/images/csr/eye-check.jpg" alt="csr" class="img-fluid img-thumbnail">
+                        <div class="overlay">
+                            <a href="/images/csr/eye-check.jpg" class="icon" data-lightbox="roadtrip" title="">
+                                <img src="/images/zoom-in.png" class="zoom-icon" style="width:23%">
+                            </a>
+                        </div>
+
+                        <div class="content">
+                            <p>Eye Pledge Day in association with AIIMS, New Delhi </p>
+                        </div>
+                    </div>
+                </div>
+
+            
+
+            <div class="col-md-12">
+                <p class="margin-top-5">Koenig employees came together and organized a flash mob dance at Moments Mall, Kirti Nagar, on Republic Day 2013 to salute the spirit of a woman. Spectators were touched by this simple gesture and the dance performance became a huge success. <a href="https://www.youtube.com/watch?v=RHWIiBBdB88" target="_blank">View Video</a></p>
+            </div>
+
+            <div class="col-md-12">
+                <a href="https://www.youtube.com/watch?v=RHWIiBBdB88" target="_blank">
+                    <img src="@Url.Content("~/images/csr/flash-mob.jpg")" alt="Flash" border="0" class="img-fluid img-thumbnail">
+                </a>
+            </div>
+
+
+            <div class="col-md-12">
+                <p><strong>Our untiring efforts on Social Causes have  also won Koenig the</strong><a href="https://www.youtube.com/watch?v=KD--fapVm3g"><strong> </strong></a><a href="https://www.youtube.com/watch?v=KD--fapVm3g" target="_blank"><strong>Microsoft Citizenship Partner Award</strong></a><a href="https://www.youtube.com/watch?v=KD--fapVm3g"><strong>.</strong></a>
+               </p>
+            </div>
+
+
+
+
+
+        </div>
+        <h2 class="content-heading awards-bg">Remark Feedback from visit to Koenig Koshish</h2>
+        <div class="row">
+
+            <div class="col-md-12 rm-fdb">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2018-12-12</td>
+                            <td>Sunny  Jeswani</td>
+                            <td>Just WOW !!  It is an awesome projected by Koenig..</td>
+                        </tr>
+                        <tr>
+                            <td>2018-12-12</td>
+                            <td>Rahul Kumar Chauhan</td>
+                            <td>Good initiative should continue doing it</td>
+                        </tr>
+                        <tr>
+                            <td>2018-12-12</td>
+                            <td>Megha  Jain</td>
+                            <td>Great initiative made me proud of being a part of the organisation</td>
+                        </tr>
+                        <tr>
+                            <td>2018-12-12</td>
+                            <td>Reena  Kumari</td>
+                            <td>It's great work</td>
+                        </tr>
+                        <tr>
+                            <td>2018-11-21</td>
+                            <td>Gaurav  Chakraborty</td>
+                            <td>
+                                It is an amazing Koshish from Koenig to support the unprivileged children to dream big and having a support from Koenig to achieve that too.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2018-11-21</td>
+                            <td>Rahul  Vohra</td>
+                            <td>it was nice</td>
+                        </tr>
+                        <tr>
+                            <td>2018-11-21</td>
+                            <td>Kuldeep  Sajwan</td>
+                            <td>It was really great. I feel really proud to become a part of Koenig.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- #container end-->
+    </div>
+</section>
+
+<input type="hidden" id="PageNo" value="0" />
+<script src="~/Scripts/lightbox.min.js"></script>
+<script>
+    $(document).ready(function () {
+        GetFeedbakc();
+    });
+    const GetFeedbakc = () => {
+        $.ajax({
+            url: "@Url.Action("GetFeedback","Course")",
+            type: "POST",
+            dataType: "json",
+            data: { PageNo: $("#PageNo").val()},
+            success: function (data) {
+                if (data.Data.length > 0) {
+                      var PageNo = Number($("#PageNo").val()) + 1;
+                    var num =PageNo;
+                    if (data.Data.length < 20) {
+                        //$("#btnfeeback").prop('disabled', true);
+                        $("#btnfeeback").hide();
+                    } else {
+                        num = num * 20;
+                        if (data.TotalCount == num) {
+                            // $("#btnfeeback").prop('disabled', true);
+                            $("#btnfeeback").hide();
+                        }
+                    }
+                    $("#PageNo").val(PageNo);
+                    $.each(data.Data, function (index, tr1) {
+                        var tr = "<tr><td>" + tr1.F_Date + "</td><td>" + tr1.StudentName + "</td><td>" + tr1.Remarks + "</td></tr>";
+                    $("#tblfeedback tbody").append(tr);
+                    });
+
+                } else {
+                    //$("#btnfeeback").prop('disabled', true);
+                    $("#btnfeeback").hide();
+                    $("#btnfeeback").parent().append("No Feedback");
+                }
+            }
+
+        });
+    }
+</script>
+
+
+
+

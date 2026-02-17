@@ -1,0 +1,717 @@
+﻿@model Koenig.Web.Models.ReserveSetGroupTraingModel
+
+@{
+
+    var ddlCountryList = SelectHelper.ListCountry();
+    var CountryId = ddlCountryList.Where(x => x.Text.ToLower() == Model.Country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+        Model.CountryId = Convert.ToInt32(CountryId);
+
+    }
+
+    var TiemZone = SessionHelper.GetZoneByIdbyCountryName(Model.Country).StandardName;
+
+    int Duration = Model.Duration;
+
+    int CountDays(DayOfWeek day, DateTime start, DateTime end)
+    {
+        TimeSpan ts = end - start;                       // Total duration
+        int count = (int)Math.Floor(ts.TotalDays / 7);   // Number of whole weeks
+        int remainder = (int)(ts.TotalDays % 7);         // Number of remaining days
+        int sinceLastDay = (int)(end.DayOfWeek - day);   // Number of days since last [day]
+        if (sinceLastDay < 0) sinceLastDay += 7;         // Adjust for negative days since last [day]
+
+        // If the days in excess of an even week are greater than or equal to the number days since the last [day], then count this one, too.
+        if (remainder >= sinceLastDay) count++;
+
+        return count;
+    }
+}
+
+@using (Ajax.BeginForm("GroupTrainingBookYourSet", "Course",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "OncheduleSuccess",
+                       OnBegin = "validateForm",
+                       OnFailure = "OnFailureScheduleBook",
+                       HttpMethod = "POST"
+           //InsertionMode = InsertionMode.Replace,
+           //UpdateTargetId = "dialog-edit-vender"
+
+       }))
+{
+    <div class="container">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.IsChangeCurency, new { Value = Model.IsChangeCurency })
+        @Html.HiddenFor(m => m.Amount, new { Value = Model.Amount })
+        @Html.HiddenFor(m => m.ChangeCurency, new { Value = Model.ChangeCurency })
+        @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+        @Html.HiddenFor(m => m.TrainingType, new { Value = Model.TrainingType })
+        @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+        @Html.HiddenFor(m => m.Type, new { Value = Model.Type })
+        @Html.HiddenFor(m => m.PageName, new { Value = Model.PageName })
+        @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCitySchedule" })
+        @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountrySchedule" })
+        @Html.HiddenFor(m => m.ActuallCountry, new { Value = Model.ActuallCountry })
+        @Html.HiddenFor(m => m.FormId, new { Value = 7 })
+        @Html.HiddenFor(m => m.DurationPerDay)
+        @Html.HiddenFor(m => m.ILTTVTFee)
+        @Html.HiddenFor(m => m.ILTTVTFeeCountry)
+        @Html.HiddenFor(m => m.ILTTVTFeeType)
+        @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })
+        <div class="form-group mb-2">
+            <a href='@Url.Action("Details", "Course", new { courseUrl = @Model.CourseURL })' target="_blank" style="text-decoration:underline;color:blue;"> @Model.CourseName</a>
+            @if (!string.IsNullOrWhiteSpace(@Model.UploadFilePath))
+            {
+                <a href='@Model.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                   target="_blank" style="text-decoration:none;">
+                    Course Content <img src="~/images/download.png" />
+                </a>
+
+            }
+        </div>
+
+        <div class="form-group">
+            @Html.ValidationMessageFor(m => m.DateRange, "", new { @class = "text-danger" })
+            <br />
+
+            @if (Model.DateList != null && Model.DateList.Count > 0)
+            {
+                var Datestr = string.Empty;
+                <div class="row">
+                    <div class="col-6">
+                        @*@foreach (var item1 in Model.DateList)
+                        {
+                            int count = 0;
+                            foreach (var item in item1.GroupTrainingList)
+                            {
+
+                                DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                var time3 = item.StartDate.GetValueOrDefault().ToString("dd-MMM") + "   " + string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                @Html.RadioButtonFor(l => l.DateRange, time3) @MvcHtmlString.Create("&nbsp;")@time3<br />
+                                break;
+
+                            }
+                        }*@
+
+
+
+                        @if (Model.DateList != null && Model.DateList.Count > 0)
+                        {
+
+                            var NotTentative = Model.DateList.Where(x => x.SCStatus == "NotTentative").ToList();
+                            var Tentative = Model.DateList.Where(x => x.SCStatus == "Tentative").ToList();
+                            var ScheduleDate = Model.DateList.Where(x => x.SCStatus == "ScheduleDate").ToList();
+                            List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+                            if (NotTentative != null && NotTentative.Count() > 0)
+                            {
+                                foreach (var item1 in NotTentative)
+                                {
+                                    GroupTrainingList.AddRange(item1.GroupTrainingList);
+                                    string Time = "";
+                                    int Count = 0;
+                                    List<string> arr = new List<string>();
+                                    var _Month = item1.GroupTrainingList.Select(x => x.Month).Distinct();
+                                    foreach (var item2 in _Month)
+                                    {
+                                        int Count2 = 0;
+                                        var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                                        foreach (var item in Sedule)
+                                        {
+                                            Count2++;
+                                            if (item2 == item.Month)
+                                            {
+                                                if (Count2 == Sedule.Count)
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+
+                                                }
+                                                else
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                }
+
+                                                if (Count == 0)
+                                                {
+                                                    DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                                    DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                                    Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                                }
+                                                Count++;
+                                            }
+                                        }
+
+
+                                    }
+                                    string joined = string.Join(",", arr);
+                                    string rdo = joined + "<br />" + Time;
+
+                                    @Html.RadioButtonFor(l => l.DateRange, rdo) @MvcHtmlString.Create("&nbsp;")<b>@Html.Raw(joined)</b><span class="Green1">&nbsp;<b>GTR</b></span>
+                                    <br />
+                                    @Time<br />
+                                    <hr />
+
+                                }
+                            }
+                            if (Tentative != null && Tentative.Count() > 0)
+                            {
+
+                                foreach (var item1 in Tentative)
+                                {
+                                    var _GroupTrainingList = GroupTrainingList.Select(x => x.StartDate).ToList();
+                                    GroupTrainingList.AddRange(item1.GroupTrainingList);
+                                    string Time = "";
+                                    int Count = 0;
+                                    List<string> arr = new List<string>();
+                                    var Mo = GroupTrainingList.Select(x => x.Month).Distinct().ToList();
+                                    var _Month = item1.GroupTrainingList.Where(x => !Mo.Contains(x.Month)).Select(x => x.Month).Distinct();
+                                    foreach (var item2 in _Month)
+                                    {
+                                        int Count2 = 0;
+                                        var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                                        foreach (var item in Sedule)
+                                        {
+                                            Count2++;
+                                            if (item2 == item.Month)
+                                            {
+                                                if (Count2 == Sedule.Count)
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+
+                                                }
+                                                else
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                }
+
+                                                if (Count == 0)
+                                                {
+                                                    DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                                    DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                                    Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                                }
+                                                Count++;
+
+
+                                            }
+                                        }
+
+
+                                    }
+                                    string joined = string.Join(",", arr);
+                                    string rdo = joined + "<br />" + Time;
+                                    @Html.RadioButtonFor(l => l.DateRange, rdo) @MvcHtmlString.Create("&nbsp;")<b>@Html.Raw(joined)</b><span class="Purple1">&nbsp;<b>Non GTR</b></span>
+                                    <br />
+                                    @Time<br />
+                                    <hr />
+
+                                }
+                            }
+                            if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                            {
+                                foreach (var item1 in ScheduleDate)
+                                {
+                                    var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+                                    string Time = "";
+                                    var Mo = GroupTrainingList.Select(x => x.Month).Distinct().ToList();
+                                    var _Month = item1.GroupTrainingList.Where(x => !Mo.Contains(x.Month)).Select(x => x.Month).Distinct();
+                                    foreach (var item2 in _Month)
+                                    {
+                                        int Count2 = 0;
+
+                                        var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList();
+
+                                        foreach (var item in Sedule)
+                                        {
+                                            List<string> arr = new List<string>();
+                                            Time = "12:30 PM - 08:30 PM " + Sedule.Select(x => x.TimeZone).FirstOrDefault();
+                                            Count2++;
+                                            //arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + item.StartDate.GetValueOrDefault().ToString("MMM"));
+
+                                            TimeSpan ts = item.EndDate.GetValueOrDefault() - item.StartDate.GetValueOrDefault();
+                                            var Day = ts.TotalDays;
+                                            if (Duration > 1)
+                                            {
+                                                arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                if (Day == (Duration - 1))
+                                                {
+                                                    for (int i = 1; i <= Day; i++)
+                                                    {
+                                                        if (i == Day)
+                                                        {
+                                                            var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                            arr.Add(Endadte.ToString("dd") + " " + "<span class='blue1'>" + Endadte.ToString("MMM") + "</span>");
+                                                        }
+                                                        else
+                                                        {
+                                                            var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                            arr.Add(Endadte.ToString("dd"));
+                                                        }
+
+
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+
+                                            }
+
+                                            string joined = string.Join(",", arr);
+                                            string rdo = joined + "<br />" + Time;
+                                            @Html.RadioButtonFor(l => l.DateRange, rdo) @MvcHtmlString.Create("&nbsp;")<b>@Html.Raw(joined)</b><span class="Purple1">&nbsp;<b>Non GTR</b></span>
+                                            <br />
+                                            @Time<br />
+                                            <hr />
+                                        }
+
+
+
+                                    }
+                                }
+                            }
+
+                        }
+                        @*@if (Model.DateList != null && Model.DateList.Count > 0)
+                        {
+
+                            var NotTentative = Model.DateList.Where(x => x.SCStatus == "NotTentative").ToList();
+                            var Tentative = Model.DateList.Where(x => x.SCStatus == "Tentative").ToList();
+                            var ScheduleDate = Model.DateList.Where(x => x.SCStatus == "ScheduleDate").ToList();
+                            List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+                            <div class="col-sm-12 col-md-12">
+                                @if (NotTentative != null && NotTentative.Count() > 0)
+                                {
+                                    foreach (var item in NotTentative)
+                                    {
+                                        GroupTrainingList.AddRange(item.GroupTrainingList);
+                                        foreach (var item1 in item.GroupTrainingList)
+                                        {
+                                            DateTime time1 = Convert.ToDateTime(item1.StartTime);
+                                            DateTime time2 = Convert.ToDateTime(item1.EndTime);
+                                            var time3 = item1.StartDate.GetValueOrDefault().ToString("dd-MMM") + "   " + string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                            @Html.RadioButtonFor(l => l.DateRange, time3) @MvcHtmlString.Create("&nbsp;")@time3<b>GTR</b><br />
+                                            break;
+                                        }
+                                        <hr />
+                                    }
+                                }
+                                @if (Tentative != null && Tentative.Count() > 0)
+                                {
+                                    foreach (var item1 in Tentative)
+                                    {
+
+                                        var _GroupTrainingList = GroupTrainingList.Select(x => x.StartDate).ToList();
+                                        GroupTrainingList.AddRange(item1.GroupTrainingList);
+
+                                        foreach (var item in item1.GroupTrainingList)
+                                        {
+                                            DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                            DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                            var time3 = item.StartDate.GetValueOrDefault().ToString("dd-MMM") + "   " + string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                            @Html.RadioButtonFor(l => l.DateRange, time3) @MvcHtmlString.Create("&nbsp;")@time3<b>Non GTR</b><br />
+                                            break;
+
+                                        }
+                                        <hr />
+                                    }
+                                }
+                                @if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                                {
+
+                                    foreach (var item in ScheduleDate)
+                                    {
+                                        var _GroupTrainingList = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+                                        foreach (var item1 in item.GroupTrainingList)
+                                        {
+                                            if (item1.StartDate == item1.EndDate)
+                                            {
+                                                //var time3 = " " + item1.StartDate.GetValueOrDefault().ToString("dd-MMM") + " " + item1.TimeZone;
+                                                var time3 = " " + item1.StartDate.GetValueOrDefault().ToString("dd-MMM");
+
+                                                @Html.RadioButtonFor(l => l.DateRange, time3) @MvcHtmlString.Create("&nbsp;")@time3 <b>Non GTR</b><br />
+                                            }
+                                            else
+                                            {
+                                                //var time3 = item1.StartDate.GetValueOrDefault().ToString("dd-MMM") + " - " + item1.EndDate.GetValueOrDefault().ToString("dd-MMM") + "  " + item1.TimeZone;
+                                                var time3 = item1.StartDate.GetValueOrDefault().ToString("dd-MMM") + " - " + item1.EndDate.GetValueOrDefault().ToString("dd-MMM");
+                                                @Html.RadioButtonFor(l => l.DateRange, time3) @MvcHtmlString.Create("&nbsp;")@time3<b>Non GTR</b><br />
+                                            }
+                                            <hr />
+
+                                        }
+
+
+                                    }
+
+
+                                }
+
+                            </div>
+                        }*@
+
+
+
+
+                    </div>
+                </div>
+            }
+
+
+
+
+        </div>
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @*@Html.TextBoxFor(m => m.Country, new { @class = "form-control", @placeholder = "Country" })*@
+            @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "--Select Country--", new { @class = "form-control", @id = "CountryEnquirySchedule" })
+            @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control", @id = "CityEnquirySchedule" })
+            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+        @{ Model.ZoneId = 0;}
+        <div class="form-group">
+            @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Time Zone", new { @class = "form-control", @id = "CityEnquirySchedule" })
+            @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone", @maxlength = 15 })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+        <button type="submit" id="_SSubmit" class="btn btn-primary btn-block">Reserve Your Seat Now</button>
+        <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing Please Wait.........<i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+    </div>
+}
+<div id="divStrip">
+
+</div>
+<div id="VenueDetail">
+    <div id="tblVenueDetail">
+    </div>
+</div>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<style>
+    #myBtn {
+        background: none !important;
+        border: none;
+        padding: 0 !important;
+        /*optional*/
+        font-family: arial, sans-serif;
+        /*input has OS specific font-family*/
+        color: #069;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .stripe-button-el {
+        display: none !important;
+    }
+</style>
+<script type="text/javascript">
+    function OnFailureScheduleBook(err) {
+       
+        $('#dialog-edit-vender').dialog("close");
+        console.log(err);
+        window.location.href = '@Url.Action("Thankyou", "Home")';
+
+    }
+    function OncheduleSuccess(response) {
+        if (response.IsVerified) {
+            if (response.IsStatus) {
+                if (response.PaymentType == "Rozor") {
+                    $('#dialog-edit-vender').dialog("close")
+                    razorpay(response);
+                } else if (response.PaymentType == "Strip") {                   
+                    $("#divStrip").html(response.StripHTMLString)
+                    setTimeout(
+                        function () {
+                            $('#dialog-edit-vender').dialog("close")
+                            $(".stripe-button-el").click();
+                        }, 5000);
+                }
+
+            } else {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+
+
+            }
+        } else {
+            $('#dialog-edit-vender').dialog("close")
+             bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        }
+ 
+
+
+    }
+    function validateForm() {
+
+        $.validator.unobtrusive.parse('form');
+        $("#_SSubmit").hide();
+        $("#_btnBuyNow").show();
+        //  return $('form').validate().form();
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+
+        $(".ui-dialog-titlebar-close").click(function () {
+            if ($("#Name").val() != "" && $("#Email").val() != "") {
+
+                var StringFystring = JSON.stringify({CourseId:$("#CourseId").val(), Name: $("#Name").val(), Email: $("#Email").val(), TimeZone: $("#TimeZone").val(), Country: $("#hfCountrySchedule").val(), City: $("#hfCitySchedule").val(), CourseName: $("#CourseName").val() });
+                 $.ajax({
+                     type: "POST",
+                     async: false,
+                    contentType: "application/json; charset=utf-8",
+                    data: StringFystring,
+                    url: "@Url.Action("CloseBuyNow", "Close")",
+                    dataType: "json",
+                    success: function (data) {
+                        
+                    }
+                })
+            }
+        });
+
+        hideOnLoad(); // add this line
+    if ('@CountryId' == '93') {
+            $('#CityEnquirySchedule').show();
+        }
+        else {
+            $('#CityEnquirySchedule').hide();
+        }
+        //$('#CityEnquirySchedule').hide();
+
+        $('#CountryEnquirySchedule').change(function () {
+            //alert('Hi');
+            var value = $(this).val();
+            $("#hfCountrySchedule").val($("#CountryEnquirySchedule option:selected").text());
+            if (value == '93') {
+                //alert('Aditya');
+                $('#CityEnquirySchedule option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquirySchedule').show();
+                $('#ValCityEnquiry').show();
+            } else if (value != '93') {
+                $('#CityEnquirySchedule').hide();
+                $('#ValCityEnquiry').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquirySchedule').change(function () {
+            $("#hfCitySchedule").val($("#CityEnquirySchedule option:selected").text());
+
+        });
+
+         $('#ZoneId').change(function () {
+            $("#TimeZone").val($("#ZoneId option:selected").text());
+        });
+    });
+
+    function alertPopup() {
+        bootbox.alert("As per various studies, spaced learning is said to be  more effective. Forgetting and re-learning aids memorization.");
+    }
+
+    function hideOnLoad() {
+        $('#CityEnquirySchedule').hide();
+        $('#ValCityEnquiry').hide();
+        if ($('#CountryEnquirySchedule').val() == '93') {
+            $('#CityEnquirySchedule').show();
+            $('#ValCityEnquiry').show();
+        }
+        else {
+            $('#CityEnquirySchedule').val('1');
+            $('#ValCityEnquiry').hide();
+        }
+
+    }
+
+
+</script>
+<script>
+  function  fnGetVenue(input){
+       
+        $("#VenueDetail").dialog({
+                title: 'Venue Detail',
+                autoOpen: false,
+                resizable: false,
+                height: 250,
+                width: 500,
+               show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                  $.ajax({
+            url: '@Url.Action("GetVenue","Course")',
+            type: 'POST',
+            data: {Id:input},
+                      success: function (data) {
+                           
+                          $("#tblVenueDetail").html(data);
+
+
+            },
+            error: function (data) {
+                        bootbox.alert(data.statusText);
+                    }
+                });
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+        });
+        $("#VenueDetail").dialog('open');
+
+       return false;
+    }
+
+
+
+</script>
+@if (Model.TrainingType == "ILT")
+{
+    <script>
+        function myviewmore() {
+            var dots = document.getElementById("dots");
+            var moreText = document.getElementById("more");
+            var btnText = document.getElementById("myBtn");
+
+            if (dots.style.display === "none") {
+                //alert('hello');
+                dots.style.display = "inline";
+                //btnText.innerHTML = "Read more";
+                btnText.value = "view more";
+                moreText.style.display = "none";
+
+            }
+            else {
+                // alert('hi');
+                dots.style.display = "none";
+                //btnText.innerHTML = "Read less";
+                btnText.value = "view less";
+                moreText.style.display = "inline";
+
+            }
+        }
+    </script>
+}
+else
+{
+    <script>
+        function myviewmore() {
+
+            var dots = document.getElementById("dots");
+            var moreText = document.getElementById("more");
+            var btnText = document.getElementById("myBtn");
+             
+            if (dots.style.display === "none") {
+                //alert('hello');
+                dots.style.display = "inline";
+                //btnText.innerHTML = "Read more";
+                btnText.value = "View Class Room";
+                moreText.style.display = "none";
+
+
+            }
+            else {
+                // alert('hi');
+                dots.style.display = "none";
+                //btnText.innerHTML = "Read less";
+                btnText.value = "Hide Class Room";
+                moreText.style.display = "inline";
+                GetILTFee("#more1")
+
+
+            }
+        }
+
+        $(function () {
+            $('input').on('keypress', function (e) {
+                if (e.which == 32) {
+                    if ($(this).val().trim() == "") {
+                        $(this).val("");
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }
+            });
+
+
+        });
+    </script>
+
+}
+
+
+
+
+<script>
+    function razorpay(Payment) {
+
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "callback_url": "https://www.koenig-solutions.com/Home/Paymentsuccess",
+            "prefill": {
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": Payment.phone
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+         
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+
+
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+<script>
+    function ILTFeeVal(input1, input2, input3) {
+        $("#ILTTVTFee").val(input1);
+        $("#ILTTVTFeeCountry").val(input2);
+        $("#ILTTVTFeeType").val(input3);
+        $("#DurationPerDay").val("");
+    }
+    function AddDurationperday(input) {
+        $("#DurationPerDay").val(input);
+        $("#ILTTVTFee").val("");
+        $("#ILTTVTFeeCountry").val("");
+        $("#ILTTVTFeeType").val("");
+    }
+
+</script>

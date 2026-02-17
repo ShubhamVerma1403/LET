@@ -1,0 +1,438 @@
+@model Koenig.Web.Models.GroupTrainingBuyNowModel
+@using reCAPTCHA.MVC
+@{
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.CityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.City = cityName;
+
+    string CountryName = Model.ddlCountry.Where(x => x.Value == Model.CountryId.ToString()).Select(x => x.Text).FirstOrDefault();
+    if (Session["Name"] != null)
+    {
+        Model.Name = Convert.ToString(Session["Name"]);
+    }
+    if (Session["Name"] != null)
+    {
+        Model.Email = Convert.ToString(Session["Email"]);
+    }
+
+}
+
+<div class="modal-header">
+    <div class="col-md-12">
+        <h5 class="modal-title f-22" id="exampleModalLabelgt">Public Batch</h5>
+        <p>
+            @Model.CourseName
+        </p>
+
+
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="gtclosepop"></button>
+
+</div>
+<div class="modal-body p-0">
+
+    @*<div class="time">
+            <p id="pDateRange">@Model.DateRange</p>
+        </div>*@
+    @using (Ajax.BeginForm("GroupTrainingBuyNow", "CourseBooking",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "_OnSuccess",
+                       OnBegin = "validateForm($(this))"
+
+                   }, new { id = "form" }))
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.HiddenFor(m => m.Amount, new { Value = Model.Amount })
+        @Html.HiddenFor(m => m.ChangeCurency, new { Value = Model.ChangeCurency })
+        @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+        @Html.HiddenFor(m => m.TrainingType, new { Value = "ILO" })
+        @Html.HiddenFor(m => m.Type, new { Value = Model.Type })
+        @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+        @Html.HiddenFor(m => m.City, new { Value = Model.City })
+        @Html.HiddenFor(m => m.Country, new { Value = Model.Country })
+        @Html.HiddenFor(m => m.TimeZone)
+        @Html.HiddenFor(m => m.Duration, new { Value = Model.Duration })
+        @Html.HiddenFor(m => m.DateRange)
+        @Html.HiddenFor(m => m.VendorName)
+        @Html.HiddenFor(m => m.DateType)
+        @Html.HiddenFor(m => m.ExamType)
+        @Html.HiddenFor(m => m.CertificationName)
+        @Html.HiddenFor(m => m.PaymentEmployerAmount)
+        <div class="scrolled px-5">
+            <div class="row yes-padi">
+                <div class="col-md-8 pt-20 table-res-one mb-5">
+                    <div class="tbleCstm">
+                        <table class="table table-responsive table-bordered" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                    <th>Location</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="tdCntent">
+                                            <span class="srtdat" id="gtsrtdat">
+
+                                            </span>
+                                            <span>&nbsp;to&nbsp; </span>
+                                            <span class="end-dt" id="gtend-dt">
+
+
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="tdCntent">
+                                        <span class="strtm" id="gtstrtm"> </span>
+                                        <span>&nbsp;to&nbsp;</span>
+                                        <span class="endtm" id="gtendtm"></span>
+                                    </td>
+                                    <td>
+                                        <span class="strtm" id="gtlocation"> </span>
+
+                                    </td>
+
+                                </tr>
+
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+                <div class="col-md-4" id="frmpricedetail">
+                    <div>
+                        <table class="fee-table">
+                            <tr>
+                                <th>Course Fee</th>
+                                <th id="gstvalth">
+                                   
+                                </th>
+                            </tr>
+                            <tr class="total-row" id="gstrow">
+                                <th id="feeval">+ GST 18%</th>
+                               
+                                <td id="gstval"></td>
+                            </tr>
+                            <tr>
+                                <th class="total">Total Fees</th>
+                                <td class="total" id="totalfeeval">
+                                   
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="mb-15">
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-15">
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone", @maxlength = 15 })
+                        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-15">
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-15">
+                        @Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, "Select Country", new { @class = "form-select", @onchange = "oneononehidicity(this)" })
+                        @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    @if (Model.CountryId == 93)
+                    {
+                        <div class="mb-15" id="dvicity">
+                            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-select" })
+                            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger" })
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-15" id="dvicity" style="display:none;">
+                            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-select" })
+                            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger" })
+                        </div>
+                    }
+                </div>
+                <div class="col-md-12">
+                    <div class="mb-15">
+                        @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @rows = "3", @autocomplete = "off", @placeholder = "Message" })
+                        @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
+                @if (Model.Amount != "0")
+                {
+                    <div class="col-md-8">
+                        <div class="radio float-start" id="Reservationchbx">
+                            @Html.CheckBoxFor(x => x.IsPaymentEmployer)
+                            <label class="form-check-label" for="IsPaymentEmployer">
+                                Book Seat @Model.ChangeCurency @Model.PaymentEmployerAmount <span>(Remaining will be paid later)</span>
+                            </label>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-md-8 float-start">
+                        <div class="radio">
+
+                        </div>
+                    </div>
+                }
+                <div class="col-md-4">
+                    <div class="float-end">
+                        <div class="add-p-box">
+                            <p>
+                                <a href="javascript:void(0)" onclick="fngtParticipantsDetails()" id="btngtAddParticipants"><i class="fa-solid fa-plus"></i>&nbsp;&nbsp;Add Participants Details</a>
+                                <a href="javascript:void(0)" onclick="fnremoveParticipantsDetails()" id="btngtRemoveParticipants" style="display:none"> <i class="fa-solid fa-minus"></i>&nbsp;&nbsp;Remove Participants Details</a>
+
+                            </p><div>(if different from you)</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12" id="myDivgt" style="display:none;">
+                    <div class="row prow">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                @Html.TextBoxFor(m => m.ParticipantName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Participant Name" })
+                                @Html.ValidationMessageFor(m => m.ParticipantName, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                @Html.TextBoxFor(m => m.ParticipantEmail, new { @class = "form-control", @autocomplete = "off", @placeholder = "Participant Email" })
+                                @Html.ValidationMessageFor(m => m.ParticipantEmail, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                @Html.TextBoxFor(m => m.ParticipantPhone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Participant Phone" })
+                                @Html.ValidationMessageFor(m => m.ParticipantPhone, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-f bor-r">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-4  d-block mx-auto">
+                        <div class="robot-box text-center">
+                            <div class="cap">
+                                <div id="CaptchaTheme">
+                                    @Html.Recaptcha(theme: CaptchaTheme.Light)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.Amount) && Model.Amount != "0")
+            {
+                <div class="col-md-12 text-center public-batch" >
+                    <button type="submit" class="btn btn-submit" id="PopupBookNow">Book Now</button>
+                </div>
+            }
+            else
+            {
+                <div class="col-md-12 text-center">
+                    <button type="submit" class="btn btn-submit">Request Price</button>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+
+
+<div id="divStripgt">
+
+</div>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+    .stripe-button-el {
+        display: none !important;
+    }
+</style>
+<script>
+
+ //    <tr>
+ //    <th>Course Fee</th>
+ //    <th id="gstvalth">
+
+ //    </th>
+ //</tr>
+ //<tr class="total-row" id="gstrow">
+ //    <td id="feeval">+ GST 18%</td>
+
+ //    <td id="gstval"></td>
+ //</tr>
+ //<tr>
+ //    <th class="total">Total Fees</th>
+ //    <td class="total" id="totalfeeval">
+
+ //    </td>
+ //</tr>
+// var fees = parseFloat($("#Fees").val()); 
+//var formattedFees = fees.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    $("#gstvalth").text($("#Fees").val().toLocaleString('en-US'));
+    var fees = parseFloat($("#Fees").val()); 
+    var gst = (fees * 18) / 100; 
+    $("#gstval").text(gst.toLocaleString('en-US'));
+    $("#totalfeeval").text((gst + fees).toLocaleString('en-US') + " (" + $("#feeCurrency").val()+")");
+
+
+var isReserveValue = $("#isReserveBtn").val();
+
+if (isReserveValue === "true") {
+    $("input[name='IsPaymentEmployer']").prop("checked", true);
+} else {
+    $("input[name='IsPaymentEmployer']").prop("checked", false);
+}
+
+    function fnremoveParticipantsDetails() {
+        $("#myDivgt").hide();
+        $("#ParticipantPhone").val("");
+        $("#ParticipantName").val("");
+        $("#ParticipantEmail").val("");
+        $("#btngtAddParticipants").show();
+        $("#btngtRemoveParticipants").hide();
+    }
+    function fngtParticipantsDetails() {
+        $("#myDivgt").show();
+        $("#btngtRemoveParticipants").show();
+        $("#btngtAddParticipants").hide();
+    }
+        function oneononehidicity(i) {
+
+            if ($(i).val() == "93") {
+                $("#dvicity").show();
+            } else {
+                $("#dvicity").hide()
+            }
+        }
+
+     function _OnSuccess(response) {
+     if (response.IsVerified) {
+         if (response.IsStatus) {
+
+             if (@Model.VendorId == 4 && ("@Model.Country.ToLower()" == "australia" || "@Model.Country.ToLower()" == "canada" || "@Model.Country.ToLower()" == "united kingdom".ToLower() || "@Model.Country.ToLower()" == "united states" || "@Model.Country.ToLower()" == "australia".ToLower() || "@Model.Country.ToLower()" == "united arab emirates")) {
+                  window.location.href = '@Url.Action("Thankyou", "Home")';
+             } else {
+
+                 if (response.PaymentType == "Rozor") {
+                     $('#gtclosepop').click();
+                     razorpay(response);
+                 } else if (response.PaymentType == "Strip") {
+                     $("#divStripgt").html(response.StripHTMLString)
+                     setTimeout(
+                         function () {
+                             $('#gtclosepop').click();
+                             $(".stripe-button-el").click();
+                         }, 5000);
+                 }
+             }
+
+         }
+         else {
+             window.location.href = '@Url.Action("Thankyou", "Home")';
+
+
+         }
+     }
+     else {
+         if (response.IsVerified == false && response.Type == 1) {
+             bootbox.alert("Error: captcha is not valid.")
+             $("#btnBuyNow").show();
+             $("#_btnBuyNow").hide();
+         } else {
+             $('#dialog-edit-vender').dialog("close")
+             bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+         }
+     }
+
+ }
+</script>
+
+<script>
+    function razorpay(Payment) {
+        // like key "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+        // Test Key : rzp_test_1LVkYlVdJrSlcG
+        // "callback_url": "http://localhost:50407/Home/Paymentsuccess",
+
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "callback_url": "https://www.koenig-solutions.com/Home/Paymentsuccess",
+            "prefill": {
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": Payment.phone
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+        rzp1.on('payment.failed', function (response) {
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/PaymentFailEmail',
+                    data: { Name: Payment.name, Email: Payment.name, reason: response.error.reason },
+                    async: true,
+                    success: function (data) {
+                    }
+                    , error: function (data) {
+                        console.log(data)
+                    }
+                });
+        });
+
+    }
+
+
+</script>

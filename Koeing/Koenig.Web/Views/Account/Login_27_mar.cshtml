@@ -1,0 +1,127 @@
+﻿@model Koenig.Web.Models.LoginViewModel
+@{
+    ViewBag.Title = "LEARNING ENHANCEMENT TOOL - Koenig Solutions";
+    ViewBag.MetaDescription = "LEARNING ENHANCEMENT TOOL - Koenig Solutions";
+    Layout = "~/Views/Shared/_LayoutStudentLogin.cshtml";
+}
+
+@*@{
+    Response.Redirect("https://www.mykoenig.com");
+}*@
+
+
+<link rel="stylesheet" href="~/Content/studentcss/styleNew.css" />
+
+@using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-validate", role = "form", id = "frmlogin" }))
+{
+    <style>
+        .login-head {
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 32px;
+        }
+
+            .login-head a {
+                margin-left: 5px;
+                position: relative;
+                top: -8px;
+            }
+
+        .login-content {
+            min-height: 100vh;
+            text-align: center;
+            background-color: #383838;
+            background-image: url(../../img/logo-login.png);
+        }
+    </style>
+
+    <div class="login-content">
+        <!-- Login -->
+        <div class="nk-block toggled" style="max-width:556px;" id="l-login">
+            <h2 class="login-head">LEARNING ENHANCEMENT TOOL (LET)
+              @*<a href="https://www.youtube.com/watch?v=GsvD2OkUf7Y" target="_blank" style="font-size:15px;color:white;">(View Video)</a>*@
+            </h2>
+
+            <div class="nk-form">
+                @Html.ValidationSummary(true)
+
+                <div class="input-group">
+                    <span class="input-group-addon nk-ic-st-pro"><i class="notika-icon notika-mail"></i></span>
+                    <div class="nk-int-st">
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Your Email", @maxlength = "100" })
+                        @Html.ValidationMessageFor(m => m.Email)
+
+                    </div>
+                </div>
+                <div class="input-group mg-t-15">
+                    <span class="input-group-addon nk-ic-st-pro"><i class="notika-icon notika-edit"></i></span>
+                    <div class="nk-int-st">
+                        @Html.PasswordFor(m => m.Password, new { value = Model.Password, @class = "form-control", placeholder = "Password", @maxlength = "50" })
+                        @Html.ValidationMessageFor(m => m.Password)
+                    </div>
+                </div>
+                <div class="fm-checkbox">
+                    @*<label> @Html.CheckBoxFor(m => m.RememberMe, new { @class = "i-checks", data_skin = "square", data_color = "blue", @checked = "true" }) <i></i> Keep me signed in</label>*@
+
+                    <label>
+                      <input class="i-checks" data-color="blue" data-skin="square" 
+                             data-val="true" data-val-required="The Remember me? field is required." 
+                             id="RememberMe" name="RememberMe" type="checkbox" value="true" checked="checked">
+                      <input name="RememberMe" type="hidden" value="false"> <i></i> Keep me signed in
+                    </label>
+
+                </div>
+                <div class="form-example-wrap">
+                    <div class="form-example-int mg-t-15">
+                        <button class="btn btn-success notika-btn-success waves-effect">Login</button>
+                    </div>
+                    <div class="form-example-int mg-t-15">
+                        <a href="javascript:void(0);" onclick="ForgotPassword();"><span>Email me my password!</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div id="frmForgotPass" style="display:none">
+    @*@{ Html.Action("ForgotPassword", "Account");}*@
+    @Html.Partial("~/Views/Account/pv_ForgotPassword.cshtml", new Koenig.Web.Models.ForgotViewModel())
+</div>
+
+<script>
+    function login() {
+        $("#frmlogin").show();
+        $("#frmForgotPass").hide();
+        Clear();
+    }
+    function ForgotPassword() {
+        $("#frmlogin").hide();
+        $("#frmForgotPass").show();
+        Clear();
+    }
+    function _OnSuccess(data) {
+        if (data.status) {
+            alert('We have received a request to reset your forgotten password, and also we have updated your password and send to your registered email.');
+            //bootbox.alert("We have received a request to reset your forgotten password, and also we have updated your password and send to your registered email.");
+            login();
+        } else {
+            alert(data.msg);
+            //bootbox.alert(data.msg);
+        }
+    }
+    function Clear() {
+        $("#ForgotEmail").val("");
+        $("#Password").val("");
+        $("#Email").val("");
+    }
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        window.history.forward();
+        // setTimeout("preventBack()", 0);
+        window.onunload = function () { null };
+    });
+
+</script>
+

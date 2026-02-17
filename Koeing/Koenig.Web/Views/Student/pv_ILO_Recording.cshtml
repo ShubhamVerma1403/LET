@@ -1,0 +1,121 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var teamsChatSummary = !string.IsNullOrEmpty(Model.TeamsChatSummary) ? Model.TeamsChatSummary.Replace("\n", "\\n") : "";
+}
+<b style="font-size:larger;">Class Recordings </b>
+
+
+
+<div>
+    <table style="margin-top:10px; width:100%; border-collapse: collapse;">
+        @if (Model.ILORecordingList.Count > 0)
+        {
+            int s = 0;
+            foreach (var item in Model.ILORecordingList.OrderBy(x => x.Sequence))
+            {
+                s++;
+
+
+
+                <tr style="border: 1px solid #ddd;">
+
+                    <td style="padding: 8px;">
+                        @if (!String.IsNullOrEmpty(item.RecordingName))
+                        {
+                            <span>@item.RecordingName</span>
+                        }
+                        else
+                        {
+                            <span>Day @s.ToString()</span>
+                        }
+
+                        @if (!string.IsNullOrEmpty(item.Description))
+                        {
+                            <span>
+                                @string.Concat(" - " + item.Description.ToString())
+                            </span>
+                        }
+                    </td>
+                    <td style="padding: 8px; width: 10%;">
+                        <a href="@item.URL" target="_blank">
+                            <img src="/assets_TC/img/red-play-button-icon.svg" width="22px" style="cursor:pointer;" alt="Link">
+                        </a>
+                    </td>
+                </tr>
+
+
+            }
+
+
+        }
+        else
+        {
+            <tr style="color: #fa525e"><td>No record found !</td></tr>
+        }
+    </table>
+</div>
+<div style="margin-top:15px; margin-bottom:20px;">
+    <div style="margin-top:10px;">
+        <a href="javascript:void(0);" id="SummarytoggleLink">Teams Chat Summary</a>
+    </div>
+    <div id="SummaryhiddenText" style="margin-top:10px;display:none;word-break:break-word">
+
+    </div>
+</div>
+@*element.style {
+        word-break: break-word;
+        padding: 10px;
+        background-color: #F0FAFF;
+        margin-top: 10px;
+        display: block;
+    }*@
+<script>
+    $("#SummarytoggleLink").hide();
+
+        const SummarytoggleLink = document.getElementById("SummarytoggleLink");
+        const SummaryhiddenText = document.getElementById("SummaryhiddenText");
+        if (SummarytoggleLink != null && SummarytoggleLink != undefined) {
+
+            SummarytoggleLink.addEventListener("click", function () {
+                if (SummaryhiddenText.style.display === "none") {
+                    SummaryhiddenText.style.display = "block";
+                    SummarytoggleLink.style.color = "blue";
+                    commonLOG('Teams chat summary view via TC Login', 'Teams chat summary view via TC Login', 'LET TC');
+                } else {
+                    SummaryhiddenText.style.display = "none";
+                    SummarytoggleLink.style.color = "";
+                }
+            });
+        }
+
+   try {
+    var teamsChatSummary = '@teamsChatSummary';
+
+    if (teamsChatSummary && teamsChatSummary.trim() !== '') {
+
+        //markdownString = teamsChatSummary;
+        //var md = window.markdownit();
+        //var html = md.render(markdownString);
+        //var formattedSummary = html.replace(/<h1>(.*?)<\/h1>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h2>(.*?)<\/h2>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h3>(.*?)<\/h3>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h4>(.*?)<\/h4>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h5>(.*?)<\/h5>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h6>(.*?)<\/h6>/g, '<b>$1</b>');
+        //console.log(formattedSummary);
+        //$('#SummaryhiddenText').html(formattedSummary);
+        //$("#SummarytoggleLink").show();
+
+               var formattedSummary = @Html.Raw(Json.Encode(Model.TeamsChatSummary));
+formattedSummary = formattedSummary.replace(/<h2>(.*?)<\/h2>/g, '<b>$1</b>');
+formattedSummary = formattedSummary.replace(/<h3>(.*?)<\/h3>/g, '<b>$1</b>');
+formattedSummary = formattedSummary.replace(/<h4>(.*?)<\/h4>/g, '<b>$1</b>');
+formattedSummary = formattedSummary.replace(/<h5>(.*?)<\/h5>/g, '<b>$1</b>');
+formattedSummary = formattedSummary.replace(/<h6>(.*?)<\/h6>/g, '<b>$1</b>');
+$('#SummaryhiddenText').html(formattedSummary);
+$("#SummarytoggleLink").show();
+    }
+} catch (error) {
+       $("#SummarytoggleLink").hide();
+}
+</script>

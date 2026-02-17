@@ -1,0 +1,2774 @@
+﻿@model Koenig.Web.Models.FlexiModel
+@using System.Text
+@using Koenig.Web.Helpers;
+@using Koenig.Web.Models
+@{
+    Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+    int Vid = Model.VendorId;
+    ViewBag.Title = "Self Paced " + Model.VName + " " + Model.CCode + " Flexi Training Course |Koenig Solutions";
+    ViewBag.Qubits = "45666";
+    ViewBag.CourseId = Model.CouserId;
+    ViewBag.QubitsPaperSet = Model.QubitsPaperSet;
+    string ContinentName = Convert.ToString(ViewBag.Continent);
+    string country = Convert.ToString(ViewBag.country);
+    string UploadFilePath = string.Empty;
+    //ViewBag.IsZendex = "NA";
+    string _url = "https://www.koenig-solutions.com/flexi/" + Convert.ToString(ViewBag.Url);
+    ViewBag.SURL = _url;
+    string ExamInclude = "";
+    string width = "270px";
+
+    List<AutoFAQModelView> faq = new List<AutoFAQModelView>();
+    if (ViewBag.FlexiFAQ != null)
+    {
+        faq = (List<AutoFAQModelView>)ViewBag.FlexiFAQ;
+    }
+
+
+    int round(int n)
+    {
+        // Smaller multiple
+        int a = (n / 10) * 10;
+
+        // Larger multiple
+        int b = a + 10;
+
+        // Return of closest of two
+        return (n - a > b - n) ? b : a;
+    }
+}
+@if (Model.VendorId == 46)
+{
+    ExamInclude = "(Exam Included)";
+}
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="/flexi">FLEXI</a></li>
+}
+@if (!string.IsNullOrEmpty(@Model.UploadFilePath))
+{
+    UploadFilePath = @Model.UploadFilePath;
+}
+
+
+<style>
+
+    .head-cc {
+        display: flex;
+        align-items: center;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+    }
+
+    .head-cus {
+        display: flex;
+        justify-content: space-between;
+        /*background: #008dd1 !important;*/
+        padding: 10px 20px;
+        margin-bottom: 20px;
+    }
+
+    #introPay {
+        width: 100%;
+        position: relative;
+        background: url(../img/bgrecord.jpg) center top no-repeat;
+        background-size: cover;
+        padding: 100px 0;
+    }
+
+    .md {
+        text-align: center;
+    }
+
+        .md h1 {
+            text-shadow: 1px 1px 1px #333333;
+            color: #fff;
+            background-color: rgba(100, 100, 100, 0.5);
+        }
+
+        .md h2.fsi {
+            font-size: 1.5rem !important;
+            color: #fff;
+            text-shadow: 1px 1px 1px #333333;
+        }
+
+    .pills-section {
+        display: flex;
+        flex-wrap: wrap;
+        padding-top: 10px;
+        padding-bottom: 20px;
+        justify-content: center;
+    }
+
+        .pills-section a {
+            background: none !important;
+            color: black !important;
+            border: 1px solid #007bff;
+            padding: .375rem .75rem;
+            line-height: 1.5;
+            margin-right: 10px;
+            border-radius: 20px;
+            overflow: hidden;
+            font-size: 16px;
+            position: relative;
+            text-align: center;
+        }
+
+            .pills-section a:hover {
+                background: #007bff;
+                color: #fff;
+                text-decoration: none;
+            }
+
+            .pills-section a:after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 0;
+                height: 100%;
+                background-color: rgba(255,255,255,0.4);
+                -webkit-transition: none;
+                -moz-transition: none;
+                transition: none;
+            }
+
+            .pills-section a:hover:after {
+                width: 120%;
+                background-color: rgba(255,255,255,0);
+                -webkit-transition: all 0.4s ease-in-out;
+                -moz-transition: all 0.4s ease-in-out;
+                transition: all 0.4s ease-in-out;
+            }
+
+    .video-modal .modal-header {
+        color: rgb(255, 255, 255);
+        padding: 13px 15px !important;
+        background: rgb(0, 141, 209) !important;
+        border: none;
+        flex-direction: row-reverse;
+    }
+
+    .video-modal .modal-title {
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+        text-align: left;
+    }
+
+    .video-modal .modal-header .close {
+        color: #fff;
+        padding: 0 6px 9px 6px;
+        margin: -3px 0 -8px 0;
+        opacity: 1;
+        cursor: pointer;
+    }
+
+        .video-modal .modal-header .close:active, .video-modal .modal-header .close:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+    .video-modal .modal-title {
+        font-size: 18px;
+        margin: 0;
+    }
+
+    .embed-responsive-16by9::before {
+        padding-top: 56.25%;
+        content: '';
+        display: block;
+    }
+
+    .embed-responsive {
+        position: relative;
+        display: block;
+        width: 100%;
+        padding: 0;
+        overflow: hidden;
+    }
+
+        .embed-responsive .embed-responsive-item, .embed-responsive embed, .embed-responsive iframe, .embed-responsive object, .embed-responsive video {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+    @@media (max-width: 992px) {
+        .pills-section a {
+            font-size: 14px;
+        }
+
+        .social-media {
+            position: fixed;
+            left: 0;
+            white-space: break-spaces;
+            z-index: 999;
+        }
+    }
+
+    @@media (min-width: 992px) {
+        .social-media {
+            position: fixed;
+            left: 0;
+            white-space: break-spaces;
+            z-index: 999;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .pills-section {
+            padding-top: 10px;
+        }
+
+            .pills-section a {
+                font-size: 12px;
+                margin-bottom: 10px;
+                flex: 0 0 calc(50% - 10px);
+                max-width: calc(50% - 10px);
+            }
+
+        .social-media {
+            position: fixed;
+            left: -4%;
+            white-space: break-spaces;
+            z-index: 999;
+        }
+    }
+
+    .btn-warning_b {
+        color: #fff;
+        background-color: #f15a29;
+        border-color: #f15a29;
+    }
+
+        .btn-warning_b:hover {
+            color: #fff !important;
+            text-decoration: none;
+            background-color: #cb3504 !important;
+        }
+</style>
+<style>
+    .capatalise {
+        text-transform: capitalize;
+    }
+
+
+    .highlight-text {
+        font-size: 20px;
+        text-align: center;
+        padding: 11px;
+        margin: 0 auto 40px;
+    }
+
+    .aprox-sign {
+        font-size: 18px;
+    }
+
+    .fontcoda span {
+        display: inline-block;
+    }
+
+    .instructor-accordion {
+        border: 1px solid #ebf1f8;
+        margin-top: 20px;
+        padding: 0 10px;
+        width: 100%;
+    }
+
+        .instructor-accordion .card-header {
+            background: #fff;
+            border: none;
+            margin-top: 10px;
+        }
+
+            .instructor-accordion .card-header .accordion-toggle {
+                font-size: 22px;
+                color: #212529;
+            }
+
+    .courseModulesRoot-accordion {
+        border: 1px solid #ebf1f8;
+        margin-top: 20px;
+        padding: 0 10px;
+    }
+
+        .courseModulesRoot-accordion .card-header {
+            background: #fff;
+            border: none;
+            margin-top: 10px;
+        }
+
+            .courseModulesRoot-accordion .card-header .accordion-toggle {
+                font-size: 22px;
+                color: #212529;
+            }
+
+    .available-content .col:first-child,
+    .available-content .col:nth-child(2) {
+        display: none;
+    }
+
+    .outerbox_cont {
+        padding: 10px !important;
+    }
+</style>
+
+@{
+    int FlexiCost = 0;
+    int Cost = 0;
+    int RemotLabCost = 0;
+    string _FlexiCost = "";
+    string _Cost = "";
+    string _RemotLabCost = "";
+
+    int Fee = Model.FlexiCost;
+    string AnualFlexiCost = "";
+
+
+    if (Model.Country.ToLower() == "india")
+    {
+        _FlexiCost = clsCourseHelper.GetFlexiConvertedPrice("USD", Model.FlexiCost.ToString(), "INR");
+
+        _Cost = clsCourseHelper.GetFlexiConvertedPrice("USD", Model.Cost.ToString(), "INR");
+        _RemotLabCost = clsCourseHelper.GetFlexiConvertedPrice("USD", Model.RemotLabCost.ToString(), "INR");
+        int.TryParse(_FlexiCost.Replace(",", ""), out FlexiCost);
+        int.TryParse(_Cost.Replace(",", ""), out Cost);
+        int.TryParse(_RemotLabCost.Replace(",", ""), out RemotLabCost);
+        Fee = FlexiCost;// + (Cost > 0 ? Cost : 0) + (RemotLabCost > 0 ? RemotLabCost : 0);
+        Model.Currency = "INR";
+
+    }
+    else
+    {
+        FlexiCost = Model.FlexiCost;
+        _FlexiCost = Model.FlexiCost.ToString();
+        _Cost = Model.Cost.ToString();
+        Cost = Model.Cost;
+        _RemotLabCost = Model.RemotLabCost.ToString();
+        RemotLabCost = Model.RemotLabCost;
+        AnualFlexiCost = clsCourseHelper.GetFlexiConvertedPrice("USD", "999", Model.Currency);
+    }
+
+
+}
+<div class="social-media">
+    <a href="javascript:void(0);" onclick="ShareViaFacebook('@_url')"><i class="fa fa-facebook fas after-body-icon" style="background: #0070a7;"></i></a>
+    <a href="javascript:void(0);" onclick="ShareViaTwitter('@_url')"><i class="fa fa-twitter fas" style="background: #51c6ff;"></i></a>
+    <a href="javascript:void(0);" onclick="ShareViaLinkedIn('@_url')"><i class="fa fa-linkedin fas" style="background: #0066ff;"></i></a>
+    <a href="mailto:info@koenig-solutions.com?body=@_url" onclick="ShareClickTrack('FlexiUrlShare', 11);"><i class="fa fa-envelope-o fas" style="background: #51c6ff;"></i></a>
+
+</div>
+<style>
+
+
+    .social-media a i {
+        width: 35px;
+        height: 40px;
+        text-align: center;
+        margin: 0;
+        color: white;
+        font-size: 20px;
+        padding: 13px 0px;
+    }
+
+    .head-cus {
+        align-items: center;
+    }
+
+    ol li::marker {
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.2;
+        font-family: inherit;
+    }
+</style>
+<div class="head-cus" style="background">
+
+    <div>
+        <img src="~/assets/media/flexi/flexi-logo-v1.png" width="100" style=" background: white; padding: 5px;" />
+    </div>
+    <div>
+        @if (!string.IsNullOrEmpty(Model.LogoPath))
+        {
+            string logopath = Model.LogoPath.Split('/').LastOrDefault();
+            <img onerror="hideImg()" style="width: 130px;" src="@Url.Content("~/img/vendor_logo/"+logopath)">
+        }
+
+    </div>
+</div>
+
+
+<div class="container">
+    <div class="row">
+        @Html.Partial("~/Views/Comman/pv_flexi_top.cshtml")
+        <div class="col-12" id="buynow">
+            <div class="row">
+
+
+                <div class="col-lg-12">
+                    <h3 class="main-heading w-time px-0 text-center" style="background:unset !important; color:unset !important;margin-bottom: 5px !important;">
+                        <div style="color: #008dd1; font-size: 1.35rem;">@Model.CourseName</div>
+
+                    </h3>
+
+                </div>
+                <div class="col-md-12 mt-3">
+                    <div style="display:flex; justify-content:space-evenly;">
+                        <h5 style="font-size: 1.1rem !important; text-decoration: underline; color: #35469d;" class=" mb-0">
+                            @if (!string.IsNullOrEmpty(UploadFilePath))
+                            {
+                                string _UploadFilePath = UploadFilePath.Split('/').LastOrDefault();
+
+                                <a style="color:#008dd1" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                                    <strong><img src="/images/download.png"> Download Course Contents</strong>
+                                </a>
+                            }
+                        </h5>
+                        <a href="/flexi" class="cl1" target="_blank" style=" line-height: 1.5!important;">Buy Other Flexi</a>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-lg-6 offset-lg-4">
+                    <h4>Includes:</h4>
+                    <ol class="mt-3">
+
+                        @if (!string.IsNullOrEmpty(Model.VideoDuration))
+                        {
+                            <li>
+                                <h6>
+                                    <span class="time-d mr-auto" style="background:unset !important; color:unset !important;">Power Packed @Model.VideoDuration.Split(':').FirstOrDefault() Hours (Edited from @(8 * Model.StDuration) hours of Live Training)</span>
+                                    @if (Model.RecordingDetails != null && Model.RecordingDetails.AssignmentId > 0)
+                                    {
+                                        DateTime CurrentDate = DateTime.Now.AddDays(-90);
+
+                                        if (Model.RecordingDetails.AssignmentDate >= CurrentDate)
+                                        {
+                                            <span class="time-d pr-0" style="background:unset !important; color:unset !important;">Recorded on @Model.RecordingDetails.AssignmentDate.ToString("dd-MMM-yy")</span>
+                                        }
+
+                                    }
+                                </h6>
+                            </li>
+                        }
+                        else
+                        {
+                            if (Model.RecordingDetails != null && Model.RecordingDetails.AssignmentId > 0)
+                            {
+
+                                DateTime CurrentDate = DateTime.Now.AddDays(-90);
+                                if (Model.RecordingDetails.AssignmentDate >= CurrentDate)
+                                {
+                                    <li>
+                                        <h6>
+                                            <span class="time-d pr-0" style="background:unset !important; color:unset !important;">Recorded on @Model.RecordingDetails.AssignmentDate.ToString("dd-MMM-yy")</span>
+                                        </h6>
+                                    </li>
+                                }
+                            }
+                        }
+
+
+                        @if (Model.TotalQuestions > 0)
+                        {
+                            <li>
+                                <h6>@Model.TotalQuestions+ Tests Questions (Qubits42) </h6>
+                            </li>
+                        }
+                        @if (Model.GHLCount > 0)
+                        {
+                            <li>
+                                <h6>@Model.GHLCount downloadable resources.</h6>
+                            </li>
+                        }
+                        <li>
+                            <h6>6 months access to recordings.</h6>
+                        </li>
+                        <li>
+                            <h6> Access via Laptop, Tab, Mobile, and Smart TV.</h6>
+                        </li>
+                        @if (Model.VendorId == 46)
+                        {
+                            <li>
+                                <h6>Letter of course attendance.</h6>
+                            </li>
+                        }
+                        else
+                        {
+                            <li>
+                                <h6>Certificate of completion.</h6>
+                            </li>
+                        }
+                        <li>
+                            <h6>Official Courseware @ExamInclude</h6>
+                        </li>
+                        <li>
+                            <h6> Hands-on labs</h6>
+                        </li>
+                    </ol>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<div class="row">
+    @if (Model.Assignment_ID_For_Video == 0)
+    {
+        if (Model.is_flexi_Avail_upcomming == true)
+        {
+            <div class="col-12">
+                <hr>
+                <p class="d-flex align-items-center mb-2">
+                    <span>
+                        We do not have a fresh Live Online Recording for the course. It will be available from @Model.Future_assignment_LastDate.GetValueOrDefault().AddDays(5).ToString("dd-MMM-yyyy").
+                    </span>
+                </p>
+                <hr class="mt-0">
+            </div>
+
+        }
+        else
+        {
+            @Html.Partial("~/Views/Comman/pv_detail_flexi.cshtml")
+        }
+
+    }
+
+    @if (Model.IsFreelancer)
+    {
+        if (Model.CouserId == 9125)
+        {
+            <div class="col-12 text-center">
+                <h5 class="mt-4">@Model.CourseName is a <a href="/rare-courses">Rare</a> course. Hence priced at $499. Other Flexis are for $99.</h5>
+            </div>
+        }
+        else if (Model.StDuration > 5)
+        {
+            <div class="col-12 text-center">
+                <h5 class="mt-4">@Model.CourseName is a <a href="/rare-courses">Rare</a> course. Hence priced at $219. Other Flexis are for $99.</h5>
+            </div>
+        }
+        else
+        {
+            <div class="col-12 text-center">
+                <h5 class="mt-4">@Model.CourseName is a <a href="/rare-courses">Rare</a> course. Hence priced at $199. Other Flexis are for $99.</h5>
+            </div>
+
+        }
+
+    }
+</div>
+
+@if (!string.IsNullOrEmpty(Model.FlexiSampleUrl))
+{
+    string vurl = "";
+    if (Model.FlexiSampleUrl.Contains("v="))
+    {
+        vurl = Model.FlexiSampleUrl.Replace("v=", "/").Split('/').LastOrDefault();
+    }
+    else
+    {
+        vurl = @Model.FlexiSampleUrl.Split('/').LastOrDefault();
+    }
+    @*<div class="col-md-12">
+            <div class="row justify-content-center pt-1 pt-md-0">
+
+                <div class="pills-section pt-2 col-md-4 justify-content-start">
+
+                    <h4 class="mt-3" style="color: #0686cd; font-weight: 500;">Sample Video</h4>
+                    <div class="embed-responsive embed-responsive-16by9" id="youtubevideo">
+                        <iframe onmouseout="FAQClickTrack()" id="video" class="embed-responsive-item" src="https://www.youtube.com/embed/@vurl" title="Koenig intro" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+                    </div>
+                </div>
+            </div>
+        </div>*@
+    @*<div class="modal fade video-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                        <h4 class="modal-title" id="myModalLabel">Flexi - <span id="video-name"></span></h4>
+                    </div>
+                    <div class="modal-body p-0">
+                        <div class="embed-responsive embed-responsive-16by9" id="youtubevideo">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>*@
+}
+
+
+
+<a href="#buynow" id="buynow-btn" style="display:none;">button</a>
+
+@if (Model.Country.ToLower() == "india")
+{
+    decimal totalCost = 0;
+    if (Model.VendorId == 25 || Model.VendorId == 8 || Model.VendorId == 46)
+    {
+        Fee = Fee + Cost;
+        // totalCost = Fee = Fee + Convert.ToInt32(Math.Round(Convert.ToDecimal(Fee * 18 / 100)));
+        totalCost = Convert.ToInt32(Math.Round(Convert.ToDecimal(Fee) + Convert.ToDecimal(Fee) * 18 / 100));
+    }
+    else
+    {
+        totalCost = Convert.ToInt32(Math.Round(Convert.ToDecimal(Fee) + Convert.ToDecimal(Fee) * 18 / 100));
+        // totalCost = round(Convert.ToInt32((Fee = Fee + (Fee * 18 / 100)))) - 1;
+    }
+
+    <div class="container mt-1 mb-4 outerbox_cont">
+        <div class="row">
+            <div class="col-md-12 mt-3">
+
+                <strong style="font-size: 16px;">
+                    You can also purchase an annual plan for INR 49,999. For one year, all Flexi Videos will be free for you.
+                    @*<a href="javascript:void();" onclick="GetAnulaPlanINR('@Model.CourseName',@Model.CouserId,'49999','@Model.Currency',this)">
+                            Buy Annual Plan
+                        </a>*@
+                    <a href="javascript:void(0);" onclick="GetIndaiAnualPlanEnqueryForm('@Model.CourseName',@Model.CouserId,'49999','@Model.Currency',this)">
+                        Buy Annual Plan
+
+                    </a>
+                    <a href="javascript:void()" id="_btnBuyNow" style="display:none;">Processing <i class="fa fa-spinner fa-spin"></i></a>
+                </strong>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-7 mt-3">
+                @if (Model.Assignment_ID_For_Video > 0)
+                {
+                    @*if (Model.IsFreelancer)
+                        {
+                            <h2 style="font-size:1.75rem !important">Your investment for Flexi</h2>
+                        }
+                        else
+                        {
+                            <h2 style="font-size:1.75rem !important">You will get access to Flexi Video instantly.</h2>
+                        }*@
+                    <h2 style="font-size:1.75rem !important">You will get access to Flexi Video instantly.</h2>
+                }
+            </div>
+            <div class="col-md-7 mt-3">
+                <div class="outerbox bx_fnt">
+                    <div class="row brd_btm justify-content-between">
+                        <div class="p-0 text-left" style=" min-width: @width; max-width: @width;">
+                            <p class="mb-0">Flexi Video</p>
+                        </div>
+                        <div class=" p-0">
+                            <p class="mb-0">@Model.Currency <span id="spninrprice">@_FlexiCost</span><sup>+</sup></p>
+                        </div>
+                        <div class=" p-0 text-right">
+                            <input onchange="fnonchecgcheckboxGST(this,1)" type="checkbox" name="" value="@FlexiCost" checked id="chk1">
+                        </div>
+                    </div>
+
+                    <div class="row brd_btm mt-2 pt-1 justify-content-between">
+                        <div class="p-0 text-left" style="min-width: @width; max-width: @width;">
+                            @if (Model.CWId == 7 || Model.CWId == 8 || Model.CWId == 14 || Model.CWId == 15 || Model.CWId == 27 || Model.CWId == 28)
+                            {
+                                if (Model.CWLeadTimeToBook > 0)
+                                {
+                                    <p class="mb-0">Official Courseware With Lab<sup>1</sup> @ExamInclude</p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0">Official Courseware With Lab @ExamInclude</p>
+
+                                }
+                            }
+                            else
+                            {
+                                if (Model.CWLeadTimeToBook > 0)
+                                {
+                                    <p class="mb-0">Official Courseware<sup>1</sup> @ExamInclude</p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0">Official Courseware @ExamInclude</p>
+
+                                }
+                            }
+
+                        </div>
+                        <div class="p-0">
+                            @if (Model.Cost > 0)
+                            {
+
+                                <p class="mb-0">@Model.Currency @_Cost<sup>+</sup></p>
+                            }
+                            else
+                            {
+                                <p class="mb-0">NA</p>
+                            }
+
+                        </div>
+                        <div class="p-0 text-right">
+                            @if (Model.Cost > 0)
+                            {
+                                if (Model.VendorId == 25 || Model.VendorId == 8 || Model.VendorId == 46)
+                                {
+                                    <input checked onchange="fnonchecgcheckboxGST(this,2)" type="checkbox" name="" value="@Cost" id="chk2">
+                                }
+                                else
+                                {
+                                    <input onchange="fnonchecgcheckboxGST(this,2)" type="checkbox" name="" value="@Cost" id="chk2">
+                                }
+
+
+                            }
+                            else
+                            {
+                                <input type="checkbox" name="" style="display:none" id="chk2" value="0">
+                            }
+
+                        </div>
+                    </div>
+
+                    <div class="row brd_btm mt-2 pt-1 justify-content-between">
+                        <div class="p-0 text-left" style=" min-width: @width; max-width: @width;">
+                            @if (Model.CWId == 7 || Model.CWId == 8 || Model.CWId == 14 || Model.CWId == 15 || Model.CWId == 27 || Model.CWId == 28)
+                            {
+                                if (Model.DCLeadTimeToBook > 0)
+                                {
+                                    <p class="mb-0">Hands-On-Labs Without Courseware<sup>2</sup></p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0">Hands-On-Labs Without Courseware</p>
+
+                                }
+                            }
+                            else
+                            {
+                                if (Model.DCLeadTimeToBook > 0)
+                                {
+                                    <p class="mb-0">Hands-On-Labs<sup>2</sup></p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0">Hands-On-Labs</p>
+
+                                }
+                            }
+                            <p class="mb-0"></p>
+                        </div>
+                        <div class="p-0">
+                            @if (Model.RemotLabCost > 0)
+                            {
+
+                                <p class="mb-0">@Model.Currency @_RemotLabCost<sup>+</sup></p>
+                            }
+                            else
+                            {
+                                <p class="mb-0">NA</p>
+                            }
+
+                        </div>
+                        <div class="p-0 text-right">
+                            @if (Model.RemotLabCost > 0)
+                            {
+
+                                <input type="checkbox" onchange="CalculteCostWithGST(this)" name="" id="chk3" value="@RemotLabCost">
+                            }
+                            else
+                            {
+                                <input type="checkbox" name="" style="display:none" id="chk3" value="0">
+                            }
+
+                        </div>
+
+                    </div>
+                    <div class="row d-flex justify-content-center text-Center w-100">
+                        <div class="p-0 text-left">
+                            <p class="mb-0 slinet_text text-Center"><sup>+</sup>GST @@18% Applicable </p>
+                        </div>
+                    </div>
+                    <div class="row d-flex justify-content-center text-Center w-100">
+                        <div class="p-0 text-left">
+                            @if (Model.CWLeadTimeToBook > 0)
+                            {
+                                if (Model.CWLeadTimeToBook == 1)
+                                {
+                                    <p class="mb-0 slinet_text text-Center"><sup>1</sup>Delivery lead time is @Model.CWLeadTimeToBook Day </p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0 slinet_text text-Center"><sup>1</sup>Delivery lead time is @Model.CWLeadTimeToBook Days </p>
+                                }
+
+                            }
+                        </div>
+
+
+
+                    </div>
+                    <div class="row d-flex justify-content-center text-Center w-100">
+
+                        <div class="p-0 text-left">
+
+                            @if (Model.DCLeadTimeToBook > 0)
+                            {
+                                if (Model.DCLeadTimeToBook == 1)
+                                {
+                                    <p class="mb-0 slinet_text text-Center"><sup>2</sup>Delivery lead time is @Model.DCLeadTimeToBook Day </p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0 slinet_text text-Center"><sup>2</sup>Delivery lead time is @Model.DCLeadTimeToBook Days </p>
+                                }
+
+                            }
+
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5 mt-3">
+                <div class="outerbox">
+                    <div class="row brd_btm mt-1 justify-content-between">
+                        <div class="p-0 text-center col-12">
+                            <p class="mb-0">Total @Model.Currency <span id="p1">@totalCost.ToString("#,##0")</span> (incl. GST)</p>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12 text-center">
+                            <button class="btn  mb-3 btn-primary " style="font-size: 18px !important;" onclick="GetIndaiIloEnqueryForm('@Model.CourseName',@Model.CouserId,'@totalCost','@Model.Currency',this)">
+                                Buy Now
+                            </button>
+                            <a href="javascript:void()" class="btn  mb-3 btn-primary " id="_btnBuyNow1" style="display:none;font-size: 18px !important;">  Buy Now <i class="fa fa-spinner fa-spin"></i></a>
+                            <div>
+
+                                <img src="~/assets/media/flexi/secure payment-01.png" width="200" />
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+}
+else
+{
+    if (Model.VendorId == 25 || Model.VendorId == 8 || Model.VendorId == 46)
+    {
+        Fee = Fee + Cost;
+    }
+    <div class="container mt-1 mb-5 outerbox_cont">
+        <div class="row">
+            <div class="col-md-12 mt-3">
+
+                <strong style="font-size: 16px;">
+                    You can also purchase an annual plan for @Model.Currency <span>@AnualFlexiCost</span>. For one year, all Flexi Videos will be free for you.
+                    @*<a href="javascript:void();" onclick="GetAnulaPlanUSD('@Model.CourseName',@Model.CouserId,'@AnualFlexiCost.Replace(",","").Trim()','@Model.Currency',this)">
+                            Buy Annual Plan
+                        </a>*@
+                    <a href="javascript:void(0);" onclick="GetAnulaPlan('@Model.CourseName',@Model.CouserId,'@AnualFlexiCost.Replace(",","").Trim()','@Model.Currency',this)">
+                        Buy Annual Plan
+                    </a>
+                    <a href="javascript:void()" id="_btnBuyNow" style="display:none;">Processing <i class="fa fa-spinner fa-spin"></i></a>
+
+                </strong>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-7 mt-3">
+                @if (Model.Assignment_ID_For_Video > 0)
+                {
+                    @*if (Model.IsFreelancer)
+                        {
+                            <h2 style="font-size:1.75rem !important">Your investment for Flexi</h2>
+                        }
+                        else
+                        {
+                            <h2 style="font-size:1.75rem !important">You will get access to Flexi Video instantly.</h2>
+                        }*@
+                    <h2 style="font-size:1.75rem !important">You will get access to Flexi Video instantly.</h2>
+                }
+            </div>
+            <div class="col-md-7 mt-3">
+                <div class="outerbox bx_fnt">
+                    <div class="row brd_btm justify-content-between">
+                        <div class="p-0 text-left" style="min-width: @width; max-width: @width;">
+                            <p class="mb-0">Flexi Video</p>
+                        </div>
+                        <div class=" p-0">
+                            @*<p class="mb-0">@Model.Currency @Model.FlexiCost</p>*@
+                            <p class="mb-0">@Model.Currency <span id="spninrprice">@_FlexiCost</span></p>
+                        </div>
+                        <div class=" p-0 text-right">
+                            <input onchange="fnonchecgcheckbox(this,1)" type="checkbox" name="" value="@FlexiCost" checked id="chk1">
+                        </div>
+                    </div>
+
+                    <div class="row brd_btm mt-4 justify-content-between">
+                        <div class="p-0 text-left" style="min-width: @width; max-width: @width;">
+                            @if (Model.CWId == 7 || Model.CWId == 8 || Model.CWId == 14 || Model.CWId == 15 || Model.CWId == 27 || Model.CWId == 28)
+                            {
+                                if (Model.CWLeadTimeToBook > 0)
+                                {
+                                    <p class="mb-0">Official Courseware With Lab<sup>1</sup> @ExamInclude</p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0">Official Courseware With Lab @ExamInclude</p>
+
+                                }
+                            }
+                            else
+                            {
+                                if (Model.CWLeadTimeToBook > 0)
+                                {
+                                    <p class="mb-0">Official Courseware<sup>1</sup> @ExamInclude</p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0">Official Courseware @ExamInclude</p>
+
+                                }
+                            }
+                        </div>
+                        <div class="p-0">
+                            @if (Model.Cost > 0)
+                            {
+                                <p class="mb-0">@Model.Currency @_Cost</p>
+                            }
+                            else
+                            {
+                                <p class="mb-0">N/A</p>
+                            }
+                        </div>
+                        <div class="p-0 text-right">
+                            @if (Model.Cost > 0)
+                            {
+                                if (Model.VendorId == 25 || Model.VendorId == 8 || Model.VendorId == 46)
+                                {
+
+                                    <input checked CostInUSD="@Model.CostInUSD" onchange="fnonchecgcheckbox(this,2)" type="checkbox" name="" value="@Cost" id="chk2">
+                                }
+                                else
+                                {
+                                    <input CostInUSD="@Model.CostInUSD" onchange="fnonchecgcheckbox(this,2)" type="checkbox" name="" value="@Cost" id="chk2">
+                                }
+
+
+                            }
+                            else
+                            {
+                                <input type="checkbox" CostInUSD="0" name="" style="display:none" id="chk2" value="0">
+                            }
+
+                        </div>
+                    </div>
+
+                    <div class="row brd_btm mt-4 justify-content-between" style=" min-width: 110px;">
+                        <div class="p-0 text-left" style="min-width: @width; max-width: @width;">
+                            @if (Model.CWId == 7 || Model.CWId == 8 || Model.CWId == 14 || Model.CWId == 15 || Model.CWId == 27 || Model.CWId == 28)
+                            {
+                                if (Model.DCLeadTimeToBook > 0)
+                                {
+                                    <p class="mb-0">Hands-On-Labs Without Courseware<sup>2</sup></p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0">Hands-On-Labs Without Courseware</p>
+
+                                }
+                            }
+                            else
+                            {
+                                if (Model.DCLeadTimeToBook > 0)
+                                {
+                                    <p class="mb-0">Hands-On-Labs<sup>2</sup></p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0">Hands-On-Labs</p>
+
+                                }
+                            }
+                        </div>
+                        <div class="p-0">
+                            @if (Model.RemotLabCost > 0)
+                            {
+
+                                @*<p class="mb-0">@Model.Currency @Model.RemotLabCost</p>*@
+                                <p class="mb-0">@Model.Currency @_RemotLabCost</p>
+                            }
+                            else
+                            {
+                                <p class="mb-0">NA</p>
+                            }
+
+
+                        </div>
+                        <div class="p-0 text-right">
+                            @if (Model.RemotLabCost > 0)
+                            {
+
+                                <input RemoteLabUSD="@Model.RemotLabCostUSD" type="checkbox" onchange="CalculteCost(this)" name="" id="chk3" value="@RemotLabCost">
+                            }
+                            else
+                            {
+                                <input type="checkbox" RemoteLabUSD="0" name="" style="display:none" id="chk3" value="0">
+                            }
+
+                        </div>
+                    </div>
+
+                    <div class="row d-flex justify-content-center text-Center w-100">
+                        <div class="p-0 text-left">
+                            @if (Model.CWLeadTimeToBook > 0)
+                            {
+                                if (Model.CWLeadTimeToBook == 1)
+                                {
+                                    <p class="mb-0 slinet_text text-Center"><sup>1</sup>Delivery lead time is @Model.CWLeadTimeToBook Day </p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0 slinet_text text-Center"><sup>1</sup>Delivery lead time is @Model.CWLeadTimeToBook Days </p>
+                                }
+
+                            }
+                        </div>
+
+
+
+                    </div>
+                    <div class="row d-flex justify-content-center text-Center w-100">
+
+                        <div class="p-0 text-left">
+
+                            @if (Model.DCLeadTimeToBook > 0)
+                            {
+                                if (Model.DCLeadTimeToBook == 1)
+                                {
+                                    <p class="mb-0 slinet_text text-Center"><sup>2</sup>Delivery lead time is @Model.DCLeadTimeToBook Day </p>
+                                }
+                                else
+                                {
+                                    <p class="mb-0 slinet_text text-Center"><sup>2</sup>Delivery lead time is @Model.DCLeadTimeToBook Days </p>
+                                }
+
+                            }
+
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5 mt-3">
+                <div class="outerbox">
+                    <div class="row brd_btm mt-1 justify-content-between">
+                        <div class="p-0 text-left">
+                            <p class="mb-0">Total</p>
+                        </div>
+                        <div class="p-0 text-right">
+                            <p class="mb-0">@Model.Currency <span id="p1">@Fee</span></p>
+                        </div>
+                    </div>
+
+                    @*<div class="row mt-3">
+                            <button class="btn btn-primary btn-block" onclick="GetIloEnqueryForm('@Model.CourseName',@Model.CouserId,'@Fee','@Model.Currency',this)">
+                                Buy Now
+                            </button>
+                            <p class="mb-0 slinet_text">100% Secure Transaction </p>
+                        </div>*@
+                    <div class="row mt-3">
+                        <div class="col-12 text-center">
+                            <button class="btn  mb-3 btn-primary" style="font-size: 18px !important;" onclick="GetIloEnqueryForm('@Model.CourseName',@Model.CouserId,'@Fee','@Model.Currency',this)">
+                                Buy Now
+                            </button>
+                            <a href="javascript:void()" class="btn  mb-3 btn-primary " id="_btnBuyNow1" style="display:none;font-size: 18px !important;">  Buy Now <i class="fa fa-spinner fa-spin"></i></a>
+                            @*<button class="btn btn-warning" onclick="GetFlexiEnqueryForm('@Model.CourseName',@Model.CouserId,'@Fee','@Model.Currency',this)">
+                                    Enquire Now
+                                </button>*@
+                            @*<p class="mb-0 slinet_text">100% Secure Transaction </p>*@
+                            <div>
+
+                                <img src="~/assets/media/flexi/secure payment-02.png" width="200" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="w-100 my-2">
+    <p><h6>100% Refund for Flexi Video (courseware is non-refundable) if user is not satisfied with the Video and seeks refund within 30 days of purchase.</h6></p>
+</div>
+    <div class="w-100 my-2">
+        @if (Model.CourseModuleList != null && Model.CourseModuleList.Count > 0)
+        {
+
+            int CM = 0;
+            <div class="bs-example courseModulesRoot-accordion" id="CourseModulesRoot">
+                <div class="accordion" id="accordionroot">
+                    <div class="card card-header" style="margin-bottom:10px; display:flex;">
+
+                        <a style="font-size: 22px;" id="heading_2" class="mb-0 accordion-toggle display-block collapsed" onclick="collapse(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne_2">
+                            <i class="fa fa-plus" style="margin-right:1%;"></i>
+                            You will learn
+                        </a>
+
+                        <h5 style="font-size:1.1rem !important;margin-top: 7px; text-decoration: underline; color: #35469d; position: absolute; left: 170px;" class="ml-3 mb-0">
+                            @if (!string.IsNullOrEmpty(UploadFilePath))
+                            {
+                                string _UploadFilePath = UploadFilePath.Split('/').LastOrDefault();
+
+                                <a style="color:#008dd1" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                                    <strong><img src="/images/download.png"> Download Course Contents</strong>
+                                </a>
+                            }
+
+                        </h5>
+
+
+
+                        <div id="collapseOne_2" class="panel-collapse collapse in">
+
+                            <div class="bs-example" id="CourseModules">
+                                <div class="accordion" id="accordion">
+                                    @{int i = 0;}
+                                    @foreach (var item in Model.CourseModuleList.OrderBy(x => x.ChapterSequenceNumber).ToList())
+                                    {
+                                        if (i == 0)
+                                        {
+                                            <div class="card card-header" style="margin-bottom:10px;border:1px!important;background:#ebf1f8;">
+                                                <a id="heading@(CM)" class="mb-0 accordion-toggle display-block" style="font-size:14px!important"
+                                                   onclick="collapse(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(CM)">
+                                                    <i class="fa fa-plus" style="margin-left:1%;margin-right:1%;"></i>
+                                                    @Html.Raw(@item.ChapterName)
+                                                </a>
+
+
+                                                <div id="collapseOne@(CM)" class="panel-collapse collapse in show">
+
+                                                    <ul class="p-3 pl-5 mb-0">
+                                                        @foreach (var item1 in item.TopicList)
+                                                        {
+                                                            if (!string.IsNullOrEmpty(item1.Topic))
+                                                            {
+
+                                                                <li>
+                                                                    @Html.Raw(item1.Topic)
+                                                                </li>
+                                                            }
+                                                            else
+                                                            {
+                                                                <li>
+
+                                                                    Details are not available.
+                                                                </li>
+                                                            }
+
+                                                        }
+                                                    </ul>
+
+                                                </div>
+
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="card card-header" style="margin-bottom:10px;border:1px!important;background:#ebf1f8;">
+
+                                                <a id="heading@(CM)" style="font-size:14px!important" class="mb-0 accordion-toggle display-block collapsed" onclick="collapse(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(CM)">
+                                                    <i class="fa fa-plus" style="margin-left:1%;margin-right:1%;"></i>
+                                                    @Html.Raw(@item.ChapterName)
+                                                </a>
+
+
+
+                                                <div id="collapseOne@(CM)" class="panel-collapse collapse in">
+
+                                                    <ul class="p-3 pl-5 mb-0">
+                                                        @foreach (var item1 in item.TopicList)
+                                                        {
+                                                            if (!string.IsNullOrEmpty(item1.Topic))
+                                                            {
+
+                                                                <li>
+                                                                    @Html.Raw(item1.Topic)
+                                                                </li>
+                                                            }
+                                                            else
+                                                            {
+                                                                <li>
+
+                                                                    Details are not available.
+                                                                </li>
+                                                            }
+
+                                                        }
+                                                    </ul>
+
+                                                </div>
+
+                                            </div>
+                                        }
+                                        CM++;
+                                        i++;
+                                    }
+                                </div>
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+            </div>
+
+        }
+
+    </div>
+
+    @if (Model.EmapDetail != null && !string.IsNullOrEmpty(Model.EmapDetail.Name))
+    {
+        <div class="bs-example instructor-accordion" id="CourseModulesEmp">
+            <div class="accordion" id="accordionEmp">
+                <div class="card card-header" style="margin-bottom:10px;">
+
+                    <a style="font-size: 20px;" id="heading_1" class="mb-0 accordion-toggle display-block collapsed" onclick="collapse(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne_1">
+                        <i class="fa fa-plus" style="margin-right:1%;"></i>
+                        @*<h2 style="font-size:30px !important;">Instructor @Model.EmapDetail.Name</h2>*@
+                        Instructor <span style="color:#0077b1;">@Model.EmapDetail.Name</span>
+                    </a>
+                    <div id="collapseOne_1" class="panel-collapse collapse in" style="max-height:450px; overflow-y: auto; overflow-x:hidden;">
+
+                        <div class="buyer">
+
+                            @if (!string.IsNullOrEmpty(Model.EmapDetail.PhotoPath1))
+                            {
+                                if (Model.EmapDetail.Path == 1)
+                                {
+                                    <div class="buyer-img">
+                                        <img id="imgEmployee" src="http://rms.koenig-solutions.com/Sync_data/AutoResume/imagePhoto/@Model.EmapDetail.PhotoPath1">
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="buyer-img">
+                                        <img id="imgEmployee" src="https://rms.koenig-solutions.com/@Model.EmapDetail.PhotoPath1.Replace("~/", "")">
+                                    </div>
+                                }
+                            }
+                            <span id="lblName" class="buyer-name">@Model.EmapDetail.Name</span>
+                        </div>
+
+
+                        @if (Model.EmapCertification != null && Model.EmapCertification.Count > 0)
+                        {
+                            <h2 style="font-size:30px !important;margin-bottom: 34px;">Certifications</h2>
+                            <div class="row text-center">
+
+                                @foreach (var item in Model.EmapCertification)
+                                {
+                                    <div class="col-lg-3 col-6">
+                                        <img loading="lazy" src="http://rms.koenig-solutions.com/Sync_data/AutoResume/logoUpload/@item.LogoPath" style="height:135px;width:135px;margin: 0 0 30px" />
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <div class="row mx-0">
+                            @if (Model.EmapSkill != null && Model.EmapSkill.Count > 0)
+                            {
+                                StringBuilder sb = new StringBuilder();
+                                sb.Append("<div class='skill-table'>");
+                                sb.Append(@"<table class='table table-hover table-striped'>");
+                                sb.Append("<thead>");
+                                sb.Append("<tr>");
+                                sb.Append("<th><h3 class='m-0'>Skills</h3></th>");
+                                sb.Append("<th>&nbsp;</th>");
+                                sb.Append("</tr>");
+                                sb.Append("</thead>");
+                                sb.Append("<tbody>");
+                                for (int i = 0; i < Model.EmapSkill.Count; i++)
+                                {
+                                    sb.Append("<tr>");
+                                    if (i % 2 == 0)
+                                    {
+                                        sb.Append("<td>" + Convert.ToString(Model.EmapSkill[i].VName) + ":" + Convert.ToString(Model.EmapSkill[i].CName) + "</td>");
+                                    }
+                                    int j = i + 1;
+                                    if (j % 2 != 0 && j < Model.EmapSkill.Count)
+                                    {
+                                        sb.Append("<td>" + Convert.ToString(Model.EmapSkill[j].VName) + ":" + Convert.ToString(Model.EmapSkill[j].CName) + "</td>");
+                                    }
+                                    sb.Append("</tr>");
+                                }
+                                sb.Append("</tbody>");
+                                sb.Append("</table>");
+                                sb.Append("</div><br />");
+
+                                @Html.Raw(sb)
+                            }
+                        </div>
+
+
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+
+    }
+
+
+    <div class="mb-4">
+        @if (Request.Browser.IsMobileDevice)
+        {
+
+            <style>
+                .cl1 {
+                    background: none !important;
+                    color: black !important;
+                    border: 1px solid #007bff;
+                    padding: 0.375rem 0.75rem;
+                    line-height: 1.5;
+                    margin-right: 10px;
+                    border-radius: 20px;
+                    overflow: hidden;
+                    font-size: 16px;
+                    position: relative;
+                    text-align: center;
+                }
+            </style>
+            <h4 class="mb-0" style="font-size: 20px;">
+                Learn more about Koenig.
+                <a href="~/assets/media/pdf/ppt.pdf" target="_blank" style=" color: #008dd1; text-decoration: underline;">Download Presentation</a>
+                <br />
+                <br />
+                <a href="/flexi" class="cl1" target="_blank">Buy Other Flexi</a>
+            </h4>
+        }
+        else
+        {
+            <style>
+                .cl1 {
+                    background: none !important;
+                    color: black !important;
+                    border: 1px solid #007bff;
+                    padding: 0.375rem 0.75rem;
+                    line-height: 3.5;
+                    margin-right: 10px;
+                    border-radius: 20px;
+                    overflow: hidden;
+                    font-size: 16px;
+                    position: relative;
+                    text-align: center;
+                    margin-left: 13%;
+                }
+            </style>
+            <h4 class="mb-0" style="font-size: 20px;">
+                Learn more about Koenig.
+                <a href="~/assets/media/pdf/ppt.pdf" target="_blank" style=" color: #008dd1; text-decoration: underline;">Download Presentation</a>
+                <a href="/flexi" class="cl1" target="_blank">Buy Other Flexi</a>
+            </h4>
+
+        }
+        <header class="section-header mt-5 feed">
+            <h4 class="faq-heading">FAQ's </h4>
+        </header>
+        <div class="faq">
+            @Html.Partial("~/Views/Comman/pv_flexi_faq.cshtml", faq)
+            @if (Model.VendorId == 2)
+            {
+                <div class="card">
+                    <div class="card-header" id="headingFourd8">
+                        <h2 class="mb-0 acco-heading">
+                            <strong>Q8.</strong> Do your Flexi courses count for Cisco Continuing Education(CE) credit?
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <p>
+                            <strong>A.</strong> No, unfortunately they do not.
+                        </p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="mb-2 mt-2">
+        @Html.Partial("~/Views/Comman/pv_flexi_feedback.cshtml")
+    </div>
+
+    <input type="button" id="frmenquery" data-toggle="modal" data-target="#IloRecordingEnqueryModel" value="submit" style="display:none" />
+    <div id="IloRecordingEnqueryModel" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-content" id="_IloRecordingEnquery">
+
+            </div>
+        </div>
+    </div>
+    <div id="divStrip">
+
+    </div>
+    <script data-cookieconsent="ignore" src="~/AppJs/flexi_v1.js" defer></script>
+
+
+
+    <script>
+   var FlexiVendorId =@Vid;
+    var AssignmentId = @Model.Assignment_ID_For_Video;
+    var TrainingDay =@Model.StDuration;
+    var DcId=@Model.DCId;
+    var CWId =@Model.CWId;
+    var _CWId = '@Model.CWId';
+    var AnualFlexi = 0;
+    var AnualFlexiText = "Buy Now For Annual Flexi";
+    var FlexiText = "Buy Now For Flexi";
+    let count1 = 0;
+    function FAQClickTrack() {
+
+        if(count1 == 0)
+        {
+            count1 = 1;
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/FAQClickTrack',
+                    data: { PageId: @Model.CouserId, PageType: 'SampleVideo', PageTypeId: 5, FAQId: @Model.CouserId },
+                    success: function (data) {
+                    }
+                    , error: function (data) {
+                        console.log(data)
+                    }
+                });
+        }
+    }
+    function fnonchecgcheckbox(input, i) {
+        if (FlexiVendorId === 25) {
+            if (i == 1) {
+                if ($(input).is(":checked")) {
+                    $('#chk2').prop('checked', true);
+                } else {
+                    $('#chk2').prop('checked', false);
+                }
+            } else {
+                if ($(input).is(":checked")) {
+                    $('#chk1').prop('checked', true);
+                } else {
+                    $('#chk1').prop('checked', false);
+                }
+            }
+        }
+        CalculteCost(input)
+    }
+    function CalculteCost(input) {
+        var TotalCost = 0;
+        var flexiCost = Number($("#chk1").val());
+        var flexiCM = Number($("#chk2").val());
+        var flexiRL = Number($("#chk3").val());
+        if ($("#chk1").is(":checked")) {
+            TotalCost = TotalCost + flexiCost;
+        }
+        if ($("#chk2").is(":checked")) {
+            TotalCost = TotalCost + flexiCM;
+        }
+
+        if ($("#chk3").is(":checked")) {
+            TotalCost = TotalCost + flexiRL;
+        }
+
+        $("#p1").html(formatNumber(TotalCost.toFixed()));
+       // $("#p1").html(TotalCost);
+
+    }
+    function fnonchecgcheckboxGST(input, i) {
+        if (FlexiVendorId === 25) {
+            if (i == 1) {
+                if ($(input).is(":checked")) {
+                    $('#chk2').prop('checked', true);
+                } else {
+                    $('#chk2').prop('checked', false);
+                }
+            } else {
+                if ($(input).is(":checked")) {
+                    $('#chk1').prop('checked', true);
+                } else {
+                    $('#chk1').prop('checked', false);
+                }
+            }
+        }
+        CalculteCostWithGST(input)
+    }
+    function CalculteCostWithGST(input) {
+        var TotalCost = 0;
+        var flexiCost = Number($("#chk1").val());
+        var flexiCM = Number($("#chk2").val());
+        var flexiRL = Number($("#chk3").val());
+        if ($("#chk1").is(":checked")) {
+            TotalCost = TotalCost + flexiCost;
+        }
+        if ($("#chk2").is(":checked")) {
+            TotalCost = TotalCost + flexiCM;
+        }
+
+        if ($("#chk3").is(":checked")) {
+            TotalCost = TotalCost + flexiRL;
+        }
+        TotalCost = TotalCost + (TotalCost * 18 / 100);
+
+    /*$("#p1").html(TotalCost.toFixed());*/
+        $("#p1").html(formatNumber(TotalCost.toFixed()));
+
+    }
+    function formatNumber(num) {
+        return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1,")
+    }
+    function GetAnulaPlanINR(input1, input2, input3, input4, input5) {
+            AnualFlexi = 1
+        //     var SelectedTextVal = "";
+        //var SelectedMailTextVal = "";
+        //var TotalCost = 0;
+            $("#chk1").val(49999);
+            $("#spninrprice").html('49,999')
+            CalculteCostWithGST('');
+        @*var FlexiTextVal = "";
+        var CWCTextVal = "NULL";
+        var RemoteTextVal = "NULL";
+        var FlexiFeeVal = 0;
+        var RLFeeVal = 0;
+        var FeePerPax = 0;
+        var flexiCost = Number($("#chk1").val());
+        var flexiCM = Number($("#chk2").val());
+        var flexiRL = Number($("#chk3").val());
+        var isflexi = false;
+        var iscw = false;
+        var Mode = 0;
+        var ModeValue = "";
+        if ($("#chk1").is(":checked")) {
+            FlexiFeeVal = flexiCost;
+            TotalCost = TotalCost + flexiCost;
+            SelectedTextVal = "Video";
+            SelectedMailTextVal = "Flexi video";
+            isflexi = true;
+            Mode = 21;
+
+        }
+
+        if ($("#chk2").is(":checked")) {
+            CWCTextVal="CourseWare"
+            iscw = true;
+            TotalCost = TotalCost + flexiCM;
+            if (Mode != 21) {
+                Mode = 10;
+                ModeValue = "10";
+            }
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Courseware";
+                SelectedMailTextVal = SelectedMailTextVal + ", Courseware ";
+            } else {
+                SelectedTextVal = "Courseware";
+                SelectedMailTextVal = "Courseware ";
+            }
+        }
+
+        if ($("#chk3").is(":checked")) {
+            TotalCost = TotalCost + flexiRL;
+            RLFeeVal = flexiRL;
+            if (Mode != 21) {
+                Mode = 18;
+                if (ModeValue != "") {
+                    ModeValue = "10,18";
+                } else {
+                    ModeValue = "18";
+                }
+            }
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Hands-On-Labs";
+                SelectedMailTextVal = SelectedMailTextVal+ " and LAB";
+            } else {
+                SelectedTextVal = "Hands-On-Labs";
+                SelectedMailTextVal = "LAB";
+            }
+        } else {
+            var _SelectedMailTextVal = SelectedMailTextVal.split(',').length;
+            if (_SelectedMailTextVal == 2) {
+                var _SelectedMailTextVal1 = SelectedMailTextVal.replace(",", " and");
+                SelectedMailTextVal = _SelectedMailTextVal1;
+            }
+        }
+
+        if (FlexiVendorId === 25) {
+            if (!isflexi) {
+                bootbox.alert("Please select flexi video");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+               bootbox.alert("Please select C/W");
+                return false;
+            }
+        }
+
+        if (input2 === 31) {
+            if (!isflexi) {
+                bootbox.alert("This course comes bundled in this courseware, Flexi recordings and certification(Exam)");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("This course comes bundled in this courseware, Flexi recordings and certification(Exam)");
+                return false;
+            }
+        }
+
+        if (FlexiVendorId === 8) {
+            if (!isflexi) {
+                bootbox.alert("This course comes bundled in this courseware and Flexi recordings are included");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("This course comes bundled in this courseware and Flexi recordings are included");
+                return false;
+            }
+        }
+
+        if (TotalCost > 0) {
+            FeePerPax = TotalCost.toFixed();
+            TotalCost = TotalCost + (TotalCost * 18 / 100);
+            TotalCost = TotalCost.toFixed()
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/IndiaIloEnqueryForm',
+                    data: { CName: input1, Cid: input2, Country: 'india', Price: TotalCost, Currency: input4, VendorName:'@Model.VName' }, //input parameters to action
+                    async: false,
+                    beforeSend: function () {
+                        //$('#_CourseEnquery').show();
+                        var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                        $('#_IloRecordingEnquery').html(img);
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_IloRecordingEnquery').empty();
+                        $('#_IloRecordingEnquery').html(data);
+                        $('#SelectedTextVal').val(SelectedTextVal);
+                        $('#SelectedMailTextVal').val(SelectedMailTextVal);
+                        $('#AssignmentId').val(AssignmentId);
+                        $('#Price').val(TotalCost);
+                        $('#CoursewareType').val(CWCTextVal);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(FlexiFeeVal);
+                    /* $('#TotalFee').val(FeePerPax);*/
+                        $('#TotalFee').val(TotalCost);
+                        $('#TotalNR').val(TotalCost);
+                        $('#dc_charges').val(RLFeeVal);
+                        $('#TotalFeeWhiteout').val(FeePerPax);
+                        $('#Mode').val(Mode);
+                        $("#AnualFlexi").val(AnualFlexi);
+                        if (AnualFlexi > 0) {
+                            $("#anfl").html(AnualFlexiText);
+
+                        } else {
+                            $("#anfl").html(FlexiText);
+
+                        }
+                              if ($("#chk3").is(":checked")) {
+                            $('#DCId').val(DcId);
+                        }
+                        if ($("#chk2").is(":checked")) {
+                            $('#CWId').val(CWId);
+                        }
+                        $('#ModeValue').val(ModeValue);
+                        $("#frmenquery").click();
+                        GetOrderId();
+                    }
+                });
+        } else {
+
+            bootbox.alert("Please select Flexi Video or Courseware or  Hands-On-Labs")
+        }*@
+        }
+    function GetAnulaPlanUSD(input1, input2, input3, input4, input5) {
+        AnualFlexi=1
+        //var SelectedTextVal = "";
+        //var SelectedMailTextVal = "";
+        //var TotalCost = 0;
+        //var FlexiTextVal = "";
+        //var CWCTextVal = "NULL";
+        //var RemoteTextVal = "NULL";
+        //var FlexiFeeVal = 0;
+        //var RLFeeVal = 0;
+        //var FeePerPax = 0;
+        $("#chk1").val(input3);
+        $("#spninrprice").html(input3)
+        CalculteCost('');
+        @*var flexiCost = Number($("#chk1").val());
+        var flexiCM = Number($("#chk2").val());
+        var flexiRL = Number($("#chk3").val());
+        var isflexi = false;
+        var iscw = false;
+        var Mode = 0;
+        var ModeValue = "";
+        var flexiCostinUSD = 99;
+        var CWInUSD = Number($("#chk2").attr("CostInUSD"));
+        var RMTCostInUSD = Number($("#chk3").attr("RemoteLabUSD"));
+
+        var TotalINRInUSD = 0;
+
+
+
+        if ($("#chk1").is(":checked")) {
+            FlexiFeeVal = flexiCost;
+            TotalCost = TotalCost + flexiCost;
+            SelectedTextVal = "Video";
+            SelectedMailTextVal = "Flexi video";
+            isflexi = true;
+            TotalINRInUSD = TotalINRInUSD + flexiCostinUSD;
+            Mode = 21;
+        }
+
+        if ($("#chk2").is(":checked")) {
+            CWCTextVal="CourseWare"
+            iscw = true;
+            TotalCost = TotalCost + flexiCM;
+            TotalINRInUSD = TotalINRInUSD + CWInUSD;
+            if (Mode != 21) {
+                Mode = 10;
+                ModeValue = "10";
+            }
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Courseware";
+                SelectedMailTextVal = SelectedMailTextVal + ", Courseware ";
+            } else {
+                SelectedTextVal = "Courseware";
+                SelectedMailTextVal = "Courseware";
+            }
+
+        }
+
+        if ($("#chk3").is(":checked")) {
+            RLFeeVal = flexiRL;
+            RemoteTextVal = "Hands-On-Labs"
+            TotalCost = TotalCost + flexiRL;
+            TotalINRInUSD = TotalINRInUSD + RMTCostInUSD;
+            if (Mode != 21) {
+                Mode = 18;
+                if (ModeValue != "") {
+                    ModeValue = "10,18";
+                } else {
+                    ModeValue = "18";
+                }
+            }
+
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Hands-On-Labs";
+                SelectedMailTextVal = SelectedMailTextVal + " and LAB";
+            } else {
+                SelectedTextVal = "Hands-On-Labs";
+                SelectedMailTextVal = "LAB";
+            }
+        } else {
+            var _SelectedMailTextVal = SelectedMailTextVal.split(',').length;
+            if (_SelectedMailTextVal == 2) {
+                var _SelectedMailTextVal1 = SelectedMailTextVal.replace(",", " and");
+                SelectedMailTextVal = _SelectedMailTextVal1;
+            }
+        }
+
+        if (FlexiVendorId === 25) {
+            if (!isflexi) {
+                bootbox.alert("Please select flexi video");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("Please select C/W");
+                return false;
+            }
+        }
+        if (input2 === 31) {
+            if (!isflexi) {
+                bootbox.alert("This course comes bundled in this courseware, Flexi recordings and certification(Exam)");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("This course comes bundled in this courseware, Flexi recordings and certification(Exam)");
+                return false;
+            }
+        }
+
+        if (FlexiVendorId === 8) {
+            if (!isflexi) {
+                bootbox.alert("This course comes bundled in this courseware and Flexi recordings are included");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("This course comes bundled in this courseware and Flexi recordings are included");
+                return false;
+            }
+        }
+
+        if (TotalCost > 0) {
+            FeePerPax = TotalCost.toFixed();
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/IloEnqueryForm',
+                    data: { CName: input1, Cid: input2, Country: '@country', Price: TotalCost, Currency: input4,VendorName:'@Model.VName' }, //input parameters to action
+                    async: false,
+                    beforeSend: function () {
+                        //$('#_CourseEnquery').show();
+                        var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                        $('#_IloRecordingEnquery').html(img);
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_IloRecordingEnquery').empty();
+                        $('#_IloRecordingEnquery').html(data);
+                        $('#SelectedTextVal').val(SelectedTextVal);
+                        $('#SelectedMailTextVal').val(SelectedMailTextVal);
+                        $('#AssignmentId').val(AssignmentId);
+                        $('#Price').val(TotalCost);
+                        $('#CoursewareType').val(CWCTextVal);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(FlexiFeeVal);
+                        $('#TotalFee').val(FeePerPax);
+                        $('#TotalNR').val(TotalINRInUSD);
+                        $('#dc_charges').val(RLFeeVal);
+                        $('#TotalFeeWhiteout').val(FeePerPax);
+                        $("#AnualFlexi").val(AnualFlexi);
+                        if (AnualFlexi > 0) {
+                            $("#anfl").html(AnualFlexiText);
+
+                        } else {
+                            $("#anfl").html(FlexiText);
+                        }
+                        $('#Mode').val(Mode);
+                        if ($("#chk3").is(":checked")) {
+                            $('#DCId').val(DcId);
+                        }
+                        if ($("#chk2").is(":checked")) {
+                            $('#CWId').val(CWId);
+                        }
+                        $('#ModeValue').val(ModeValue);
+                        $("#frmenquery").click();
+                    }
+                });
+        } else {
+
+            bootbox.alert("Please select Flexi Video or Courseware or  Hands-On-Labs")
+        }*@
+    }
+    function GetIloEnqueryForm(input1, input2, input3, input4, input5) {
+
+        var SelectedTextVal = "";
+        var SelectedMailTextVal = "";
+        var TotalCost = 0;
+        var FlexiTextVal = "";
+        var CWCTextVal = "NULL";
+        var RemoteTextVal = "NULL";
+        var FlexiFeeVal = 0;
+        var RLFeeVal = 0;
+        var FeePerPax = 0;
+        var flexiCost = Number($("#chk1").val());
+        var flexiCM = Number($("#chk2").val());
+        var flexiRL = Number($("#chk3").val());
+        var isflexi = false;
+        var iscw = false;
+        var Mode = 0;
+        var ModeValue = "";
+        var flexiCostinUSD = 99;
+        var CWInUSD = Number($("#chk2").attr("CostInUSD"));
+        var RMTCostInUSD = Number($("#chk3").attr("RemoteLabUSD"));
+
+        var TotalINRInUSD = 0;
+
+
+
+        if ($("#chk1").is(":checked")) {
+            FlexiFeeVal = flexiCost;
+            TotalCost = TotalCost + flexiCost;
+            SelectedTextVal = "Video";
+            SelectedMailTextVal = "Flexi video";
+            isflexi = true;
+            TotalINRInUSD = TotalINRInUSD + flexiCostinUSD;
+            Mode = 21;
+        }
+
+        if ($("#chk2").is(":checked")) {
+            CWCTextVal = "CourseWare"
+            iscw = true;
+            TotalCost = TotalCost + flexiCM;
+            TotalINRInUSD = TotalINRInUSD + CWInUSD;
+            if (Mode != 21) {
+                Mode = 10;
+                ModeValue = "10";
+            }
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Courseware";
+                SelectedMailTextVal = SelectedMailTextVal + ", Courseware ";
+            } else {
+                SelectedTextVal = "Courseware";
+                SelectedMailTextVal = "Courseware";
+            }
+
+        }
+
+        if ($("#chk3").is(":checked")) {
+            RLFeeVal = flexiRL;
+            RemoteTextVal = "Hands-On-Labs"
+            TotalCost = TotalCost + flexiRL;
+            TotalINRInUSD = TotalINRInUSD + RMTCostInUSD;
+            if (Mode != 21) {
+                Mode = 18;
+                if (ModeValue != "") {
+                    ModeValue = "10,18";
+                } else {
+                    ModeValue = "18";
+                }
+            }
+
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Hands-On-Labs";
+                SelectedMailTextVal = SelectedMailTextVal + " and LAB";
+            } else {
+                SelectedTextVal = "Hands-On-Labs";
+                SelectedMailTextVal = "LAB";
+            }
+        } else {
+            var _SelectedMailTextVal = SelectedMailTextVal.split(',').length;
+            if (_SelectedMailTextVal == 2) {
+                var _SelectedMailTextVal1 = SelectedMailTextVal.replace(",", " and");
+                SelectedMailTextVal = _SelectedMailTextVal1;
+            }
+        }
+
+        if (FlexiVendorId === 25 || FlexiVendorId === 46) {
+            if (!isflexi) {
+                bootbox.alert("Please select flexi video");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("Please select C/W");
+                return false;
+            }
+        }
+        if (input2 === 31) {
+            if (!isflexi) {
+                bootbox.alert("This course comes bundled in this courseware, Flexi recordings and certification(Exam)");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("This course comes bundled in this courseware, Flexi recordings and certification(Exam)");
+                return false;
+            }
+        }
+
+        if (FlexiVendorId === 8) {
+            if (!isflexi) {
+                bootbox.alert("This course comes bundled in this courseware and Flexi recordings are included");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("This course comes bundled in this courseware and Flexi recordings are included");
+                return false;
+            }
+        }
+
+        if (TotalCost > 0) {
+            FeePerPax = TotalCost.toFixed();
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/IloEnqueryForm',
+                    data: { CName: input1, Cid: input2, Country: '@country', Price: TotalCost, Currency: input4,VendorName:'@Model.VName' }, //input parameters to action
+                    async: true,
+                    beforeSend: function () {
+                        $("#_btnBuyNow1").show();
+                        $(input5).hide();
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_IloRecordingEnquery').empty();
+                        $('#_IloRecordingEnquery').html(data);
+                        $('#SelectedTextVal').val(SelectedTextVal);
+                        $('#SelectedMailTextVal').val(SelectedMailTextVal);
+                        $('#AssignmentId').val(AssignmentId);
+                        $('#Price').val(TotalCost);
+                        $('#CoursewareType').val(CWCTextVal);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(FlexiFeeVal);
+                        $('#TotalFee').val(FeePerPax);
+                        $('#TotalNR').val(TotalINRInUSD);
+                        $('#dc_charges').val(RLFeeVal);
+                        $('#TotalFeeWhiteout').val(FeePerPax);
+                        $('#Mode').val(Mode);
+                        $("#AnualFlexi").val(AnualFlexi);
+                        if (AnualFlexi > 0) {
+                            $("#anfl").html(AnualFlexiText);
+
+                        } else {
+                            $("#anfl").html(FlexiText);
+
+                        }
+                        if ($("#chk3").is(":checked")) {
+                            $('#DCId').val(DcId);
+                        }
+                        if ($("#chk2").is(":checked")) {
+                            $('#CWId').val(CWId);
+                        }
+                        $('#ModeValue').val(ModeValue);
+                        $("#_btnBuyNow1").hide();
+                        $(input5).show();
+                        $("#frmenquery").click();
+                    }
+                });
+        } else {
+
+            bootbox.alert("Please select Flexi Video or Courseware or  Hands-On-Labs")
+        }
+    }
+    function GetIndaiIloEnqueryForm(input1, input2, input3, input4, input5) {
+
+        var SelectedTextVal = "";
+        var SelectedMailTextVal = "";
+        var TotalCost = 0;
+
+        var FlexiTextVal = "";
+        var CWCTextVal = "NULL";
+        var RemoteTextVal = "NULL";
+        var FlexiFeeVal = 0;
+        var RLFeeVal = 0;
+        var FeePerPax = 0;
+        var flexiCost = Number($("#chk1").val());
+        var flexiCM = Number($("#chk2").val());
+        var flexiRL = Number($("#chk3").val());
+        var isflexi = false;
+        var iscw = false;
+        var Mode = 0;
+        var ModeValue = "";
+        if ($("#chk1").is(":checked")) {
+            FlexiFeeVal = flexiCost;
+            TotalCost = TotalCost + flexiCost;
+            SelectedTextVal = "Video";
+            SelectedMailTextVal = "Flexi video";
+            isflexi = true;
+            Mode = 21;
+
+        }
+
+        if ($("#chk2").is(":checked")) {
+            CWCTextVal="CourseWare"
+            iscw = true;
+            TotalCost = TotalCost + flexiCM;
+            if (Mode != 21) {
+                Mode = 10;
+                ModeValue = "10";
+            }
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Courseware";
+                SelectedMailTextVal = SelectedMailTextVal + ", Courseware ";
+            } else {
+                SelectedTextVal = "Courseware";
+                SelectedMailTextVal = "Courseware ";
+            }
+        }
+
+        if ($("#chk3").is(":checked")) {
+            TotalCost = TotalCost + flexiRL;
+            RLFeeVal = flexiRL;
+            if (Mode != 21) {
+                Mode = 18;
+                if (ModeValue != "") {
+                    ModeValue = "10,18";
+                } else {
+                    ModeValue = "18";
+                }
+            }
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Hands-On-Labs";
+                SelectedMailTextVal = SelectedMailTextVal+ " and LAB";
+            } else {
+                SelectedTextVal = "Hands-On-Labs";
+                SelectedMailTextVal = "LAB";
+            }
+        } else {
+            var _SelectedMailTextVal = SelectedMailTextVal.split(',').length;
+            if (_SelectedMailTextVal == 2) {
+                var _SelectedMailTextVal1 = SelectedMailTextVal.replace(",", " and");
+                SelectedMailTextVal = _SelectedMailTextVal1;
+            }
+        }
+
+        if (FlexiVendorId === 25 || FlexiVendorId === 46) {
+            if (!isflexi) {
+                bootbox.alert("Please select flexi video");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+               bootbox.alert("Please select C/W");
+                return false;
+            }
+        }
+
+        if (input2 === 31) {
+            if (!isflexi) {
+                bootbox.alert("This course comes bundled in this courseware, Flexi recordings and certification(Exam)");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("This course comes bundled in this courseware, Flexi recordings and certification(Exam)");
+                return false;
+            }
+        }
+
+        if (FlexiVendorId === 8) {
+            if (!isflexi) {
+                bootbox.alert("This course comes bundled in this courseware and Flexi recordings are included");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                bootbox.alert("This course comes bundled in this courseware and Flexi recordings are included");
+                return false;
+            }
+        }
+
+        if (TotalCost > 0) {
+            FeePerPax = TotalCost.toFixed();
+            TotalCost = TotalCost + (TotalCost * 18 / 100);
+            TotalCost=TotalCost.toFixed()
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/IndiaIloEnqueryForm',
+                    data: { CName: input1, Cid: input2, Country: 'india', Price: TotalCost, Currency: input4, VendorName: '@Model.VName', a: $("#chk1").is(":checked"), c: $("#chk2").is(":checked"), l: $("#chk3").is(":checked") }, //input parameters to action
+                    async: true,
+                    beforeSend: function () {
+                        $("#_btnBuyNow1").show();
+                        $(input5).hide();
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_IloRecordingEnquery').empty();
+                        $('#_IloRecordingEnquery').html(data);
+                        $('#SelectedTextVal').val(SelectedTextVal);
+                        $('#SelectedMailTextVal').val(SelectedMailTextVal);
+                        $('#AssignmentId').val(AssignmentId);
+                        $('#Price').val(TotalCost);
+                        $('#CoursewareType').val(CWCTextVal);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(FlexiFeeVal);
+                    /* $('#TotalFee').val(FeePerPax);*/
+                        $('#TotalFee').val(TotalCost);
+                        $('#TotalNR').val(TotalCost);
+                        $('#dc_charges').val(RLFeeVal);
+                        $('#TotalFeeWhiteout').val(FeePerPax);
+                        $('#Mode').val(Mode);
+                        $("#AnualFlexi").val(AnualFlexi);
+                        if (AnualFlexi > 0) {
+                            $("#anfl").html(AnualFlexiText);
+
+                        } else {
+                            $("#anfl").html(FlexiText);
+
+                        }
+                        if ($("#chk3").is(":checked")) {
+                            $('#DCId').val(DcId);
+                        }
+                        if ($("#chk2").is(":checked")) {
+                            $('#CWId').val(CWId);
+                        }
+                        $('#ModeValue').val(ModeValue);
+                        $("#_btnBuyNow1").hide();
+                        $(input5).show();
+                        $("#frmenquery").click();
+
+                    //  GetOrderId();
+                    }
+                });
+        } else {
+
+            bootbox.alert("Please select Flexi Video or Courseware or  Hands-On-Labs")
+        }
+    }
+    function GetOrderId() {
+         $.ajax(
+                {
+                    type: 'POST',
+                 url: '/Comman/GetOrderId',
+                 data: {
+                     Price: $('#Price').val(), Currency: $('#Currency').val(), a: $("#chk1").is(":checked"), c: $("#chk2").is(":checked"), l: $("#chk3").is(":checked"), d: @Model.CouserId}, //input parameters to action
+                    async: true,
+                    beforeSend: function () {
+                    },
+                 success: function (data) {
+                     $('#OrderId').val(data.OrderId);
+                 }
+                });
+    }
+    function GetFlexiEnqueryForm(input1, input2, input3, input4, input5) {
+
+        var SelectedTextVal = "";
+        var SelectedMailTextVal = "";
+        var TotalCost = 0;
+        var FlexiTextVal = "";
+        var CWCTextVal = "NULL";
+        var RemoteTextVal = "NULL";
+        var FlexiFeeVal = 0;
+        var RLFeeVal = 0;
+        var FeePerPax = 0;
+        var flexiCost = Number($("#chk1").val());
+        var flexiCM = Number($("#chk2").val());
+        var flexiRL = Number($("#chk3").val());
+        var isflexi = false;
+        var iscw = false;
+
+        var flexiCostinUSD = 99;
+        var CWInUSD = Number($("#chk2").attr("CostInUSD"));
+        var RMTCostInUSD = Number($("#chk3").attr("RemoteLabUSD"));
+
+        var TotalINRInUSD = 0;
+
+
+
+        if ($("#chk1").is(":checked")) {
+            FlexiFeeVal = flexiCost;
+            TotalCost = TotalCost + flexiCost;
+        /*  SelectedTextVal = "Flexi";*/
+            SelectedTextVal = "Video";
+            SelectedMailTextVal = "Flexi video";
+            isflexi = true;
+            TotalINRInUSD = TotalINRInUSD + flexiCostinUSD;
+
+        }
+
+        if ($("#chk2").is(":checked")) {
+            CWCTextVal = "CourseWare"
+            iscw = true;
+            TotalCost = TotalCost + flexiCM;
+            TotalINRInUSD = TotalINRInUSD + CWInUSD;
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Courseware";
+                SelectedMailTextVal = SelectedMailTextVal + ", Courseware ";
+            } else {
+                SelectedTextVal = "Courseware";
+                SelectedMailTextVal = "Courseware";
+            }
+
+        }
+
+        if ($("#chk3").is(":checked")) {
+            RLFeeVal = flexiRL;
+            RemoteTextVal = "Hands-On-Labs"
+            TotalCost = TotalCost + flexiRL;
+            TotalINRInUSD = TotalINRInUSD + RMTCostInUSD;
+
+
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Hands-On-Labs";
+                SelectedMailTextVal = SelectedMailTextVal + " and LAB";
+            } else {
+                SelectedTextVal = "Hands-On-Labs";
+                SelectedMailTextVal = "LAB";
+            }
+        } else {
+            var _SelectedMailTextVal = SelectedMailTextVal.split(',').length;
+            if (_SelectedMailTextVal == 2) {
+                var _SelectedMailTextVal1 = SelectedMailTextVal.replace(",", " and");
+                SelectedMailTextVal = _SelectedMailTextVal1;
+            }
+        }
+
+        if (FlexiVendorId === 25) {
+            if (!isflexi) {
+                bootbox.alert("Please select flexi video");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                  bootbox.alert("Please select C/W");
+                return false;
+            }
+        }
+
+
+        if (TotalCost > 0) {
+            FeePerPax = TotalCost.toFixed();
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/FlexiEnquery',
+                    data: { CName: input1, Cid: input2, Country: 'india', Price: TotalCost, Currency: input4 }, //input parameters to action
+                    async: false,
+                    beforeSend: function () {
+                        //$('#_CourseEnquery').show();
+                        var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                        $('#_IloRecordingEnquery').html(img);
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_IloRecordingEnquery').empty();
+                        $('#_IloRecordingEnquery').html(data);
+                        $('#SelectedTextVal').val(SelectedTextVal);
+                        $('#SelectedMailTextVal').val(SelectedMailTextVal);
+                        $('#AssignmentId').val(AssignmentId);
+                        $('#Price').val(TotalCost);
+                        $('#CoursewareType').val(CWCTextVal);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(FlexiFeeVal);
+                        $('#TotalFee').val(FeePerPax);
+                        $('#TotalNR').val(TotalINRInUSD);
+                        $('#dc_charges').val(RLFeeVal);
+                        $('#Mode').val(Mode);
+                        $('#TotalFeeWhiteout').val(FeePerPax);
+                        $("#frmenquery").click();
+                    }
+                });
+        } else {
+
+            bootbox.alert("Please select Flexi or Courseware or  Hands-On-Labs")
+        }
+    }
+    function GetIndaiFlexiEnqueryForm(input1, input2, input3, input4, input5) {
+
+        var SelectedTextVal = "";
+        var SelectedMailTextVal = "";
+        var TotalCost = 0;
+
+        var FlexiTextVal = "";
+        var CWCTextVal = "NULL";
+        var RemoteTextVal = "NULL";
+        var FlexiFeeVal = 0;
+        var RLFeeVal = 0;
+        var FeePerPax = 0;
+        var flexiCost = Number($("#chk1").val());
+        var flexiCM = Number($("#chk2").val());
+        var flexiRL = Number($("#chk3").val());
+        var isflexi = false;
+        var iscw = false;
+
+
+        if ($("#chk1").is(":checked")) {
+            FlexiFeeVal = flexiCost;
+            TotalCost = TotalCost + flexiCost;
+            SelectedTextVal = "Video";
+            SelectedMailTextVal = "Flexi video";
+            isflexi = true;
+
+
+        }
+
+        if ($("#chk2").is(":checked")) {
+            CWCTextVal = "CourseWare"
+            iscw = true;
+            TotalCost = TotalCost + flexiCM;
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Courseware";
+                SelectedMailTextVal = SelectedMailTextVal + ", Courseware ";
+            } else {
+                SelectedTextVal = "Courseware";
+                SelectedMailTextVal = "Courseware ";
+            }
+
+        }
+
+        if ($("#chk3").is(":checked")) {
+            TotalCost = TotalCost + flexiRL;
+            RLFeeVal = flexiRL;
+
+            if (SelectedTextVal != "") {
+                SelectedTextVal = SelectedTextVal + "+" + "Hands-On-Labs";
+                SelectedMailTextVal = SelectedMailTextVal + " and LAB";
+            } else {
+                SelectedTextVal = "Hands-On-Labs";
+                SelectedMailTextVal = "LAB";
+            }
+        } else {
+            var _SelectedMailTextVal = SelectedMailTextVal.split(',').length;
+            if (_SelectedMailTextVal == 2) {
+                var _SelectedMailTextVal1 = SelectedMailTextVal.replace(",", " and");
+                SelectedMailTextVal = _SelectedMailTextVal1;
+            }
+
+        }
+
+        if (FlexiVendorId === 25) {
+            if (!isflexi) {
+                bootbox.alert("Please select flexi video");
+                $("#chk1").focus();
+                return false;
+            }
+            if (!iscw) {
+                $("#chk2").focus();
+                 bootbox.alert("Please select C/W");
+                return false;
+            }
+        }
+
+
+        if (TotalCost > 0) {
+            FeePerPax = TotalCost.toFixed();
+            TotalCost = TotalCost + (TotalCost * 18 / 100);
+            TotalCost = TotalCost.toFixed()
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/IndiaFlexiEnquery',
+                    data: { CName: input1, Cid: input2, Country: 'india', Price: TotalCost, Currency: input4 }, //input parameters to action
+                    async: false,
+                    beforeSend: function () {
+                        //$('#_CourseEnquery').show();
+                        var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                        $('#_IloRecordingEnquery').html(img);
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_IloRecordingEnquery').empty();
+                        $('#_IloRecordingEnquery').html(data);
+                        $('#SelectedTextVal').val(SelectedTextVal);
+                        $('#SelectedMailTextVal').val(SelectedMailTextVal);
+                        $('#AssignmentId').val(AssignmentId);
+                        $('#Price').val(TotalCost);
+                        $('#CoursewareType').val(CWCTextVal);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(FlexiFeeVal);
+                        $('#TotalFee').val(FeePerPax);
+                        $('#TotalNR').val(TotalCost);
+                        $('#dc_charges').val(RLFeeVal);
+                        $('#TotalFeeWhiteout').val(FeePerPax);
+                        $("#frmenquery").click();
+                    }
+                });
+        } else {
+
+            bootbox.alert("Please select Flexi Video or Courseware or  Hands-On-Labs")
+        }
+    }
+
+    function _OnSuccess(response) {
+        if (response.IsVerified) {
+            if (response.IsStatus) {
+
+                $("#divStrip").html(response.StripHTMLString);
+
+                $("#btnenclose").click();
+                setTimeout(
+                    function () {
+
+                        $(".stripe-button-el").click();
+                    }, 5000);
+
+            } else {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+            }
+        } else {
+            $("#btnenclose").click();
+             bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        }
+
+    }
+
+    function hideImg() {
+        document.getElementById("HideImg")
+            .style.display = "none";
+    }
+    function GetIndaiAnualPlanEnqueryForm(input1, input2, input3, input4, input5) {
+
+        var SelectedTextVal = "";
+        var SelectedMailTextVal = "";
+        var TotalCost = 49999;
+        var FlexiFeeVal = 0;
+        var RLFeeVal = 0;
+        var FeePerPax = 0;
+        var Mode = 23;
+        var ModeValue = "";
+        if (TotalCost > 0) {
+            FeePerPax = TotalCost.toFixed();
+            TotalCost = TotalCost + (TotalCost * 18 / 100);
+            TotalCost=TotalCost.toFixed()
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/IndiaAnualPlanEnqueryForm',
+                    data: { CName: input1, Cid: input2, Country: 'india', Price: TotalCost, Currency: input4, VendorName: '@Model.VName', a: $("#chk1").is(":checked"), c: $("#chk2").is(":checked"), l: $("#chk3").is(":checked") }, //input parameters to action
+                    async: true,
+                    beforeSend: function () {
+                        $(input5).hide();
+                        $("#_btnBuyNow").show();                     },
+                    success: function (data) {
+                        $('#_IloRecordingEnquery').empty();
+                        $('#_IloRecordingEnquery').html(data);
+                        $('#SelectedTextVal').val(SelectedTextVal);
+                        $('#SelectedMailTextVal').val(SelectedMailTextVal);
+                        $('#AssignmentId').val(AssignmentId);
+                        $('#Price').val(TotalCost);
+                       // $('#CoursewareType').val(CWCTextVal);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(FlexiFeeVal);
+                        $('#TotalFee').val(TotalCost);
+                        $('#TotalNR').val(TotalCost);
+                        $('#dc_charges').val(RLFeeVal);
+                        $('#TotalFeeWhiteout').val(FeePerPax);
+                        $('#Mode').val(Mode);
+                        $("#AnualFlexi").val(49999);
+                        $('#ModeValue').val(ModeValue);
+                        $("#frmenquery").click();
+                        $(input5).show();
+                        $("#_btnBuyNow").hide();
+                    }
+                });
+        } else {
+
+            bootbox.alert("Please select Flexi Video or Courseware or  Hands-On-Labs")
+        }
+    }
+    function GetAnulaPlan(input1, input2, input3, input4, input5) {
+
+
+        var SelectedTextVal = "";
+        var SelectedMailTextVal = "";
+        var TotalCost = input3;
+        var Mode = 23;
+        var ModeValue = "";
+        var TotalINRInUSD = 0;
+        if (TotalCost > 0) {
+            FeePerPax = TotalCost;
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/Comman/AnualPlanEnqueryForm',
+                    data: { CName: input1, Cid: input2, Country: '@country', Price: TotalCost, Currency: input4,VendorName:'@Model.VName' }, //input parameters to action
+                    async: true,
+                    beforeSend: function () {
+                        $(input5).hide();
+                        $("#_btnBuyNow").show();
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#_IloRecordingEnquery').empty();
+                        $('#_IloRecordingEnquery').html(data);
+                        $('#SelectedTextVal').val(SelectedTextVal);
+                        $('#SelectedMailTextVal').val(SelectedMailTextVal);
+                        $('#AssignmentId').val(AssignmentId);
+                        $('#Price').val(TotalCost);
+                     //   $('#CoursewareType').val(CWCTextVal);
+                        $('#TrainingDays').val(TrainingDay);
+                        $('#TDays').val(TrainingDay);
+                        $('#FeePerPax').val(FeePerPax);
+                        $('#NetRevenuePerPax').val(TotalCost);
+                        $('#TrainingCost').val(TotalCost);
+                        $('#TotalFee').val(FeePerPax);
+                        $('#TotalNR').val(999);
+                     //   $('#dc_charges').val(RLFeeVal);
+                        $('#TotalFeeWhiteout').val(FeePerPax);
+                        $('#Mode').val(Mode);
+                        $("#AnualFlexi").val(999);
+                        $("#anfl").html(AnualFlexiText);
+                        $('#ModeValue').val(ModeValue);
+                        $("#frmenquery").click();
+                        $(input5).show();
+                        $("#_btnBuyNow").hide();
+                    }
+                });
+        } else {
+
+            bootbox.alert("Please select Flexi Video or Courseware or  Hands-On-Labs")
+        }
+    }
+    </script>
+
+    @*<script>
+
+            setTimeout(
+                function () {
+                    document.getElementById("buynow-btn").click()
+                }, 500);
+
+
+        </script>*@
+
+
+
+
+    @*<script>
+            window.fbAsyncInit = function () {
+                FB.init({
+                    appId: '319098209202205',
+                    autoLogAppEvents: true,
+                    xfbml: true,
+                    version: 'v8.0'
+                });
+            };
+        </script>
+        <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>*@
+
+    <script>
+        window.fbAsyncInit = function () {
+            FB.init({
+                appId: '1532437750532887',
+                autoLogAppEvents: true,
+                xfbml: true,
+                version: 'v15.0'
+            });
+        };
+    </script>
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+    <script>
+        function ShareViaFacebook(url) {
+            ShareClickTrack('FlexiFaceBookShare', 8);
+            FB.ui({
+                method: 'share',
+                href: url
+            }, function (response) { });
+        }
+        function ShareViaLinkedIn(url) {
+            ShareClickTrack('FlexiLinkedinShare', 9);
+            myPopup('https://www.linkedin.com/shareArticle?mini=true&url=' + url, 'web', 550, 450);
+        }
+        function ShareViaTwitter(url) {
+            ShareClickTrack('FlexiTwitterShare', 10);
+            myPopup('https://twitter.com/intent/tweet?url=' + url, 'web', 550, 450);
+        }
+    </script>
+    <script>
+
+        function myPopup(myURL, title, myWidth, myHeight) {
+            var left = (screen.width - myWidth) / 2;
+            var top = (screen.height - myHeight) / 4;
+            var myWindow = window.open(myURL, title, 'toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=no, copyhistory=no, width=' + myWidth + ', height=' + myHeight + ', top=' + top + ', left=' + left);
+        }
+    </script>
+    <script>
+    //var link = document.getElementById('shareOnEmail');
+    //link.onclick = function () {
+    //    this.href = "mailto:?subject=FYI&body=";
+    //    this.href += getBody();
+    //};
+
+    function getBody() {
+        return 'Hi,%0D%0AVisit the following to get more information:%0D%0A' + window.location.href;
+    }
+
+
+    function toggleTag(input) {
+
+        if ($(input).find("i").hasClass('fa-caret-down')) {
+            $(input).find(".fa").addClass("fa-caret-up").removeClass("fa-caret-down");
+        } else {
+            $(input).find(".fa").addClass("fa-caret-down").removeClass("fa-caret-up");
+        }
+    }
+
+    function newRediect(input) {
+        window.location.href = $(input).val();
+    }
+
+    function ShareClickTrack(_PageType, _PageTypeId) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/FAQClickTrack',
+                data: { PageId: @Model.CouserId, PageType: _PageType, PageTypeId: _PageTypeId, FAQId: @Model.CouserId },
+                async: true,
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+
+
+function FAQClickTrack(input) {
+
+
+        var fid = $(input).parent().attr("id");
+        var Q = $(input).text().trim();
+        var Ans = $(input).parent().parent().children(':nth-child(2)').children().html().trim();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/AutoFAQClickTrack',
+                data: { PageId: @Model.CouserId, PageType: 'FlexiDetailPage', PageTypeId: 5, FAQId: fid, Question: Q, Answer: Ans },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+
+    </script>
+

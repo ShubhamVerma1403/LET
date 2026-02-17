@@ -1,0 +1,374 @@
+@model Koenig.Web.Models.StudentModel
+@{ 
+    var isExam = !string.IsNullOrEmpty(Model.StudentAssignment.ExamName);
+    var number = isExam ? 2 : 1;
+}
+
+
+<section id="secQueAns" class="que-ans mb-5" style="display: none;">
+    <div class="container">
+        <div class="row" id="personalize-section">
+            <div class="col-md-12">
+                <div class="personalizedtraining">
+                    @if (isExam)
+                    {
+                        <div class="stepsDiv">
+                            <ul>
+                                <li id="step1" class="activeStep">1</li>
+                                <li id="step1">2</li>
+                                <li id="step1">3</li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="stepsDiv stepsDiv2">
+                            <ul>
+                                <li id="step1" class="activeStep">1</li>
+                                <li id="step1">2</li>
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </div>
+            @{
+                using (Html.BeginForm("ModuleListEmail", "StudentDetail", FormMethod.Post, new { id = "moduleListForm", enctype = "multipart/form-data" }))
+                {
+                    if (true || isExam)
+                    {
+                        <div class="col-md-12" id="personlizd1" style="@(isExam||true ? "" : "display:none")">
+                        <div class="personalisedMain">
+                            <div class="personalisedMainHeading">
+                                <h2>1. Why is this training important for you? </h2>
+                            </div>
+                            <div class="personalisedMain-container">
+
+                                <div class="personalisedMain-form">
+                                    <div class="TrainingTxtDiv" id="TrainingTxtDiv" >
+
+                                        <textarea name="TrainingTxtDiv" rows="4" class="form-control" height=""></textarea>
+
+                                    </div>
+
+                                    <div class="form-check mb-2" style="display:none;">
+                                        <input class="form-check-input" type="checkbox" name="personlaizeR" id="flexRadioDefault1" value="1">
+                                        <label class="form-check-label" for="flexRadioDefault1">
+                                            @*Passing the Exam*@ Successfully pass the associated exam
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2" style="display:none;">
+                                        <input class="form-check-input" type="checkbox" name="personlaizeR" id="flexRadioDefault2" value="2">
+                                        <label class="form-check-label" for="flexRadioDefault2">
+                                            @*Gaining Knowledge*@ Gain a thorough understanding of the topics
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2" style="display:none;">
+                                        <input class="form-check-input" type="checkbox" name="personlaizeR" id="flexRadioDefault3" value="3">
+                                        <label class="form-check-label" for="flexRadioDefault3">
+                                            @*Can't Say*@ Both
+                                        </label>
+                                    </div>
+                                    <div class="form-check" style="display:none;">
+                                        <input class="form-check-input" type="checkbox" name="StyleLearningChecked" id="flexRadioDefault4" value="1">
+                                        <label class="form-check-label" for="flexRadioDefault4">
+                                            @*I have a specific project to discuss*@ Other (Please specify)
+                                        </label>
+
+
+
+                                        <div class="SuggestionDiv" id="SuggestionDiv" style="display:none;">
+
+                                            <textarea name="SuggestionDiv" rows="4" class="form-control" height=""></textarea>
+
+                                        </div>
+                                        <div id="projectSpan" class="mt-2" style="display: none;">
+                                            <div class="box-border">
+                                                <span class="mr-10">Please upload your Project details:</span>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="uploadOption" id="uploadOption" value="upload" onclick="showUpload()">
+                                                    <label class="form-check-label" for="uploadOption">Upload File</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="uploadOption" id="pasteOption" value="paste" onclick="showPaste()">
+                                                    <label class="form-check-label" for="pasteOption">Paste Text</label>
+                                                </div>
+
+                                                <textarea class="form-control mt-2" name="dv-personalize-projectText" id="dv-personalize-projectText" display:none;" rows="2"></textarea>
+                                                <input type="file" class="form-control mt-2" id="projectfileUpload" name="projectfileUpload" style="display:none;">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    }
+                    if (Model.module.Count() > 0)
+                    {
+                        //<div class="col-md-12" id="personlizd2" style="@(!isExam  ? "" : "display:none")">
+                        <div class="col-md-12" id="personlizd2"  style="display:none">
+                            <div class="persnlsd">
+                                <div class="persnlsdHeading">
+                                    <h2>
+
+                                        @*Select the module(s) that are of greater interest to you. This will help tailor the class to your interests*@
+
+                                        @number. Select the module(s) most relevant to your training objectives
+
+                                    </h2>
+                                </div>
+
+                                <div class="persnlsd-container">
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="donlodBtn">
+                                                <a href="#" class="AtmptAnsBtn"><i class="fa-regular fa-file-pdf"></i> Download TOC</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @{
+                                        var dv = "m";
+                                        var un = "_";
+                                        var pp = "|";
+                                    }
+                                    @foreach (var i in Model.module)
+                                    {
+                                        <div class="persnlsd-form">
+                                            <div class="persnlsd-option">
+                                                <input type="checkbox" id="@i.chapter_id" name="AreChecked" value="@i.chapter_id@pp@i.chapter_name">
+                                                <label for="@i.chapter_id"> @i.chapter_name</label>
+                                                @if (i.topic_list.Count > 0)
+                                                {
+                                                    @*<a class="btn btn-new-border" onclick="togglePopup('@dv@un@i.sequence_number')">View Topics</a>*@
+                                                    <a class="btn btn-new-border" data-bs-toggle="modal" data-bs-target="#@dv@un@i.sequence_number">View Topics</a>
+                                                    <div class="modal fade" id="@dv@un@i.sequence_number" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                                        <div class="modal-dialog modal-dialog-centered">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header" style="height:60px;">
+                                                                    <h1 class="modal-title fs-5" id="exampleModalLabel">Topics</h1>
+                                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    @foreach (var nn in i.topic_list)
+                                                                    {
+                                                                        <div>
+                                                                            @nn.topic_sequence_number &nbsp;:&nbsp;
+                                                                            @nn.topic_name
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+
+
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                        </div>
+                                        }
+                                        else
+                                        {
+                        <div class="col-md-12" id="personlizd2" style="display:none">
+                            <div class="persnlsd">
+                                <div class="persnlsdHeading">
+                                    <h2>
+                                        @number. Select the module(s) most relevant to your training objectives
+                                    </h2>
+                                </div>
+
+                                <div class="persnlsd-container">
+                                    <div class="persnlsd-form">
+                                        <div class="persnlsd-option">
+                                            <b>Qubits Modules not available for this course.</b>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                                        }
+
+                    <div class="col-md-12" id="personlizd3" style="display:none">
+                        <div class="prsnz">
+                            <div class="prsnzHeading">
+                                <h2>
+
+                                   @(number + 1). Select your industry to help us identify the perfect trainer for you
+
+                                          </h2>
+          
+                                      </div>
+          
+
+                                      <div class="prsnz-container">
+                                <div class="prsnz-form">
+                                    <div class="prsnz-row">
+                                        <div class="prsnz-industry">
+                                            <label>@*The Industry you work in:*@ <b>Select your Industry:</b> </label>
+                                            <div class="SelectCourseMain" style="margin-top: 15px">
+                                                <select onchange="IndustryChg(this.value);" id="personalizeIndustry" name="personalizeIndustry" class="selectpicker select-th-custom-01">
+                                                    <option value="">Select industry</option>
+                                                </select>
+                                                <input type="hidden" id="hdnpersonalizeIndustry" name="hdnpersonalizeIndustry" value="" />
+                                                <input type="text" id="personalizeOtherIndustry" name="personalizeOtherIndustry" style="display:none;" />
+                                            </div>
+
+                                        </div>
+
+                                        <div class="prsnz-lang">
+                                            <label>@*The Industry you work in:*@ <b>Preferred Language: </b></label>
+                                            <div class="SelectCourseMain" style="margin-top: 15px">
+                                                <select onchange="LangChg(this.value);"  id="personalizeLang" name="personalizeLang" class="selectpicker select-th-custom-01">
+                                                    <option value="">Select Language</option>
+                                                </select>
+                                                <input type="text" id="personalizeLangText" name="personalizeLangText" style="display:none;" />
+                                            </div>
+                                        </div>
+
+                                        <!--<div class="prsnz-test" id="dv-personalize-pretest">
+        <label>-->
+                                        @*Take test to judge your prior knowledge of the course:*@
+                                        <!--Assess Your Knowledge Before You Begin:</label>
+    <a href="javascript:void(0)" onclick="commonLOG('Pre Test - Personalize your Training', 'Pre Test Link clicked - Personalize your Training', 'LET Enquiry LOGIN')" id="personalize-pretest" class="btn btn-new-wide" target="_blank">Start Test</a>-->
+                                        @*<button type="button" class="MCQBtn" style="margin-top: 28px;">Start Test</button>*@
+                                        <!--</div>-->
+                                    </div>
+
+                                        <div class="prsnz-rating" style="margin-top:28px;">
+                                            <label for="reason" style="padding-bottom: 15px"><b>For this course, you will rate yourself as:</b></label>
+
+                                            <div>
+                                                <input type="radio" id="beginner" name="courseRating" value="Beginner">
+                                                <label for="beginner">Beginner</label>
+                                            </div>
+
+                                            <div>
+                                                <input type="radio" id="intermediate" name="courseRating" value="Intermediate">
+                                                <label for="intermediate">Intermediate</label>
+                                            </div>
+
+                                            <div>
+                                                <input type="radio" id="advanced" name="courseRating" value="Advanced">
+                                                <label for="advanced">Advanced</label>
+                                            </div>
+                                        </div> 
+
+                                    
+                                    <div class="prsnz-reason">
+                                        <label for="reason">@*Why do you want to do this course?*@ <b>Is there any other information you'd like to share about your training needs?</b></label>
+                                        <textarea id="reason" name="dv-personalize-feedback" rows="4"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div style="padding: 0px 90px" class="smprtrng">
+                        <div class="row mt-5">
+                            <div class="col-md-4">
+                                <div class="persnlisedBtns" style="justify-content:flex-start;">
+                                    <button type="button" class="MCQBtn backBtn" style="background-color: transparent; display: none; border: 1px solid #0694D1; color: #0694D1">
+                                        <i class="fa-solid fa-chevron-left"></i> Back
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="persnlisedBtns" style="justify-content:center;">
+                                    <input type="hidden" name="module-trainer-email" value="@Model.StudentAssignment.TrainerEmail" />
+                                    <input type="hidden" name="module-trainer-name" value="@Model.StudentAssignment.TrainerName" />
+                                    <input type="hidden" name="module-trainer-type" value="@Model.TrainerType" />
+                                    <input type="hidden" name="module-manager-email" value="@Model.StudentAssignment.ManagerEmail" />
+                                    <input type="hidden" name="module-student-email" value="@Model.StudentAssignment.StdEmail" />
+                                    <input type="hidden" name="module-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                    <input type="hidden" name="module-sc-id" value="@Model.StudentAssignment.SCID" />
+                                    <input type="hidden" name="module-course-name" value="@Model.StudentAssignment.CName" />
+                                    <input type="hidden" name="module-client-name" value="@Model.StudentAssignment.StdName" />
+                                    <input type="hidden" name="module-client-id" value="@Model.StudentAssignment.ClientId" />
+                                    <input type="hidden" name="module-trainer-id" value="@Model.StudentAssignment.TrainerEmpId" />
+                                    <button type="submit" class="MCQBtn submitBtnPersonalizd" style="color:#fff; display:none;" id="btnSubmitAlternateEmail2">Submit</button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="persnlisedBtns" style="justify-content:flex-end;">
+                                    <button type="button" class="MCQBtn skipBtn" style="background-color: #fff; border: 1px solid #0694D1; color: #0694D1; ">Skip</button>
+                                    <button type="button" class="MCQBtn nextBtn">Next <i class="fa-solid fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+                        <div id="personalize-submit" style="justify-content:center;  display:none;">
+                            @*<img src="~/assets/img/Thanku.jpg" />*@
+                            <div class="row m-5">
+                                <div class="col-md-6 mx-auto">
+                                    <div class="box-thank-you">
+                                        <div class="box-thank-you-header">
+                                            <img src="~/assets/newimages/icn-thank-you.svg" />
+                                        </div>
+                                        <div class="box-thank-you-footer">
+                                            Your request has been submitted successfully. <br /> We will reach you shortly.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+    </section>
+
+
+<script>
+    // preBindPersonalizeOpt();
+    $("#personalizeIndustry").select2();
+
+    //$('#flexRadioDefault4').change(function () {
+    //    debugger
+    //    if ($(this).is(':checked')) {
+    //        $("#projectSpan").show();
+    //        $('#uploadOption').prop('checked', true);
+    //        $('#pasteOption').prop('checked', false);
+    //        showUpload();
+
+    //    } else {
+    //        $("#projectSpan").hide();
+    //        $('#uploadOption').prop('checked', false);
+    //        $('#pasteOption').prop('checked', false);
+    //    }
+    //});
+
+   
+
+  
+
+    var sugg = document.getElementById('flexRadioDefault4');
+
+    //var SuggestionDiv = document.getElementById('SuggestionDiv');
+
+    //sugg.addEventListener('change', () => {
+
+       
+    //    if (sugg.checked) {
+
+    //        SuggestionDiv.style.display = 'block';
+
+    //    } else {
+
+    //        SuggestionDiv.style.display = 'none';
+
+    //    }
+
+    //});
+
+
+
+
+</script>

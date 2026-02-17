@@ -1,0 +1,274 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var isCertificateShow = false;
+    var vendorId = 0;
+    if (Model != null && Model.StudentAssignment != null) {
+        isCertificateShow = Model.StudentAssignment.EndDate <= DateTime.Now.Date;
+        vendorId = Model.vendorId;
+        var tp = string.IsNullOrEmpty(Model.StudentAssignment.KoeFBTaken) ? "No".ToString() : Model.StudentAssignment.KoeFBTaken;
+        if (vendorId == 2 || vendorId == 3 || vendorId == 32)
+        {
+            isCertificateShow = false;
+        }
+        if ((tp == "No" || tp == "NO") && Model.scType != 2)
+        {
+            isCertificateShow = false;
+        }
+    }
+    var heading = isCertificateShow ? "Attendance and Participation Certificate" : "Attendance";
+}
+
+@if (Model != null)
+{
+    <style>
+        .btnLink {
+            height: 25px;
+            width: 37px;
+            background: none;
+            color: inherit;
+            border: none;
+            padding: 0;
+            font: inherit;
+            cursor: pointer;
+            outline: inherit;
+        }
+    </style>
+
+
+
+    if (Model.tcStudentAttDetail == null)
+    {
+        <h4 class="headline-tc">Attendance</h4>
+        <b>No Record Found !!!!</b>
+    }
+    else
+    {
+        <h4 class="headline-tc" style="float:left;">@heading</h4>
+
+        <a href="" style="float: right; display: block;" data-bs-toggle="modal" data-bs-target="#TCAddParticipant" data-bs-backdrop="static" data-bs-keyboard="false">Add Participant</a>
+        <span onclick="exportData('Attendence-data')" title="Export to Excel"><i class="fas fa-file-excel" style="font-size:24px;color:green;cursor:pointer;margin-left:10px;"></i></span>
+        using (Ajax.BeginForm("TCAddParticipant", "StudentDetail",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "ModuleListMailed",
+                        OnFailure = "ModuleListMailedException",
+                        HttpMethod = "Post",
+                        OnBegin = "ShowLoader",
+                        OnComplete = "HideLoader",
+                        InsertionMode = InsertionMode.Replace,
+                    }
+                    )
+                    )
+        {
+            @Html.AntiForgeryToken()
+            <div class="modal fade" id="TCAddParticipant" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header" style="padding:10px 0px 4px 16px;">
+                            <h6 class="modal-title">Add Participant Detail</h6>
+                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 10px;margin-top: -10px;margin-right:12px;">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-12 form-group mb-3">
+                                    <label>Student Name</label>
+                                    <input type="text" class="form-control" name="_pp-p-nm" />
+                                </div>
+                                <div class="col-md-12 form-group mb-3">
+                                    <label>Contact Number</label>
+                                    <input type="text" class="form-control" name="_pp-p-mo" />
+                                </div>
+                                <div class="col-md-12 form-group mb-3">
+                                    <label>Email</label>
+                                    <input type="text" class="form-control" name="_pp-p-eml" />
+                                </div>
+
+                                <div class="col-12 col-xs-4 col-xs-offset-4">
+                                    <div class="col-4 col-xs-4 col-xs-offset-4" style="float:right;">
+                                        <input type="hidden" name="_c_c_e_nm" value="@Model.StudentAssignment.CCEName" />
+                                        <input type="hidden" name="_c_c_e_eml" value="@Model.StudentAssignment.CCEmail" />
+                                        <input type="hidden" name="_c_c_e_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+
+                                        <button type="submit" class="primary-theme-button form-control">Submit</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+
+        if (Model.tcStudentAttDetail.Count > 0)
+        {
+            <table class="table table-stripped table-bordered" id="Attendence-data">
+                <thead>
+                    <tr>
+                        <th>Learner</th>
+                        @if (Model.IsCourseware == true)
+                        {
+                            <th>
+                                Courseware Issued
+                                (<label>@Model.CoursewareIssuedCount</label>)
+                                @*<button type="button" class="btn btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Tooltip on top">
+                                        Tooltip on top
+                                    </button>*@
+                            </th>
+                        }
+
+                        @foreach (var vv1 in Model.tcStudentAttDetail[0].studentAttendance)
+                        {
+                            <th>
+                                @vv1.AttendanceDate.ToString("dd-MMM-yyyy")
+
+                                @{
+                                    var OB = (from ct in Model.daywiseAttendance where ct.aDate.Date == @vv1.AttendanceDate select ct).ToList();
+                                }
+
+                                @if (@OB.Count > 0)
+                                {
+                                    <span data-bs-toggle="tooltip" data-bs-placement="top" title="Student Present on this Day">
+                                        (@OB[0].totalPresent)
+                                    </span>
+                                }
+                            </th>
+                        }
+
+                        @if (Model.IsExam == true)
+                        {
+                            <th>Exam Status</th>
+                            <th>Exam Voucher</th>
+                        }
+                        <th>Attendance (%)</th>
+                        @*@if (isCertificateShow)
+                        {
+                            <th>Certificate</th>
+                        }*@
+
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vv in Model.tcStudentAttDetail)
+                    {
+                        <tr>
+                            <td>
+                                <span> @vv.StudentName</span>
+                                <div style="display:flex;">
+                                    <form action='/StudentDetail/TC_GeneratePdf_student' enctype='multipart/form-data' id='form-download' method='post'>
+                                        <input type='hidden' value='@vv.studentAttendance[0].assignmentId' name='TC_PDF_LET_assignmentID' />
+                                        <input type='hidden' value='@Model.StudentAssignment.Mode' name='TC_PDF_LET_mode' />
+                                        <input type='hidden' value='@vv.clientid' name='TC_PDF_LET_ClientId' />
+                                        <button type='submit' class='btnLink' title="Training Information" onclick="commonLOG('TC Generate Pdf', 'TC Generate Pdf Link Clicked', 'Clicked via TC Login '+@vv.clientid.ToString())">
+                                        <svg xmlns='http://www.w3.org/2000/svg' width='20' height='16' fill='currentColor' class='bi bi-eye' viewBox='0 2 16 16'><path d='M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z' /><path d='M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z' /></svg></button>
+                                    </form>
+                                    @*<a href="" onclick="StudentPersonalize()" data-bs-toggle="modal" data-bs-target="#personalizeStudentPopup" data-bs-backdrop="static" data-bs-keyboard="false">
+            <i class="fa-solid fa-star"></i>
+        </a>*@ 
+                                    @if (isCertificateShow)
+                                    {
+
+                                        var clientId = @vv.clientid;
+                                        var trainerBatchId = @Model.StudentAssignment.TrainerBatchId;
+                                       
+                                        var url = vendorId == 4 ? (Url.Content($"https://www.mykoenig.com/Account/ExportCertificate?stdid={clientId}&assignmentid={trainerBatchId}")) :
+                                            ( vendorId == 46 ?
+                                            Url.Content($"https://rms.koenig-solutions.com/Trainer/AxelosCertificate.aspx?stdid={clientId}&asid={trainerBatchId}") :
+                                            Url.Content($"https://rms.koenig-solutions.com/Trainer/exportPdfNew.aspx?stdid={clientId}&asid={trainerBatchId}"));
+                                        <a href="@url" target="_blank" onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via TC Login '+@vv.clientid.ToString())">
+                                            <i  class="fa fa-download" aria-bs-hidden="true" title="Download Certificate"></i>
+                                        </a>
+                                    }
+
+                                </div>
+
+                               
+
+                                @*@if (Model.vendorId == 46)
+        {
+            <a href="http://rms.koenig-solutions.com:20151/Trainer/AxelosCertificate.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId" target="_blank" onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via LET Student Login')">Download certificate</a>
+
+        }
+        else
+        {
+            <i class="fa fa-certificate"></i>
+            <a href="https://rms.koenig-solutions.com/Trainer/exportPdfNew.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId" target="_blank" onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via LET Student Login')">Download certificate</a>
+        }*@
+
+
+                            </td>
+                            @if (Model.IsCourseware == true)
+                            {
+                                <td>
+                                    @vv.CoursewareIssued
+                                </td>
+                            }
+
+
+                            @foreach (var vv2 in vv.studentAttendance)
+                            {
+                                if (@vv2.IsPresent == 1)
+                                {
+                                    <td>Present</td>
+                                }
+                                else
+                                {
+                                    <td>Absent</td>
+                                }
+                            }
+
+
+                            @if (Model.IsExam == true)
+                            {
+                                if (@vv.examPassDetail.Count > 0)
+                                {
+                                    if (@vv.examPassDetail[0].Result.ToLower() == "pass" || @vv.examPassDetail[0].Result.ToLower() == "fail")
+                                    {
+                                        <td>
+                                            @vv.examPassDetail[0].Result
+                                        </td>
+                                        <td>
+                                            Exam Voucher accessed by Student
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>
+                                            -
+                                        </td>
+                                        <td>
+                                            Exam Voucher not accessed by Student
+                                        </td>
+                                    }
+                                }
+                                else
+                                {
+                                    <td>-</td>
+                                    <td>-</td>
+                                }
+                            }
+
+                            <td style="text-align:center;">
+                                @vv.percentageAttendance %
+                            </td>
+
+
+                        </tr>
+
+                    }
+
+                </tbody>
+            </table>
+        }
+        else
+        {
+
+
+        }
+
+    }
+
+
+
+}

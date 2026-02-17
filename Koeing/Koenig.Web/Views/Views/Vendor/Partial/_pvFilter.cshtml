@@ -1,0 +1,86 @@
+﻿@model Koenig.Web.Models.HomeListViewModel
+
+<style>
+    .filterBox {
+        padding: 0;
+        background-color: #eee;
+        margin-bottom: 30px;
+        overflow: hidden;
+        overflow-y: scroll;
+        max-height: 413px;
+    }
+.filterBox ul {margin:0 auto; padding:0;}
+    .filterBox ul li {
+        list-style: none;
+        margin: 0 auto;
+        padding: 7px 5px 7px 10px;
+        border-bottom: 1px solid #ffffff;
+        display: flex;
+        align-items: center;
+    }
+.filterBox ul li label {
+    margin-bottom: 0;
+    width: 100%;
+}
+.filterBox ul li input[type=checkbox] { margin-right:5px; }
+    .vendorS1 h6 { background-color: #008dd1;  margin: 0 auto; color:#ffffff; padding:6px 10px;  }
+
+    @@media only screen and (min-device-width :320px) and (max-device-width :768px) {
+        .filterBox {
+            max-height: 180px;
+        }
+    }
+
+</style>
+
+
+
+
+<div>
+    <h4>Filter</h4>
+</div>
+@if (Model.VendorList != null && Model.VendorList.Count > 0)
+{
+    <div class="vendorS1">
+        <h6>Vendor</h6>
+    </div>
+    <div class="filterBox">
+        <ul>
+            <li>
+                <input type="checkbox" id="Vchk0" checked="checked" value="" /> <label for="Vchk0">All</label>
+            </li>
+
+            @foreach (var item in Model.VendorList)
+            {
+                var checkBoxId = "Vchk" + item.VId;
+
+                <li>
+                    <input type="checkbox" id="@checkBoxId" class="Vchkclass" value="@item.VId" /> <label for="@checkBoxId">@item.VName</label>
+                </li>
+
+            }
+        </ul>
+    </div>
+}
+@if (Model.VendorList != null && Model.VendorList.Count > 0)
+{
+    <div class="vendorS1">
+        <h6>Technology</h6>
+    </div>
+    <div class="filterBox">
+        <ul>
+            <li>
+                <input type="checkbox" id="Tchk0" checked="checked"  value="" /> <label for="Tchk0">All</label>
+            </li>
+            @foreach (var item in Model.TechnologyList)
+            {
+                var checkBoxId = "Tchk" + item.Id;
+
+                <li>
+                    <input type="checkbox" id="@checkBoxId" class="Tchkclass" value="@item.Id" /> <label for="@checkBoxId">@item.Name</label>
+                </li>
+
+            }
+        </ul>
+        </div>
+        }

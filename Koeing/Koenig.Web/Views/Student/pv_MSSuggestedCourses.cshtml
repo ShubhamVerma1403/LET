@@ -1,0 +1,92 @@
+@model Koenig.Web.Models.StudentModel
+@{
+    var URL = string.Empty;
+    var vendorUrl =  Model!=null && Model.StudentAssignment!= null && !string.IsNullOrEmpty(Model.StudentAssignment.VendorURL)
+                        ? "https://www.koenig-solutions.com/" + Model.StudentAssignment.VendorURL
+                        : "https://www.koenig-solutions.com/corporate-it-training-courses";
+}
+
+<style>
+    .course-card {
+        background-color: white;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #0694D1;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-weight: 400;
+        font-size: 15px;
+        line-height: 20px;
+        transition: 0.5s ease-in-out;
+    }
+
+        .course-card svg {
+            transition: 0.5s ease-in-out;
+            color: #22262A;
+            font-size: 15px;
+        }
+
+        .course-card:hover svg {
+            font-size: 18px;
+        }
+
+    .explore-btn {
+        display: inline-block;
+        margin-top: 20px;
+        background-color: #0078D4;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+        .explore-btn:hover {
+            background-color: #005a9e;
+        }
+
+    .exploreBtn {
+        width: 100%;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+        .exploreBtn a {
+            margin-left: 0px;
+        }
+</style>
+
+
+<div class="col-md-6 smBgClr">
+    <div class="containerbnr">
+        @if (Model != null && Model.SuggestedCourses != null && Model.SuggestedCourses.Count > 0)
+        {
+            <div class="containerbnrtopText">
+                <h2>Keep Exploring. Keep Learning.</h2>
+                <p>Great job attending the session! To learn more on this topic, check out our recommended courses below:</p>
+            </div>
+
+            <div class="courses">
+                @foreach (var course in Model.SuggestedCourses)
+                {
+                    URL = "https://www.koenig-solutions.com/" + @course.URL;
+                    <a class="course-card txtDecoNone1" href="@URL" target="_blank"
+                       onclick="commonLOG('Suggested courses clicked', 'Suggested courses clicked', 'LET Webinar LOGIN')">
+                        <p>@course.CourseName</p>
+                        <p><i class="fa-solid fa-chevron-right"></i></p>
+                    </a>
+                }
+            </div>
+
+            <div class="exploreBtn">
+                <a href="@vendorUrl" target="_blank" style="display:inline-block" class="certificateBtn"
+                   onclick="commonLOG('Explore More courses clicked', 'Explore More courses clicked', 'LET Webinar LOGIN')">Explore More Courses</a>
+            </div>
+
+        }
+    </div>
+</div>

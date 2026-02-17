@@ -1,0 +1,98 @@
+﻿@model Koenig.Web.Models.PaymentLinkModel
+@using reCAPTCHA.MVC
+@{
+    ViewBag.Title = "Payment Link";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2></h2>
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Payment Link</a></li>
+}
+
+@using (Ajax.BeginForm("PaymentLink", "Course", new AjaxOptions { OnSuccess = "_OnSuccess", OnFailure = "_OnFailure", OnBegin = "onBeginSubmit" }))
+{
+
+    <div class="container">
+        <div class="form-row   row justify-content-center">
+            @Html.HiddenFor(m => m.Currency)
+            @Html.HiddenFor(m => m.Amount)
+            <div class="form-group col-6  col-xs-12">
+
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+
+        </div>
+        <div class="form-row row justify-content-center">
+
+            <div class="form-group col-6 col-xs-12">
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+
+        </div>
+        <div class="form-row row justify-content-center">
+            <div class="form-group col-6 col-xs-12" style="font-weight:400">
+                <b>Payment Amount: @Model.Currency @Model.Amount</b>
+                
+            </div>
+
+        </div>
+        @*<div class="form-row row justify-content-center">
+                <div class="form-group col-6 col-xs-12">
+
+                    @Html.TextBoxFor(m => m.Amount, new { @class = "form-control", @autocomplete = "off", @placeholder = "Amount" })
+                    @Html.ValidationMessageFor(m => m.Amount, "", new { @class = "text-danger" })
+                </div>
+
+            </div>*@
+        <div class="form-row row justify-content-center">
+
+            <div class="form-group col-6 col-sm-4 col-xs-12">
+                @Html.Recaptcha(theme: CaptchaTheme.Light)
+                @Html.ValidationMessage("ReCaptcha")
+            </div>
+        </div>
+        <div class="form-row row justify-content-center">
+
+            <div class="form-group col-6 col-sm-4 col-xs-12">
+                <p style="color:red;">  @ViewBag.ErrMessage </p>
+                <button type="submit" class="btn btn-warning btn-block">Proceed</button>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    function _OnSuccess(data) {
+         
+        //if (data.CaptchaValid) {
+            if (data.Paymenturl != "") {
+                window.location.href = data.Paymenturl;
+            } else {
+                grecaptcha.reset();
+            }
+        //} else {
+        //    grecaptcha.reset();
+        //}
+    }
+
+    function _OnFailure(data) {
+
+        grecaptcha.reset();
+
+
+    }
+    function onBeginSubmit() {
+         
+        var v = grecaptcha.getResponse();
+        if (v.length == 0) {
+            bootbox.alert("You can't leave without Captcha.");
+            return false;
+        }
+        return true;
+    };
+</script>

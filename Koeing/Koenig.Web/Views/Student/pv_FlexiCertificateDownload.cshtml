@@ -1,0 +1,96 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@{
+    var vendorId = 0;
+    var IsDownloadCertFlag = false;
+    var IsFeedbackVisible = true;
+
+    if (Model != null)
+    {      
+        vendorId = Model.vendorId;
+    }    
+}
+
+
+@if (Model != null)
+{
+    if (vendorId != 4 && vendorId != 32 && vendorId != 3)
+    {
+<div class="col-12 col-sm-12 col-xs-12">
+
+    @* Submit feedback or download cretificate option  donot show download certificate and submit feedback button for TP/GSI/T4H *@
+    @* 2-GSI , 3 - T4H   IsFeedbackVisible*@
+
+    @if (vendorId != 4 && vendorId != 3)   // block for oracle ,VMware)
+    {
+        if (Model.IsQubitsAvailable == true)
+        {
+            if (Model.QubitScore >= 40)
+            {
+                IsDownloadCertFlag = true;
+            }
+            else if (Model.QubitLiveScore >= 40)
+            {
+                IsDownloadCertFlag = true;
+            }
+            else
+            {
+                IsDownloadCertFlag = false;
+            }
+        }
+        else
+        {
+            IsDownloadCertFlag = false;
+        }
+    }
+
+    @if (IsDownloadCertFlag == true)
+    {
+        if (vendorId == 3 || vendorId == 4)
+        {
+
+        }
+        else
+        {
+            if (vendorId == 46)
+            {
+                <a class="text-white" href="https://rms.koenig-solutions.com/LET/flexi-certificate.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId&&cid=@Model.StudentAssignment.CourseId" target="_blank" onclick="commonLOG('Download Flexi Certificate', 'Download Flexi Certificate Link Clicked', 'Clicked via LET Student Flexi Login')">Download certificate</a>
+                @*<a class="text-white" href="http://rms.koenig-solutions.com:20151/Trainer/AxelosCertificate.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId" target="_blank" onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via LET Student Login')">Download certificate</a>*@
+            }
+            else
+            {
+                <a class="text-white" href="https://rms.koenig-solutions.com/LET/flexi-certificate.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId&&cid=@Model.StudentAssignment.CourseId" target="_blank" onclick="commonLOG('Download Flexi Certificate', 'Download Flexi Certificate Link Clicked', 'Clicked via LET Student Flexi Login')">Download certificate</a>
+            }
+        }
+    }
+    else
+    {
+        if (vendorId == 3 || vendorId == 4)
+        {
+        }
+        else
+        {
+            if (Model.IsQubitsAvailable == true)
+            {
+                if (Model.QubitScore < 40)
+                {
+                    <label>
+                        Participation Certificate can be downloaded after you secured minimum 40% in Qubits.Your current score is @Model.QubitScore%.<a href="#QubitDv" class="text-white"> Click to attempt the Qubits.</a>
+                    </label>
+                }
+                else
+                {
+                    <a class="text-white" href="https://rms.koenig-solutions.com/LET/flexi-certificate.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId&&cid=@Model.StudentAssignment.CourseId" target="_blank" onclick="commonLOG('Download Flexi Certificate', 'Download Flexi Certificate Link Clicked', 'Clicked via LET Student Flexi Login')">Download certificate</a>
+                }
+                @*else
+                    {
+                        <label>
+                            Participation Certificate can be downloaded after you secured minimum 40% in Qubits.Your current score is @Model.QubitScore%.<a href="#QubitDv" class="text-white"> Click to attempt the Qubits.</a>
+                        </label>
+                    }*@
+            }
+        }
+    }
+</div>
+    }
+}

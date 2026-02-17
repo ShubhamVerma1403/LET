@@ -1,0 +1,103 @@
+﻿@model Koenig.Web.Models.ButtomEnquireModel
+@using reCAPTCHA.MVC
+@{
+
+    string country = string.Empty;
+
+    country = Model.Country;
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.NewCityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.City = cityName;
+
+}
+
+
+@*@using (Ajax.BeginForm("BottomEnquiry", "Course", new AjaxOptions
+    {
+        HttpMethod = "Post",
+        OnSuccess = "OnAllBottamEnqSuccess",
+        OnBegin = "onBeginSubmit",
+        OnFailure = "buttomfailure"
+    }))
+
+    {*@
+
+@using (Html.BeginForm("NewBottomEnquiry", "course", FormMethod.Post, new { id = "BottomUpdateForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountry" })
+    @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCity" })
+    @Html.HiddenFor(m => m.FormId, new { Value = 14 })
+    @Html.HiddenFor(m => m.TechId)
+    @Html.HiddenFor(m => m.VendorId)
+    @Html.HiddenFor(m => m.CourseId)
+<div class="form-row" id="updatearea">
+    <div class="form-group col-md-6 mb-2">
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group col-md-6 mb-2">
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group col-md-6 mb-2">
+        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group col-md-6 mb-2">
+        @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiry" })
+        @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group col-md-6 mb-2">
+        @Html.DropDownListFor(x => x.NewCityId, SelectHelper.ListCity(), "City (Optional)", new { @class = "form-control", @id = "CityEnquiry" })
+
+    </div>
+
+    <div class="form-group col-md-6 mb-2">
+
+        @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @placeholder = "Enter Query\\Your Requirement" })
+
+    </div>
+    <div class="form-group col-md-6 mb-2" id="buttonENQ">
+        @Html.Recaptcha(theme: CaptchaTheme.Light)
+
+    </div>
+    <div class="form-group col-md-6 mb-2">
+        @Html.CheckBoxFor(x => x.IsCallBack, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+        <label style="margin:0 0 0 31px;">Request a call back?</label>
+    </div>
+
+    <div class="form-group col-md-6">
+        <p style="color:red;"> @ViewBag.ErrMessage</p>
+        <button type="submit" style=" font-size: 16px!important; background: #f05a29!important; color: white!important;" id="Buttombtnformsubmit" class="btn btn-warning mb-0 pt-1 pb-1 pl-4 pr-4">Submit </button>
+        <a href="javascript:void()" id="Buttombtnsubmitloder" class="btn btn-primary btn-block mb-0 pt-1 pb-1 pl-4 pr-4" style=" font-size: 16px !important; background: #f05a29 !important; color: white !important;display: none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+    </div>
+
+</div>
+
+}
+
+<script>
+    var bCountryId=@Model.CountryId;
+</script>
+
+<script data-cookieconsent="ignore" src="~/Scripts/jquery.validate.min.js" defer></script>
+<script data-cookieconsent="ignore" src="~/Scripts/jquery.validate.unobtrusive.min.js" defer></script>
+<script data-cookieconsent="ignore" src="~/AppJs/ButtonEnquery.js" defer></script>
+
+

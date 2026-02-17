@@ -1,0 +1,69 @@
+﻿@model List<Koenig.Web.Models.OurPartnersModel>
+@if (Model.Count > 0)
+{
+
+    foreach (var item in Model)
+    {
+
+
+        string logopath = "";
+        if (!string.IsNullOrEmpty(item.LogoPath))
+        {
+            logopath = item.LogoPath.Split('/').LastOrDefault();
+        }
+        <div class="col-lg-2 col-md-3 col-xs-6">
+            <div class="client-logo client-logo-on-mobile">
+
+                @if (!string.IsNullOrEmpty(logopath) && File.Exists(Path.Combine(this.Server.MapPath("~/img/vendor_logo/"), logopath)))
+                {
+                    <a href="@item.VendorUrl" target="_blank">
+                        <img onerror="hideImg(this)" alt="@item.VendorName" src="@Url.Content("~/img/vendor_logo/" + logopath)" class="bind img-fluid" style="max-height:98px;">
+                    </a>
+                }
+                else
+                {
+                    <a href="@item.VendorUrl" target="_blank">
+                        @item.VendorName
+                    </a>
+
+                }
+                @if (!string.IsNullOrEmpty(item.CertificateLink))
+                {
+                    if (item.CertificateLink.Trim().StartsWith("https://www.koenig-solutions.com") || item.CertificateLink.Trim().StartsWith("https://koenig-solutions.com") || item.CertificateLink.Trim().StartsWith("https://rms.koenig-solutions.com/"))
+                    {
+                        <a href="@item.CertificateLink" target="_blank" class="btn btn-primary btm-sm view-aut-btn">Verify Authorization</a>
+
+                    }
+                    else
+                    {
+                        <a href="@item.CertificateLink" target="_blank" rel="nofollow" class="btn btn-primary btm-sm view-aut-btn">Verify Authorization</a>
+                    }
+
+                }
+                else if (!string.IsNullOrEmpty(item.CertificateLogo))
+                {
+                    var path = "";
+
+                    path = string.Concat("https://rms.koenig-solutions.com", item.CertificateLogo.Replace("~", ""));
+                    <a href="@path" target="_blank" class="btn btn-primary btm-sm view-aut-btn">Verify Authorization</a>
+                }
+
+
+            </div>
+        </div>
+    }
+    <div class="col-lg-2 col-md-3 col-xs-6">
+        <div class="client-logo client-logo-on-mobile">
+
+          
+            <a rel="nofollow" href="https://usfcr.com"><img src="https://usfcr.com/assets/img/Verified-Vendor-Seal-2022-sm.png" alt="USFCR Verified Vendor" title="US Federal Contractor Registration System for Award Management Verified Vendor Seal"></a>
+
+        </div>
+    </div>
+}
+
+<script>
+    function hideImg(input) {
+        $(input).hide();
+    }
+</script>

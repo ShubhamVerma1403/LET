@@ -1,0 +1,425 @@
+﻿@{
+    ViewBag.Title = "Freelance Trainer - Koenig Solutions";
+    ViewBag.MetaDescription = "Freelance Trainer - Koenig Solutions";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+    string country = ViewBag.country;
+    string jobId = ViewBag.jobId;
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Freelance Trainers</a></li>
+}
+
+<!--==========================
+  About Us Section
+============================-->
+
+<style>
+    #updatearea > .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 {
+        display: none;
+    }
+
+        #updatearea > .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 {
+            display: block;
+        }
+
+    input[type="file" i] {
+        background: #ffffff;
+        padding: 10px;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+    }
+
+    .custom-file-input {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: calc(2.25rem + 2px);
+        margin: 0;
+        opacity: 0;
+    }
+
+    .custom-file-label {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 1;
+        height: calc(2.25rem + 2px);
+        padding: .375rem .75rem;
+        font-weight: 400;
+        line-height: 1.5;
+        font-size: 13px;
+        color: #6c757d;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+    }
+
+
+    .custom-file {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+        height: calc(2.25rem + 2px);
+        margin-bottom: 0;
+    }
+
+    .w100Px {
+        width: 120px;
+    }
+
+    .w90Px {
+        width: 140px;
+    }
+
+    .tableW80 {
+        width: 90% !important;
+        margin: 0 auto;
+    }
+
+    table tr td {
+        text-align: left;
+    }
+
+    .table-bordered {
+        border: 0px solid #dee2e6;
+    }
+
+    @@media(max-width: 767px) {
+        .tableW80 {
+            width: 100% !important;
+        }
+
+        .table td, .table th {
+            padding: 5px !important;
+            font-size: 12px;
+        }
+
+        .btn-group-sm > .btn, .btn-sm {
+            font-size: 12px !important;
+            padding: 5px 3px;
+        }
+
+        #pagingDiv a, #pagingDiv span {
+            padding: 6px 9px !important;
+            font-size: 12px;
+        }
+    }
+</style>
+<section id="contact" class="main-section">
+
+    <div class="container">
+
+        <div class="main-heading">
+            <h3>Freelance Trainers</h3>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+
+                @* <h2 class="content-heading awards-bg text-center">    Seeking the finest trainers for full-time and part-time assignments.</h2>
+                <hr /> *@
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <img src="@Url.Content("~/images/freelance-banner.jpg")" alt="Freelancer Training" class="img-fluid img-thumbnail w-100">
+                    </div>
+
+                    <div class="col-md-12 mt-4 mb-3">
+                        <div class="careerform">
+                            <div class="applynowForm" style=" margin-top: 0px;">
+
+                                <div class="titleBar" style="margin-top:0px">Empanel as a Freelance Trainer !!!</div>
+
+                                <div class="col-md-12" id="">
+
+                                    <div class="form-row" id="frmeeq">
+                                        @Html.Action("GetEmpanelFreelancerTrainer", "Home", new { Cuntry = country })
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 mt-3">
+                        <p class="text-center"><b>Current Opportunities for Freelance Trainers</b></p>
+                        @* tableW80 remove class in table  *@
+                        <table border="1" cellpadding="0" class="table table-condensed table-striped table-bordered ">
+                            <thead>
+                                <tr>
+                                    <td class="w100Px"><p><b>Opportunities</b></p></td>
+                                    <td><p><b>Course</b> <input id="serachInput" type="text" /><b style="margin-left: 2%;">Vendor</b> 
+                                        <input id="serachInput1" type="text" /><b style="margin-left: 2%;">Technology</b> 
+                                        <input id="serachInput2" type="text" /></p></td>
+                                    <td class="w90Px">&nbsp;</td>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody">
+                                @Html.Action("GetOutstandingFreelancer", "Home")
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<input type="button" id="btnapplynowjob" style="display:none" value="Apply Now" data-toggle="modal" data-target="#CareerModal" />
+
+<div id="CareerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+    <div class="modal-dialog">
+        <div class="modal-content" id="_applyEnquery">
+
+        </div>
+    </div>
+</div>
+
+<!-- #about -->
+
+<script>
+    var country = "@country";
+    var jobId = "@jobId";
+
+    if (jobId != null && jobId!="") {
+        window.onload = function () {
+            ApplyNowFormForTP();
+        }
+    }
+
+    function ApplyNowFormForTP() {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/home/GetFreelancer',
+                data: {}, //input parameters to action
+                async: false,
+                beforeSend: function () {
+                    var img = '<img src="../img/ajax-loader.gif" />';
+                    $('#_applyEnquery').html(img);
+                },
+                success: function (data) {
+                    $('#_applyEnquery').empty();
+                    $('#_applyEnquery').html(data);
+                    $("#RequestId").val(jobId);
+                    fnGetCourseName();
+                }
+            });
+
+    }
+    function fnGetCourseName() {
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/home/GetOutstandingFreelancerCoursename',
+                data: {Id:jobId}, //input parameters to action
+                async: false,
+                success: function (data) {
+                    $("#CourseName").val(data.Course);
+                    $("#btnapplynowjob").click();
+                }
+            });
+
+    }
+    function ApplyNowForm(input) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/home/GetFreelancer',
+                data: {  }, //input parameters to action
+                async: false,
+                beforeSend: function () {
+                    var img = '<img src="../img/ajax-loader.gif" />';
+                    $('#_applyEnquery').html(img);
+                },
+                success: function (data) {
+                    $('#_applyEnquery').empty();
+                    $('#_applyEnquery').html(data);
+                    var requestId = $(input).parent().parent().find("td:nth-child(1)").html();
+                    var Course = $(input).parent().parent().find("td:nth-child(2)").html();
+                    $("#RequestId").val(requestId);
+                    $("#CourseName").val(Course);
+                }
+            });
+
+    }
+    function OnFormSuccess(data) {
+        if (data.IsStatus) {
+            bootbox.alert("Your application submitted successfully");
+            $("#tblcloseH").click();
+        } else {
+            bootbox.alert("Oops something went wrong");
+        }
+    }
+
+
+
+    function Paging(PageNumber, PageSize, TotalRecords, ClassName, DisableClassName) {
+
+        PageSize = 20;
+        var ReturnValue = "";
+
+        var TotalPages = Math.ceil(TotalRecords / PageSize)-1;
+        if (+PageNumber > 1) {
+            if (+PageNumber == 2)
+                ReturnValue = ReturnValue + "<a pn='" + (+PageNumber - 1) + "' class='" + ClassName + "'>Previous</a>";
+            else {
+                ReturnValue = ReturnValue + "<a pn='";
+                ReturnValue = ReturnValue + (+PageNumber - 1) + "' class='" + ClassName + "'>Previous</a>";
+            }
+        }
+        else
+            ReturnValue = ReturnValue + "<span class='" + DisableClassName + "'>Previous</span>";
+        if ((+PageNumber - 3) > 1)
+            ReturnValue = ReturnValue + "<a pn='1' class='" + ClassName + "'>1</a>";
+        /*&nbsp;.....&nbsp;|&nbsp;*/
+        for (var i = +PageNumber - 3; i <= +PageNumber; i++)
+            if (i >= 1) {
+                if (+PageNumber != i) {
+                    ReturnValue = ReturnValue + "<a pn='";
+                    ReturnValue = ReturnValue + i + "' class='" + ClassName + "'>" + i + "</a>";
+                    /*&nbsp;|&njobIdsp;*/
+                }
+                else {
+                    ReturnValue = ReturnValue + "<span style='font-weight:bold;'>" + i + "</span>";
+                    /*&nbsp;|&nbsp;*/
+                }
+            }
+        for (var i = +PageNumber + 1; i <= +PageNumber + 3; i++)
+            if (i <= TotalPages) {
+                if (+PageNumber != i) {
+                    ReturnValue = ReturnValue + "<a pn='";
+                    ReturnValue = ReturnValue + i + "' class='" + ClassName + "'>" + i + "</a>";
+                    /*&nbsp;|&nbsp;*/
+                }
+                else {
+                    ReturnValue = ReturnValue + "<span style='font-weight:bold;'>" + i + "</span>";
+                    /*&nbsp;|&nbsp;*/
+                }
+            }
+        if ((+PageNumber + 3) < TotalPages) {
+            ReturnValue = ReturnValue + "<a pn='"/*;.....& nbsp;*/
+            ReturnValue = ReturnValue + TotalPages + "' class='" + ClassName + "'>" + TotalPages + "</a>";
+        }
+        if (+PageNumber < TotalPages) {
+            ReturnValue = ReturnValue + "<a pn='";/*& nbsp;& nbsp;& nbsp;*/
+            ReturnValue = ReturnValue + (+PageNumber + 1) + "' class='" + ClassName + "'>Next</a>";
+        }
+        else
+            ReturnValue = ReturnValue + "<span class='" + DisableClassName + "'>Next</span>";/*& nbsp;& nbsp;& nbsp;*/
+
+        return (ReturnValue);
+    }
+
+    function fnGetCourseListV1(PageIndex) {
+        $.ajax(
+            {
+                type: "POST",
+                url: '/Home/GetOutstandingFreelancerPaging',
+             data: { Index: PageIndex, Text: $("#serachInput").val(), Text1: $("#serachInput1").val(), Text2: $("#serachInput2").val()  }, //input parameters to action*/
+                
+                //beforeSend: function () {
+                //    var img = '<img src="../img/ajax-loader.gif" />';
+                //    $('#loaderid').html(img);
+                //},
+                success: function (data) {
+                    $(".cls").remove();                    
+                    $("#tbody").prepend(data);
+
+
+                }
+            });
+    }
+
+
+    $("#serachInput").bind("propertychange change keyup paste input", function () {
+
+        fnOnTextChangeGetCourseList($(this).val(), $("#serachInput1").val(), $("#serachInput2").val());
+    });
+    $("#serachInput1").bind("propertychange change keyup paste input", function () {
+
+        fnOnTextChangeGetCourseList($("#serachInput").val(), $(this).val(), $("#serachInput2").val());
+    });
+    $("#serachInput2").bind("propertychange change keyup paste input", function () {
+
+        fnOnTextChangeGetCourseList($("#serachInput1").val(), $("#serachInput1").val(), $(this).val());
+    });
+
+
+    function fnOnTextChangeGetCourseList(input1,Vname,TName) {
+
+        $.ajax(
+            {
+                type: "POST",
+                url: '/Home/GetOutstandingFreelancerSearcText',
+                data: { Text: input1, Text1: Vname, Text2: TName }, //input parameters to action
+                success: function (data) {
+
+                    $("#tbody").html("");
+                    $("#tbody").html(data);
+
+                }
+            });
+    }
+
+</script>
+
+
+<style>
+    #pagingDiv {
+        padding-top: 15px;
+    }
+
+        #pagingDiv > .myDisableClass {
+            /*background-color: #4CAF50;*/
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+        #pagingDiv .myClass {
+            /*background-color: #ebbebe;*/
+        }
+
+        #pagingDiv a, #pagingDiv span {
+            position: relative;
+            display: inline-block;
+            padding: .5rem .75rem;
+            margin-left: -1px;
+            line-height: 1.25;
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+            #pagingDiv a:hover {
+                cursor: pointer;
+                background: #fefefe;
+                background: -webkit-gradient(linear, 0% 0%, 0% 100%, from(#FEFEFE), to(#f0f0f0));
+                background: -moz-linear-gradient(0% 0% 270deg,#FEFEFE, #f0f0f0);
+            }
+
+            #pagingDiv a.active {
+                border: none;
+                background: #616161;
+                box-shadow: inset 0px 0px 8px rgba(0,0,0, .5), 0px 1px 0px rgba(255,255,255, .8);
+                color: #f0f0f0;
+                text-shadow: 0px 0px 3px rgba(0,0,0, .5);
+            }
+
+        #pagingDiv span {
+            /*color: #f0f0f0;
+            background: #616161;*/
+            z-index: 3;
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+            /*margin-right: 10px;*/
+        }
+</style>

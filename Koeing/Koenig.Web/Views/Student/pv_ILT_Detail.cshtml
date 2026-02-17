@@ -1,0 +1,216 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var cityName = "City";
+    var assignmentId = 0;
+}
+
+@if (Model != null)
+{
+    assignmentId = Model.StudentAssignment.TrainerBatchId;
+    <div class="row">
+        @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.trainingLocation))
+        {
+            <div class="pdCustom" style="display:none;">
+                <div class="OtherInformationRow">
+                    <div class="OtherInformationtitleMain">
+                        @if (Model.CountryID > 0 && Model.iltDetail[0].googleMapDetail.Country > 0 && Model.CountryID != Model.iltDetail[0].googleMapDetail.Country)
+                        {
+                            <a href="https://www.koenig-solutions.com/destination-training" target="_blank" rel="noopener noreferrer" onclick="commonLOG('DT page link','DT page link clicked via LET','DT page link clicked via LET')" class="tcdetls"><i class="fa-solid fa-location-arrow"></i> Training Centre Details</a>
+                        }
+                        else
+                        {
+                            <a href="" class="tcdetls"><i class="fa-solid fa-location-arrow"></i> Training Centre Details</a>
+                        }
+                    </div>
+                    <div class="OtherInformationTopIcn">
+                        <img src="/assets/newimages/trainingCenterDetails.svg" alt="userFile" width="43" height="43">
+                    </div>
+                </div>
+                @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.trainingLocation))
+                {
+                    cityName = Model.iltDetail[0].googleMapDetail.trainingLocation;
+
+                    <p class="TcDetails">
+                        <i class="fa-solid fa-location-pin"></i> <span> City:</span> <b>@cityName</b>
+                        <a href="@Model.iltDetail[0].CityPdf" target="_blank" onclick="commonLOG('City pdf Link clicked', 'City Pdf Link clicked', 'City PDF Link clicked')"><i class="fa-regular fa-file-pdf"></i> Know the city</a>
+                    </p>
+                }
+                @if (Model.iltDetail[0].googleMapDetail.labNo > 0)
+                {
+                    <p class="TcDetails">
+                        <i class="fa-solid fa-house"></i> Room No: <span>@Model.iltDetail[0].googleMapDetail.labNo</span>
+                        @if (!String.IsNullOrEmpty(@Model.iltDetail[0].googleMapDetail.buildingName))
+                        {
+                            <span> (@Model.iltDetail[0].googleMapDetail.buildingName)</span>
+                        }
+                    </p>
+                }
+                @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.googleMapAddress))
+                {
+                    <p class="TcDetails">
+                        <i class="fa-solid fa-link"></i> Use this link for reaching the center: <a href="@Model.iltDetail[0].googleMapDetail.googleMapAddress" target="_blank" style="border:none !important; background-color: #fff !important; color: #0694d1 !important; margin-left: 0px !important;"><img src="~/assets/newimages/map_iconTCD.svg" alt="map_iconTCD" width="24" height="26" style="margin-right: 5px" /> Link</a>
+                    </p>
+                }
+            </div>
+
+
+
+
+            <div class="col">
+                <div class="VD-card">
+                    @if (Model.CountryID > 0 && Model.iltDetail[0].googleMapDetail.Country > 0 && Model.CountryID != Model.iltDetail[0].googleMapDetail.Country)
+                    {
+                        <a href="https://www.koenig-solutions.com/destination-training" target="_blank"
+                           rel="noopener noreferrer" onclick="commonLOG('DT page link','DT page link clicked via LET','DT page link clicked via LET')"
+                           class=" VD-card-title"><i class="fas fa-location-arrow"></i> Destination Training Location</a>
+                    }
+                    else
+                    {
+                        <h3 class=" VD-card-title"><i class="fas fa-location-arrow"></i> Training Centre Details</h3>
+                    }
+                    @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.trainingLocation))
+                    {
+                        cityName = Model.iltDetail[0].googleMapDetail.trainingLocation;
+
+                        <div class="VD-info">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>City: <strong class="countryNm">@cityName</strong> <a href="@Model.iltDetail[0].CityPdf" target="_blank" onclick="commonLOG('City pdf Link clicked', 'City Pdf Link clicked', 'City PDF Link clicked')">Know the city</a></span>
+                        </div>
+                    }
+
+
+
+                    @if (Model.iltDetail[0].googleMapDetail.labNo > 0)
+                    {
+                        var details = !string.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.buildingName) ?
+                                        @Model.iltDetail[0].googleMapDetail.labNo.ToString() + " (" + @Model.iltDetail[0].googleMapDetail.buildingName + ")"
+                                        : @Model.iltDetail[0].googleMapDetail.labNo.ToString();
+
+                        <div class="VD-info">
+                            <i class="fas fa-home"></i>
+                            <span>Room No: <strong class="KOENIGDMCCtxt">@details </strong> </span>
+
+                        </div>
+                    }
+
+                    @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.googleMapAddress))
+                    {
+                        <div class="VD-info">
+                            <i class="fas fa-link"></i>
+                            <span>Use this link for reaching the center: <a href="@Model.iltDetail[0].googleMapDetail.googleMapAddress" target="_blank">Link</a></span>
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+
+
+
+        }
+        @if (Model.iltDetail[0].VenueDetails != null && !string.IsNullOrEmpty(Model.iltDetail[0].VenueDetails.VenueName))
+        {
+
+
+            <div class="col">
+                <div class="VD-card">
+                    <h3 class="VD-card-title"><i class="fas fa-location-arrow"></i> Venue Details</h3>
+
+                    @if (!string.IsNullOrEmpty(Model.iltDetail[0].VenueDetails.VenueName))
+                    {
+                        <div class="VD-info">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Venue: <strong class="countryNm">@Model.iltDetail[0].VenueDetails.VenueName &nbsp;</strong></span>
+                            @if (!string.IsNullOrEmpty(Model.iltDetail[0].VenueDetails.CityName))
+                            {
+                                <span>(@Model.iltDetail[0].VenueDetails.CityName)</span>
+                            }
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.iltDetail[0].VenueDetails.VenueAddress))
+                    {
+                        <div class="VD-info">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Venue Address: <strong class="KOENIGDMCCtxt">@Model.iltDetail[0].VenueDetails.VenueAddress &nbsp;</strong></span>
+                           
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.iltDetail[0].VenueDetails.Room))
+                    {
+                        <div class="VD-info">
+                            <i class="fas fa-home"></i>
+                            <span>Room: <strong class="KOENIGDMCCtxt">@Model.iltDetail[0].VenueDetails.Room</strong> </span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.iltDetail[0].VenueDetails.Remarks))
+                    {
+                        <div class="VD-info">
+
+                            <span><strong>Please Note:</strong> @Model.iltDetail[0].VenueDetails.Remarks </span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.iltDetail[0].VenueDetails.MapAddress))
+                    {
+                        <div class="VD-info">
+                            <i class="fas fa-link"></i>
+                            <span>Use this link for reaching the venue: <a href="@Model.iltDetail[0].VenueDetails.MapAddress" target="_blank">Link</a></span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+        }
+        @if (!string.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.TransportationDetails))
+        {
+        <div class="col">
+            <div class="VD-card" style="text-align:left;">
+                <h3 class="VD-card-title"><i class="fas fa-location-arrow"></i> Transportation Facilities</h3>
+                <div class="VD-info">
+                    @MvcHtmlString.Create(Model.iltDetail[0].googleMapDetail.TransportationDetails)
+                </div>
+            </div>
+        </div>
+        }
+    </div>
+        }
+
+
+
+
+        <script>
+    //try {
+    //    var width = $("#BYOL-TD").width() != null ? $("#BYOL-TD").width() + 31 : 532;
+    //    $("#destination-td1").attr("style", "width: " + width + "px !important;border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;");
+    //    $("#destination-td").attr("style", "width: " + width + "px !important;border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;");
+    //    $("#flight-dtls").attr("style", "width: " + width + "px !important;border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;");
+    //    $("#acmd-td").attr("style", "width: " + width + "px !important;border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;");
+    //} catch { }
+
+    $("#_fbt_location").val('@cityName');
+    $("#CityLocation").val('@cityName');
+    if (document.getElementById("download-link") != null) {
+        document.getElementById("download-link").addEventListener("click", function (event) {
+            event.preventDefault();
+
+            var form = document.createElement("form");
+            form.setAttribute("method", "post");
+            form.setAttribute("action", "/StudentDetail/CityDetailsPDF");
+            form.setAttribute("target", "_blank");
+
+            var input = document.createElement("input");
+            input.setAttribute("type", "hidden");
+            input.setAttribute("name", "AssignmentId");
+            input.setAttribute("value", @assignmentId);
+
+            form.appendChild(input);
+
+            document.body.appendChild(form);
+            form.submit();
+        });
+    }
+
+        </script>

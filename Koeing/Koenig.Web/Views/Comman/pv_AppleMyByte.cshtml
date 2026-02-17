@@ -1,0 +1,77 @@
+﻿@model Koenig.Web.Models.AppleMybyteModel
+@{
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == Model.Country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.MyByteCountryId = Convert.ToInt32(CountryId);
+    }
+}
+@*<form class="row">*@
+@using (Html.BeginForm("PostAppleMyByte", "Comman", FormMethod.Post, new { id = "UpdateForm", @class = "row", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Country, new { @id = "hfCountry" })
+
+<div class="form-group col-md-6 mb-4">
+    <label for="Name">Full Name</label>     
+    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+</div>
+<div class="form-group col-md-6 mb-4">
+    <label for="Email">Email</label>    
+    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+</div>
+<div class="form-group col-md-6 mb-4">
+    <label for="Phone">Contact number</label>
+    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+</div>
+<div class="form-group col-md-6 mb-4">
+    <label for="MyByteCountryId">Select Country </label>
+    @Html.DropDownListFor(x => x.MyByteCountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control"})
+    @Html.ValidationMessageFor(m => m.MyByteCountryId, "", new { @class = "text-danger" })
+</div>
+<div class="form-group col-md-6 mb-4">
+    <label for="Remark"> Remarks</label>
+    @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off" })
+    @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+</div>
+
+<div class="form-group col-md-6 mb-4">
+    <label class="" for="Files">Choose file</label>
+    @*<input type="file" class="custom-file-input form-control" id="customFile">*@
+    @Html.TextBoxFor(m => m.Files, new { @datafiletypes = "pdf|doc|docx", @class = "custom-file-input form-control", type = "file", @onchange = "this.style.color = '#495057';", @style = "padding: 0.175rem 0.75rem; color:transparent;" })
+    @Html.ValidationMessageFor(m => m.Files, "", new { @class = "text-danger" })
+
+     
+</div>
+
+    <div class="col-md-12" style="text-align:right">
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+}
+@*</form>*@
+
+<script>
+    $('#Files').on('change', function () {
+         
+        var resultid = $(this).val().split(".");
+        var gettypeup = resultid[resultid.length - 1]; // take file type uploaded file
+        var filetype = $(this).attr('datafiletypes'); // take allowed files from input
+        var allowedfiles = filetype.replace(/\|/g, ', '); // string allowed file         
+        var onlist = $(this).attr('datafiletypes').indexOf(gettypeup) > -1;    
+        if (!onlist) {
+            $(this).val(''); //remove uploaded file
+            bootbox.alert('Not allowed file format has been added \(' + gettypeup + ') - allowed formats: ' + allowedfiles);
+        }
+    })
+    $('#MyByteCountryId').on('change', function () {        
+        $("#hfCountry").val($("#MyByteCountryId option:selected").text());
+        
+    })
+
+
+</script>

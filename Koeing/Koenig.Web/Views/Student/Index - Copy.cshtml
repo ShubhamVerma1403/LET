@@ -1,0 +1,695 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    ViewBag.Title = "Student Details";
+    Layout = "~/Views/Shared/_LayoutStudent.cshtml";
+
+    DateTime CurrentDate;
+
+    if (Model.StudentAssignment.StartDate != null)
+    {
+        CurrentDate = DateTime.Now.Date > Model.StudentAssignment.StartDate.GetValueOrDefault().Date ? Model.StudentAssignment.StartDate.GetValueOrDefault() : DateTime.Now;
+    }
+    else
+    {
+        CurrentDate = DateTime.Now;
+
+    }
+    string url = string.Empty;
+    if (Model.StudentAssignment.ClientId > 0 && Model.StudentAssignment.SCID > 0 && Model.StudentAssignment.CourseId > 0)
+    {
+        string parameter = "Id=" + Model.StudentAssignment.ClientId + "&SCID=" + Model.StudentAssignment.SCID + "&CID=" + Model.StudentAssignment.CourseId + "";
+        url = EnDeFile.EnDec.EncryptRoleId(parameter);
+    }
+
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var IsCertificate = _unitOfWork.KoenigDB.Proc_Get_Certificate(Model.StudentAssignment.ClientId, Model.StudentAssignment.TrainerBatchId).Any();
+    var CuurentAssignment = Model.StudentAssignmentList.Where(x => x.StartDate <= DateTime.Now.Date && x.EndDate.GetValueOrDefault().Date >= DateTime.Now.Date).Any();
+    var NextAssignment = Model.StudentAssignmentList.Where(x => x.StartDate.GetValueOrDefault().Date <= DateTime.Now.Date).Any();
+    var LastAssignment = Model.StudentAssignment != null ? true : false;
+    var AssignmentCount = Model.StudentAssignmentList.Count;
+
+    var fnCall = 0;
+
+}
+
+<div class="content-body">
+    <div class="row">
+        <div class="col-6 col-sm-3 col-xs-12">
+            <label> </label>
+        </div>
+        <div class="col-6 col-sm-6 col-xs-12">
+
+            <a href="javascript:void(0)">Previous</a>&nbsp;&nbsp;
+            @if (CuurentAssignment)
+            {
+                fnCall = 1;
+                <label>Current Assignment &nbsp; &nbsp;</label>
+            }
+            else
+            {
+                if (NextAssignment)
+                {
+                    fnCall = 2;
+
+                    <label>Next Assignment &nbsp; &nbsp;</label>
+                }
+                else
+                {
+                    fnCall = 2;
+                    <label>Last Assignment &nbsp; &nbsp;</label>
+                }
+                if (!NextAssignment)
+                {
+                    <a href="javascript:void(0)">Next</a>
+                }
+            }
+
+
+        </div>
+    </div>
+
+    <div id="Assignment">
+        @if(fnCall==2)
+        {
+            { Html.RenderAction("StudentAssignment", "Student"); }
+        }
+    </div>
+
+
+    <div class="w-100">&nbsp;</div>
+    @foreach (var _Model in Model.StudentAssignmentList)
+    {
+
+
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>Course Name:- </label>
+            </div>
+
+            <div class="col-6 col-sm-7 col-xs-12">
+                <label>@_Model.CName</label>
+            </div>
+        </div>
+
+        if (!string.IsNullOrEmpty(_Model.DMOCCode))
+        {
+            <div class="w-100">&nbsp;</div>
+            <div class="row">
+                <div class="col-6 col-sm-3 col-xs-12">
+                    <label>DMOC Code</label>
+                </div>
+
+                <div class="col-6 col-sm-7 col-xs-12">
+                    <label>@_Model.DMOCCode</label>
+                </div>
+            </div>
+        }
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>Start Date & Time:-</label>
+            </div>
+
+            <div class="col-6 col-sm-5 col-xs-12">
+                @if (_Model.StartDate != null)
+                {
+                    <label>@_Model.StartDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</label>
+                    <label>&nbsp; @_Model.StartTime</label>
+                    <label>&nbsp;@_Model.TimeZone</label>
+                }
+            </div>
+        </div>
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>End Date & Time:-</label>
+            </div>
+
+            <div class="col-6 col-sm-4 col-xs-12">
+                @if (_Model.EndDate != null)
+                {
+                    <label>@_Model.EndDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</label>
+                    <label>&nbsp;@_Model.EndTime</label>
+                    <label>&nbsp;@_Model.TimeZone</label>
+                }
+            </div>
+        </div>
+
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>Customer Success Manager:-</label>
+            </div>
+            <div class="col-6 col-sm-8 col-xs-12">
+                <label>
+                    @_Model.CCEName (@_Model.CCEmail)
+                </label>
+            </div>
+        </div>
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>ILO Manager:-</label>
+            </div>
+            <div class="col-6 col-sm-8 col-xs-12">
+                <label>
+                    @_Model.ILOManagerName (@_Model.ILOManagerEmail)
+                    @if (!string.IsNullOrEmpty(_Model.IloWhatsApp))
+                    {
+                        if (_Model.IloWhatsApp.Contains("+91"))
+                        {
+                            <span>,&nbsp;</span> <span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">+91-@Model.StudentAssignment.IloWhatsApp.Replace("+91", "")</span>
+                        }
+                        else
+                        {
+                            <span>,&nbsp;</span><span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">@Model.StudentAssignment.IloWhatsApp</span>
+                        }
+
+                    }
+                </label>
+            </div>
+        </div>
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-6 col-sm-3 col-xs-12">
+                <label>Trainer:-</label>
+            </div>
+
+            <div class="col-6 col-sm-8 col-xs-12">
+                @if (string.IsNullOrEmpty(_Model.TrainerEmail))
+                {
+                    <label>Not Yet Allocated</label>
+                }
+                else
+                {
+                    <label>
+                        @_Model.TrainerName (@_Model.TrainerEmail)
+                        @if (!string.IsNullOrEmpty(_Model.TrainerWhatAppNo))
+                        {
+                            if (_Model.TrainerWhatAppNo.Contains("+91"))
+                            {
+                                <span>,&nbsp;</span><span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">@_Model.TrainerWhatAppNo</span>
+                            }
+                            else
+                            {
+                                <span>,&nbsp;</span><span><img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">@Model.StudentAssignment.TrainerWhatAppNo</span>
+                            }
+
+                        }
+                    </label>
+                }
+            </div>
+        </div>
+        if (_Model.ILORecordingList != null && _Model.ILORecordingList.Count > 0)
+        {
+            <div class="w-100">&nbsp;</div>
+            <div class="row">
+                <div class="col-12 col-sm-12 col-xs-12">
+                    <div class="row">
+                        <div class="col-3 col-sm-3 col-xs-3">
+                            <label>Class Recorded Content:-</label>
+                        </div>
+
+                        <div class="col-6 col-sm-6 col-xs-6">
+                            @foreach (var item in _Model.ILORecordingList.OrderBy(x => x.Sequence))
+                            {<div class="row">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+                                        <a target="_blank" href="@item.URL">@item.Date.GetValueOrDefault().ToString("dd-MMM-yyyy") Click here..</a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-12 col-sm-12 col-xs-12">
+                @if (!string.IsNullOrEmpty(_Model.MittingLink))
+                {
+                    <label>Your meeting link is <a target="_blank" href="@_Model.MittingLink"> Click here..</a></label>
+                }
+            </div>
+        </div>
+        <div class="w-100">&nbsp;</div>
+        <div class="row">
+            <div class="col-12 col-sm-12 col-xs-12">
+                <label>Click here, if you want courseware in advance. <a href="http://rms.koenig-solutions.com/frmThanksForAdvCW.aspx?Id=@_Model.CWId" target="_blank">I want courseware in advance.</a></label>
+            </div>
+
+        </div>
+
+    }
+
+
+
+
+    <div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-12 col-sm-12 col-xs-12">
+            <p><label>As per our database your email address is @_SessionHelper.Email. Incase you would like to receive the courseware on alternate email address please provide the same. Using permanent email address is recommended.</label></p>
+            <div class="row">
+                <div class="col-3 col-sm-3 col-xs-12">
+                    <a href="javascript:void(0)" class="btn btn-success notika-btn-success waves-effect" data-toggle="modal" data-target="#exampleModal" data-backdrop="static" data-keyboard="false">Lab Extension Request</a>
+
+                </div>
+
+                <div class="col-3 col-sm-3 col-xs-12">
+                    <a id="qbtlinkId" href="" target="_blank" class="btn btn-success notika-btn-success waves-effect">Take Qubits42 Test</a>
+
+                </div>
+                @if (!string.IsNullOrEmpty(url))
+                {
+                    <div class="col-3 col-sm-3 col-xs-12">
+                        <a class="btn btn-success notika-btn-success waves-effect" href="http://rms.koenig-solutions.com/Student/stdFeedback/FeedBackForm.aspx?id=@url">Submit Feedback</a>
+                    </div>
+                    if (IsCertificate)
+                    {
+
+                        <div class="col-3 col-sm-3 col-xs-12">
+                            <a href="https://rms.koenig-solutions.com/Trainer/exportPdfNew.aspx?stdid=@Model.StudentAssignment.ClientId&&asid=@Model.StudentAssignment.TrainerBatchId" target="_blank" class="btn btn-success notika-btn-success waves-effect">Download certificate</a>
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="w-100">&nbsp;</div>
+            @if (!string.IsNullOrEmpty(Model.StudentAssignment.CoursePreRequisites) || !string.IsNullOrWhiteSpace(Model.StudentAssignment.CoursePreRequisites))
+            {
+                @*<p><label>Also I wanted to remind you about the pre-requisites for this course</label></p>*@
+                <p><label>Pre-requisites for this course</label></p>
+                if (Model.StudentAssignment.CoursePreRequisites.Contains("row full"))
+                {
+                    <div class="row" style="margin-left: unset!important;margin-right:unset!important;padding-left:15px!important">
+                        <div class="col-12 col-sm-12 col-xs-12">
+                            @MvcHtmlString.Create(Model.StudentAssignment.CoursePreRequisites)
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-12 col-sm-12 col-xs-12">
+                            @MvcHtmlString.Create(Model.StudentAssignment.CoursePreRequisites)
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+
+
+            }
+            <div class="w-100">&nbsp;</div>
+            @if (Model._dataTable != null && Model._dataTable.Rows.Count > 0)
+            {
+                var dt = Model._dataTable;
+                int i;
+                for (i = 0; i < dt.Rows.Count; i++)
+                {
+                    DateTime stTime = Convert.ToDateTime(dt.Rows[i]["stTime"].ToString());
+                    DateTime endTime = Convert.ToDateTime(dt.Rows[i]["edTime"].ToString());
+                    TimeSpan t = endTime - stTime;
+                    if (Convert.ToInt32(dt.Rows[i]["NoOfDaysCourse"].ToString()) > 4)
+                    {
+                        if (Convert.ToInt32(t.Hours) == 4)
+                        {
+
+                            <p>For your upcoming training, here are a few suggestions :</p>
+                            <ol style="padding: 0 0 0 2%!important;">
+                                <li> Report issues (if any). </li>
+                                @if (Model.StudentAssignment.Mode == "1")
+
+                                {
+                                    <li>Book your exam on 2nd day</li>
+                                }
+                                <li>Attempt the daily Qubits tests </li>
+                                <li> Mark your attendance via app. </li>
+                            </ol>
+                            <div class="w-100">&nbsp;</div>
+                            @*<p> Your success is our success. All Koenig resources will be made available to you to help you succeed.</p>*@
+                            <p> We strongly recommend that you download the Koenig App. Using this you can:</p>
+                            <ol style="padding: 0 0 0 2%!important;">
+                                <li>Take daily Qubits tests </li>
+                                <li>Contact CCE/trainer/ILO manager.</li>
+                                <li>Check schedule of training</li>
+                                @if (((Koenig.Web.Controllers.StudentController)this.ViewContext.Controller).CheckExamIncluded(Model.StudentAssignment.CourseId))
+                                {
+                                    <li>Book Exams</li>
+                                }
+                                <li>Download participation certificate</li>
+                                <li>Mark attendance</li>
+                                <li>Submit feedback</li>
+                            </ol>
+                            <div class="w-100">&nbsp;</div>
+                            <div class="row">
+                                <div class="col-12 col-sm-12 col-xs-12">
+                                    <label>Download Koenig app using below links : </label>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 col-sm-12 col-xs-12">
+                                    <label>For (iOS) =<a target="_blank" href="https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8">https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8</a> </label>
+                                    @*<label><a target="_blank" href="https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8"><img src="/images/ios-app.png"></a> </label>*@
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 col-sm-12 col-xs-12">
+                                    <label>For (Android) =<a target="_blank" href="https://play.google.com/store/apps/details?id=com.koenigapp_react">https://play.google.com/store/apps/details?id=com.koenigapp_react </a> </label>
+                                    @*<label><a target="_blank" href="https://play.google.com/store/apps/details?id=com.koenigapp_react"><img src="/images/android-app.png"></a> </label>*@
+                                </div>
+                            </div>
+
+                            if (dt.Rows[i]["StdLoginId"].ToString() != string.Empty && dt.Rows[i]["StdPwd"].ToString() != string.Empty)
+                            {
+
+                                <div class="w-100">&nbsp;</div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+                                        @*<label>Your login credentials are below: </label>*@
+                                        <label>Your login credentials for the app are the same as you used to login to this page.</label>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+                                        <label>Login Id : @dt.Rows[i]["StdLoginId"].ToString()</label>
+                                        <input type="hidden" id="StdLoginId" value="@dt.Rows[i]["StdLoginId"].ToString()" />
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+                                        <label>Password :@dt.Rows[i]["StdPwd"].ToString() </label>
+                                        <input type="hidden" id="StdPwd" value="@dt.Rows[i]["StdPwd"].ToString()" />
+                                    </div>
+                                </div>
+
+                            }
+                            else
+                            {
+                                string id = dt.Rows[i]["StdEmail"].ToString();
+                                string s1 = string.Empty;
+                                Random rand = new Random();
+                                for (int ii = 1; ii <= 10; ii++)
+                                {
+                                    s1 = dt.Rows[i]["StdName"].ToString();
+                                    DateTime now = DateTime.Now;
+                                    s1 = s1 + Convert.ToString(now).Substring(0, 2) + rand.Next(10, 100) + "ko";
+                                }
+
+                                int stdid = Convert.ToInt32(dt.Rows[i]["ClientId"].ToString());
+
+
+                                int d = ((Koenig.Web.Controllers.StudentController)this.ViewContext.Controller).GetData12(id, s1, stdid);
+                                if (d > 0)
+                                {
+                                    <div class="w-100">&nbsp;</div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            @*<label>Your login credentials are below: </label>*@
+                                            <label>Your login credentials for the app are the same as you used to login to this page.</label>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            <label>Login Id : @id</label>
+                                            <input type="hidden" id="StdLoginId" value="@id" />
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            <label>Password :@s1 </label>
+                                            <input type="hidden" id="StdPwd" value="@s1" />
+                                        </div>
+                                    </div>
+                                }
+                            }
+
+                        }
+                        else if (Convert.ToInt32(t.Hours) == 8)
+                        {
+                            <div>
+                                @if ((dt.Rows[i]["noofparticipants"].ToString().Equals("1")) && (dt.Rows[i]["Track"].ToString().ToLower().Equals("group training")))
+                                {
+                                    <p>
+                                        I have  good news for you. Your training on @dt.Rows[i]["CName"].ToString() will be 1-on-1. 1-on-1 allows a faster pace of training. If you wish, we can cover the contents of 5 days in of 3/4 days. Are you interested in this option?
+                                    </p>
+
+                                    <p>For your upcoming training, here are a few suggestions :</p>
+                                    <ol style="padding: 0 0 0 2%!important;">
+                                        <li> Report issues (if any). </li>
+                                        @if (Model.StudentAssignment.Mode == "1")
+                                        {
+                                            <li> Book your exam on 2nd day</li>
+                                        }
+                                        <li>Attempt the daily Qubits tests </li>
+                                        <li> Mark your attendance via app. </li>
+                                    </ol>
+                                    <div class="w-100">&nbsp;</div>
+                                    @*<p>
+                                            Your success is our success. All Koenig resources will be made available to you to help you succeed.
+                                        </p>*@
+                                    <p>We strongly recommend that you download the Koenig App. Using this you can:</p>
+                                    <ol style="padding: 0 0 0 2%!important;">
+                                        <li> Take daily Qubits tests </li>
+                                        <li>Contact CCE/trainer/ILO manager. </li>
+                                        <li> Check schedule of training </li>
+                                        @if (((Koenig.Web.Controllers.StudentController)this.ViewContext.Controller).CheckExamIncluded(Model.StudentAssignment.CourseId))
+                                        {
+                                            <li>Book Exams</li>
+                                        }
+                                        <li> Download participation certificate</li>
+                                        <li> Mark attendance</li>
+                                        <li>Submit feedback</li>
+                                    </ol>
+                                    <div class="w-100">&nbsp;</div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            <label>Download Koenig app using below links : </label>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            <label>For (iOS) =<a target="_blank" href="https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8">https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8</a> </label>
+                                            <label>@*<a target="_blank" href="https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8"><img src="/images/ios-app.png"></a>*@ </label>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            <label>For (Android) =<a target="_blank" href="https://play.google.com/store/apps/details?id=com.koenigapp_react">https://play.google.com/store/apps/details?id=com.koenigapp_react </a> </label>
+                                            @*<label><a target="_blank" href="https://play.google.com/store/apps/details?id=com.koenigapp_react"><img src="/images/android-app.png"></a> </label>*@
+                                        </div>
+                                    </div>
+
+                                    if (dt.Rows[i]["StdLoginId"].ToString() != string.Empty && dt.Rows[i]["StdPwd"].ToString() != string.Empty)
+                                    {
+                                        <div class="w-100">&nbsp;</div>
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-xs-12">
+                                                @*<label>Your login credentials are below: </label>*@
+                                                <label>Your login credentials for the app are the same as you used to login to this page.</label>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-xs-12">
+                                                <label>Login Id : @dt.Rows[i]["StdLoginId"].ToString()</label>
+                                                <input type="hidden" id="StdLoginId" value="@dt.Rows[i]["StdLoginId"].ToString()" />
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-xs-12">
+                                                <label>Password :@dt.Rows[i]["StdPwd"].ToString() </label>
+                                                <input type="hidden" id="StdPwd" value="@dt.Rows[i]["StdPwd"].ToString()" />
+                                            </div>
+                                        </div>
+
+                                    }
+                                    else
+                                    {
+                                        string id = dt.Rows[i]["StdEmail"].ToString();
+                                        string s1 = string.Empty;
+                                        Random rand = new Random();
+                                        for (int ii = 1; ii <= 10; ii++)
+                                        {
+                                            s1 = dt.Rows[i]["StdName"].ToString().Substring(0, 5);
+                                            DateTime now = DateTime.Now;
+                                            s1 = s1 + Convert.ToString(now).Substring(0, 2) + rand.Next(10, 100) + "ko";
+                                        }
+
+                                        int stdid = Convert.ToInt32(dt.Rows[i]["ClientId"].ToString());
+
+                                        int d = ((Koenig.Web.Controllers.StudentController)this.ViewContext.Controller).GetData12(id, s1, stdid);
+                                        if (d > 0)
+                                        {
+
+                                            <div class="w-100">&nbsp;</div>
+                                            <div class="row">
+                                                <div class="col-12 col-sm-12 col-xs-12">
+                                                    @*<label>Your login credentials are below: </label>*@
+                                                    <label>Your login credentials for the app are the same as you used to login to this page.</label>
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12 col-sm-12 col-xs-12">
+                                                    <label>Login Id : @id</label>
+                                                    <input type="hidden" id="StdLoginId" value="@id" />
+                                                </div>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-12 col-sm-12 col-xs-12">
+                                                    <label>Password :@s1 </label>
+                                                    <input type="hidden" id="StdPwd" value="@s1" />
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+
+
+                                }
+
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        try
+                        {
+
+                            <p>For your upcoming training, here are a few suggestions :</p>
+                            <ol style="padding: 0 0 0 2%!important;">
+                                <li> Report issues (if any). </li>
+                                @if (Model.StudentAssignment.Mode == "1")
+                                {
+                                    <li>Book your exam on 2nd day</li>
+                                }
+                                <li>Attempt the daily Qubits tests </li>
+                                <li> Mark your attendance via app. </li>
+                            </ol>
+                            <div class="w-100">&nbsp;</div>
+                            @*<p>Your success is our success. All Koenig resources will be made available to you to help you succeed.</p>*@
+                            <p>We strongly recommend that you download the Koenig App.Using this you can:</p>
+                            <ol style="padding: 0 0 0 2%!important;">
+                                <li>Take daily Qubits tests </li>
+                                <li>Contact CCE/trainer/ILO manager.</li>
+                                <li>Check schedule of training</li>
+                                @if (((Koenig.Web.Controllers.StudentController)this.ViewContext.Controller).CheckExamIncluded(Model.StudentAssignment.CourseId))
+                                {
+                                    <li>Book Exams</li>
+                                }
+                                <li>Download participation certificate</li>
+                                <li>Mark attendance</li>
+                                <li>Submit feedback</li>
+                            </ol>
+                            <div class="w-100">&nbsp;</div>
+                            <div class="row">
+                                <div class="col-12 col-sm-12 col-xs-12">
+                                    <label>Download Koenig app using below links : </label>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 col-sm-12 col-xs-12">
+                                    <label>For (iOS) =<a target="_blank" href="https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8">https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8</a> </label>
+                                    @*<label><a target="_blank" href="https://itunes.apple.com/us/app/koenig/id1437090598?ls=1&mt=8"><img src="/images/ios-app.png"></a> </label>*@
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 col-sm-12 col-xs-12">
+                                    <label>For (Android) =<a target="_blank" href="https://play.google.com/store/apps/details?id=com.koenigapp_react">https://play.google.com/store/apps/details?id=com.koenigapp_react </a> </label>
+                                    @*<label><a target="_blank" href="https://play.google.com/store/apps/details?id=com.koenigapp_react"><img src="/images/android-app.png"></a> </label>*@
+                                </div>
+                            </div>
+                            if (dt.Rows[i]["StdLoginId"].ToString() != string.Empty && dt.Rows[i]["StdPwd"].ToString() != string.Empty)
+                            {
+                                <div class="w-100">&nbsp;</div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+                                        @*<label>Your login credentials are below: </label>*@
+                                        <label>Your login credentials for the app are the same as you used to login to this page.</label>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+                                        <label>Login Id : @dt.Rows[i]["StdLoginId"].ToString()</label>
+                                        <input type="hidden" id="StdLoginId" value="@dt.Rows[i]["StdLoginId"].ToString()" />
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+                                        <label>Password :@dt.Rows[i]["StdPwd"].ToString() </label>
+                                        <input type="hidden" id="StdPwd" value="@dt.Rows[i]["StdPwd"].ToString()" />
+                                    </div>
+                                </div>
+
+                            }
+                            else
+                            {
+                                string id = dt.Rows[i]["StdEmail"].ToString();
+                                string s1 = string.Empty;
+                                Random rand = new Random();
+                                for (int ii = 1; ii <= 10; ii++)
+                                {
+                                    s1 = dt.Rows[i]["StdName"].ToString().Substring(0, 5);
+                                    DateTime now = DateTime.Now;
+                                    s1 = s1 + Convert.ToString(now).Substring(0, 2) + rand.Next(10, 100) + "ko";
+                                }
+
+                                int stdid = Convert.ToInt32(dt.Rows[i]["ClientId"].ToString());
+
+                                int d = ((Koenig.Web.Controllers.StudentController)this.ViewContext.Controller).GetData12(id, s1, stdid);
+                                if (d > 0)
+                                {
+
+                                    <div class="w-100">&nbsp;</div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            @*<label>Your login credentials are below: </label>*@
+                                            <label>Your login credentials for the app are the same as you used to login to this page.</label>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            <label>Login Id : @id</label>
+                                            <input type="hidden" id="StdLoginId" value="@id" />
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-sm-12 col-xs-12">
+                                            <label>Password :@s1 </label>
+                                            <input type="hidden" id="StdPwd" value="@s1" />
+                                        </div>
+                                    </div>
+                                }
+                            }
+
+
+                        }
+                        catch (Exception ex)
+                        {
+
+                        }
+                    }
+                }
+            }
+        </div>
+    </div>
+    <div class="w-100">&nbsp;</div>
+
+    @if (Model.StudentAssignment.Mode == "1")
+    {
+        <div class="row">
+            <div class="col-12 col-sm-12 col-xs-12">
+                <label>For ILT Class- You can use following link for reaching the center :@Html.Raw(Model.Map)</label>
+            </div>
+        </div>
+    }
+</div>
+
+
+<script>
+    $(window).load(function () {
+        var url = "https://www.qubits42.com/dashboard?id=" + $("#StdLoginId").val() + "&password=" + $("#StdPwd").val();
+        $("#qbtlinkId").attr("href", url);
+    })
+</script>

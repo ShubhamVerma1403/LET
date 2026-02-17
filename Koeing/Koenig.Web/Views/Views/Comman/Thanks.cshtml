@@ -1,0 +1,103 @@
+﻿@{
+    ViewBag.Title = "Thankyou";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string CountryName = "";
+
+}
+
+
+
+@if (Session["THXCountryName"] != null)
+{
+    CountryName = Convert.ToString(Session["THXCountryName"]);
+}
+else
+{
+    CountryName = Convert.ToString(Session["CountryName"]);
+
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Thankyou</a></li>
+}
+
+<style>
+
+
+    @@media only screen and (min-device-width :320px) and (max-device-width :768px) {
+        .mobWidth {
+            width: 90%;
+            height: auto;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :1100px) {
+        .mobWidth {
+            width: 90%;
+            height: auto;
+        }
+    }
+</style>
+
+<section id="contacts" class="main-section">
+
+    <div class="container">
+
+        <div class="main-heading">
+            <h3> THANKS!</h3>
+        </div>
+
+        <div class="row justify-content-md-center">
+
+            <div class="col-md-6">
+                <section class="course thanks">
+                    <style>
+                        .social-links a {
+                            color: hsla(0, 0%, 0%, 0.74);
+                            padding: 4px 12px;
+                            display: inline-block;
+                            line-height: 1px;
+                        }
+                    </style>
+                    @if (TempData["Name"] != null)
+                    {
+                        <h1 class="maintitel">Thank you @TempData["Name"].ToString()!</h1>
+
+                    }
+                    else
+                    {
+                        <h1 class="maintitel">Thanks!</h1>
+                    }
+
+                    <p> We've Received your Request</p>
+                    <p>You will receive a reply within 24 hours.</p>
+                    <!-- <br><p>You can keep yourself updated on latest happenings and offers from Koenig at:</p-->
+
+                    @if (CountryName.ToLower() == "australia")
+                    {
+                        <iframe width="560" height="315" src="https://www.youtube.com/embed/BpCMnH5-OAs" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    }
+                    else
+                    {
+                        <iframe class="mobWidth" width="560" height="315" src="https://www.youtube.com/embed/oMxs8V9S1CE?rel=0&autoplay=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+                    }
+
+                    <br /><br />
+
+                    <div class="social-links">
+                        Follow us on:
+                        <a href="https://www.facebook.com/KoenigSolutions/" class="facebook"><i class="fa fa-facebook"></i></a>
+                        <a href="https://twitter.com/koenigsolutions" class="twitter"><i class="fa fa-twitter"></i></a>
+                        <a href="https://in.linkedin.com/company/koenig-solutions-pvt--ltd-" class="linkedin"><i class="fa fa-linkedin"></i></a>
+                    </div>
+                    <br>
+                    <br><br>
+                    <span id="ctl00_ContentPlaceHolder1_lblemailid" style="font-weight:bold;"></span>
+                    <div class="clr"></div><br>
+                </section>
+            </div>
+        </div>
+    </div>
+</section>

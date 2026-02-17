@@ -1,0 +1,276 @@
+﻿@model Koenig.Web.Models.ILORecordingEnquireModel
+
+
+@{
+
+    string country = Model.Country;
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+    //var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+    //var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    //Model.CityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    //Model.City = cityName;
+}
+
+@{
+    var DataKey = "";
+
+    string _country = SelectHelper.GetCountryName();
+
+    int amount = 0;
+
+    if (!string.IsNullOrEmpty(Model.Price) && !string.IsNullOrWhiteSpace(Model.Price))
+    {
+        int amt = 1000;
+        int.TryParse(Model.Price.Replace(",", ""), out amt);
+        amount = amt;
+    }
+
+    //var BankId = Koenig.Web.Helpers.clsCourseHelper.GetBankId(_country);
+    var BankId = Koenig.Web.Helpers.clsCourseHelper.GetBankId(Model.Currency);
+    if (BankId != null && !string.IsNullOrEmpty(BankId.BankName))
+    {
+        if (BankId.BankId == 67)
+        {
+
+            DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 60)
+        {
+            DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 57)
+        {
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 58)
+        {
+            DataKey = "STRIPE_PK_UK_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 62)
+        {
+            DataKey = "STRIPE_PK_AUSTRALIA_PLACEHOLDER";
+            amount = amount + (amount * 10 / 100);
+        }
+        else
+        {
+            //  DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+
+        }
+    }
+    else
+    {
+
+        if (Model.Currency.ToLower() == "eur" || Model.Currency.ToLower() == "gbp" || Model.Currency.ToLower() == "aud" || Model.Currency.ToLower() == "sgd" || Model.Currency.ToLower() == "cad")
+        {
+            DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+
+        }
+        else if (Model.Currency.ToLower() == "aed")
+        {
+            //singapore Key
+            DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+        }
+        else
+        {
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+            //Usa
+        }
+    }
+
+}
+
+<style>
+    .h3, h3 {
+        font-size: 0.85rem !important;
+    }
+
+    @@media (min-width: 576px) {
+        .modal-dialog {
+            max-width: 543px;
+            margin: 1.75rem auto;
+        }
+    }
+
+    .stripe-button-el {
+        display: none;
+    }
+</style>
+<div class="modal-header" style="height:50px;">
+    <h3 style="margin-top:12px;margin-left:30%" id="anfl">
+        <b>Buy Now For Flexi</b> 
+    </h3>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="btnenclose">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body" id="frmEnqven">
+
+
+    @using (Html.BeginForm("Payment", "Comman", FormMethod.Post, new { id = "NewUpdateForm" }))
+    {
+
+        @*@using (Ajax.BeginForm("BuyNow", "Comman",
+                           new AjaxOptions
+                           {
+                               OnSuccess = "_OnSuccess",
+                           }, new { id = "NewUpdateForm" }))
+            {*@
+        @Html.AntiForgeryToken()
+
+
+        <div class="container">
+            <div class="form-row">
+                @Html.HiddenFor(m => m.Currency)
+                @Html.HiddenFor(m => m.VendorName)
+                @Html.HiddenFor(m => m.Price, new { Value = Model.Price })
+                @Html.HiddenFor(m => m.CourseId)
+                @Html.HiddenFor(m => m.AssignmentId)
+                @Html.HiddenFor(m => m.SelectedTextVal)
+                @Html.HiddenFor(m => m.SelectedMailTextVal)
+                @Html.HiddenFor(m => m.CourseName)
+                @Html.HiddenFor(m => m.Country, new { id = "hfCountryform" })
+                @Html.HiddenFor(m => m.FormId, new { Value = 25 })
+                @Html.HiddenFor(m => m.CoursewareType)
+                @Html.HiddenFor(m => m.BookCost)
+                @Html.HiddenFor(m => m.TrainingDays)
+                @Html.HiddenFor(m => m.TDays)
+                @Html.HiddenFor(m => m.Track, new { Value = "1-On-1" })
+                @Html.HiddenFor(m => m.CurrecyId)
+                @Html.HiddenFor(m => m.FeePerPax)
+                @Html.HiddenFor(m => m.NetRevenuePerPax)
+                @Html.HiddenFor(m => m.TrainingCost)
+                @Html.HiddenFor(m => m.ServiceTex)
+                @Html.HiddenFor(m => m.TotalFee)
+                @Html.HiddenFor(m => m.TotalNR)
+                @Html.HiddenFor(m => m.dc_charges)
+                @Html.HiddenFor(m => m.TotalFeeWhiteout)
+                @Html.HiddenFor(m => m.Mode)
+                @Html.HiddenFor(m => m.DCId)
+                @Html.HiddenFor(m => m.CWId)
+                @Html.HiddenFor(m => m.ModeValue)
+                @Html.HiddenFor(m => m.AnualFlexi)
+                <div class="form-group col-lg-12">
+                    <label>@Model.CourseName</label>
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                </div>
+
+                @*<div class="form-group col-lg-12">
+
+            @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Query" })
+            @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+        </div>*@
+
+                <div class="form-group col-lg-12 cap-div">
+                </div>
+                <div class="form-group col-lg-12">
+                    <a href="javascript:void()" onclick="formSubmit()" class="btn btn-success btn-block" style="color:white!important;font-size: 24px !important;">PAY SECURELY</a>
+                    @*<button class="btn btn-success stripe-button-el pull-right stripe-button" id="btnpay" type="submit">PAY SECURELY</button>*@
+                 
+                   
+                    <script src="https://checkout.stripe.com/checkout.js"
+                            class="stripe-button"
+                            data-key="@DataKey"
+                            data-locale="auto"
+                            data-description="Koenig Solutions Pvt. Ltd."
+                            data-amount="@(amount * 100)"
+                            data-currency="@Model.Currency"
+                            data-image="https://www.koenig-solutions.com/img/kologo.png">
+                    </script>
+
+
+
+                    @* data-key="STRIPE_PK_USA_PLACEHOLDER"*@
+                    @*<script src="//checkout.stripe.com/v2/checkout.js"
+                class="stripe-button"
+                data-key="STRIPE_PK_TEST_PLACEHOLDER"
+                data-locale="auto"
+                data-description="Koenig Solutions Pvt. Ltd."
+                data-amount="@(amount * 100)"
+                data-currency="@Model.Currency"
+                data-image="https://www.koenig-solutions.com/img/kologo.png">
+        </script>*@
+
+                </div>
+            </div>
+        </div>
+
+
+
+    }
+</div>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+
+    function formSubmit() {
+        debugger;
+        var form = $("#NewUpdateForm");
+        form.validate();
+        if (form.valid()) {
+        /*$("#btnpay").click();*/
+            $(".stripe-button-el").click();
+            $("#btnenclose").click();
+           
+
+        }
+    }
+
+    $(document).ready(function () {
+
+
+       
+        $('#CountryEnquiryform').change(function () {
+            var value = $(this).val();
+            $("#hfCountryform").val($("#CountryEnquiryform option:selected").text());
+             
+        }); 
+    });
+
+    
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+
+
+</script>
+
+

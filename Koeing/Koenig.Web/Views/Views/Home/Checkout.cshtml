@@ -1,0 +1,616 @@
+﻿@model Koenig.Web.Models.CheckoutModel
+@using reCAPTCHA.MVC
+@{
+    ViewBag.Title = "Checkout | Koenig Solutions - World's #1 in Offshore IT Training";
+    ViewBag.MetaKeyword = "Koenig solutions, Koenig India, contact Koenig solutions, contact for Microsoft courses, contact for cisco courses, contact for vmware courses, contact for ccna training";
+    ViewBag.MetaDescription = "Reach Koenig at +91 88823 77077 and info@koenig-solutions.com for all your IT training, certification needs including Microsoft, Oracle, Cisco, Sharepoint, VMware among others.";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+
+    //data-key="STRIPE_PK_TEST_PLACEHOLDER"
+}
+
+
+@{
+
+    string country = string.Empty;
+    if (Request.UrlReferrer != null)
+    {
+        if (!string.IsNullOrEmpty(Request.UrlReferrer.Query))
+        {
+
+            var Query = Request.UrlReferrer.Query.Replace("?", "");
+            var Queryarr = Query.Split('&');
+            var QueryValue = Queryarr.Where(x => x.ToLower().Contains("country")).FirstOrDefault();
+            if (!string.IsNullOrEmpty(QueryValue))
+            {
+                country = QueryValue.Split('=')[1];
+
+            }
+        }
+    }
+
+    if (string.IsNullOrEmpty(country))
+    {
+        if (Request.QueryString != null)
+        {
+            country = Request.QueryString["country"];
+        }
+    }
+
+    if (!string.IsNullOrEmpty(country))
+    {
+
+        if (country.ToLower() == "uk")
+        { country = "united kingdom"; }
+        else if (country.ToLower() == "nz")
+        { country = "new zealand"; }
+        else if (country.ToLower() == "us")
+        { country = "united states"; }
+        else if (country.ToLower() == "usa")
+        { country = "united states"; }
+
+    }
+
+    if (string.IsNullOrEmpty(country))
+    {
+        country = SelectHelper.GetCountryName().ToLower();
+    }
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var _country = country.ToLower() == "dubai" ? "united arab emirates" : country;
+    var ContinentName = SelectHelper.GetContinentName(_country);
+
+    var CId = SelectHelper.ListCountry().Where(x => x.Text.ToLower() == _country.ToLower()).Select(x => x.Value).FirstOrDefault();
+
+    Model.CountryId = CId != null ? Convert.ToInt32(CId) : 0;
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.CityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.CityName = cityName;
+
+    var Zone = SessionHelper.GetZoneByIdbyCountryName(country);
+    var TimeZoneList = _unitOfWork.KoenigDB.tblTimeZoneAbbreviations.Select(x => new { x.Id, x.TimeZoneAbbreviation }).ToList();
+    Model.ddlTimeZone = new SelectList(TimeZoneList, "Id", "TimeZoneAbbreviation");
+    Model.ZoneId = Zone.ZoneById;
+    var DataKey = "";
+
+
+    if (Model.BankId > 0)
+    {
+        if (Model.BankId == 67)
+        {
+
+            DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+        }
+        else if (Model.BankId == 60)
+        {
+            DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+        }
+        else if (Model.BankId == 57)
+        {
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+        }
+        else if (Model.BankId == 58)
+        {
+            DataKey = "STRIPE_PK_UK_PLACEHOLDER";
+        }
+        else if (Model.BankId == 62)
+        {
+            DataKey = "STRIPE_PK_AUSTRALIA_PLACEHOLDER";
+            Model.newPrice = Model.newPrice + (Model.newPrice * 10 / 100);
+        }
+        else
+        {
+            //  DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+
+        }
+    }
+    else
+    {
+
+        if (Model.Currency.ToLower() == "eur" || Model.Currency.ToLower() == "gbp" || Model.Currency.ToLower() == "aud" || Model.Currency.ToLower() == "sgd" || Model.Currency.ToLower() == "cad")
+        {
+            DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+
+        }
+        else if (Model.Currency.ToLower() == "aed")
+        {
+            //singapore Key
+            DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+        }
+        else
+        {
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+            //Usa
+        }
+    }
+
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Checkout</a></li>
+}
+
+<link href="//maxcdn.bootstrapcdn.com/bootstrap/3.3.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+<script src="//maxcdn.bootstrapcdn.com/bootstrap/3.3.0/js/bootstrap.min.js"></script>
+<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+<style>
+    body {
+        margin-top: 30px;
+    }
+
+    .stepwizard-step p {
+        margin-top: 0px;
+        color: #666;
+    }
+
+    .stepwizard-row {
+        display: table-row;
+    }
+
+    .stepwizard {
+        display: table;
+        width: 100%;
+        position: relative;
+    }
+
+    .stepwizard-step button[disabled] {
+        /*opacity: 1 !important;
+    filter: alpha(opacity=100) !important;*/
+    }
+
+    .stepwizard .btn.disabled, .stepwizard .btn[disabled], .stepwizard fieldset[disabled] .btn {
+        opacity: 1 !important;
+        color: #bbb;
+    }
+
+    .stepwizard-row:before {
+        top: 14px;
+        bottom: 0;
+        position: absolute;
+        content: " ";
+        width: 100%;
+        height: 1px;
+        background-color: #ccc;
+        z-index: 0;
+    }
+
+    .stepwizard-step {
+        display: table-cell;
+        text-align: center;
+        position: relative;
+    }
+
+    .btn-circle {
+        width: 30px;
+        height: 30px;
+        text-align: center;
+        padding: 6px 0;
+        font-size: 12px;
+        line-height: 1.428571429;
+        border-radius: 15px;
+    }
+</style>
+
+<link href="~/Content/ionicons/css/ionicons.min.css" rel="stylesheet" />
+
+<section id="contact" class="main-section">
+
+    <div class="container">
+        @{
+            if (string.IsNullOrEmpty(Model.CourseName))
+            {
+                <div class="row">
+                    <div class="col-md-12">
+                        <h1 style="text-align:center"><b><u>Aww! Your cart is Empty.</u></b></h1>
+                    </div>
+                </div>
+
+            }
+            else
+            {
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="stepwizard">
+                            <div class="stepwizard-row setup-panel">
+                                <div class="stepwizard-step col-xs-4">
+                                    <a href="#step-1" type="button" class="btn btn-success btn-circle">1</a>
+                                    <p><small>Personal details</small></p>
+                                </div>
+                                <div class="stepwizard-step col-xs-4">
+                                    <a href="#step-2" type="button" class="btn btn-default btn-circle" disabled="disabled">2</a>
+                                    <p><small>Location</small></p>
+                                </div>
+                                <div class="stepwizard-step col-xs-4">
+                                    <a href="#step-3" type="button" class="btn btn-default btn-circle" disabled="disabled">3</a>
+                                    <p><small>Contact</small></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.Currency == "INR")
+                        {
+
+                    <form action="/home/Charge" method="POST">
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(x => x.CountryName, new { Value = _country })
+                        @Html.HiddenFor(x => x.BankId, new { Value = Model.BankId })
+                        @Html.HiddenFor(x => x.Currency, new { Value = Model.Currency })
+                        @Html.HiddenFor(x => x.CityName, new { Value = Model.CityName })
+                        @Html.HiddenFor(x => x.OfferingId, new { Value = Model.OfferingId })
+                        @Html.HiddenFor(x => x.VisitorId, new { Value = Model.VisitorId })
+                        @Html.HiddenFor(x => x.EventId, new { Value = Model.EventId })
+                        @Html.HiddenFor(x => x.StartDate, new { Value = Model.StartDate })
+                        @Html.HiddenFor(x => x.Price, new { Value = Model.Price })
+                        @*@Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })*@
+
+                        @Html.HiddenFor(x => x.CourseName, new { Value = Model.CourseName })
+                        @Html.HiddenFor(x => x.TimeZone, new { Value = Model.TimeZone })
+                        @Html.HiddenFor(x => x.Dates, new { Value = Model.Dates })
+                        @Html.HiddenFor(x => x.Location, new { Value = Model.Location })
+                        @Html.HiddenFor(m => m.Order_Id)
+                        @Html.HiddenFor(m => m.Paymentid)
+                        @Html.HiddenFor(m => m.Signature)
+                        @Html.HiddenFor(m => m.Paymentstatus)
+                        @Html.HiddenFor(m => m.OrderId)
+
+                        <div class="panel panel-primary setup-content" id="step-1">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Personal Details</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="form-group">
+                                    <label class="control-label">Name</label>
+                                    @Html.TextBoxFor(model => model.Name, new { @class = "form-control", @placeholder = "Name", required = "required" })
+                                    @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                                    @*<input maxlength="100" type="text" required="required" class="form-control" placeholder="Enter Full Name" />*@
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label">Email</label>
+                                    @Html.TextBoxFor(model => model.Email, new { @class = "form-control", @placeholder = "Email", required = "required" })
+                                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                                    @*<input maxlength="100" type="email" required="required" class="form-control" placeholder="Enter Email" />*@
+                                </div>
+                                <button class="btn btn-primary nextBtn pull-right" type="button">Next</button>
+                            </div>
+                        </div>
+
+                        <div class="panel panel-primary setup-content" id="step-2">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Location</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="form-group">
+                                    <label class="control-label">Country</label>
+                                    @Html.DropDownListFor(model => model.CountryId, Model.ddlCoutry, "Select Country", new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.CountryId, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="form-group" id="_CityID">
+                                    <label class="control-label">City</label>
+                                    @Html.DropDownListFor(model => model.CityId, SelectHelper.ListCity(), "Select City", new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(model => model.CityId, "", new { @class = "text-danger" })
+                                </div>
+                                <button class="btn btn-primary nextBtn pull-right" type="button">Next</button>
+                            </div>
+                        </div>
+
+                        <div class="panel panel-primary setup-content" id="step-3">
+                            <div class="panel-heading">
+                                <h3 class="panel-title">Contact</h3>
+                            </div>
+                            <div class="panel-body">
+                                <div class="form-group">
+                                    <label class="control-label">Time Zone</label>
+                                    @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Select Zone", new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="form-group">
+                                    <label class="control-label">Phone</label>
+                                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Enter Phone" })
+                                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+
+                                </div>
+                                <button class="btn btn-success pull-right" type="submit" style="display:none;" id="btnpay">Pay!</button>
+                                <a class="btn btn-success pull-right stripe-button" href="javascript:void(0);" onclick="formSubmit()">Pay!</a>
+                            </div>
+                        </div>
+                        @*}*@
+                    </form>
+                        }
+                        else
+                        {
+
+
+                            <form action="/home/Charge" method="POST">
+                                @Html.AntiForgeryToken()
+                                @Html.HiddenFor(x => x.CountryName, new { Value = _country })
+                                @Html.HiddenFor(x => x.BankId, new { Value = Model.BankId })
+                                @Html.HiddenFor(x => x.Currency, new { Value = Model.Currency })
+                                @Html.HiddenFor(x => x.CityName, new { Value = Model.CityName })
+                                @Html.HiddenFor(x => x.OfferingId, new { Value = Model.OfferingId })
+                                @Html.HiddenFor(x => x.VisitorId, new { Value = Model.VisitorId })
+                                @Html.HiddenFor(x => x.EventId, new { Value = Model.EventId })
+                                @Html.HiddenFor(x => x.StartDate, new { Value = Model.StartDate })
+                                @Html.HiddenFor(x => x.Price, new { Value = Model.Price })
+                                @*@Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })*@
+
+                                @Html.HiddenFor(x => x.CourseName, new { Value = Model.CourseName })
+                                @Html.HiddenFor(x => x.TimeZone, new { Value = Model.TimeZone })
+                                @Html.HiddenFor(x => x.Dates, new { Value = Model.Dates })
+                                @Html.HiddenFor(x => x.Location, new { Value = Model.Location })
+
+                                <div class="panel panel-primary setup-content" id="step-1">
+                                    <div class="panel-heading">
+                                        <h3 class="panel-title">Personal Details</h3>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label class="control-label">Name</label>
+                                            @Html.TextBoxFor(model => model.Name, new { @class = "form-control", @placeholder = "Name", required = "required" })
+                                            @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                                            @*<input maxlength="100" type="text" required="required" class="form-control" placeholder="Enter Full Name" />*@
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="control-label">Email</label>
+                                            @Html.TextBoxFor(model => model.Email, new { @class = "form-control", @placeholder = "Email", required = "required" })
+                                            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                                            @*<input maxlength="100" type="email" required="required" class="form-control" placeholder="Enter Email" />*@
+                                        </div>
+                                        <button class="btn btn-primary nextBtn pull-right" type="button">Next</button>
+                                    </div>
+                                </div>
+
+                                <div class="panel panel-primary setup-content" id="step-2">
+                                    <div class="panel-heading">
+                                        <h3 class="panel-title">Location</h3>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label class="control-label">Country</label>
+                                            @Html.DropDownListFor(model => model.CountryId, Model.ddlCoutry, "Select Country", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(model => model.CountryId, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="form-group" id="_CityID">
+                                            <label class="control-label">City</label>
+                                            @Html.DropDownListFor(model => model.CityId, SelectHelper.ListCity(), "Select City", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(model => model.CityId, "", new { @class = "text-danger" })
+                                        </div>
+                                        <button class="btn btn-primary nextBtn pull-right" type="button">Next</button>
+                                    </div>
+                                </div>
+
+                                <div class="panel panel-primary setup-content" id="step-3">
+                                    <div class="panel-heading">
+                                        <h3 class="panel-title">Contact</h3>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label class="control-label">Time Zone</label>
+                                            @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Select Zone", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="control-label">Phone</label>
+                                            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Enter Phone" })
+                                            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                                            @*<input maxlength="200" type="text" class="form-control" placeholder="Enter Phone" />*@
+                                        </div>
+                                        @*data-key="STRIPE_PK_USA_PLACEHOLDER"*@
+                                        <div>
+                                            <article style="display:none">
+                                                <label>Amount: @Model.Currency @Model.newPrice </label>
+                                            </article>
+
+                                            <script src="//checkout.stripe.com/v2/checkout.js"
+                                                    class="stripe-button"
+                                                    data-key="@DataKey"
+                                                    data-locale="auto"
+                                                    data-description="Koenig Solutions Pvt. Ltd."
+                                                    data-amount="@Model.newPrice"
+                                                    data-currency="@Model.Currency"
+                                                    data-image="https://www.koenig-solutions.com/img/kologo.png">
+                                            </script>
+
+                                            @*<script src="//checkout.stripe.com/v2/checkout.js"
+                                                        class="stripe-button"
+                                                        data-key="STRIPE_PK_TEST_PLACEHOLDER"
+                                                        data-locale="auto"
+                                                        data-description="Koenig Solutions Pvt. Ltd."
+                                                        data-amount="@Model.newPrice"
+                                                         data-currency="@Model.Currency"
+                                                        data-image="https://www.koenig-solutions.com/img/kologo.png">
+                                                </script>*@
+
+                                        </div>
+                                        <button class="btn btn-success pull-right stripe-button" type="submit">Pay!</button>
+                                    </div>
+                                </div>
+                                @*}*@
+                            </form>
+                        }
+
+
+                    </div>
+                    <div class="col-md-8">
+                        <h4 style="text-align: center;padding-bottom: 3%;"><u><b>Course Details</b></u></h4>
+                        <table class="table table-hover">
+                            <tr>
+                                <th>Course Name</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                            </tr>
+                            <tr>
+                                <td>
+                                    @Model.CourseName
+                                </td>
+                                <td>
+                                    @Model.Quantity
+                                </td>
+                                <td>
+                                    @Model.Currency @Model.Price.ToString("N0")
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div style="width:100%;padding-bottom:1%" class="panel panel-default">
+                            <div class="panel-body" style="padding-bottom:3px">
+                                <div style="padding:1%">
+                                    <b>Delivery Format:</b> <span>@Model.DeliveryFormat</span>
+                                </div>
+                                <div style="padding:1%">
+                                    <b>Dates:</b> <span>@Model.Dates</span>
+                                </div>
+                                <div style="padding:1%">
+                                    <b>Time:</b> <span>@Model.TimeZone</span>
+                                </div>
+                                <div style="padding:1%">
+                                    <b>Location:</b> <span>@Model.Location</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+                <div>
+                    <label class="form-control">Note: The information against the user enrollment to the course is being shared with Microsoft.</label>
+                </div>
+            }
+        }
+
+    </div>
+
+    <script>
+        $(document).ready(function () {
+
+            var navListItems = $('div.setup-panel div a'),
+                allWells = $('.setup-content'),
+                allNextBtn = $('.nextBtn');
+
+            allWells.hide();
+
+            navListItems.click(function (e) {
+                e.preventDefault();
+                var $target = $($(this).attr('href')),
+                    $item = $(this);
+
+                if (!$item.hasClass('disabled')) {
+                    navListItems.removeClass('btn-success').addClass('btn-default');
+                    $item.addClass('btn-success');
+                    allWells.hide();
+                    $target.show();
+                    $target.find('input:eq(0)').focus();
+                }
+            });
+
+            allNextBtn.click(function () {
+                var curStep = $(this).closest(".setup-content"),
+                    curStepBtn = curStep.attr("id"),
+                    nextStepWizard = $('div.setup-panel div a[href="#' + curStepBtn + '"]').parent().next().children("a"),
+                    curInputs = curStep.find("input[type='text'],input[type='email']"),
+                    isValid = true;
+
+                $(".form-group").removeClass("has-error");
+                for (var i = 0; i < curInputs.length; i++) {
+                    if (!curInputs[i].validity.valid) {
+                        isValid = false;
+                        $(curInputs[i]).closest(".form-group").addClass("has-error");
+                    }
+                }
+
+                if (isValid) nextStepWizard.removeAttr('disabled').trigger('click');
+            });
+
+            $('div.setup-panel div a.btn-success').trigger('click');
+        });
+    </script>
+
+    <script>
+         $(document).ready(function () {
+
+        if ('@Model.CountryId' == "93") {
+            $("#_CityID").show();
+
+        } else {
+            $("#_CityID").hide();
+        }
+
+        $('#CountryId').change(function () {
+            var value = $(this).val();
+            $("#CountryName").val($("#CountryEnquiryform option:selected").text());
+
+
+            if (value == '93') {
+                $('#CityId').show();
+            } else if (value != '93') {
+
+                $('#CityId').hide();
+            }
+        });
+
+        $('#CityId').change(function () {
+            $("#CityName").val($("#CityId option:selected").text());
+        });
+    });
+
+    </script>
+    <style>
+        .stripe-button-el {
+            display: none;
+        }
+    </style>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <script>
+    function razorpay() {
+        // like key "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+        // Test Key : rzp_test_1LVkYlVdJrSlcG
+        // "callback_url": "http://localhost:50407/Home/Paymentsuccess",
+
+        // "key": "rzp_live_kCLzn7RMcYoZ1W"
+
+        var options = {
+            "key": "rzp_live_kCLzn7RMcYoZ1W", // Enter the Key ID generated from the Dashboard
+            "amount": "@Model.newPrice", // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+          "order_id": "@Model.OrderId", //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "order_id": "",
+            "handler": function (response) {
+                $('#Order_Id').val(response.razorpay_order_id);
+                $('#Paymentid').val(response.razorpay_payment_id);
+                $('#Signature').val(response.razorpay_signature);
+                $('#Paymentstatus').val('succeeded');
+                $('#btnpay').click();
+            },
+            "prefill": {
+                "name": $("#Name").val(),
+                "email": $("#Email").val(),
+                "contact": $("#Phone").val()
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+        rzp1.on('payment.failed', function (response) {
+            bootbox.alert("Payment failed")
+        });
+
+    }
+    function formSubmit() {
+        razorpay();
+    }
+    </script>
+
+</section><!-- #about -->

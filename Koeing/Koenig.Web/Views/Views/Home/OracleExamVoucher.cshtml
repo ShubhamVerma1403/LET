@@ -1,0 +1,322 @@
+﻿@model Koenig.Web.Models.StudentBuyExam
+@{
+    ViewBag.Title = "OracleExamVoucher";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@{
+
+    string country = string.Empty;
+
+    if (Request.UrlReferrer != null)
+    {
+        if (!string.IsNullOrEmpty(Request.UrlReferrer.Query))
+        {
+
+            var Query = Request.UrlReferrer.Query.Replace("?", "");
+            var Queryarr = Query.Split('&');
+            var QueryValue = Queryarr.Where(x => x.ToLower().Contains("country")).FirstOrDefault();
+            if (!string.IsNullOrEmpty(QueryValue))
+            {
+                country = QueryValue.Split('=')[1];
+
+            }
+        }
+    }
+
+    if (Request.QueryString != null)
+    {
+        country = Request.QueryString["country"];
+    }
+
+    var quer = Request.QueryString;
+
+    if (string.IsNullOrEmpty(country))
+    {
+        country = SelectHelper.GetCountryName().ToLower();
+    }
+    if (string.IsNullOrEmpty(country))
+    {
+        country = "india";
+    }
+    if (new string[] { "bangladesh", "bhutan", "burma (myanmar)", "burma", "sri lanka", "nepal", "myanmar", "india" }.Contains(country.ToLower()))
+    {
+        country = "india";
+    }
+
+    country = country.Replace("%20", " ");
+
+    if (country.ToLower() == "uk")
+    {
+        country = "united kingdom";
+    }
+    else if (country.ToLower() == "nz")
+    { country = "new zealand"; }
+    else if (country.ToLower() == "us")
+    { country = "united states"; }
+    else if (country.ToLower() == "usa")
+    { country = "united states"; }
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+    Model.country = country;
+
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Oracle Exam Vouchers</a></li>
+}
+<style>
+    #form0 {
+        width: 100%;
+    }
+</style>
+
+<section id="contact" class="main-section">
+    <div class="container">
+
+
+        <div class="main-heading">
+            <h3>
+                Oracle Exam Vouchers and Training on Demand
+                <a href="@Url.Action("VoucherCheckout","Course")" title="Shopping Cart" style="float:right;background:white;color:black;" class="btn fa fa-shopping-cart fa-3x">
+                </a>
+            </h3>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-12">
+                        <img src="@Url.Content("~/images/oracle-exam-voucher.jpg")" alt="Koenig History" class="img-fluid img-thumbnail mx-auto d-block">
+                    </div>
+                </div>
+                <br />
+                <div class="card">
+                    <div class="card-header text-center">
+                        <h4>
+                            Purchase Exam Vouchers
+                        </h4>
+                        <div>
+                            <span>IT IS SIMPLE, EASY AND FAST.</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-4 offset-4">
+                                <div class="form-group">
+                                    @Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, "Your Country", new { @onchange = "GetExam(this)", @class = "form-control js-example-basic-single" })
+                                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-deck">
+                            <div class="row d-flex" id="exam-list" style="width:100%">
+
+                            </div>
+                            <div class="row" style="width:100%">
+                                <div class="col-md-12 text-center">
+                                    <input type="hidden" value="9" id="loadItems" />
+                                    <button id="btnViewMore" name="viewmore" onclick="LoadMore(this)" class="btn btn-primary">View More</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+
+@* Start popups *@
+<!-- The Modal -->
+<div class="modal" id="popupCart">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h4 class="modal-title">Item Added to your Cart</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                <table class="table table-borderless text-center">
+                    <thead>
+                        <tr>
+                            <th>
+                                Exam
+                            </th>
+                            <th>
+                                Qty
+                            </th>
+                            <th>
+                                Price
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsInCartPopup">
+                    </tbody>
+
+                </table>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">Continue Shopping</button>
+                <a href="@Url.Action("VoucherCheckout","Course")" class="btn btn-secondary">View Cart & Checkout</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+@* End popups *@
+
+<div id="divStrip">
+
+</div>
+<style>
+    .stripe-button-el {
+        display: none !important;
+    }
+</style>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.6/dist/loadingoverlay.min.js" defer></script>
+
+
+<script>
+    $(document).ready(function () {
+        GetExam($("#CountryId"), 0);
+    });
+
+</script>
+
+<script>
+    function LoadMore(e) {
+        e.preventDefault
+        GetExam($("#CountryId"), 0);
+    }
+</script>
+
+<script>
+    function GetExam(input, type = 1) {
+        if (type == 1) {
+            $("#loadItems").val(9);
+            $("#exam-list").html("");
+        }
+        $.LoadingOverlay("show", {
+            maxSize: 80
+        });
+        $.ajax({
+            type: "GET",
+            url: '/Course/GetExamByVendorId',
+            data: { Id: 3, Id2: $(input).val(), item: $("#loadItems").val() },
+            success: function (data) {
+                var count = $("#loadItems").val();
+                if (count > 9) {
+                    $("#exam-list").append(data);
+                }
+                else {
+                    $("#exam-list").html("");
+                    $("#exam-list").html(data);
+                }
+                $("#loadItems").val(parseInt(count) + 9);
+                $.LoadingOverlay("hide");
+            },
+            error: function (data) {
+                console.log(data)
+            }
+        });
+    }
+
+
+</script>
+
+<script>
+    function BuyExamSuccess(response) {
+
+        if (response.status) {
+            if (response.Payment.PaymentType == "Rozor") {
+                $(".close").click();
+                $.LoadingOverlay("hide");
+                razorpay(response.Payment);
+            }
+            else if (response.Payment.PaymentType == "Strip") {
+                $("#divStrip").html(response.Payment.StripHTMLString)
+                setTimeout(
+                    function () {
+                        $(".stripe-button-el").click();
+                        $.LoadingOverlay("hide");
+                    }, 5000);
+
+            }
+
+        } else {
+            bootbox.alert("Thanks for your request. You will receive a reply within 2 hours, barring exceptional circumstances.");
+            $(".close").click();
+
+        }
+    }
+
+</script>
+<script>
+    function razorpay(Payment) {
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/logo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            //"callback_url": "http://kspl.net/Student/VoucherPaymentsuccess",
+            "callback_url": "https://www.koenig-solutions.com/Course/VoucherPaymentsuccess",
+            "prefill": {
+                @*"name": "@Name",
+                "email": "@Email"*@
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": "9999999999"
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+        $('.js-example-basic-single').select2({
+            width: '100%'
+        });
+    });
+</script>
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            maxSize: 80
+        });
+    }
+</script>

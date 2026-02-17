@@ -1,0 +1,719 @@
+﻿@model Koenig.Web.Models.CertDetailsModel
+@using System.Text.RegularExpressions
+
+@{
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeyword;
+    ViewBag.IsNoIndexNofollow = Model.IsNoIndexNofollow;
+
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeyword;
+    ViewBag.NewCourseURL = @Model.CourseURL;
+    ViewBag.NewCourseName = @Model.NAME;
+    ViewBag.NewOnlinefee = @Model.Online_fee;
+    Koenig.Web.Utility.CustomCookies.PageName = @Model.NAME;
+    Koenig.Web.Utility.CustomCookies.Url = @Model.CourseURL;
+
+    string _Price = string.Empty;
+    string Currency = string.Empty;
+    ViewBag._Cert = "Cert";
+    ViewBag.CVUrl = Model.VUrl;
+    ViewBag.CVName = Model.Vname;
+    //<------------------------------------>//
+    Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+    var ILOFee = "";
+    var IndiaFee = "";
+    var EditCourseUrl = "";
+
+    var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.NAME;
+    ViewBag.Sdescription = Model.MetaDescription;
+    ViewBag.SURL = "https://www.koenig-solutions.com/" + Model.CourseURL;
+    var ContinentName = SelectHelper.GetContinentName(Model.country);
+
+    string Fee = "";
+    string BasePrice = "";
+
+    string gclid = Convert.ToString(Session["gclid"]);
+    string referenceNumber = DateTime.Now.ToString("ddMMyyhhmmss");
+}
+@if (string.IsNullOrEmpty(gclid))
+{
+    //  gclid = "https://www.koenig-solutions.com/" + Model.CourseURL + "," + Convert.ToString(Session["IsNotGclid"]); ;
+    gclid = Convert.ToString(Session["IsNotGclid"]); ;
+}
+
+@if (Model.BaseAutoFeeForSS3 != null)
+{
+
+    Model.CurrencyId = Model.CurrenyWithDisplyFromSS3.Currency;
+    if (Model.BaseAutoFeeForSS3.Show_domestic_or_international == "Domestic")
+    {
+        Fee = Convert.ToString(Model.AutoFeeForSS3.Ps_Fee_Domestic_GT);
+        ViewBag.Price = Fee;
+        ViewBag.Currency = Model.CurrenyWithDisplyFromSS3.Currency;
+        BasePrice = Convert.ToString(Model.BaseAutoFeeForSS3.Ps_Fee_Domestic_GT);
+    }
+    else
+    {
+        Fee = Convert.ToString(Model.AutoFeeForSS3.ILO_Fee_GT);
+        ViewBag.Price = Fee;
+        ViewBag.Currency = Model.CurrenyWithDisplyFromSS3.Currency;
+        BasePrice = Convert.ToString(Model.BaseAutoFeeForSS3.ILO_Fee_GT);
+    }
+
+}
+
+
+@{
+    List<Koenig.Web.Models.SEOCalendorModel> calendorList = new List<Koenig.Web.Models.SEOCalendorModel>();
+}
+
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item">
+        <a href="#">@Model.NAME</a>
+    </li>
+}
+
+
+@{
+    string WebPhone = "";
+    string WebPho = "";
+    string WebPhoText = "";
+    string WebWhatAppNo = "";
+}
+
+@if (ContinentName.ToLower() == "asia" && Model.country.ToLower() == "india")
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+91 80950 73333";
+    WebPho = "(24x7)";
+}
+else if (ContinentName.ToLower().Contains("europe"))
+{
+    WebWhatAppNo = "+447786378779";
+    WebPhone = "+44 7723 051585";
+    WebPhoText = "London";
+}
+else if (ContinentName.ToLower().Contains("oceania"))
+{
+    //WebWhatAppNo = "+61478075980";
+    //WebPhone = " +61 416190484, +61 423059782";
+
+    WebWhatAppNo = "+61 416190484";
+    WebPhone = "+61 416190484";
+    WebPhoText = "Sydney";
+
+}
+else if (ContinentName.ToLower().Contains("north america"))
+{
+    //WebWhatAppNo = "+1(604)8251567";
+    //WebPhone = " +1 404-220-7461";
+
+    WebWhatAppNo = "+1 404-220-7461";
+    WebPhone = "+1 404-220-7461";
+    WebPhoText = "USA/Canada";
+
+}
+else if (Model.country.ToLower() == "dubai".ToLower())
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "Dubai +971 505024568";
+    WebPho = "(24x7)";
+
+}
+else if (ContinentName.ToLower().Contains("Middle East".ToLower()))
+{
+
+
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+971 505024568";
+    WebPhoText = "Dubai";
+}
+else
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+91 80950 73333";
+    WebPho = "(24x7)";
+}
+
+<div class="container">
+
+    <div class="row">
+        <div class="col-lg-12">
+
+            <div class="main-heading">
+                <h1>@Model.NAME</h1>
+            </div>
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-lg-12">
+            <div style="float:left;width:100%">
+                <div style="float:left">
+                    <h3>Overview</h3>
+                </div>
+            </div>
+            <br />
+            @MvcHtmlString.Create(@Model.CourseOverview)
+        </div>
+    </div>
+    <br />
+
+
+    @if (Model.GetConsistCourses_Result.Count > 0)
+    {
+        <div class="row">
+            <div class="col-lg-12">
+                <h4> @Model.NAME consist of following courses</h4>
+                <table class="table table-condensed table-striped table-responsive table-bordered" style="display:table !important">
+                    <thead>
+                        <tr style="background-color:#39494d;color:#fff;font-size:14px">
+                            @*<th style="width:20%">Course #</th>*@
+                            <th style="width:80%">Course Name</th>
+                            <th style="width:20%">Duration (days)</th>
+                        </tr>
+                        @foreach (var ConsistCourses in @Model.GetConsistCourses_Result.OrderBy(x => x.CourseOrder).ToList())
+                        {
+                            <tr>
+                                @*<td>@ConsistCourses.CCode</td>*@
+                                <td>
+                                    @if (!string.IsNullOrEmpty(ConsistCourses.CourseURL))
+                                    {
+                                        <a href='@Url.Action("Details", "Course", new { courseUrl = ConsistCourses.CourseURL.Replace(".aspx", "") })' target="_blank">
+                                            @ConsistCourses.CName
+                                        </a>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(@ConsistCourses.UploadFilePath))
+                                    {
+                                        var uplopath = (@ConsistCourses.UploadFilePath == null ? "" : @ConsistCourses.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/"));
+
+                                        <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", uplopath))' target="_blank" style="color:Orange; text-decoration:none;">
+                                            <span class="glyphicon glyphicon-download-alt" title="Course Content"></span>Download Content
+                                        </a><br />
+                                    }
+                                </td>
+                                <td>@ConsistCourses.StDuration</td>
+                            </tr>
+                        }
+                        <tr>
+                            <td>Total</td>
+                            <td> @Model.GetConsistCourses_Result.Sum(item => item.StDuration)</td>
+                        </tr>
+
+                    </thead>
+                    <tbody class="tbl-body"></tbody>
+                </table>
+
+            </div>
+        </div>
+    }
+    @if (Request.Browser.IsMobileDevice)
+    {
+        <div class="row">
+            <div class="col-lg-12">
+                <ul class="list-group list-group-horizontal desktop-center mb-3">
+                    <li class="list-group-item">
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                        <a href="javascript:void(0);" data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()" style="color:white!important">Get Quote</a>
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                        <a href="mailto:info@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')" style="color:white!important">info@koenig-solutions.com</a>
+                    </li>
+                    @*@if (!string.IsNullOrEmpty(WebPhone))
+                    {
+                        <li class="list-group-item">
+                            <i class="fa fa-check" aria-hidden="true"></i>
+                            <a href="tel:@WebPhone.Replace(" ","").Replace("-","")" style="color:#ffffff;">@WebPhoText @WebPhone @WebPho</a>
+                        </li>
+                    }*@
+                    @*@if (!string.IsNullOrEmpty(WebWhatAppNo))
+                    {
+                        <li class="list-group-item">
+                            <i class="fa fa-check" aria-hidden="true"></i>
+                            <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=@WebWhatAppNo.Replace(" ","").Replace("-","")&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank" style="color:white!important">
+                                <img width="15" height="15" class="whatsap-icon" src="/images/whatsapp.svg">@WebWhatAppNo
+                            </a>
+                        </li>
+                    }*@
+                </ul>
+            </div>
+        </div>
+    }
+    <div class="row" style="margin-top:10px;">
+        <div class="col-lg-12">
+            <h5>Schedule & Prices</h5>
+
+            <table class="table table-condensed table-striped table-responsive table-bordered" style="display:table !important">
+                <thead>
+                    <tr style="background-color:#39494d;color:#fff;font-size:14px">
+                        <th>Course Details</th>
+                        <th>Schedule</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Online_fee))
+                    {
+                        int duraton = 0;
+
+                        if (Model.GetConsistCourses_Result != null && Model.GetConsistCourses_Result.Count > 0)
+                        {
+                            duraton = Model.GetConsistCourses_Result.Sum(item => item.StDuration);
+                        }
+
+                        <tr>
+
+                            <td style="width:50%;text-align:left; vertical-align:middle;">
+                                <div>Live Virtual Classroom (Instructor-Led)</div>
+                                <b>Duration : </b>
+                                @*@foreach (var item2 in Model.CertFeeModel)
+                                    {
+
+                                        if (item2.Duraion == 0)
+                                        {
+                                            <span> @item2.Duraion Day</span>
+                                        }
+                                        else if (item2.Duraion == 1)
+                                        {
+                                            <span> 1 Day</span>
+                                        }
+                                        else if (item2.Duraion != 1)
+                                        {
+                                            <span> @item2.Duraion Days</span>
+                                        }
+                                        <br />
+                                    }*@
+                                @if (duraton == 0)
+                                {
+                                    <span> Request On</span>
+                                }
+                                else if (duraton == 1)
+                                {
+                                    <span> 1 Day</span>
+                                }
+                                else if (duraton > 1)
+                                {
+                                    <span> @duraton Days</span>
+                                }
+                                <br />
+                                @if (Model.Vname.ToLower() != "SAP".ToLower())
+                                {
+                                    //if (!string.IsNullOrWhiteSpace(Model.Online_fee))
+                                    if (Model.AutoFeeForSS3 != null)
+                                    {
+                                        <b>Fee : </b>
+                                        <span>&nbsp;</span>
+                                        if (Request.Browser.IsMobileDevice)
+                                        {
+                                            <span id="spnCurrencyId"></span>
+                                            @Html.DropDownListFor(x => x.CurrencyId, Enumerable.Empty<SelectListItem>(), new { @style = "display:none!important", @onchange = "ChangeCurrency(this)" })
+                                        }
+                                        else
+                                        {<span id="spnCurrencyId" style="display:none;"></span>
+                                            @Html.DropDownListFor(x => x.CurrencyId, Enumerable.Empty<SelectListItem>(), new { @onchange = "ChangeCurrency(this)" })
+                                        }
+                                        <span id="ChangePrice">
+                                            @Fee.Replace(".00", "")
+                                        </span>
+
+                                        <br />
+                                    }
+                                }
+                                else
+                                {
+                                    <b>Fee : </b> <span>On Request</span>
+                                    <br />
+                                }
+                            </td>
+                            <td style="width:50%;text-align:left" id="certDate">
+                            </td>
+                        </tr>
+                    }
+
+                    <tr>
+                        <td style="width:50%;text-align:left; vertical-align:middle;">
+
+                            @if (Model.Vname.ToLower() == "VMware".ToLower())
+                            {
+                                <div>Classroom Training<span style="color:red;"></span></div>
+                            }
+                            else
+                            {
+                                <div>Classroom Training<span style="color:red;"></span>(Available: London, Dubai, India, Sydney, Vancouver)</div>
+                            }
+                            @{
+                                int duraton1 = 0;
+
+                                if (Model.GetConsistCourses_Result != null && Model.GetConsistCourses_Result.Count > 0)
+                                {
+                                    duraton1 = Model.GetConsistCourses_Result.Sum(item => item.StDuration);
+                                }
+
+                            }
+                            <b>Duration : </b>
+                            @*@foreach (var item2 in @Model.CertFeeModel)
+                                {
+
+                                    if (item2.Duraion == 0)
+                                    {
+                                        <span> @item2.Duraion Day</span>
+                                    }
+                                    else if (item2.Duraion == 1)
+                                    {
+                                        <span> 1 Day</span>
+                                    }
+                                    else if (item2.Duraion != 1)
+                                    {
+                                        <span> @item2.Duraion Days</span>
+                                    }*@
+                            @if (duraton1 == 0)
+                            {
+                                <span> Request On</span>
+                            }
+                            else if (duraton1 == 1)
+                            {
+                                <span> 1 Day</span>
+                            }
+                            else if (duraton1 > 1)
+                            {
+                                <span> @duraton1 Days</span>
+                            }
+                            <br />
+                            
+
+
+                            <b>Fee : </b> <span>On Request</span>
+
+                        </td>
+                        <td style="width:50%;text-align:left">
+                            <span>On Request</span>
+                        </td>
+                    </tr>
+                    @if (Model.CertifID == 1684 && (Model.country.ToLower() == "saudi arabia" || Model.country.ToLower() == "united arab emirates"))
+                    {
+                        <tr style="background-color: rgba(0,0,0,.05); ">
+                            <td style="width:50%;text-align:left; vertical-align:middle;">
+
+                                <br />
+                                <br />
+                                <b>
+                                    <span class="px-3">Classroom Training available in Dubai</span>
+                                    <br />
+                                    <span class="px-3">
+                                        Schedule: 23<sup>th</sup> Oct - 27<sup>th</sup> Oct
+                                    </span>
+                                    <br />
+                                    <span class="px-3">
+                                        Fee - USD 3,450 per person
+                                    </span>
+                                </b>
+
+
+                            </td>
+                            <td style="width:50%;text-align:left">
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                @if (Model.country == "india")
+                {
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" style="text-align:left;">
+
+                                <span style="color:#e44848">*</span>Prices applicable only for Indian residents with residency proof. 18 % GST additional.
+
+                            </td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    </div>
+
+    @if (Request.Browser.IsMobileDevice)
+    {
+        <div class="row">
+            <div class="col-lg-12">
+                <ul class="list-group list-group-horizontal desktop-center mb-3">
+                    <li class="list-group-item">
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                        <a href="javascript:void(0);" data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()" style="color:white!important">Get Quote</a>
+                    </li>
+                    <li class="list-group-item">
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                        <a href="mailto:info@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')" style="color:white!important">info@koenig-solutions.com</a>
+                    </li>
+                    @*@if (!string.IsNullOrEmpty(WebPhone))
+                    {
+                        <li class="list-group-item">
+                            <i class="fa fa-check" aria-hidden="true"></i>
+                            <a href="tel:@WebPhone.Replace(" ","").Replace("-","")" style="color:#ffffff;">@WebPhoText @WebPhone @WebPho</a>
+                        </li>
+                    }*@
+                    @*@if (!string.IsNullOrEmpty(WebWhatAppNo))
+                    {
+                        <li class="list-group-item">
+                            <i class="fa fa-check" aria-hidden="true"></i>
+                            <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=@WebWhatAppNo.Replace(" ","").Replace("-","")&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank" style="color:white!important">
+                                <img width="15" height="15" class="whatsap-icon" src="/images/whatsapp.svg">@WebWhatAppNo
+                            </a>
+                        </li>
+                    }*@
+                </ul>
+            </div>
+        </div>
+    }
+    @{int count = 0; string _Url = ""; int pdfcount = 1;}
+    <div class="row" style="margin-top:10px;">
+        <div class="col-lg-12">
+
+
+            <table class="table table-condensed table-striped table-responsive table-bordered" style="display:table !important">
+                <thead>
+
+                    @foreach (var ConsistCourses in @Model.GetConsistCourses_Result)
+                    {
+                        <tr>
+
+                            <td>
+                                @{var _uplopath = (@ConsistCourses.UploadFilePath == null ? "" : @ConsistCourses.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/"));}
+
+                                @if (_uplopath.Split('.').LastOrDefault().ToLower() != "pdf")
+                                {
+                                    <div id="pdf@(count++)">
+                                        <iframe src='https://view.officeapps.live.com/op/embed.aspx?src=https://www.koenig-solutions.com/@_uplopath' style="width:100%; height:600px;" frameborder='0'> </iframe>
+                                    </div>
+                                }
+                                else
+                                {
+
+                                    if (Request.Browser.IsMobileDevice)
+                                    {
+                                        <div id="viewport-container@(pdfcount)">
+                                            <div role="main" id="viewport_@pdfcount"></div>
+                                        </div>
+                                        <div id="pager_@pdfcount">
+                                            <button data-pager="prev" class="btn btn-primary">Previous</button>
+                                            <button data-pager="next" class="btn btn-primary">Next</button>
+                                            <input type="text" value="0" min="0" style="display:none;" />
+                                            <span>Page: <span id="page_num_@pdfcount">1</span> / <span id="page_count_@pdfcount"></span></span>
+                                        </div>
+                                        pdfcount = pdfcount + 1;
+                                    }
+                                    else
+                                    {<div id="pdf@(count++)"></div>
+
+                                    }
+
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(@ConsistCourses.UploadFilePath))
+                                {
+                                    var uplopath = (@ConsistCourses.UploadFilePath == null ? "" : @ConsistCourses.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/"));
+
+                                    <br />
+                                    if (_Url == "")
+                                    {
+                                        _Url = uplopath;
+                                    }
+                                    else
+                                    {
+                                        _Url = _Url + "#" + uplopath;
+                                    }
+
+                                }
+                            </td>
+
+                        </tr>
+                    }
+
+                </thead>
+
+            </table>
+            <input type="hidden" id="_url" value="@_Url" />
+            <div id="page-mode" style="display:none">
+                <input type="text" value="0" min="0" />
+            </div>
+        </div>
+    </div>
+
+
+    @if (!string.IsNullOrWhiteSpace(Model.CoursePrerequisites))
+    {
+        <div class="row" style="margin-top:10px;">
+            <div class="col-lg-12">
+                <h5>Course Prerequisites</h5>
+                @MvcHtmlString.Create(Model.CoursePrerequisites)
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.CouseAudience))
+    {
+        <div class="row" style="margin-top:10px;">
+            <div class="col-lg-12">
+                <h5>@Model.NAME Review Benefits</h5>
+                @MvcHtmlString.Create(Model.CouseAudience)
+            </div>
+        </div>
+    }
+
+
+
+    @*<section id="Possible-Trainer" style="margin-bottom: 20px;">
+            <div id="PossibleTrainer"></div>
+        </section>*@
+
+    <div id="div-Feedback"></div>
+
+
+
+    <div id="divfaq">
+
+    </div>
+    <div id="VenueDetail">
+        <div id="tblVenueDetail">
+        </div>
+    </div>
+
+    @if (Request.Browser.IsMobileDevice)
+    {
+        <script src="https://unpkg.com/pdfjs-dist@2.0.489/build/pdf.min.js"></script>
+        <script src="~/Scripts/app/pdfjs/pdfcert.js"></script>
+        <script>
+            var loopcount = 0;
+            var myInterval;
+            var arrcount = 0;
+            function start() {
+                var AllUrl = $("#_url").val();
+                var arrurl = AllUrl.split('#');
+                var i = loopcount;
+                arrcount = arrurl.length;
+                if (i < arrurl.length) {
+                    var _url = arrurl[i];
+                    var _urlsplit = _url.split('.')
+                    var _url1 = _urlsplit[_urlsplit.length - 1];
+                    if (_url1 == "pdf") {
+                        var j = (Number(i) + 1);
+                        var viewport = "#viewport_" + j;
+                        var pager = "#pager_" + j;
+                        initPDFViewer(_url, viewport, pager, j);
+
+                    }
+                    loopcount = loopcount + 1;
+                    if (loopcount == arrcount) {
+                        clearInterval(myInterval);
+
+                    }
+
+                }
+            }
+            const startloop = () => {
+                myInterval = setInterval(start, 3000);
+            }
+
+            window.onload = startloop;
+
+        </script>
+    }
+</div>
+
+
+<script>
+    let VenueUrl = '@Url.Action("GetVenue","Course")';
+    let ChangeCurrencyCertUrl = "@Url.Action("ChangeCurrencyCert","Course")";
+    let CertifID =@Model.CertifID;
+    let country = "@Model.country";
+    let Name = "@Model.NAME";
+    let CourseURL = "@Model.CourseURL";
+    let MetaDescription = "@Model.MetaDescription";
+    let Price = "@_Price";
+    let Currency = "@Model.CurrencyId";
+    let BasePrice = '@BasePrice'
+    let IsMobileDevice = false;
+</script>
+<input type="hidden" value="@Model.BaseAutoFeeForSS3.Show_domestic_or_international" id="Show_domestic_or_international" />
+
+
+@if (!Request.Browser.IsMobileDevice)
+{
+    <script>
+        IsMobileDevice = true;
+        //var $window = $(window), scrollLock = true;
+        //$window.scroll(function (event) {
+        //    if (scrollLock) {
+        //        var AllUrl = $("#_url").val();
+        //        var arrurl = AllUrl.split('#');
+        //        for (var i = 0; i < arrurl.length; i++) {
+        //            var _url = arrurl[i];
+        //            var _urlsplit = _url.split('.')
+        //            var _url1 = _urlsplit[_urlsplit.length - 1];
+        //            if (_url1 == "pdf") {
+
+        //                $.ajax({
+        //                    type: "POST",
+        //                    url: '/Course/GetPDf',
+        //                    data: { Id: _url }, //input parameters to action
+        //                    async: false,
+        //                    success: function (data) {
+        //                        var id = "pdf" + i;
+        //                        $("#" + id).html(data);
+        //                    }
+        //                });
+        //            }
+        //        }
+        //    }
+        //    scrollLock = false;
+        //});
+    </script>
+}
+
+
+<script data-cookieconsent="ignore" src="@Url.Content("~/AppJs/CertComboJs.js")" defer></script>
+<script data-cookieconsent="ignore" src="/Scripts/jquery.unobtrusive-ajax.min.js" defer></script>
+<script>
+
+    function addInfoGCLReference(_GCLId, _ReferenceNumber) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/InfoGCLReference',
+                data: { ReferenceNumber: _ReferenceNumber, GCLId: _GCLId },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+
+    function addWhatsappReference(_ReferenceNumber) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/WhatsappReference',
+                data: { ReferenceNumber: _ReferenceNumber },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+</script>

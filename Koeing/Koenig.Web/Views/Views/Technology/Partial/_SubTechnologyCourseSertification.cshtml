@@ -1,0 +1,44 @@
+﻿
+@model List<Koenig.Web.Models.SubTechnology>
+
+@{
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+}
+
+@foreach (var SubTechnology in Model)
+{
+    <tr>
+        <td colspan="2" style="color:#008dd1; font-weight:bold">@SubTechnology.Name</td>
+    </tr>
+
+    foreach (var citemtList in SubTechnology.CourseAndCertification.OrderByDescending(g => g.Frequency).Take(6))
+    { 
+            <tr class="renderaction fade-in" data-actionurl="@Url.Action("CourseDetailsById","Vendor", new { courseId = citemtList.CourseId,ctype=citemtList.TypeC,country=SubTechnology.Country } )"></tr>
+            @*@Html.Action("CourseDetailsById", new { courseId = citem.CourseId })*@
+    }
+    if (SubTechnology.CourseAndCertification.Count > 6)
+    {
+        <tr><td colspan="2"><a href="" target="_blank">View More..</a></td></tr>
+    }
+
+
+    @*@Html.Partial(@"~\Views\Technology\Partial\AvailableDates.cshtml", citem)*@
+
+}
+
+
+<script type="text/javascript">
+    $(function () {
+        $(".renderaction").each(function (i, n) {
+            var $n = $(n),
+                url = $n.attr('data-actionurl'),
+                $this = $(this);
+            $.get(url, function (data) {
+                $this.html(data);
+            });
+        });
+    });
+
+</script>

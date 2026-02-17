@@ -1,0 +1,343 @@
+﻿@using Koenig.Web.Models;
+@model List<Koenig.Web.Models.AutoFAQModelView>
+
+@{
+    List<AutoFAQModelView> _Model;
+    List<AutoFAQModelView> LinkAutoFAQList = new List<AutoFAQModelView>();
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 1, Question = "Can I pay from the website?", Answer = "Yes, you can pay from this web page." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 2, Question = "Is this website secure?", Answer = "Yes, the site is secure by utilizing Secure Sockets Layer (SSL) Technology. SSL technology enables the encryption of sensitive information during online transactions. We use the highest assurance SSL/TLS certificate, which ensures that no unauthorized person can get to your sensitive payment data over the web." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 3, Question = "Is my information secure?", Answer = "We use the best standards in Internet security. Any data retained is not shared with third parties." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 4, Question = "Once I pay, how do I go about getting the training videos?", Answer = "You will be provided access to LET ( Learning Enhancement Tool), where you will get the links to access all your purchases." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 5, Question = "What if a new version comes of the courses I purchased?", Answer = "Flexi video for the new version will be provided free of cost." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 6, Question = "How long do I have access to Flexi after purchase?", Answer = "6 months from the date of delivery." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 7, Question = "Do I need the Courseware and Hands-on Labs if I get the Flexi Video?", Answer = "Yes, you do. Flexi Videos do not include Courseware or Labs." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 8, Question = "Do you have business packages that you offer to companies?", Answer = "Yes, contact us for corporate packages." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 9, Question = "Do I purchase an annual plan and still have to pay extra for c/w and Lab?", Answer = "Yes, c/w and Lab are not included in the annual plan. All Flexi videos are included." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 10, Question = "Can the content be shared, or is it only available for one user?", Answer = "It is only for one user." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 11, Question = "Can we download the videos, or we stream them online?", Answer = "Videos can only be streamed and not downloaded." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 12, Question = "What is the pass rate of students that used Flexi as their preparation method?", Answer = "We do not track the pass rate of Flexi students. However, we trust it will be lower than for Live Online." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 13, Question = "Do you have courses in languages other than English?", Answer = "Presently, Flexi is only available in English." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 14, Question = "What is Annual Subscription Plan?", Answer = "It’s a unique subscription plan where customers can avail unlimited Flexi courses within a year. " });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 15, Question = "How long this long I access this subscription?", Answer = "The subscription plan is valid for 1 year from the date of purchase." });
+    LinkAutoFAQList.Add(new AutoFAQModelView { Id = 16, Question = "Is the subscription plan transferable?", Answer = "No, this is limited to one user and its non-transferable." });
+}
+
+@if (Model == null && Model.Count > 0)
+{
+    _Model = new List<AutoFAQModelView>();
+
+}
+else
+{
+    _Model = Model;
+}
+<style>
+    .faq .card {
+        margin-bottom: 15px;
+    }
+
+    .faq .card-body {
+        padding: 1rem;
+    }
+
+        .faq .card-body p {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+    .faq .card .card-header {
+        padding: 0 !important;
+    }
+
+    .acco-heading {
+        color: #616161 !important;
+        font-size: 16px !important;
+        line-height: 25px !important;
+        font-weight: 500 !important;
+        text-align: left !important;
+        padding: 1.2rem 1rem;
+    }
+
+    .faq-heading {
+        font-size: 1.1rem;
+    }
+
+    .btn {
+        font-size: 15px !important;
+    }
+</style>
+
+
+
+
+
+<div class="bs-example">
+    <div class="accordion" id="accordionExample">
+        @foreach (var item in _Model)
+        {
+            @*if (item.Id == 1)
+                {
+                    <div class="card">
+                        <div class="card-header" id="FAQId@(item.Id)">
+
+                            <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse@(item.Id)">
+                                <i class="fa fa-minus">&nbsp;</i><span>@item.Question</span>
+                            </button>
+
+                        </div>
+                        <div id="collapse@(item.Id)" class="collapse show" aria-labelledby="FAQId@(item.Id)" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, you can pay from this web page.
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {*@
+            <div class="card">
+                <div class="card-header" id="FAQId@(item.Id)">
+
+                    <button type="button" onclick="FAQClickTrack(this)" class="btn btn-link" data-toggle="collapse" data-target="#collapse@(item.Id)">
+                        <i class="fa fa-plus">&nbsp;</i><span>@item.Question</span>
+                    </button>
+
+                </div>
+                <div id="collapse@(item.Id)" class="collapse" aria-labelledby="FAQId@(item.Id)" data-parent="#accordionExample">
+                    <div class="card-body">
+                        @item.Answer
+                    </div>
+                </div>
+            </div>
+
+            @*}*@
+        }
+        @foreach (var item in LinkAutoFAQList)
+        {
+            if (!_Model.Where(x => x.Question.Contains(item.Question)).Any())
+            {
+                <div class="card">
+                    <div class="card-header" id="FAQId@(item.Id)">
+
+                        <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse@(item.Id)">
+                            <i class="fa fa-plus">&nbsp;</i><span>@item.Question</span>
+                        </button>
+
+                    </div>
+                    <div id="collapse@(item.Id)" class="collapse" aria-labelledby="FAQId@(item.Id)" data-parent="#accordionExample">
+                        <div class="card-body">
+                            @item.Answer
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @*if (item.Id == 1)
+                {
+                    <div class="card">
+                        <div class="card-header" id="FAQId@(item.Id)">
+
+                            <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse@(item.Id)">
+                                <i class="fa fa-minus">&nbsp;</i><span>@item.Question</span>
+                            </button>
+
+                        </div>
+                        <div id="collapse@(item.Id)" class="collapse show" aria-labelledby="FAQId@(item.Id)" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, you can pay from this web page.
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {<div class="card">
+                        <div class="card-header" id="FAQId@(item.Id)">
+
+                            <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse@(item.Id)">
+                                <i class="fa fa-plus">&nbsp;</i><span>@item.Question</span>
+                            </button>
+
+                        </div>
+                        <div id="collapse@(item.Id)" class="collapse" aria-labelledby="FAQId@(item.Id)" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, you can pay from this web page.
+                            </div>
+                        </div>
+                    </div>
+
+                }*@
+        }
+        @*<div class="card">
+                <div class="card-header" id="heading1">
+
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse1">
+                        <i class="fa fa-minus">&nbsp;</i><span>Can I pay from the website?</span>
+                    </button>
+
+                </div>
+                <div id="collapse1" class="collapse show" aria-labelledby="heading1" data-parent="#accordionExample">
+                    <div class="card-body">
+                        Yes, you can pay from this web page.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading0">
+
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                        <i class="fa fa-plus">&nbsp;</i><span>Is this website secure?</span>
+                    </button>
+
+                </div>
+                <div id="collapse0" class="collapse" aria-labelledby="heading0" data-parent="#accordionExample">
+                    <div class="card-body">
+                        Yes, the site is secure by utilizing Secure Sockets Layer (SSL) Technology. SSL technology enables the encryption of sensitive information during online transactions. We use the highest assurance SSL/TLS certificate, which ensures that no unauthorized person can get to your sensitive payment data over the web.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading00">
+
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse00">
+                        <i class="fa fa-plus">&nbsp;</i><span>Is my information secure?</span>
+                    </button>
+
+                </div>
+                <div id="collapse00" class="collapse" aria-labelledby="heading00" data-parent="#accordionExample">
+                    <div class="card-body">
+                        We use the best standards in Internet security. Any data retained is not shared with third parties.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading2">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse2">
+                        <i class="fa fa-plus">&nbsp;</i><span>Once I pay, how do I go about getting the training videos?</span>
+                    </button>
+
+                </div>
+                <div id="collapse2" class="collapse" aria-labelledby="heading2" data-parent="#accordionExample">
+                    <div class="card-body">
+                        You will be provided access to LET ( Learning Enhancement Tool), where you will get the links to access all your purchases.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading3">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse3">
+                        <i class="fa fa-plus">&nbsp;</i><span>What if a new version comes of the courses I purchased?</span>
+                    </button>
+
+                </div>
+                <div id="collapse3" class="collapse" aria-labelledby="heading3" data-parent="#accordionExample">
+                    <div class="card-body">
+                        Flexi video for the new version will be provided free of cost.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading4">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse4">
+                        <i class="fa fa-plus">&nbsp;</i><span>How long do I have access to Flexi after purchase?</span>
+                    </button>
+
+                </div>
+                <div id="collapse4" class="collapse" aria-labelledby="heading4" data-parent="#accordionExample">
+                    <div class="card-body">
+                        6 months from the date of delivery.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading5">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse5">
+                        <i class="fa fa-plus">&nbsp;</i><span>Do I need the Courseware and Hands-on Labs if I get the Flexi Video?</span>
+                    </button>
+
+                </div>
+                <div id="collapse5" class="collapse" aria-labelledby="heading5" data-parent="#accordionExample">
+                    <div class="card-body">
+                        Yes, you do. Flexi Videos do not include Courseware or Labs.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading6">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse6">
+                        <i class="fa fa-plus">&nbsp;</i><span>Do you have business packages that you offer to companies?</span>
+                    </button>
+
+                </div>
+                <div id="collapse6" class="collapse" aria-labelledby="heading6" data-parent="#accordionExample">
+                    <div class="card-body">
+                        Yes, contact us for corporate packages.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading7">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse7">
+                        <i class="fa fa-plus">&nbsp;</i><span>Do I purchase an annual plan and still have to pay extra for c/w and Lab?</span>
+                    </button>
+
+                </div>
+                <div id="collapse7" class="collapse" aria-labelledby="heading7" data-parent="#accordionExample">
+                    <div class="card-body">
+                        Yes, c/w and Lab are not included in the annual plan. All Flexi videos are included.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading8">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse8">
+                        <i class="fa fa-plus">&nbsp;</i><span>Can the content be shared, or is it only available for one user?</span>
+                    </button>
+
+                </div>
+                <div id="collapse8" class="collapse" aria-labelledby="heading8" data-parent="#accordionExample">
+                    <div class="card-body">
+                        It is only for one user.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading9">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse9">
+                        <i class="fa fa-plus">&nbsp;</i><span>Can we download the videos, or we stream them online?</span>
+                    </button>
+
+                </div>
+                <div id="collapse9" class="collapse" aria-labelledby="heading9" data-parent="#accordionExample">
+                    <div class="card-body">
+                        Videos can only be streamed and not downloaded.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading10">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse10">
+                        <i class="fa fa-plus">&nbsp;</i><span>What is the pass rate of students that used Flexi as their preparation method?</span>
+                    </button>
+
+                </div>
+                <div id="collapse10" class="collapse" aria-labelledby="heading10" data-parent="#accordionExample">
+                    <div class="card-body">
+                        We do not track the pass rate of Flexi students. However, we trust it will be lower than for Live Online.
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header" id="heading11">
+                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse11">
+                        <i class="fa fa-plus">&nbsp;</i><span>Do you have courses in languages other than English?</span>
+                    </button>
+
+                </div>
+                <div id="collapse11" class="collapse" aria-labelledby="heading11" data-parent="#accordionExample">
+                    <div class="card-body">
+                        Presently, Flexi is only available in English.
+                    </div>
+                </div>
+            </div>*@
+
+    </div>
+</div>

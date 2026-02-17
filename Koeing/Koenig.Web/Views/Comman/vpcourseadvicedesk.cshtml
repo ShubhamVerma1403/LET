@@ -1,0 +1,209 @@
+﻿@model Koenig.Web.Models.ButtomEnquireModel
+
+
+@{
+    var data = ViewBag.IsEnquiryLogin;
+    string country = string.Empty;
+
+    country = Model.Country;
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.NewCityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.City = cityName;
+
+}
+@using (Html.BeginForm("NewBottomEnquiry", "course", FormMethod.Post, new { id = "BottomUpdateForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountry" })
+    @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCity" })
+    @Html.HiddenFor(m => m.FormId, new { Value = 14 })
+    @Html.HiddenFor(m => m.TechId)
+    @Html.HiddenFor(m => m.VendorId)
+    @Html.HiddenFor(m => m.CourseId)
+    @Html.HiddenFor(m => m.IsEnquiryLogin, new { Value = data })
+    <div class="row">
+        <div class="col-md-12">
+            <div class="mb-1">
+                @Html.TextBoxFor(m => m.Name, new { @class = "did-floating-input th-input-custom", @autocomplete = "off", @placeholder = "" })
+                <label class="did-floating-label">Name <span class="required-text">*</span></label>
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-1">
+                @Html.TextBoxFor(m => m.Email, new { @class = "did-floating-input th-input-custom", @autocomplete = "off", @placeholder = "" })
+                <label class="did-floating-label">Email <span class="required-text">*</span></label>
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-1">
+                @Html.TextBoxFor(m => m.Phone, new { @class = "did-floating-input th-input-custom", @autocomplete = "off", @placeholder = "Phone" })
+                <label class="did-floating-label">Phone <span class="required-text">*</span></label>
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            <div class="mb-4 drop">
+                <div class="input-group">
+                    @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-select th-input-custom", @id = "CountryEnquiry" })
+                    <label class="user-label">Country </label>
+                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="mb-4 mt-30 drop" id="CityInputLbl">
+                <div class="input-group" >
+                    @Html.DropDownListFor(x => x.NewCityId, SelectHelper.ListCity(), "City (Optional)", new { @class = "form-select th-input-custom", @id = "CityEnquiry" })
+                    <label class="user-label">City </label>
+                </div>
+            </div>
+            <div class="mb-4 mt-30 drop" id="txtTechBg">
+                <div class="input-group">
+                    @Html.TextAreaFor(m => m.Remark, new { @class = "form-control th-input-custom", @placeholder = "" })
+                    <label class="user-label">Your Professional and Technical Background (Briefly) <span class="required-text">*</span></label>
+                </div>
+            </div>
+            <div class="mb-4 mt-30 drop" id="txtAfterCourse">
+                <div class="input-group">
+                    @Html.TextAreaFor(m => m.YourGoal, new { @class = "form-control th-input-custom", @placeholder = "", rows = "2" })
+                    <label class="user-label">Your Goal After the Course <span class="required-text">*</span></label>
+                </div>
+            </div>
+            <div class="mb-3">
+                @if (data)
+                {
+                    <div class="form-check">
+                        @Html.CheckBoxFor(x => x.IsCallBack, new { @class = "form-check-input" })
+                        <label class="form-check-label" for="IsCallBack">Request for a Call with the Trainer</label>
+                    </div>
+                }
+                else
+                {
+                    <div class="form-check">
+                        @Html.CheckBoxFor(x => x.IsCallBack, new { @class = "form-check-input" })
+                        <label class="form-check-label" for="IsCallBack">Request for a Call with the Trainer</label>
+                    </div>
+                }
+            </div>
+            <div class="mt-2 text-center">
+                <p style="color:red;"> @ViewBag.ErrMessage</p>
+                <button type="submit" id="Buttombtnformsubmit" class="btn @(data ? "btn-new-wide" :"btn btn-warning")">Submit </button>
+                <a href="javascript:void()" id="Buttombtnsubmitloder" class="btn btn-new" style="display: none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    var bCountryId =@Model.CountryId;
+     $('#BottomUpdateForm').submit(function (event) {
+        event.preventDefault();
+
+        $.ajax({
+            url: $(this).attr('action'),
+            method: 'POST',
+            data: $(this).serialize(),
+            success: function (result) {
+                debugger
+                if ('@data' == "True") {
+                    if (result != null && result.IsStatus) {
+                        handleSuccessCourseAdvice();
+                    }
+                    else {
+                        if (result.Message != "") {
+                            handleErrorCourseAdvice();
+                        }
+                    }
+                } else {
+                    window.location.href = data != null ? result.RedirectUrl : '/Error/Index';
+                }
+            },
+            error: function (error) {
+                console.error(error);
+            }
+        });
+    });
+    function handleSuccessCourseAdvice() {
+        bootbox.alert("Submitted successfully!!");
+        $("#course-advice-close").click();
+    }
+
+    function handleErrorCourseAdvice() {
+        bootbox.alert("Something went wrong.")
+    }
+
+        $(document).ready(function () {
+
+
+         if ('@Model.CountryId' == '93') {
+            $('#CityEnquiry').show();
+             $('#cityLabel').show();
+             $('#CityInputLbl').show();
+        }
+        else {
+            $('#CityEnquiry').hide();
+             $('#cityLabel').hide();
+             $('#CityInputLbl').hide();
+        }
+        hideOnLoad(); // add this line
+        //alert('Hi');
+       // $('#CityEnquiry').hide();
+        // alert('Hi');
+
+        $('#CountryEnquiry').change(function () { debugger
+            var value = $(this).val();
+            $("#hfCountry").val($("#CountryEnquiry option:selected").text());
+            //alert($('#hfCountry').val())
+            if (value == '93') {
+                $('#CityEnquiry option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquiry').show();
+                $('#cityLabel').show();
+                $('#ValCityEnquiry').show();
+$('#CityInputLbl').show();
+            } else if (value != '93') {
+                $('#CityEnquiry').hide();
+                $('#cityLabel').hide();
+                $('#ValCityEnquiry').hide();
+$('#CityInputLbl').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquiry').change(function () {
+            $("#hfCity").val($("#CityEnquiry option:selected").text());
+        });
+    });
+
+    function hideOnLoad() {
+debugger
+        $('#CityEnquiry').hide();
+        $('#CityInputLbl').hide();
+        $('#cityLabel').hide();
+        $('#ValCityEnquiry').hide();
+        if ($('#CountryEnquiry').val() == '93') {
+            $('#CityEnquiry').show();
+            $('#cityLabel').show();
+            $('#CityInputLbl').show();
+            $('#ValCityEnquiry').show();
+        }
+        else {
+            $('#CityEnquiry').val('1');
+        }
+
+    }
+
+</script>
+</script>
+
+<script data-cookieconsent="ignore" src="~/Scripts/jquery.validate.min.js" defer></script>
+<script data-cookieconsent="ignore" src="~/Scripts/jquery.validate.unobtrusive.min.js" defer></script>
+<script data-cookieconsent="ignore" src="~/AppJs/ButtonEnquery.js" defer></script>
+
+
+

@@ -1,0 +1,87 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var i = 1;
+    var strr = "";
+}
+
+<!doctype html>
+<html>
+<head>
+    <title>PDF</title>
+    <link rel="stylesheet" href="~/Content/studentcss/jquery-ui.css" type="text/css" />
+    <link rel="stylesheet" href="~/Content/studentcss/styleNew.css" />        
+</head>
+<body>  
+    <div>
+        <div class="row cen sec-header" style="background-color: #0c92d3; text-align: center; height: 20px; padding:11px 12px; height: auto !important;">
+            <label> @Model.StudentAssignment.CName</label>
+        </div>
+        <br />
+
+        @if (@Model.AllStdFeedback.Count > 0)
+        {
+            var distinctRec = Model.AllStdFeedback.GroupBy(x => x.clientid).Select(x => x.FirstOrDefault()).ToList();
+
+            <b>Feedback</b>
+            <table width="98%" height="98%" style="border-collapse: collapse;">
+                <thead style="border-top: 1px solid">
+                    <tr style=" border: 1px solid;">
+                        <th width="10%" scope="col" style="background-color: antiquewhite;text-align: center; border: 1px solid;">Sno#</th>
+                        <th scope="col" style="background-color: antiquewhite;text-align: center; border: 1px solid;">Name</th>
+                        <th scope="col" style="background-color: antiquewhite;text-align: center; border: 1px solid;">Feedback</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vv in distinctRec)
+                    {
+                        var allRec = Model.AllStdFeedback.Where(c => c.clientid == vv.clientid).ToList();
+                        strr = "";
+                        foreach (var vv1 in allRec)
+                        {
+                            strr = strr + "" + vv1.TextAnswer;
+                        }
+
+                        <tr style="border:1px solid;">
+                            <td width="10px" style="text-align:center;border: 1px solid;">@(i)</td>
+                            <td style="text-align:center;border: 1px solid;">@vv.StdName</td>
+                            <td style="text-align:center;border: 1px solid;">@Html.Raw(strr)</td>
+                        </tr>
+
+                        { i = i + 1; }
+                    }
+                </tbody>
+
+            </table>
+            <br />
+
+        }
+
+
+        @if (String.IsNullOrEmpty(Model.stdAttendanceHtml))
+        {
+
+        }
+        else
+        {
+            <b>Student Attendance</b>
+            @Html.Raw(Model.stdAttendanceHtml)
+            <br />
+        }
+
+
+        @if (String.IsNullOrEmpty(Model.stdQubitSummaryHtml))
+        {
+
+        }
+        else
+        {
+            <b>Qubits42 Test Attempts</b>
+            @Html.Raw(Model.stdQubitSummaryHtml)
+        }
+
+    </div>
+    <br />
+
+</body>
+</html>
+

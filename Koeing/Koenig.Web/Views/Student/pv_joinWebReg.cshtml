@@ -1,0 +1,36 @@
+@model Koenig.Web.Models.WebinarjoiningModel
+
+@using (Ajax.BeginForm("WebJoin", "StudentDetail", new AjaxOptions() { HttpMethod = "POST", OnBegin = "ValidateEmail", OnSuccess = "OnWebJoinSuccess" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.WebinarID)
+    @Html.HiddenFor(x => x.CountryId)
+    @Html.HiddenFor(x => x.CountryName)
+    <div class="mb-3 main-pos-req">
+        <span class="req">*</span>
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+    </div>
+    <div class="grey-bg-2 text-center">
+        <button type="submit" class="btn">Submit</button>
+    </div>
+}
+
+
+
+<script>
+
+
+    function ValidateEmail() {
+    var email = $("#Email").val();
+    var regex = new RegExp("^[^\\s]+[^\\s]+\\.[^\\s]+$");
+
+    if (!regex.test(email)) {
+        alert("Invalid email");
+        return false; 
+        }
+
+
+
+    return true;
+}
+</script>

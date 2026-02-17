@@ -1,0 +1,157 @@
+﻿@model  List<Koenig.Web.Models.Proc_SearchQubits_Result>
+@{int count = 0;}
+@*<style>
+    .accordion2 {
+        background-color: #efefef;
+        color: black;
+        cursor: pointer;
+        padding: 9px;
+        width: 100%;
+        border: none;
+        text-align: left;
+        outline: none;
+        font-size: 15px;
+        transition: 0.4s;
+    }
+
+        .active, .accordion2:hover {
+            background-color: #efefef;
+        }
+
+        .accordion2:before {
+            content: '\02C3';
+            padding-right: 10px;
+            color: black;
+            font-weight: bold;
+            float: left;
+            margin-left: 5px;
+        }
+
+    .active:before {
+        content: "\02C5";
+        padding-right: 10px;
+    }
+
+    .panel1 {
+        padding: 0 0px;
+        background-color: white;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.2s ease-out;
+        margin-bottom: 0px;
+    }
+
+   
+
+
+   
+</style>*@
+
+
+        @if (Model != null)
+        {
+            @*<div class="col-12 col-sm-12 col-xs-12 card1" style="background-color: #efefef; color:black;">
+                <label>Click on <i class="fa fa-chevron-right"></i> to view the Answer.</label>
+            </div>*@
+            foreach (var item in Model)
+            {
+                count = count + 1;
+                int i = 0;
+                int j = item.Tag1 + item.Tag2 + item.Tag3 + item.Tag4 + item.Tag5;
+
+
+                <div class="col-12 col-sm-12 col-xs-12 card1">
+                    <button class="accordion1" onclick="InsertSearchTrack1('',0,3,@item.QuesId)">@Html.Raw(item.Question)</button>
+                    <div class="panel1">
+                        <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                            <span>Answer :</span>
+                            <ul>
+                                @if (item.Tag1 == 1)
+                                {
+                                    i = 1;
+                                    if (j > 1)
+                                    {
+                                        <li class="rdiv">@Html.Raw(item.Ans1)</li>
+                                    }
+                                    else
+                                    {
+                                        <li class="rdiv" style="list-style: none;position: relative;">@Html.Raw(item.Ans1)</li>
+                                    }
+
+                                }
+                                @if (item.Tag2 == 1)
+                                {
+                                    if (j > 1)
+                                    {
+                                        <li class="rdiv">@Html.Raw(item.Ans2)</li>
+                                    }
+                                    else
+                                    {
+                                        <li class="rdiv" style="list-style: none;position: relative;">@Html.Raw(item.Ans2)</li>
+                                    }
+                                    i = 1;
+                                }
+                                @if (item.Tag3 == 1)
+                                {
+                                    if (j > 1)
+                                    {
+                                        <li class="rdiv">@Html.Raw(item.Ans3)</li>
+                                    }
+                                    else
+                                    {
+                                        <li class="rdiv" style="list-style: none;position: relative;">@Html.Raw(item.Ans3)</li>
+                                    }
+                                    i = 1;
+                                }
+                                @if (item.Tag4 == 1)
+                                {
+                                    if (j > 1)
+                                    {
+                                        <li class="rdiv">@Html.Raw(item.Ans4)</li>
+                                    }
+                                    else
+                                    {
+                                        <li class="rdiv" style="list-style: none;position: relative;">@Html.Raw(item.Ans4)</li>
+                                    }
+                                    i = 1;
+                                }
+                                @if (item.Tag5 == 1)
+                                {
+                                    if (j > 1)
+                                    {
+                                        <li class="rdiv">@Html.Raw(item.Ans5)</li>
+                                    }
+                                    else
+                                    {
+                                        <li class="rdiv" style="list-style: none;position: relative;">@Html.Raw(item.Ans5)</li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+
+            }
+        }
+
+
+   
+@*<script>
+    var acc = document.getElementsByClassName("accordion2");
+    var i;
+
+    for (i = 0; i < acc.length; i++) {
+        debugger;
+        acc[i].addEventListener("click", function () {
+            this.classList.toggle("active");
+            var panel = this.nextElementSibling;
+            if (panel.style.maxHeight) {
+                panel.style.maxHeight = null;
+            } else {
+                panel.style.maxHeight = panel.scrollHeight + "px";
+            }
+        });
+    }
+
+ </script>*@

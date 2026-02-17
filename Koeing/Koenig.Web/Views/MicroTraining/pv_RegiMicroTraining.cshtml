@@ -1,0 +1,152 @@
+﻿@model Koenig.Web.Models.MicroTrainingRegisterModel
+@{
+    var ddlCountryList = SelectHelper.CountryListItem();
+}
+@*@using (Html.BeginForm("MicroTrainiEnquery", "MicroTraining/Post", FormMethod.Post, new { id = "feeUpdateForm", @style = "margin-top: 20px;", @class = "row" }))
+    {*@
+@using (Ajax.BeginForm("MicroTrainiEnquery", "MicroTraining/Post",
+                         new AjaxOptions
+                         {
+                             OnSuccess = "_OnSuccess",
+                             OnBegin = "validateForm"
+
+                         }, new { id = "feeUpdateForm", @style = "margin-top: 20px;", @class = "row" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.BatchId)
+    @Html.HiddenFor(m => m.Date)
+    @Html.HiddenFor(m => m.StartDate)
+    @Html.HiddenFor(m => m.CourseName)
+    @Html.HiddenFor(m => m.Nominatedby)
+    <div class="form-group">
+        <div class="row">
+            <div class="col-md-6" style="padding-right: 2px;">
+                <label class="mb-0">*Full Name</label>
+
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="col-md-6" style="padding-left: 2px;">
+                <label class="mb-0">*Email</label>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                <div class="col-md-12"><small style="color: #fff;text-align: right;display: block;font-size: 13px;">* Official email ID is mandatory</small></div>
+            </div>
+
+        </div>
+
+        <div class="row">
+
+            <div class="col-md-6" style="padding-right: 2px;">
+                <label class="mb-0">*Phone Number</label>
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            <div class="col-md-6" style="padding-left: 2px;">
+                <label class="mb-0">*Company Name</label>
+                @Html.TextBoxFor(m => m.CompanyName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.CompanyName, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                @Html.DropDownListFor(x => x.Country, ddlCountryList, "* Select Country", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.Country, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="row mt-2">
+
+            <div class="col-md-12">
+                <b>Nominated by: </b>
+            </div>
+        </div>
+        <div class="row">
+
+            <div class="col-md-6" style="padding-right: 2px;">
+                <label class="mb-0">*Name</label>
+                @Html.TextBoxFor(m => m.NominatedName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.NominatedName, "", new { @class = "text-danger" })
+            </div>
+            <div class="col-md-6" style="padding-left: 2px;">
+                <label class="mb-0">*Email</label>
+                @Html.TextBoxFor(m => m.NominatedEmail, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.NominatedEmail, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        .    <div class="row mb-2">
+            <div class="col-md-12">
+                <input type="radio" id="rdoNominated" name="rdoNominated" value="Microsoft" onchange="_Nominatedby(this)" /> Microsoft | <input onchange="_Nominatedby(this)" type="radio" id="rdoNominated" name="rdoNominated" value="Employer" /> Employer
+            </div>
+        </div>
+        <div class="checkbox" style="padding-top: 0px;">
+            <p>* Required fields</p>
+            <label>
+
+                @Html.CheckBoxFor(m => m.IsServicesEvents)
+                @Html.ValidationMessageFor(m => m.IsServicesEvents, "", new { @class = "text-danger" })
+                Koenig may contact me with information about their products, services and events.
+                <a href="https://www.koenig-solutions.com/privacy-policy" target="_blank">privacy statement</a>
+            </label>
+        </div>
+
+
+        <div class="checkbox" style="padding-top: 0px;">
+            <p>Registrations will close 48 business hours prior to the session start date</p>
+
+        </div>
+        @if (Model.CloseRegistration)
+        {
+
+            <a href="javascript:void(0)" onclick="closeLinkAlert()" class="btn-custom cs_btn mt-3">Submit</a>
+
+        }
+        else
+        {<button type="submit" class="btn-custom cs_btn mt-3">Submit</button>
+
+        }
+    </div>
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+
+<script>
+    function _Nominatedby(input) {
+       
+        $("#Nominatedby").val($(input).val())
+    }
+    function validateForm() {
+        
+        var form = $("#feeUpdateForm");
+        form.validate();
+
+        if (!$("input:radio[name='rdoNominated']").is(":checked")) {
+            bootbox.alert("Please select nominated by!")
+            return false;
+        }
+
+        //if (!$('#rdoNominated').is(':checked')) {
+        //    bootbox.alert("Please select nominated by!")
+        //    return false;
+        //} 
+
+        if ($('#IsServicesEvents').is(':checked')) {
+            return true;
+        } else {
+            if (!$('#IsServicesEvents').is(':checked')) {
+                $('#IsServicesEvents').focus();
+            }
+            bootbox.alert("Please chekced privacy statement!")
+            return false;
+        }
+        return true;
+    }
+    function _OnSuccess() {        
+        bootbox.alert("Thank you for registering. You will receive the training invitation closer to the training start date");
+        document.getElementById('feeUpdateForm').reset();
+    }
+    function closeLinkAlert() {
+        bootbox.alert('"Registration for this batch is CLOSED" <br/>If you need any assistance, please feel free to connect Emily, Mob: +91 - 8800443035, Email id - emily@koenig-solutions.com');
+    }
+</script>

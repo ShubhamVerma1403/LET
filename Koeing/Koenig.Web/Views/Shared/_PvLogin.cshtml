@@ -1,0 +1,59 @@
+﻿@model Koenig.Web.Models.LoginViewModel
+<script src="@Url.Content("~/Scripts/jquery.validate.min.js")" type="text/javascript"></script>
+<script src="@Url.Content("~/Scripts/jquery.validate.unobtrusive.min.js")" type="text/javascript"></script>
+<link href="~/Content/studentcss/validation.css" rel="stylesheet" />
+<link href="~/Content/studentcss/stylepup.css" rel="stylesheet" />
+
+
+@using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-validate", role = "form" }))
+{
+    <style>
+        .login-head {
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 32px;
+        }
+    </style>
+
+    <div class="login-content">
+
+        <div class="nk-block toggled" id="l-login">
+            @*<h1 class="login-head">Learning management system</h1>*@
+            <div class="nk-form">
+                @Html.ValidationSummary(true)
+                @Html.AntiForgeryToken()
+                <div class="form-row">
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Your Email", @maxlength = "100" })
+                    @Html.ValidationMessageFor(m => m.Email)
+                </div>
+                <div class="w-100">&nbsp;</div>
+                <div class=" form-row">
+                    @Html.PasswordFor(m => m.Password, new { value = Model.Password, @class = "form-control", placeholder = "Password", @maxlength = "50" })
+                    <br />
+                    @Html.ValidationMessageFor(m => m.Password)
+                </div>
+                @*<div class="w-100">&nbsp;</div>
+                <div class="fm-checkbox">
+                    <label> @Html.CheckBoxFor(m => m.RememberMe, new { @class = "i-checks", data_skin = "square", data_color = "blue" }) <i></i> Keep me signed in</label>
+                </div>*@
+                <div class="form-example-wrap">
+                    <div class="form-example-int mg-t-15">
+                        <button class="btn btn-success notika-btn-success waves-effect">Submit</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+}
+
+
+
+
+
+
+
+

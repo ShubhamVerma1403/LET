@@ -1,0 +1,9 @@
+﻿@{
+    //var _PageName = Koenig.Web.Utility.CustomCookies.PageName;
+    var _Url = Koenig.Web.Utility.CustomCookies.Url;
+    var VisitedPages = Koenig.Web.Utility.CustomCookies.GetCookie().Where(x=>x.Url!=_Url).Select(x => new { x.Name, x.Url }).Distinct().ToList();
+}
+@foreach (var item in VisitedPages)
+{
+    <a href="@item.Url">@item.Name</a>
+}

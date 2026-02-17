@@ -1,0 +1,266 @@
+﻿@model Koenig.Web.Models.StudentModel
+    @{ 
+        var vendorId = Model.vendorId;
+    }
+
+<div class="col-md-12 bg-light-blue p-4">
+    <table class="table table-bordered custom-table mb-0">
+        <tbody>
+            <tr>
+                <td>
+                    <b><i class="fa-solid fa-book"></i> Course Name</b>
+
+                    @if (!String.IsNullOrEmpty(@Model.CourseDownloadContentUrl))
+                    {
+                        string _UploadFilePath = @Model.CourseDownloadContentUrl.Replace("~", "").ToString();
+
+                        <a id="IDCourseContent" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://rms.koenig-solutions.com/", _UploadFilePath))' target="_blank">
+                            Course Contents
+                            <i class="fa fa-download" aria-bs-hidden="true"></i>
+                        </a>
+                    }
+                </td>
+                <td>
+                    <label>@Model.StudentAssignment.CName</label>&nbsp;
+                </td>
+            </tr>
+            @if(Model.IsExam == true)
+            { 
+            <tr>
+                <td>
+                    <b><i class="fa-solid fa-computer"></i> Exam Name</b>
+                </td>
+                <td>
+                    <label>@Model.StudentAssignment.ExamName</label>&nbsp;
+                </td>
+            </tr>
+            }
+            @if (Model.StdVoucher.Count > 0)
+            {
+                if (Model.StudentAssignment.StdEmail.Contains("@tcs"))
+                {
+                    <tr class="statusHide">
+                        <td>
+                            <b><i class="fa-solid fa-computer"></i> Exam Voucher</b>
+                        </td>
+                        <td>
+                            <b>@Model.StdVoucher[0].VNo</b>
+                            @if (Model.StdVoucher[0].ExpDt != DateTime.MinValue)
+                            {
+                                <span>&nbsp;&nbsp; <b>Expiry Date : @Model.StdVoucher[0].ExpDt.ToString("dd MMM yyyy")</b></span>
+                            }
+                            @if (  !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.ExamAttachment))
+                            {
+                            <a title="Content" href="@Model.StudentAssignment.Attachments.ExamAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank"
+                               onclick="commonLOG('Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked')">
+                                Exam Information
+                            </a>
+                            }
+                        </td>
+                    </tr>
+                }
+                else if (Model.StudentAssignment.SCID != 175097)
+                {
+                    <tr class="statusHide">
+                        <td>
+                            <b><i class="fa-solid fa-computer"></i> Exam Voucher</b>
+                        </td>
+                        <td>
+                            <b>@Model.StdVoucher[0].VNo</b>
+                            @if (Model.StdVoucher[0].ExpDt != DateTime.MinValue)
+                            {
+                                <span>&nbsp;&nbsp; <b>Expiry Date : @Model.StdVoucher[0].ExpDt.ToString("dd MMM yyyy")</b></span>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.StudentAssignment.Attachments.ExamAttachment))
+                            {
+                                <a title="Content" href="@Model.StudentAssignment.Attachments.ExamAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank"
+                                   onclick="commonLOG('Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked', 'Voucher Redemption Attachment clicked')">
+                                    Exam Information
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else if (Model.IsExam == true && Model.StudentAssignment.StdEmail.Contains("@tcs"))
+            {
+
+                if (DateTime.Now > Model.StudentAssignment.EndDate)
+                {
+                    <tr class="statusHide">
+                        <td>
+                            <b><i class="fa-solid fa-computer"></i> Exam Voucher</b>
+                        </td>
+                        <td>
+                            <a id="IdReqEV" href="" data-bs-toggle="modal" data-bs-target="#popRequestExamVocuher" data-bs-backdrop="static" data-bs-keyboard="false">Request for Exam Voucher.</a>
+                            <div id="IdReqEVDv" style="display:none;"></div>
+                            @using (Ajax.BeginForm("ExamVoucherRequest", "StudentDetail",
+                        new AjaxOptions
+                        {
+                            OnSuccess = "OnExamRequestSuccess",
+                            OnFailure = "OnExamRequestFailure",
+                            HttpMethod = "POST",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "ShowLoader",
+                        }))
+                            {
+                                <div class="modal fade" id="popRequestExamVocuher" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" style="text-align:center"></h5>
+                                                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+
+                                            </div>
+                                            <div class="modal-body" style="overflow-x:auto">
+                                                <label>  Do you want to continue?</label>
+                                                <input type="hidden" name="EV-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                                <input type="hidden" name="EV-CName" value="@Model.StudentAssignment.CName" />
+                                                <input type="hidden" name="EV-scid-id" value="@Model.StudentAssignment.SCID" />
+                                                <input type="hidden" name="EV-std-name" value="@Model.StudentAssignment.StdName" />
+                                                <input type="hidden" name="EV-std-email" value="@Model.StudentAssignment.StdEmail" />
+                                                <input type="hidden" name="EV-cce-email" value="@Model.StudentAssignment.CCEmail" />
+                                                <input type="hidden" name="EV-cce-ECode" value="@Model.VInput.Code" />
+                                                <input type="hidden" name="EV-cce-EName" value="@Model.VInput.EName" />
+                                                <input type="hidden" name="EV-cce-ExamId" value="@Model.VInput.ExamId" />
+                                                <input type="hidden" name="EV-cce-VendorId" value="@Model.VInput.VendorId" />
+                                                <input type="hidden" name="EV-cce-Voucher_Series" value="@Model.VInput.Voucher_Series" />
+                                                <input type="hidden" name="EV-cce-StdId" value="@Model.StudentAssignment.ClientId" />
+                                                <input type="hidden" name="EV-courseid" value="@Model.StudentAssignment.CourseId" />
+
+
+                                            </div>
+                                            <div class="modal-footer" id="f1">
+                                                <input type="submit" class="btn btn-primary" value="Yes" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else if (Model.IsExam == true)
+            {
+
+                <tr class="statusHide">
+                    <td>
+                        <b><i class="fa-solid fa-computer"></i> Exam Voucher</b>
+                    </td>
+                    <td>
+                        <a id="IdReqEV" href="" data-bs-toggle="modal" data-bs-target="#popRequestExamVocuher" data-bs-backdrop="static" data-bs-keyboard="false">Request for Exam Voucher.</a>
+                        <div id="IdReqEVDv" style="display:none;"></div>
+                        @using (Ajax.BeginForm("RequestForExamVoucher", "StudentDetail",
+                        new AjaxOptions
+                        {
+                            OnSuccess = "OnExamRequestSuccess",
+                            OnFailure = "OnExamRequestFailure",
+                            HttpMethod = "POST",
+                            InsertionMode = InsertionMode.Replace,
+                            OnBegin = "ShowLoader",
+                        }))
+                        {
+                            <div class="modal fade" id="popRequestExamVocuher" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                <div class="modal-dialog" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" style="text-align:center"></h5>
+                                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+
+                                        </div>
+                                        <div class="modal-body" style="overflow-x:auto">
+                                            <label>  Do you want to continue?</label>
+                                            <input type="hidden" name="EV-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                            <input type="hidden" name="EV-CName" value="@Model.StudentAssignment.CName" />
+                                            <input type="hidden" name="EV-scid-id" value="@Model.StudentAssignment.SCID" />
+                                            <input type="hidden" name="EV-std-name" value="@Model.StudentAssignment.StdName" />
+                                            <input type="hidden" name="EV-std-email" value="@Model.StudentAssignment.StdEmail" />
+                                            <input type="hidden" name="EV-cce-email" value="@Model.StudentAssignment.CCEmail" />
+                                            <input type="hidden" name="EV-cce-ECode" value="@Model.VInput.Code" />
+                                            <input type="hidden" name="EV-cce-EName" value="@Model.VInput.EName" />
+                                            <input type="hidden" name="EV-cce-ExamId" value="@Model.VInput.ExamId" />
+                                            <input type="hidden" name="EV-cce-VendorId" value="@Model.VInput.VendorId" />
+                                            <input type="hidden" name="EV-cce-Voucher_Series" value="@Model.VInput.Voucher_Series" />
+                                            <input type="hidden" name="EV-cce-StdId" value="@Model.StudentAssignment.ClientId" />
+                                            <input type="hidden" name="EV-courseid" value="@Model.StudentAssignment.CourseId" />
+
+
+                                        </div>
+                                        <div class="modal-footer" id="f1">
+                                            <input type="submit" class="btn btn-primary" value="Yes" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </td>
+                </tr>
+
+
+            }
+        </tbody>
+    </table>
+</div>
+<script>
+
+    $(".oldLayout").css("display", "block");
+    $("#kcflexidropdown").hide();
+    function OnExamRequestSuccess(response) {
+
+        HideLoader();
+        if (response.Status == 'Success') {
+
+            if (response.Message == 'N') // req send
+            {
+                alert('Request Sent Successfully! ');
+            }
+            else if (response.Message == 'I')  // Issued
+            {
+
+                $('#IdReqEV').hide();
+                $('#IdReqEVDv').show();
+
+                $('#IdReqEVDv').html(response.Vno);
+                bootbox.alert('Voucher Issued Successfully !!!!');
+                // IdReqEV
+            }
+            else if (response.Message == 'E')  // Err
+            {
+                $('#IdReqEVDv').hide();
+                bootbox.alert('Something went wrong ! please try Again.');
+                // IdReqEV
+            }
+            else {
+                alert('Request Sent Successfully!');
+            }
+            $(".close").click();
+
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+    function OnExamRequestFailure(response) {
+        HideLoader();
+        if (response.Status = 'Success') {
+            if (response.Message = 'N') // req send
+            {
+                alert('Request Sent Successfully! ');
+            }
+            else if (response.Message = 'E')  // Err
+            {
+                // IdReqEV
+            }
+            else {
+
+            }
+            $(".close").click();
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+</script>

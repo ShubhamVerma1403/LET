@@ -1,0 +1,285 @@
+﻿
+@model Koenig.Web.Models.StudentModel
+@{
+
+}
+<style>
+    .hide-in-ui {
+        position: absolute;
+        left: -9999px;
+    }
+</style>
+@if (Model != null)
+{
+
+    @*if (String.IsNullOrEmpty(Model.stdQubitSummaryHtml))
+        {
+            <h4 class="headline-tc"> Qubits42 Test Attempts</h4>
+            <b>No Record Found !!!!</b>
+        }
+        else
+        {
+
+        <h4 class="headline-tc"> Qubits42 Test Attempts</h4>
+        @Html.Raw(Model.stdQubitSummaryHtml)
+
+        }*@
+
+    if (Model == null || Model.studentQubitsRecord == null)
+    {
+        <h4 class="headline-tc"> Learner Qubits MCQs Test</h4>
+        <br />
+        <b>No Record Found !!!!</b>
+    }
+    else if (Model.studentQubitsRecord.Count == 0)
+    {
+        <h4 class="headline-tc"> Learner Qubits MCQs Test</h4>
+        <br />
+        <b>No Record Found !!!!</b>
+    }
+    else
+    {
+        <h4 class="headline-tc" style="float:left;"> Learner Qubits MCQ Tests</h4>
+        <span onclick="exportData('Qubits-MCQ-Data1','Qubits-MCQ-Data')" title="Export to Excel"><i class="fas fa-file-excel" style="font-size:24px;color:green;cursor:pointer;margin-left:10px;"></i></span>
+
+        var moduleList = Model.studentQubitsRecord != null && Model.studentQubitsRecord.Any() ? Model.studentQubitsRecord[0].qubitsResult : new List<Koenig.Web.Models.QubitsResult>();
+        <a href="#" id="sendAllQubitsReminderBtn" onclick="SendQuibitsReminder()" style="float:right;display:block;">Send Reminder to learner to attempt the Test</a>
+
+        if (Model.GetScoreDetails != null && Model.GetScoreDetails.DisplayAvgTable)
+        {
+            <table class="table table-stripped table-bordered" id="Qubits-MCQ-Data1" style="width:45%; margin-top:15px;">
+                <tr>
+                    <td style="width:80%!important;"><b>Average Score</b></td>
+                    <td>@Model.GetScoreDetails.AverageScore %</td>
+                </tr>
+                <tr>
+                    <td><b>Average Time Taken per Question</b></td>
+                    <td>@Model.GetScoreDetails.AverageTimeTaken seconds</td>
+                </tr>
+                <tr>
+                    <td><b>Average Number of Questions Attempted per student</b></td>
+                    <td>@Model.GetScoreDetails.AverageQuestionAttemptedByStudent</td>
+                </tr>
+            </table>
+        }
+
+        <table class="table table-stripped table-bordered" id="Qubits-MCQ-Data">
+            <thead>
+                <tr>
+                    <th class="hide-in-excel">
+                        <input type="checkbox" class="checkAllQubits" />
+                    </th>
+                    <th class="hide-in-ui1" style="text-align:center;"><b>Rank</b></th>
+                    <th>
+                        <b>
+                            Name
+                        </b>
+                    </th>
+
+                    @foreach (var module in moduleList)
+                    {
+                        <th>
+                            <b>
+                                @module.moduleName
+                            </b>
+                        </th>
+                    }
+                    <th class="hide-in-ui"><b>Percentage</b></th>
+                    @*<th>
+            Post
+        </th>*@
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vv in Model.studentQubitsRecord)
+                {
+                    <tr>
+                        <td class="hide-in-excel">
+                            <input type="checkbox"
+                                   nm="@vv.studentName.Replace("'","")" eml="@vv.studentEmail" cid="@vv.courseId" scid="@vv.scid" clientid="@vv.studentStdId" aid="@vv.assignmentId" class="checkboxesQubits"
+                                   name="checkboxesQubits" />
+                        </td>
+                        <td class="hide-in-ui1" style="text-align:center;">
+                            @vv.Rank
+                        </td>
+                        <td>
+
+                            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@vv.studentName</span>
+                            <div>
+                                <i class="fa fa-eye" aria-hidden="true" style="cursor: pointer;opacity:0.5;"
+                                   onclick="ShowClientDetail('@vv.studentEmail',@vv.assignmentId,@vv.studentStdId,@vv.courseId,'@vv.studentName.Replace("'","")')"></i>
+                            </div>
+
+                        </td>
+
+                        @foreach (var nn in vv.qubitsResult)
+                        {
+                            <td style="vertical-align:middle;padding:10px;">
+                                @if (string.IsNullOrEmpty(nn.paperResult))
+                                {
+                                    @: Qubits not available for this module
+                                }
+                                else
+                                {
+                                    @nn.paperResult
+                                }
+                            </td>
+
+
+                            @*if (nn.moduleName.ToLower() == "pre")
+            {
+                <td>
+                    @nn.paperResult
+                </td>
+
+            }
+            if (nn.moduleName.ToLower() == "post")
+            {
+                <td>
+                    @nn.paperResult
+                </td>
+
+            }*@
+                        }
+                        <td class="hide-in-ui">@vv.Percentage %</td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    }
+    <a href="" data-bs-toggle="modal" data-bs-target="#QubitsClientScore" style="display:none;" id="QubitsClientScorePopup">Test</a>
+    <div class="modal fade" id="QubitsClientScore" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="text-align:center" id="QubitsClientScoreHeader"></h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                </div>
+                <div class="modal-body" style="overflow-x:auto" id="QubitsClientScoreBody">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <script>
+        $(function () {
+
+            $('.checkAllQubits').click(function () {
+                if (this.checked) {
+                    $(".checkboxesQubits").prop("checked", true);
+                    $("#sendAllQubitsReminderBtn").css("display", "block");
+                } else {
+                    $(".checkboxesQubits").prop("checked", false);
+                    $("#sendAllQubitsReminderBtn").css("display", "block");
+                }
+            });
+
+
+            $(".checkboxesQubits").click(function () {
+                // var numberOfCheckboxes = $(".checkboxesQubits").length;
+                var numberOfCheckboxesChecked = $('.checkboxesQubits:checked').length;
+                if (numberOfCheckboxesChecked == 0) {
+                    $("#sendAllQubitsReminderBtn").css("display", "block");
+                } else {
+                    $("#sendAllQubitsReminderBtn").css("display", "block");
+                }
+            });
+
+        });
+
+        function ShowClientDetail(email, aid, stdid, cid, name) {
+            ShowLoader();
+            $.ajax({
+                url: "/StudentDetail/getQubitsBreakUp",
+                data: { email: email, aid: aid, stdid: stdid, cid: cid },//"{'email': '" + email + "','aid': '" + aid + "','stdid':'" + stdid + "','cid':'" + cid + "'}",
+                //dataType: "json",
+                type: "POST",
+
+                success: function (data) {
+                    HideLoader();
+                    console.log(data);
+                    $("#QubitsClientScoreHeader").text(name);
+                    $("#QubitsClientScoreBody")[0].innerHTML = data;
+                    $('#QubitsClientScore').modal('show');
+
+                },
+                error: function (response) { HideLoader(); },
+                failure: function (response) { HideLoader(); }
+            });
+            commonLOG('Qubits Module wise score viewed via LET TC', 'Qubits Module wise score viewed via LET TC', 'LET TC')
+        }
+
+
+        function SendQuibitsReminder() {
+
+            var lst_Q = new Array();
+            var IsChecked = false;
+            $('[name="checkboxesQubits"]').each(function () {
+                if ($(this).prop('checked') == true) {
+                    var customer = {};
+                    customer.clientid = $(this).attr("clientid");
+                    customer.aid = $(this).attr("aid");
+                    customer.courseid = $(this).attr("cid");
+                    customer.scid = $(this).attr("scid");
+                    customer.nm = $(this).attr("nm");
+                    customer.eml = $(this).attr("eml");
+                    customer.cName = $('#hdnCName').val();
+                    customer.tid = $('#hdnTrainerId').val();
+                    customer.tname = $('#hdnTrainerName').val();
+                    customer.tEmail = $('#hdnTrainerEmailId').val();
+                    customer.cceName = $('#hdnCCEName').val();
+                    customer.cceEmail = $('#hdnCCEEMail').val();
+                    lst_Q.push(customer);
+                    IsChecked = true;
+                }
+            });
+
+            if (IsChecked == true) {
+                if (lst_Q != null) {
+                    $.ajax({
+                        url: '/StudentDetail/SendQubitsReminder',
+                        type: 'POST',
+                        data: JSON.stringify(lst_Q),
+                        contentType: 'application/json; charset=utf-8',
+                        beforeSend: function () {
+                            //$('#ajax-loader-cust').show();
+                            $.LoadingOverlay("show", {
+                                image: "",
+                                fontawesome: "fa fa-refresh fa-spin",
+                                fontawesomeColor: "#468ac4"
+                            });
+                        },
+                        complete: function () {
+                            $.LoadingOverlay("hide");
+                            //$('#ajax-loader-cust').hide();
+                        },
+                        success: function (data) {
+                            alert("Reminder sent successfully.");
+                        },
+                        error: function () {
+                        }
+                    });
+                }
+            }
+            else {
+                alert("Please select the Student to send Reminder !!!!");
+            }
+
+            commonLOG('Send Qubits Reminder via LET TC', 'Send Qubits Reminder via LET TC', 'LET TC')
+        }
+
+    </script>
+
+
+
+}
+else
+{
+    <h4 class="headline-tc"> Learner Qubits MCQs Test</h4>
+    <br />
+    <b>No Record Found !!!!</b>
+}

@@ -1,0 +1,549 @@
+﻿@model Koenig.Web.Models.TrainerAvailbleModel
+@{
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.CityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.City = cityName;
+    var _Browser = Request.Browser.Browser;
+}
+
+@using (Ajax.BeginForm("BookNow", "Course",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "_OnSuccess",
+                       OnBegin = "validateFormOne"
+
+                   }, new { id = "form" }))
+{
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <div class="container">
+
+
+        @Html.AntiForgeryToken()
+
+        @Html.HiddenFor(m => m.Amount, new { Value = Model.Amount })
+        @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+        @Html.HiddenFor(m => m.TrainingType, new { Value = "ILO" })
+        @Html.HiddenFor(m => m.Type, new { Value = Model.Type })
+        @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+        @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCitySchedule" })
+        @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountrySchedule" })
+        @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })
+        @Html.HiddenFor(x => x.TrainingSheduleDate)
+        @Html.HiddenFor(m => m.IsChangeCurency, new { Value = Model.IsChangeCurency })
+        @Html.HiddenFor(m => m.ChangeCurency, new { Value = Model.ChangeCurency })
+        @Html.HiddenFor(m => m.Duration, new { Value = Model.Duration })
+        @Html.HiddenFor(m => m.FormId, new { Value = 5 })
+        @Html.HiddenFor(m => m.TrainerName)
+        <div id="datepicker_t"></div>
+        <div class="form-group mb-2">
+            <a href='@Url.Action("Details", "Course", new { courseUrl = @Model.CourseURL })' target="_blank" style="text-decoration:underline;color:blue;"> @Model.CourseName</a>
+        </div>
+        <div class="form-group">
+            @*<label id="lbltrname">Trainer Name : <span id="spnTrainerName"></span></label>*@
+            <div id="datepicker_t1"></div>
+            <span class="text-danger" id="_DateRange"></span>
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.DateRange, new { @class = "form-control", @placeholder = "Start Date", @readonly = "readonly", @autocomplete = "off" })
+            @Html.ValidationMessageFor(m => m.DateRange, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+
+            @Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, "--Select Country--", new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+
+            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone", @maxlength = 15 })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Remarks" })
+            @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+        </div>
+
+
+        <button type="submit" id="btnBuyNow" class="btn btn-primary btn-block">Book Now</button>
+        <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+
+
+    </div>
+
+}
+<div id="divStrip">
+
+</div>
+
+
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+    .ui-dialog-titlebar {
+        text-align: center !important;
+    }
+
+    #DateRange {
+        display: none !important;
+    }
+</style>
+
+
+<script>
+
+
+
+</script>
+
+<script type="text/javascript">
+    function _OnSuccess(response) {
+        if (response.IsVerified) {
+            if (response.IsStatus) {
+                if (response.PaymentType == "Rozor") {
+                    $('#dialog-edit-vender').dialog("close")
+                    razorpay(response);
+                } else if (response.PaymentType == "Strip") {
+                    //window.location.href = response.Paymenturl;
+                    $("#divStrip").html(response.StripHTMLString)
+                    setTimeout(
+                        function () {
+                            $('#dialog-edit-vender').dialog("close")
+                            $(".stripe-button-el").click();
+                        }, 5000);
+                }
+
+            } else {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+
+
+            }
+        } else {
+            $('#dialog-edit-vender').dialog("close")
+             bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        }
+
+    }
+
+    function validateFormOne(input) {
+
+         var new_Duration1 = 0;
+
+    if ($("input[name=OneOnOne]:checked").val() == 1) {
+        new_Duration1 = (Number(_Duration) * 2);
+
+    } else {
+        new_Duration1 = Number(_Duration);
+    }
+
+    var ddarr = SelectedDate.sort(function (o) { return o });
+        SelectedDate = ddarr;
+
+        if (new_Duration1 != SelectedDate.length) {
+            $("#_DateRange").html("The Date is required.")
+            return false;
+        } else {
+
+
+            StrvalSpan = "";
+    for (var i = 0; i < SelectedDate.length; i++) {
+        var d1 = SelectedDate[i];
+        StrvalSpan += "<br/><span>Date: <b>" + d1 + "</b></span>";
+            }
+            $("#DateRange").val(StrvalSpan)
+        }
+
+        if ($("#DateRange").val() == "") {
+            $("#_DateRange").html("The Date is required.")
+            return false;
+        }
+        else {
+            $("#btnBuyNow").hide();
+            $("#_btnBuyNow").show();
+            return true;
+        }
+
+
+    }
+
+</script>
+<script>
+    //var _dates1 = fnGetAvailableTrainer_1();//['11/25/2020',  '11/28/2020','11/30/2020'];
+    //var _SelectedDate1 = [];
+    $(document).ready(function () {
+       // TrainerCalendor();
+    var today = new Date();
+        var tomorrow = new Date();
+        //tomorrow.setDate(today.getDate() + 1);
+         var tomorrow1 = new Date();
+        tomorrow1.setDate(today.getDate() + 60);
+
+         $("#datepicker_t1").datepicker({
+            defaultDate: defaultDate,
+            changeMonth: false,
+            changeYear: false,
+            minDate: tomorrow,
+            maxDate: tomorrow1,
+            numberOfMonths:2,
+            beforeShowDay: highlightDays,
+            //onChangeMonthYear: function (year, month, inst) {
+            //     
+            //},
+            onSelect: function (dateText, el) {
+                var day = el.selectedDay,
+                    mon = el.selectedMonth,
+                    year = el.selectedYear;
+                var el2 = $(el.dpDiv).find('[data-year="' + year + '"][data-month="' + mon + '"]').filter(function () {
+                    return $(this).find('a').text().trim() == day;
+                });
+
+                if ($(el2[0]).hasClass("event2") == false) {
+
+                    if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+
+                      var new_Duration = 0;
+                                if ($("input[name=OneOnOne]:checked").val() == 1) {
+                                    new_Duration = (Number(_Duration) * 2) - 1;
+
+                                } else {
+                                    new_Duration = Number(_Duration) - 1;
+                                }
+                    if (SelectedDate.length == 0) {
+                        if (_dates.indexOf(conertDT(dateText)) != -1) {
+                            if (_SelectedDate != dateText) {
+                                SelectedDate.push(dateText);
+                                _SelectedDate = dateText;
+                                if (new_Duration > 0) {
+                                    fullDate = dateText;
+                                    for (i = 1; i <= new_Duration; i++) {
+                                        var _fullDate = fullDate;
+                                        for (var i2 = i; i2 < 30; i2++) {
+                                            var newdt = fn_1_On_1_Date_Add(_fullDate, i2);
+                                            if (CheckDate(newdt)) {
+                                                _fullDate = newdt;
+                                                break;
+                                            } else {
+                                                 _fullDate = newdt;
+                                            }
+                                        }
+                                        SelectedDate.push(_fullDate);
+                                        fullDate = _fullDate;
+                                    }
+                                }
+                            } else {
+                                _SelectedDate = "";
+                            }
+
+                        }
+                     } else {
+                        if (SelectedDate.indexOf(conertDT(dateText)) == -1) {
+                            if (new_Duration != SelectedDate.length - 1) {
+                                SelectedDate.push(dateText);
+                            } else {
+                                bootbox.alert("Please unchecked the selected date as per duration.");
+                            }
+                    } else {
+                      var SelectedDatev_1 =SelectedDate.filter(function (dd) {
+                    return dd != dateText;
+                        });
+                        SelectedDate = SelectedDatev_1;
+                    }
+                }
+
+
+                    }
+                    else {
+
+                        var new_Duration = 0;
+                                    if ($("input[name=OneOnOne]:checked").val() == 1) {
+                                        new_Duration = (Number(_Duration) * 2) - 1;
+
+                                    } else {
+                                        new_Duration = Number(_Duration) - 1;
+                                    }
+                        if (SelectedDate.length == 0) {
+                            if (_dates.indexOf(conertDT(dateText)) != -1) {
+                                if (_SelectedDate != dateText) {
+                                     
+                                    var NewDate1 = fn_1_On_1_AddWeekEndDate(dateText, 0);
+                                    SelectedDate.push(NewDate1);
+
+                                    for (i = 1; i <= new_Duration; i++) {
+                                        var _fullDate = NewDate1;
+                                        for (var i2 = i; i2 < 30; i2++) {
+                                            var newdt = fn_1_On_1_AddWeekEndDate(_fullDate, i2);
+                                            if (CheckDate(newdt)) {
+                                                _fullDate = newdt;
+                                                break;
+                                            } else {
+                                                _fullDate = newdt;
+                                            }
+                                        }
+                                        SelectedDate.push(_fullDate);
+                                        NewDate1 = _fullDate;
+                                    }
+
+                                }
+
+                            }
+                        } else {
+                            if (SelectedDate.indexOf(conertDT(dateText)) == -1) {
+                                if (new_Duration != SelectedDate.length - 1) {
+                                    var NewDate1 = fn_1_On_1_AddWeekEndDate(dateText, 0);
+                                    if (SelectedDate.indexOf(conertDT(NewDate1)) == -1) {
+                                        SelectedDate.push(NewDate1);
+                                    } else {
+bootbox.alert("Please unchecked the selected date as per duration.");
+                                    }
+                                } else {
+                                    bootbox.alert("Please unchecked the selected date as per duration.");
+                                }
+                            } else {
+                                 var SelectedDatev_1 =SelectedDate.filter(function (dd) {
+                    return dd != dateText;
+                        });
+                        SelectedDate = SelectedDatev_1;
+                            }
+                        }
+
+
+                    }
+                }
+
+
+            }
+        });
+
+        //$("#datepicker_t1").datepicker({
+        //    changeMonth: false,
+        //    changeYear: false,
+        //    minDate: tomorrow,
+        //    maxDate: tomorrow1,
+        //    beforeShowDay: highlightDays_1,
+        //    onSelect: function (dateText, inst) {
+        //        var day = inst.selectedDay,
+        //            mon = inst.selectedMonth,
+        //            year = inst.selectedYear;
+        //        var el2 = $(inst.dpDiv).find('[data-year="' + year + '"][data-month="' + mon + '"]').filter(function () {
+        //            return $(this).find('a').text().trim() == day;
+        //        });
+        //        if ($(el2[0]).hasClass("event2") == false) {
+        //            if (_dates.indexOf(conertDT(dateText)) != -1) {
+        //                _SelectedDate = dateText;
+        //                _SelectedDate1 = [];
+        //                var fullDate = dateText.replace("/", "-")
+        //                fullDate = fullDate.replace("/", "-");
+        //                _SelectedDate1.push(fullDate);
+        //                var filterednames = _dates.filter(function (obj) {
+        //                    var DateAvl = obj.replace("-", "/");
+        //                    var DateAvl1 = DateAvl.replace("-", "/");
+        //                    if (DateAvl1 === dateText) {
+        //                        return true;
+        //                    } else {
+        //                        return false;
+        //                    }
+        //                });
+        //                if (filterednames.length > 0) {
+        //                    $("#DateRange").val(dateText)
+        //                    $("#_DateRange").html("");
+        //                }
+
+        //            }
+        //        }
+
+        //    }
+
+        //});
+    })
+
+    function highlightDays_1(date) {
+
+    //for (var i = 0; i < _dates.length; i++) {
+    //    if (new Date(_dates[i]).toString() == date.toString()) {
+    //        // return [true, 'highlight','Trainer Avialble'];
+    //        return [true, "event", 'Available'];
+    //    }
+    //}
+    //return [true, "event2", 'Not Available'];
+
+        for (var i = 0; i < _dates1.length; i++) {
+            if (_SelectedDate1.length > 0) {
+                if (_SelectedDate1.indexOf(conertDT(date)) != -1) {
+                //if (new Date(SelectedDate[i]).toString() == date.toString()) {
+                        return [true, "Selected_Date", 'Book By You'];
+                }
+                else if (new Date(_dates[i]).toString() == date.toString()) {
+                    // return [true, 'highlight','Trainer Avialble'];
+                    return [true, "event", 'Available'];
+                }
+
+            } else {
+                if (new Date(_dates[i]).toString() == date.toString()) {
+                    // return [true, 'highlight','Trainer Avialble'];
+                    return [true, "event", 'Available'];
+                }
+            }
+
+        }
+         return [true, "event2", 'Not Available'];
+
+}
+
+    function fnGetAvailableTrainer_1() {
+        var trianer = [];
+        $.ajax(
+        {
+            type: 'POST',
+            url: '/Course/GetAvailableTrainer',
+                data: { Id: @Model.CourseId},
+                async: false,
+                success: function (data) {
+
+                    $.each(data, function (index, value) {
+                       // var data = { "title": value.title, "start": value.start };
+
+                        trianer.push(value.start);
+
+                             });
+
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+
+       return trianer;
+    }
+
+
+</script>
+<script>
+    $(document).ready(function () {
+
+        if ('@Model.CountryId' == '93') {
+
+            $('#CityId').show();
+        }
+        else {
+            $('#CityId').hide();
+        }
+        $('#CountryId').change(function () {
+
+            var value = $(this).val();
+            $("#hfCountrySchedule").val($("#CountryId option:selected").text());
+            if (value == '93') {
+
+                $('#CityId option:eq(0)').attr('selected', 'selected');
+
+                 $('#CityId').show();
+                $('#ValCityEnquiry').show();
+                $("#CityEnquirySchedule-error").show();
+            } else if (value != '93') {
+
+                $('#CityId').hide();
+                $('#ValCityEnquiry').hide();
+                $("#CityEnquirySchedule-error").hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityId').change(function () {
+            $("#hfCitySchedule").val($("#CityId option:selected").text());
+
+        });
+        $('#ZoneId').change(function () {
+            $("#TimeZone").val($("#ZoneId option:selected").text());
+            fnGetDatetypeTimeZone();
+
+        });
+    });
+
+
+
+
+
+
+
+
+
+</script>
+
+
+<script>
+    function razorpay(Payment) {
+
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "callback_url": "https://www.koenig-solutions.com/Home/Paymentsuccess",
+            "prefill": {
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": Payment.phone
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+
+
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+
+<script>
+
+    $(document).ready(function () {
+        // Add minus icon for collapse element which is open by default
+        $(".q2.show").each(function () {
+            $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+        });
+
+        // Toggle plus minus icon on show hide of collapse element
+        $(".q2").on('show.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+        }).on('hide.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+        });
+    });
+
+
+
+</script>

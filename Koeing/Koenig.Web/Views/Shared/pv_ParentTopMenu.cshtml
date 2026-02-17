@@ -1,0 +1,45 @@
+﻿@*@model Koenig.Web.Models.ParentMenu*@
+@{
+    string file = Server.MapPath("~/App_Data/MeneData.json");
+    string Json = System.IO.File.ReadAllText(file);
+    System.Web.Script.Serialization.JavaScriptSerializer ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var _Model = ser.Deserialize<Koenig.Web.Models.ParentMenu>(Json);
+}
+
+ 
+        @if (_Model != null && _Model.ParentTopMenuList != null && _Model.ParentTopMenuList.Count > 0)
+        {
+            foreach (var item in _Model.ParentTopMenuList)
+            {
+                <li class="hasChildnew hasChildnew_1" vendorid="@item.Id">
+                    <a href="/@item.Url">@item.Name</a>
+                    @if (item.ChieldTopMenuList != null && item.ChieldTopMenuList.Count > 0)
+                    {
+                        <div class='wrapper'>
+                            <ul class='second-sub'>
+                                @foreach (var item1 in item.ChieldTopMenuList)
+                                {
+                                    <li style=''><a href="/@item1.Url" onclick="TrackMenuclick(@item1.Id,1)">@item1.Name</a> </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                
+                </li>
+            }
+        }
+         
+<script>
+    function TrackMenuclick(_id,_type) {
+        $.ajax({
+            type: 'Get',
+            url: '/Comman/TrackMenuclick',
+            data: { CourseId: _id, Type: _type }, //input parameters to action
+            async: true,
+            success: function (data) { 
+            }
+        });
+    }
+
+</script>

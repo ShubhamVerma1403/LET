@@ -1,0 +1,1055 @@
+﻿
+@model Koenig.Web.Models.CourseDetailViewModel
+@using System.Text.RegularExpressions
+
+@{
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeyword;
+
+
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeyword;
+    ViewBag.NewCourseURL = @Model.CourseURL;
+    ViewBag.NewCourseName = @Model.CourseName;
+    ViewBag.NewOnlinefee = @Model.Online_fee;
+    string _Price = string.Empty;
+    string Currency = string.Empty;
+    Koenig.Web.Utility.CustomCookies.PageName = @Model.CourseName;
+    Koenig.Web.Utility.CustomCookies.Url = @Model.CourseURL;
+    //<------------------------------------>//
+
+    //Layout = "~/Views/Shared/_LayoutNewCourse.cshtml";
+    Layout = "~/Views/Shared/_NewLayoutVT.cshtml";
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+
+    var StartDate = System.DateTime.Now.AddDays(0).ToString("yyyy-MM-dd");
+    var EndDate = System.DateTime.Now.AddDays(2).ToString("yyyy-MM-dd");
+    var ILOFee = "";
+    var IndiaFee = "";
+    var EditCourseUrl = "";
+    var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.CourseName;
+    ViewBag.Sdescription = Model.MetaDescription;
+    ViewBag.SURL = "https://www.koenig-solutions.com/" + Model.CourseURL;
+
+    // string _examCode = string.IsNullOrEmpty(Model.AllExamCode) == true ? "" : "/" + Model.AllExamCode;
+    string examCode = string.IsNullOrEmpty(Model.ExamCode) == true ? "" : "/" + Model.ExamCode;
+    string courseCode = string.IsNullOrEmpty(Model.CourseCode) == true ? "" : "/" + Model.CourseCode;
+    Model.CourseCode = string.IsNullOrEmpty(Model.CourseCode) ? "" : Model.CourseCode;
+    var _MetaKeyword = Model.MetaKeyword == null ? null : Model.MetaKeyword.Split(',');
+    string H2 = string.Empty;
+    string H3 = string.Empty;
+
+    var ContinentName = SelectHelper.GetContinentName(Model.country);
+    string WebPhone = "";
+    string WebWhatAppNo = "";
+
+    string pdcOntent = "";
+    string CurrentYear = DateTime.Now.Year.ToString();
+    string SelectVal = DateTime.Now.ToString("MMMM yyyy");
+    Model.MonthYear = SelectVal;
+
+
+
+}
+@{
+    var listItems = new List<SelectListItem>();
+    var listItemsOrderd = new List<SelectListItem>();
+    var CurMonth = DateTime.Now.Month;
+    var CurYear = DateTime.Now.Year;
+
+    foreach (var item in Enumerable.Range(1, 12))
+    {
+        var _CurYear = CurYear;
+        if (item < CurMonth)
+        {
+            _CurYear = CurYear + 1;
+        }
+        var Text = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(item) + " " + _CurYear.ToString();
+        var i = new SelectListItem
+        {
+            Text = Text,
+            Value = Text,
+            Selected = SelectVal == (item.ToString() + " " + CurrentYear) ? true : false
+        };
+        listItems.Add(i);
+
+    }
+    listItemsOrderd = listItems.OrderBy(x => x.Text).ToList();
+
+}
+@if (!string.IsNullOrEmpty(Model.UploadFilePath))
+{
+    pdcOntent = Model.UploadFilePath.Split('/').LastOrDefault();
+}
+@if (Model.CourseBreadCrumbs.Count > 0)
+{
+    ViewBag.VendorNeme = Model.CourseBreadCrumbs[0].name;
+    ViewBag.VendorUrl = Model.CourseBreadCrumbs[0].url;
+}
+
+@if (_MetaKeyword != null)
+{
+    if (_MetaKeyword.Length == 1)
+    {
+        H2 = _MetaKeyword[0];
+        _MetaKeyword = _MetaKeyword.Where(x => x != H2).Distinct().Take(1).ToArray();
+        H3 = string.Join(",", _MetaKeyword);
+    }
+    else
+    {
+        H2 = _MetaKeyword[0];
+        _MetaKeyword = _MetaKeyword.Where(x => x != H2).Distinct().Take(1).ToArray();
+        H3 = string.Join(",", _MetaKeyword);
+
+    }
+}
+
+
+
+
+@if (!string.IsNullOrEmpty(Model.Online_fee))
+{
+    var _priceList = Model.Online_fee.Split(' ');
+
+    _Price = (_priceList.Length > 1 ? _priceList[1] : _priceList[0]).Replace(",", "") + ".0000";
+    ViewBag.Price = _Price;
+    Currency = _priceList.Length > 1 ? _priceList[0] : _priceList[0];
+    ViewBag.Currency = Currency;
+}
+
+@{
+    List<Koenig.Web.Models.SEOCalendorModel> calendorList = new List<Koenig.Web.Models.SEOCalendorModel>();
+
+    int CountDays(DayOfWeek day, DateTime start, DateTime end)
+    {
+        TimeSpan ts = end - start;                       // Total duration
+        int count1 = (int)Math.Floor(ts.TotalDays / 7);   // Number of whole weeks
+        int remainder = (int)(ts.TotalDays % 7);         // Number of remaining days
+        int sinceLastDay = (int)(end.DayOfWeek - day);   // Number of days since last [day]
+        if (sinceLastDay < 0) sinceLastDay += 7;         // Adjust for negative days since last [day]
+
+        // If the days in excess of an even week are greater than or equal to the number days since the last [day], then count this one, too.
+        if (remainder >= sinceLastDay) count1++;
+        return count1;
+    }
+}
+
+
+@if (ContinentName.ToLower() == "asia" && Model.country.ToLower() == "india")
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+91 80950 73333 (24x7)";
+}
+else if (ContinentName.ToLower().Contains("europe"))
+{
+    WebWhatAppNo = "+447786378779";
+
+    WebPhone = "London +447786378779";
+}
+else if (ContinentName.ToLower().Contains("oceania"))
+{
+    WebWhatAppNo = "+61478075980";
+    WebPhone = "Sydney +61290995670";
+
+}
+else if (ContinentName.ToLower().Contains("north america"))
+{
+    WebWhatAppNo = "+1(604)8251567";
+    WebPhone = "USA/Canada +1(604)8251567";
+
+}
+else if (Model.country.ToLower() == "dubai".ToLower())
+{
+    WebWhatAppNo = "+971-523732348";
+    WebPhone = "Dubai +1(604)8251567";
+
+
+}
+else if (ContinentName.ToLower().Contains("Middle East".ToLower()))
+{
+    WebWhatAppNo = "+971-523732348";
+    WebPhone = "Dubai +1(604)8251567";
+
+}
+else
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+91 80950 73333 (24x7)";
+}
+
+
+@section BreadCrumb
+{
+
+    @foreach (var CourseBread in Model.CourseBreadCrumbs)
+    {
+        <li class="breadcrumb-item">
+            <a href="@CourseBread.url">@CourseBread.name</a>
+        </li>
+    }
+    <li class="breadcrumb-item">
+        <a href="@Model.CourseURL">@Model.CourseName</a>
+    </li>
+}
+
+<style>
+    .main-heading h3 {
+        color: #fff;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 24px;
+        background: #008dd1 !important;
+        padding: 10px 20px;
+        margin-bottom: 20px;
+    }
+
+    .ac {
+        color: black !important;
+    }
+    /* Testimonials Section
+    --------------------------------*/
+    /*#testimonials {
+      padding: 60px 0;
+      box-shadow: inset 0px 0px 12px 0px rgba(0, 0, 0, 0.1);
+    }*/
+
+    #testimonials .section-header {
+        margin-bottom: 40px;
+    }
+
+    @@media (max-width: 767px) {
+        #testimonials .testimonial-item {
+            text-align: center;
+        }
+    }
+
+    #testimonials .testimonial-item .testimonial-img {
+        width: 120px;
+        border-radius: 50%;
+        border: 4px solid #fff;
+        float: left;
+    }
+
+    @@media (max-width: 767px) {
+        #testimonials .testimonial-item .testimonial-img {
+            float: none;
+            margin: auto;
+        }
+    }
+
+    #testimonials .testimonial-item h3 {
+        font-size: 20px;
+        font-weight: bold;
+        margin: 10px 0 5px 0;
+        color: #111;
+        margin-left: 140px;
+    }
+
+    #testimonials .testimonial-item h4 {
+        font-size: 14px;
+        color: #999;
+        margin: 0 0 15px 0;
+        margin-left: 140px;
+    }
+
+    #testimonials .testimonial-item p {
+        font-style: italic;
+        margin: 0 0 15px 140px;
+    }
+
+    @@media (min-width: 992px) {
+        #testimonials .testimonial-item p {
+            width: 80%;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        #testimonials .testimonial-item h3, #testimonials .testimonial-item h4, #testimonials .testimonial-item p {
+            margin-left: 0;
+        }
+    }
+
+    #testimonials .owl-nav, #testimonials .owl-dots {
+        margin-top: 5px;
+        text-align: center;
+    }
+
+    #testimonials .owl-dot {
+        display: inline-block;
+        margin: 0 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: #ddd;
+    }
+
+        #testimonials .owl-dot.active {
+            background-color: #007bff;
+        }
+
+    label > select {
+        color: #5c9707 !important;
+    }
+
+        label > select option {
+            color: #5c9707 !important;
+        }
+</style>
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <div class="main-heading">
+            @if (string.IsNullOrEmpty(Model.Heading))
+            {
+                if (Model.CourseName.Contains(Model.VendorName))
+                {
+                    if (Model.CourseName.Contains(Model.CourseCode))
+                    {
+                        if (Model.CourseCode == Model.ExamCode)
+                        {
+                            <h1 style="font-size: 1.16rem !important;">@string.Concat(Model.CourseName)</h1>
+                        }
+                        else
+                        {
+                            if (!string.IsNullOrEmpty(Model.ExamCode) && Model.CourseName.Contains(Model.ExamCode))
+                            {
+                                <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.CourseName)</h1>
+                            }
+                            else
+                            {
+                                <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.CourseName, examCode)</h1>
+
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.CourseName, courseCode, examCode)</h1>
+                    }
+                }
+                else
+                {
+                    if (Model.CourseName.Contains(Model.CourseCode))
+                    {
+                        if (Model.CourseCode == Model.ExamCode)
+                        {
+                            <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.VendorName, "/", Model.CourseName)</h1>
+                        }
+                        else
+                        {
+                            if (!string.IsNullOrEmpty(Model.ExamCode) && Model.CourseName.Contains(Model.ExamCode))
+                            {
+                                <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.VendorName, "/", Model.CourseName)</h1>
+                            }
+                            else
+                            {
+                                <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.VendorName, "/", Model.CourseName, examCode)</h1>
+                            }
+
+                        }
+                    }
+                    else
+                    {
+                        <h1 style="font-size: 1.20rem !important;">@string.Concat(Model.VendorName, "/", Model.CourseName, courseCode, examCode)</h1>
+                    }
+                }
+            }
+            else
+            {
+                <h1 style="font-size: 1.20rem !important;">@Model.Heading</h1>
+            }
+
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div id="div_logo" class="ven-cour-logo">
+            <div class="exam-pass">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <img src="~/img/mspic.png" alt="Microsoft Certified Partner logo" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-6" style="text-align: right;">
+
+                        @if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+                        {
+                            <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", pdcOntent))' target="_blank">
+                                <span class="glyphicon glyphicon-download-alt" title="Download Course Content"></span><input type="image" src="~/img/pdfimg.png" style="margin-bottom: 8px;" />
+                            </a>
+                        }
+
+
+
+                    </div>
+                    <div class="col-lg-6">
+                        <a href="javascript:void(0);" onclick="openRequestTrialClass(@Model.CourseId,'@Model.country','co','ILO')" class="btn btn-primary btn-req">
+                            REQUEST A DEMO
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+        <div>
+            Microsoft Certification Courses are the backbone of any organization across industry sectors. Without Microsoft products, individuals and enterprise teams can hardly perform their day-to-day activities. It is in this sense we see a great demand for Microsoft certified professionals worldwide across popular categories such as .NET, Microsoft365, Azure, MS Project, Office, Dynamics, Visual Studio, and more.
+        </div>
+    </div>
+</div>
+@*<div class="w-100">&nbsp;</div>*@
+<div class="row">
+    <div class="col-lg-12">
+        <ul class="list-inline">
+            <li class="list-inline-item"><a class="btn btn-outline-primary" href="#viewtraing">View Training Dates &amp; Prices</a></li>
+        </ul>
+        @*<div class="w-100">&nbsp;</div>*@
+        <div class="row">
+            <div class="col-lg-12">
+                <img src="~/img/ratingImage.png" />
+            </div>
+
+        </div>
+    </div>
+
+</div>
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="main-heading">
+            <h2 style="font-size: 1.20rem !important;">Microsoft Azure Fundamentals Exam Prep Training Course</h2>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        @*@StripHTML(Model.CourseIntro)*@
+        @Html.Raw(Html.RemoveHtmlTag(@Model.CourseIntro))
+        @*@MvcHtmlString.Create(@Model.CourseIntro)*@
+    </div>
+</div>
+
+<div class="w-100">&nbsp;</div>
+<div class="row" id="viewtraing">
+    <div class="col-lg-9">
+        <div class="main-heading">
+            <h2 style="font-size: 1.20rem !important;">Upcoming Microsoft Azure Fundamentals Training Schedules And Prices  </h2>
+        </div>
+    </div>
+    <div class="col-lg-3">
+        @Html.DropDownListFor(model => model.MonthYear, listItemsOrderd, new { @class = "form-control", @onchange = "GetNewCourseList(this);" })
+    </div>
+</div>
+
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12" id="divCourseList">
+
+    </div>
+</div>
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12 text-center" id="loaderid">
+
+    </div>
+</div>
+
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <b>Key Features</b>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <ul>
+            <li>Instructor-led Microsoft Azure (AZ-900) Certification Training</li>
+            <li>Get access to a free 1-hour preview to learn cloud concepts</li>
+            <li>Expert Microsoft Azure instructors across the globe</li>
+            <li>Accredited Microsoft Azure course material prepared by SMEs</li>
+            <li>Industry-recognized Course Completion certificate provided</li>
+            <li>Take advantage of 1-to-1 training and Fly me a Trainer option</li>
+            <li>Training provided across 100+ locations globally</li>
+        </ul>
+    </div>
+</div>
+
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="main-heading">
+            <h2 style="font-size: 1.20rem !important;">Microsoft Azure Fundamentals Certification Course Outline</h2>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="row">
+            <div class="col-lg-6">
+                <ul class="text-left">
+                    <li>
+                        <b>Module 1: </b>Cloud Concepts
+                    </li>
+                    <li>
+                        <b>Module 2:</b> Core Azure Services
+                    </li>
+
+                </ul>
+            </div>
+
+            <div class="col-lg-6">
+                <ul class="text-left">
+                    <li>
+                        <b>Module 3:</b> Security, Privacy, Compliance and Trust
+                    </li>
+                    <li>
+                        <b>Module 4:</b> Azure Pricing, Service Level Agreements(SLAs), and Lifecycle
+                    </li>
+
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12 text-center">
+        <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", pdcOntent))' target="_blank">
+            <input type="image" src="~/img/cpdfimg.png" style="margin-bottom: 8px;" />
+        </a>
+    </div>
+</div>
+
+<div class="w-100">&nbsp;</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <h2 style="font-size: 1.20rem !important;">Who Should Attend Microsoft Azure Fundamentals Course</h2>
+        <p>Job roles that can benefit from Microsoft Azure Fundamentals course include, but are not limited to:</p>
+        <ul class="text-left">
+            <li>
+                Administrator
+            </li>
+            <li>
+                AI Engineer
+            </li>
+            <li>Data Analyst</li>
+            <li>Data Engineer</li>
+            <li>Data Scientist</li>
+            <li>Database Administrator</li>
+            <li>Developer</li>
+            <li>Security Engineer</li>
+
+        </ul>
+
+    </div>
+</div>
+
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <b>Target Audience</b>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12">
+        <h3>Job roles that can take up Microsoft Azure Fundamentals training include, but are not limited to:</h3>
+        <ul>
+            <li>System Administrators</li>
+            <li>Network Administrators</li>
+            <li>Developers</li>
+            <li>Cloud Architects</li>
+            <li>AI Engineer</li>
+            <li>Data Analyst</li>
+            <li>Data Engineer</li>
+            <li>Data Scientist</li>
+            <li>Database Administrator</li>
+            <li>Security Engineer</li>
+            <li>Anybody who wants to understand what Microsoft Azure is all about</li>
+        </ul>
+    </div>
+</div>
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <b>Prerequisites</b>
+        <p>There are no prerequisites to take up the Microsoft Azure Fundamentals training, but it would be beneficial if one has a basic understanding of general technical concepts of IT.</p>
+    </div>
+</div>
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <b>Learning Objectives</b>
+        <p>After attending the Microsoft Azure Fundamentals Certification Training, one will gain a fundamental understanding of:</p>
+        <ul>
+            <li>Cloud Computing</li>
+            <li>Azure and Azure subscriptions</li>
+            <li>Creating Azure web apps</li>
+            <li>Creating Azure virtual network</li>
+            <li>Deploying Databases in Azure, and more</li>
+        </ul>
+    </div>
+</div>
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="main-heading">
+            <b>AZ-900 Microsoft Azure Fundamentals Exam Format</b>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-7">
+        <table class="table table-bordered">
+            <tr>
+                <td>Exam Name</td>
+                <td>Microsoft AZ-900</td>
+            </tr>
+            <tr>
+                <td>Technology</td>
+                <td>Microsoft Azure</td>
+            </tr>
+            <tr>
+                <td>Prerequisites</td>
+                <td>None</td>
+            </tr>
+            <tr>
+                <td>Exam Cost</td>
+                <td>$ 99.00 USD*</td>
+            </tr>
+            <tr>
+                <td>Total Questions</td>
+                <td>40 – 60 Questions</td>
+            </tr>
+            <tr>
+                <td>Passing Score</td>
+                <td>700</td>
+            </tr>
+            <tr>
+                <td>Exam Duration</td>
+                <td>85 Minutes</td>
+            </tr>
+            <tr>
+                <td>Languages</td>
+                <td>English, Japanese, Chinese (Simplified), Korean, Spanish, German, and French</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <p>This course can help you prepare for the following Microsoft role-based certification exam — AZ-900: Microsoft Azure Fundamentals</p>
+    </div>
+</div>
+<div class="w-100">&nbsp;</div>
+@*@if (Model.AutoFQAList != null && Model.AutoFQAList.Count>0)
+    {
+        string Cname = Model.AutoFQAList.Select(x => x.AfterName).FirstOrDefault();
+        if (string.IsNullOrEmpty(Cname))
+        {
+            Cname = Model.AutoFQAList.Select(x => x.BeforeName).FirstOrDefault();
+        }*@
+
+<div class="row">
+    <div class="col-lg-12">
+        <h2 style="font-size: 1.20rem !important;">Related Microsoft Azure Certification Courses</h2>
+        <h3 style="font-size: 1.20rem !important;">Microsoft Azure Fundamentals Training (AZ-900T01)</h3>
+        @*<h3 style="font-size: 1.20rem !important;">@Cname</h3>*@
+    </div>
+</div>
+@*}*@
+
+<div class="w-100">&nbsp;</div>
+<div class="row">
+    <div class="col-lg-12">
+        <div class="main-heading">
+            <h2 style="font-size: 1.20rem !important;">Why choose Koenig Solutions for Microsoft Certification Training Courses? </h2>
+            <ul>
+                <li>100+ popular Microsoft courses under one roof</li>
+                <li>A Microsoft Gold Partner to provide Microsoft certification courses worldwide</li>
+                <li>25+ years of experience in the Training Industry</li>
+                <li>200,000+ learners trained and certified globally</li>
+                <li>A global pool of 1000+ Trainers worldwide</li>
+                <li>In-house labs for practical experience</li>
+                <li>Blended learning for teams spread across locations</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@*<div class="w-100">&nbsp;</div>
+    <div class="row">
+        <div class="col-lg-12 text-center">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <h1>Recommended by our Participants Globally</h1>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <h2>Checkout what they have to say about their experience with Koenig Solutions</h2>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <section id="testimonials" class="section-bg">
+                        <div class="container" data-aso="zoom-in">
+
+
+                            <div class="row justify-content-center">
+                                <div class="col-lg-8">
+
+                                    <div class="owl-carousel testimonials-carousel">
+
+                                        <div class="testimonial-item">
+                                            <img src="@Url.Content("~/images/management/rohit-aggarwal.png")" class="testimonial-img" alt="Rohit Aggarwal" />
+                                            <h3>Rohit Agrawal Agrawal</h3>
+                                            <h4>Ceo &amp; Founder</h4>
+                                            <p>
+                                                Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.
+                                            </p>
+                                        </div>
+
+                                        <div class="testimonial-item">
+                                            <img src="@Url.Content("~/images/management/aditya-girish.png")" alt="Aditya" class="testimonial-img" />
+                                            <h3>Aditya Girish</h3>
+                                            <h4>Senior Group Manager - International Sales and Operations (based in Vancouver)</h4>
+                                            <p>
+                                                Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.
+                                            </p>
+                                        </div>
+
+                                        <div class="testimonial-item">
+                                            <img src="@Url.Content("~/images/management/neeraj.png")" alt="Neeraj" class="testimonial-img" />
+                                            <h3>Neeraj Sharma</h3>
+                                            <h4>Senior Group Technical Manager</h4>
+                                            <p>
+                                                Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.
+                                            </p>
+                                        </div>
+
+                                        <div class="testimonial-item">
+                                            <img src="@Url.Content("~/images/management/subodh.png")" alt="Subodh" class="testimonial-img" />
+                                            <h3>Subodh Chaudhary</h3>
+                                            <h4>Group Manager - Alliances and Corporate Sales (India)</h4>
+                                            <p>
+                                                Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.
+                                            </p>
+                                        </div>
+
+                                        <div class="testimonial-item">
+                                            <img src="@Url.Content("~/images/management/ravinder.png")" alt="Ravinder" class="testimonial-img" />
+                                            <h3>Ravinder Kumar</h3>
+                                            <h4>Group Technical Manager - R&D</h4>
+                                            <p>
+                                                Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.
+                                            </p>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+
+    </div>*@
+
+
+<div class="w-100">&nbsp;</div>
+<section id="learning-methods" class="white-bg" style="background-color: #007bff;">
+    <div class="container">
+        <div class="row counters">
+            <div class="col text-center">
+                <img class="count-img" src="@Url.Content("~/images/courses-icon.svg")" alt="Microsoft courses icon">
+                <span data-toggle="counter-up">2000+</span>
+                <p>COURSES</p>
+            </div>
+
+            <div class="col text-center">
+                <img class="count-img" src="@Url.Content("~/images/learners-count-icon.svg")" alt="Microsoft course count icon">
+                <span data-toggle="counter-up">500+</span>
+                <p>LEARNERS</p>
+            </div>
+            <div class="col text-center">
+                <img class="count-img" src="@Url.Content("~/images/satisfaction-icon.svg")" alt="Microsoft course satisfaction icon">
+                <span data-toggle="counter-up">200+</span>
+                <p>TRAINING SATISFACTION</p>
+            </div>
+        </div>
+    </div>
+
+
+</section>
+<div class="w-100">&nbsp;</div>
+<section id="faqc">
+    <div id="_faqc"></div>
+</section>
+
+
+
+<div id="dialog-edit" style="display: none"></div>
+<div id="led-dialog" style="display: none"></div>
+
+<div id="dialog-edit-vender" style="display: none"></div>
+<input type="hidden" id="_CurrencyId" />
+<script>
+    var BookYourUrl = '@Url.Action("BookYourSet", "Course",new {id=Model.CourseId})';
+    var TrialClass_Url = "@Url.Action("RequestTrialClassILO", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType"})";
+    var BuyNow_Url = "@Url.Action("BuyNow", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration=Model.StDuration})";
+   var ScheduleBookYourSet_Url = "@Url.Action("ScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Course"})";
+    var Thankyou_Url = '@Url.Action("Thankyou", "Home")';
+    var Venue_Url = '@Url.Action("GetVenue","Course")';
+    var _CourseId = '@Model.CourseId';
+    var _Country = '@Model.country';
+    var _Price = '@_Price';
+     var _Currency = '@Currency';
+    var _MetaDescription = '@Model.MetaDescription';
+    var _CourseNames = '@Model.CourseName';
+     var _Duration = '@Model.StDuration';
+</script>
+
+<link href="~/Content/NewVendorPage.css" rel="stylesheet" />
+<link href="https://owlcarousel2.github.io/OwlCarousel2/assets/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+<script src="https://owlcarousel2.github.io/OwlCarousel2/assets/owlcarousel/owl.carousel.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+
+<script src="~/AppJs/NewCourseJs.js"></script>
+<style>
+
+    #pagingDiv {
+        padding-top: 15px;
+    }
+
+        #pagingDiv > .myDisableClass {
+            /*background-color: #4CAF50;*/
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+        #pagingDiv .myClass {
+            /*background-color: #ebbebe;*/
+        }
+
+        #pagingDiv a, #pagingDiv span {
+            position: relative;
+            display: inline-block;
+            padding: .5rem .75rem;
+            margin-left: -1px;
+            line-height: 1.25;
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+            #pagingDiv a:hover {
+                cursor: pointer;
+                background: #fefefe;
+                background: -webkit-gradient(linear, 0% 0%, 0% 100%, from(#FEFEFE), to(#f0f0f0));
+                background: -moz-linear-gradient(0% 0% 270deg,#FEFEFE, #f0f0f0);
+            }
+
+            #pagingDiv a.active {
+                border: none;
+                background: #616161;
+                box-shadow: inset 0px 0px 8px rgba(0,0,0, .5), 0px 1px 0px rgba(255,255,255, .8);
+                color: #f0f0f0;
+                text-shadow: 0px 0px 3px rgba(0,0,0, .5);
+            }
+
+        #pagingDiv span {
+            /*color: #f0f0f0;
+            background: #616161;*/
+            z-index: 3;
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+            /*margin-right: 10px;*/
+        }
+
+    .MuiRating-root {
+        color: #ffb400;
+        cursor: pointer;
+        display: inline-flex;
+        position: relative;
+        font-size: 1.5rem;
+        text-align: left;
+        -webkit-tap-highlight-color: transparent;
+    }
+</style>
+<style>
+    /* width */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    /* Track */
+    ::-webkit-scrollbar-track {
+        box-shadow: inset 0 0 5px grey;
+        border-radius: 10px;
+    }
+
+    /* Handle */
+    ::-webkit-scrollbar-thumb {
+        background: #008dd1;
+        border-radius: 5px;
+    }
+
+        /* Handle on hover */
+        ::-webkit-scrollbar-thumb:hover {
+            background: #008dd1;
+        }
+</style>
+
+<script>
+    function ChangeCurrency(input){
+        $.get("@Url.Action("NewChangeCurrency","Course")", {CourseId:@Model.CourseId,Currency:$(input).val(),Country:"@Model.country"}, function (data) {
+            if (data) {
+                 
+                var pric = data.replace($(input).val(), "");//.trim();
+                $("#ChangePrice").html(pric);
+            }
+
+        })
+    }
+</script>
+
+
+
+
+<script type="application/ld+json">
+    {
+    "@@context": "https://schema.org",
+    "@@type": "FAQPage",
+    "mainEntity": [{
+    "@@type": "Question",
+    "name": "How to enroll for this Microsoft Azure Fundamentals training?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>You can enroll for this Microsoft Azure Fundamentals AZ-900 training by:</p>
+    <ul>
+        <li>Selecting a convenient schedule from the dates given</li>
+        <li>Enroll for the Microsoft Azure AZ-900 course by making the payment</li>
+        <li>Get pre-reading materials from Koenig Solutions to start your preparation</li>
+        <li>Attend a 1-day Microsoft Azure Fundamentals training</li>
+        <li>Clear your examination on your first attempt</li>
+    </ul>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "What will be part of my Microsoft Azure Fundamentals AZ-900 Certification Training?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>Participants who enroll for the Microsoft Azure Fundamentals AZ-900 certification training will get:</p>
+    <ul>
+        <li>A copy of the course material</li>
+        <li>Microsoft Azure AZ-900 Sample Papers</li>
+        <li>Access to Microsoft Azure Labs</li>
+        <li>Course completion certificate</li>
+    </ul>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "What are the reference materials for Microsoft Azure Fundamentals AZ-900 training?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>There are no as such direct reference materials for Microsoft Azure Fundamentals AZ-900 courses, but you can visit the official <a hreef=\"https://docs.microsoft.com/en-us/learn/certifications/exams/az-900\" rel=\"nofollow\" target=\"_blank\">Microsoft Azure Fundamentals page</a> to understand:</p>
+    <ul>
+        <li>What is this Microsoft Azure Fundamentals AZ-900 course is all about</li>
+        <li>When was the Microsoft Azure Fundamentals AZ-900 course/exam was last updated</li>
+        <li>What are the Skills measured for the Microsoft Azure AZ-900 certification exam</li>
+        <li>Microsoft Learn video modules for self-paced learning</li>
+        <li>Exam resources, and more</li>
+    </ul>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "Who can take up this Microsoft Azure Fundamentals AZ-900 training?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>Anybody who is looking to gain a fundamentals understanding of Microsoft Azure will find this AZ-900 course beneficial. This Microsoft Azure Fundamentals certification training is ideal for professionals who are looking to make a career change towards cloud computing to avail benefits in the sector.</p>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "Is Koenig Solutions an accredited training provider to deliver Microsoft Azure AZ-900 training?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>Yes, Koenig Solutions is a Microsoft Gold Partner to deliver Microsoft Azure Fundamentals AZ-900 Certification Training worldwide.</p>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "What are the different learning modes through which I can take up Microsoft Azure Fundamentals training?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>You can take up this Microsoft Azure Fundamentals certification training course in multiple delivery modes that include:</p>
+    <ul>
+        <li>Instructor-led classroom training</li>
+        <li>Instructor-led Live online training</li>
+        <li>1-on-1 training</li>
+        <li>Fly-me-a-Trainer</li>
+        <li>Corporate/on-site training</li>
+    </ul>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "What is the cost of the Microsoft Azure Fundamentals AZ-900 Certification Exam?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>The exam cost of Microsoft Azure AZ-900 certification is USD 99. </p>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "Does the course fee include the AZ-900 examination fee as well?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>No, the course fee does not include the Microsoft Azure Fundamentals AZ-900 examination fee. The course fee paid is only for the training; one has to buy the examination worth USD 99 from Pearson Vue.</p>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "What is the validity of Microsoft Azure Fundamentals AZ-900 certification?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>Upon clearing your AZ-900 examination, your Microsoft Azure Fundamentals certification will be valid for two years. After a period of two years, your Microsoft Azure certification will still be available on your transcript, but it will be in a different section from your active certifications.</p>
+    <p>Later, you need to take/clear an elective exam to stay “Current.” But, the simple answer to this question is No. Your Microsoft certification will have the year and the technology version when you cleared it.</p>"
+    }
+    },{
+    "@@type": "Question",
+    "name": "Where will I get more information on Microsoft Azure Fundamentals AZ-900 certification training?",
+    "acceptedAnswer": {
+    "@@type": "Answer",
+    "text": "
+    <p>For more information on the Microsoft Azure Fundamentals course, you can mail us at <a href=\"mailto:info@koenig-solutions.com\">info@koenig-solutions.com</a>, call us at +91 80950 73333 (24x7) and chat with us to get your queries resolved immediately.</p>"
+    }
+    }]
+    }
+</script>

@@ -1,0 +1,50 @@
+@model Koenig.Web.Models.StudentModel
+@{
+    ViewBag.Title = "Student Details";
+
+    Koenig.Web.Helpers.SessionHelper sessionHelper = new SessionHelper();
+    Layout = "~/Views/Shared/_LayoutStudent.cshtml";
+    DateTime CurrentDate = DateTime.Now;
+
+    var isWebinarLogin = Model.StudentAssignment != null && Model.StudentAssignment.Mode == "-9999" ? 1 : 0;
+    //isWebinarLogin = 0;
+}
+
+<div id="WebinarDetails">
+
+</div>
+
+
+
+
+<script>
+    $(".dropTrigger").hide();
+    $(".Student-nav").hide();
+
+    fnGetAssignment('@Model.StudentAssignment.searchkey');
+
+
+    function fnGetAssignment(Id) {
+        var _sno = Id.split('_')[1];
+        var _utc = Id.split('_')[2];
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/StudentAssignment',
+                    data: { sel: Id, isWebinarTC : true },
+                   
+                    success: function (data) {
+                        $('#WebinarDetails').html("");
+                        $('#WebinarDetails').html(data);
+
+                    },
+                    error: function (xhr, status, error) {
+
+
+                    }
+                });
+
+
+    }
+</script>

@@ -1,0 +1,119 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    int slno = 1;
+    var isDisplay = false;
+}
+@if (Model != null)
+{
+    <style>
+        .btnLink {
+            height: 25px;
+            width: 37px;
+            background: none;
+            color: inherit;
+            border: none;
+            padding: 0;
+            font: inherit;
+            cursor: pointer;
+            outline: inherit;
+        }
+
+        .custom-toggle.form-switch .form-check-input {
+            margin-left: 0;
+            float: none;
+        }
+
+        .custom-toggle {
+            padding: 0;
+        }
+
+        .highlighttoggle {
+            font-weight: bold;
+        }
+
+        .disabledtoggle {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .custom-toggle .form-check-label:first-child {
+            margin-right: 4px;
+        }
+
+        .custom-toggle .form-check-label:last-child {
+            margin-left: 4px;
+        }
+    </style>
+
+
+
+    if (Model != null && Model.tcClientRecordingStatus != null)
+    {
+        <h4 class="headline-tc" style="float:left;">Participants Engagement Status</h4>
+
+        <span onclick="exportData('Recording-data')" title="Export to Excel"><i class="fas fa-file-excel" style="font-size:24px;color:green;cursor:pointer;margin-left:10px;"></i></span>
+
+
+
+        if (Model.tcRecordingList.Count > 0 && Model.tcClientRecordingStatus.Count > 0)
+        {
+            isDisplay = true;
+            <table class="table table-stripped table-bordered" id="Recording-data">
+                <thead>
+                    <tr>
+                        <th>SNo</th>
+                        <th>Name</th>
+                        @foreach (var item in Model.tcRecordingList)
+                        {
+                            <th>@item.RecordingName</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var clients = Model.tcClientRecordingStatus
+                                       .GroupBy(x => new { x.ClientId, x.ClientName })
+                                       .ToList();
+
+
+                        foreach (var client in clients)
+                        {
+                                        <tr>
+                                            <td>@slno</td>
+                                            <td>@client.Key.ClientName</td>
+                                            @foreach (var rec in Model.tcRecordingList)
+                                            {
+                                                var record = client.FirstOrDefault(x => x.RecordingName == rec.RecordingName);
+
+                                                string status = "Not Started";
+                                                if (record != null)
+                                                {
+                                                    status = record.Status ? "Completed <span style='color:green;'>&#10004;</span>" : "Not Started <span style='color:red;'>&#10008;</span>";
+                                                }
+                                                @Html.Raw($"<td>{status}</td>")
+
+                                            }
+                                        </tr>
+                            slno++;
+                        }
+                    }
+                </tbody>
+
+            </table>
+        }
+       
+
+    }
+
+}
+
+
+
+<script>
+    if ('@isDisplay' == 'true' || '@isDisplay' == 'True') {
+        $("#recording-summary").show();
+    }
+    else {
+        $("#recording-summary").hide();
+    }
+</script>

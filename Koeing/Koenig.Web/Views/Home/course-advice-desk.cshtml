@@ -1,0 +1,243 @@
+﻿
+@{
+    ViewBag.Title = "Course Advice Desk - Get Advice for Choosing Courses - Koenig Solutions";
+    ViewBag.MetaDescription = "Koenig Solutions launches a course advice desk to help students and working professionals to choose the right course that can help them to meet their Goals.";
+    Layout = "~/Views/Shared/_Layoutcommon.cshtml";
+    string country = ViewBag.country;
+    var Vid = Convert.ToInt32(ViewBag.vendorid);
+    var rid = Convert.ToInt32(ViewBag.Rndmid);
+    var cadId =  Convert.ToInt32(ViewBag.cadId);
+    var TechId = Convert.ToInt32(ViewBag.TechId);
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Course Advice Desk</a></li>
+}
+<style>
+    .global-leader p {
+        width: 170px !important;
+        height: 170px !important;
+        justify-content: center;
+        align-items: center;
+        padding: 58px 15px !important;
+    }
+
+
+    .caption-text {
+        font-weight: 600;
+        color: black;
+        text-align: center;
+    }
+
+    .new-usp {
+        justify-content: center;
+    }
+
+    @@media only screen and (max-width: 600px) {
+        .set {
+            min-height: 0 !important;
+            padding: 6px !important;
+            max-width: 50% !important;
+        }
+    }
+
+    .box-sha {
+        margin: 45px 0px;
+    }
+
+
+    #myInput {
+        padding: 5px;
+        padding-right: 40px;
+        outline: none;
+        border: 2px solid #999999;
+        border-radius: 5px;
+        background-color: #FBFBFB;
+        font-family: Cambria, Cochin, Georgia, serif;
+        font-size: 16px;
+        background-position: 238px 2px;
+        background-image: url('../../assets/media/img/searcg-icon.png');
+        background-repeat: no-repeat;
+    }
+
+    .text-sub {
+        color: #529dc3;
+        text-decoration: underline;
+    }
+
+    .list {
+        list-style-type: decimal;
+        padding-left: 14px;
+        font-size: 17px;
+    }
+
+    .font-17 {
+        font-size: 17px;
+    }
+
+    #heading_2 {
+        display: none;
+    }
+    .course-headline {
+        background: #007bff;
+        padding: 10px 20px;
+        color: white;
+        width: fit-content;
+        border-radius: 5px;
+    }
+</style>
+<!--==========================
+  About Us Section
+============================-->
+
+<div class="container">
+    <div class="row">
+        <div style="background:none!important;">
+            <img src="~/assets/media/img/advice-desk/advice-desk.png" style="border-radius: 20px;" />
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-12 mt-4 mb-3">
+            <h4 class="mb-3 mt-1" style="font-weight:600; text-align:center;">
+                Not sure about which course can help you to meet your Goals?
+            </h4>
+
+            @Html.Action("GetStartTestResult", "Comman", new { Vid = Vid, Rid = rid })
+            <h6 class="mb-0" style="font-weight:600; font-size:18px;">Following are some recent Course Advice, It can help you decide the right course for you</h6>
+            <div class="container-fluid pt-5 pb-5" style="background: #f6f9fc;" id="TechCallData">
+                <div class="container">
+                    <div class="row">
+                         
+                            <div class="col-md-12"> <div class="course-headline">Course Advice FAQ's</div></div>
+                         
+                    </div>
+                    <div class="row">
+                        @Html.Action("GetTechCallData", "Comman")
+                    </div>
+                </div>
+            </div>
+
+            <h5 class="mb-1 text-sub mt-3"><b>Points to Ponder:</b></h5>
+            <ul class="list mb-4">
+                <li>The cost of course is less than the opportunity cost of selecting the wrong course</li>
+                <li>Everything else being equal, it is better to learn more about what you already have some knowledge about</li>
+                <li>Delay in joining the course means delay in earnings </li>
+                <li>Expected salary after the course</li>
+                <li>Is it a stepping stone to a more advanced course?</li>
+                <li>Expected ROI over long term</li>
+                <li>Is it affordable? What are alternate usage of the money? what are there ROI?</li>
+                <li>Study job sites for skills in demand </li>
+                <li>Create job opportunities for various skills in your own company</li>
+            </ul>
+
+
+
+            <h5 class="mb-1 text-sub"><b>How to select a training vendor</b></h5>
+            <ul class="list mb-4">
+                <li>Ask your colleagues </li>
+                <li>Check Reputation on sites like Trust Pilot / Glass Door</li>
+                <li>Talk to ex-students </li>
+
+            </ul>
+
+
+            <h5 class="text-sub mt-4 mb-1"><b>Understand the Risks:</b></h5>
+            <ul class="list">
+                <li>
+                    Idiosyncratic (specific to you) - choosing the wrong course, not studying  hard enough.
+                </li>
+                <li>
+                    Systemic (affects  everyone) - recession, obsolescence of skills
+                </li>
+            </ul>
+        </div>
+
+
+    </div>
+</div>
+
+
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10 mb-5 pt-1">
+            <div class="careerform">
+                <div class="applynowForm" style="margin-top: 0px;">
+                    <div class="titleBar" style="margin-top:0px">Request for Course Advice Now!</div>
+                    <div class="col-md-12" id="frmeeq">
+                        @Html.Action("GetNewButtomEnquery", "Comman", new { Country = country })
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (cadId > 0)
+{
+    <div class="modal fade" id="rcomment" tabindex="-1" role="dialog" aria-labelledby="ModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Reply</h5>
+                    <button type="button" id="webiclose" class="close" data-dismiss="modal" aria-label="Close" >
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    @Html.Action("GettechCallCommentReply", "Comman", new { id = cadId }) 
+                </div>
+               
+            </div>
+        </div>
+    </div>
+     <script>
+         $(function () {            
+             $('#rcomment').modal({ backdrop: 'static', keyboard: false }, 'show');
+         });
+     </script>
+}
+<script>
+    //$(function () {
+        
+    //    $('.ques').each(function (i, obj) {            
+    //        var srno = "Q " + (i + 1) + " : &nbsp;";
+    //        $(this).html(srno);
+    //    });
+    //});
+
+    function myFunction() {
+
+        var input, filter, table, tr, td, i, txtValue;
+        input = document.getElementById("myInput");
+        filter = input.value.toUpperCase();
+        table = document.getElementById("accordionExample2");
+        tr = table.getElementsByClassName("card");
+        for (i = 0; i < tr.length; i++) {
+            tr[i].style.display = "none";
+            if (tr[i].innerHTML.toUpperCase().indexOf(filter) > -1) {
+                tr[i].style.display = "";
+                continue;
+            }
+        }
+    }
+
+    function FAQClickTrack(input) {
+        var fid = $(input).parent().attr("id");
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/AutoFAQClickTrack',
+                data: { PageId: fid, PageType: "TechCall", PageTypeId: 35, FAQId: fid },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+</script>

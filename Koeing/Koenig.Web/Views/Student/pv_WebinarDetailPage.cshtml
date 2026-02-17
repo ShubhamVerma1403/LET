@@ -1,0 +1,545 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+
+}
+<script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.6/dist/loadingoverlay.min.js" defer></script>
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+
+
+<link rel="stylesheet" href="~/Content/studentcss/styleNew.css" />
+
+<style>
+    .btn-enquiry {
+        padding: 0px 12px;
+        font-size: 12px;
+        color: black;
+        border-color: #4cae4c;
+    }
+
+        .btn-enquiry:hover {
+            background: #5cb85c;
+            color: white;
+        }
+
+    ul.ui-autocomplete {
+        z-index: 1100;
+    }
+</style>
+<style>
+    .ui.table thead tr th {
+        background: #f9fafb;
+        border: 1px solid #ccc;
+    }
+
+    .ui.table tr td {
+        border: 1px solid #ccc;
+    }
+
+    .ui.table td > .ui.ribbon.label {
+        left: -1.98571em;
+    }
+
+    .ui.ribbon.label {
+        left: calc(-1rem - 1.2em);
+        margin-right: -1.2em;
+        padding-left: calc(1rem + 1.2em);
+        padding-right: 1.2em;
+    }
+
+    .ui.ribbon.label {
+        position: relative;
+        margin: 0;
+        min-width: -webkit-max-content;
+        min-width: max-content;
+        border-radius: 0 .28571429rem .28571429rem 0;
+        border-color: rgba(0,0,0,.15);
+    }
+
+    .ui.label:last-child {
+        margin-right: 0;
+    }
+
+    .ui.label:first-child {
+        margin-left: 0;
+    }
+
+    .ui.label, .ui.labels .label {
+        font-size: .85714286rem;
+    }
+
+    .ui.label {
+        display: inline-block;
+        line-height: 1;
+        vertical-align: baseline;
+        margin: 0 .14285714em;
+        background-color: #e8e8e8;
+        background-image: none;
+        padding: .5833em .833em;
+        color: rgba(0,0,0,.6);
+        text-transform: none;
+        font-weight: 700;
+        border: 0 solid transparent;
+        border-radius: .28571429rem;
+        transition: background .1s ease;
+    }
+
+    .ui.ribbon.label:after {
+        position: absolute;
+        content: "";
+        top: 100%;
+        left: 0;
+        background-color: transparent !important;
+        border-color: transparent;
+        border-style: solid;
+        border-width: 0 1.2em 1.2em 0;
+        border-right-color: inherit;
+        width: 0;
+        height: 0;
+    }
+
+    *, *::before, *::after {
+        box-sizing: inherit;
+    }
+
+    *, :after, :before {
+        box-sizing: inherit;
+    }
+
+    *, :after, :before {
+        box-sizing: border-box;
+    }
+
+    @@media (max-device-width :767px) {
+        .quibitResult {
+            display: block;
+        }
+
+        .ui.table thead tr th {
+            background: #f9fafb;
+            border: none;
+            width: auto !important;
+            display: block !important;
+            text-align: center;
+        }
+
+        .ui.table tr td {
+            text-align: center;
+            border: none;
+            width: auto !important;
+            display: block !important;
+        }
+
+        .ui.table tbody tr td:first-child {
+            text-align: left;
+        }
+
+        .ui.table tbody tr {
+            text-align: left;
+            border: 1px solid #ccc;
+        }
+
+    }
+
+    .mozi a {
+        width: 70px;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .mozi a img {
+            display: block;
+            width: 60%;
+            margin: auto;
+    }
+
+    .mozi a span {
+            display: block;
+    }
+
+    .quibitResult {
+        /*margin: 0 auto;*/
+        padding-top: 4px;
+        align-content: center;
+        text-align: center;
+        display: inline-block;
+        height: 26px;
+    }
+
+     .quibitResult:last-child {
+            border-bottom-right-radius: 12px;
+            border-top-right-radius: 12px;
+     }
+
+    .result-bar-outer {
+        display: flex;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .pend-q-btn .btn-success {
+        height: auto;
+        padding: 2px 10px;
+    }
+
+    @@media (max-width:767px) {
+        .pend-q-btn {
+            margin-top: 10px;
+            text-align: center;
+        }
+    }
+</style>
+
+<style>
+    .white-bg {
+        background-color: #fff;
+        padding: 60px 0;
+    }
+
+    .section-header, h1.section-header {
+        text-align: center;
+    }
+
+        .section-header h1, h1.section-header {
+            font-size: 30px;
+            color: #008dd1;
+            border-radius: 10px;
+            text-align: center;
+            display: inline-block;
+            padding: 4px 10px;
+            font-weight: 700;
+            position: relative;
+            margin-bottom: 35px;
+            width: 100%;
+        }
+
+            h1.section-header::after {
+                content: "";
+                display: block;
+                background: url(../../img/heading-lineBlue.png) center no-repeat;
+                height: 20px;
+                width: 100%;
+                margin-top: 7px;
+            }
+
+    #survey .btn.btn-primary {
+        color: #fff;
+        font-size: 20px !important;
+        border-radius: 30px;
+        padding: 10px 20px;
+        margin: 15px 5px 20px;
+        display: inline-block;
+        width: 230px;
+        color: #fff;
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    #survey .btn-primary:hover {
+        color: #fff;
+        background-color: #0069d9;
+        border-color: #0062cc;
+    }
+</style>
+
+<input type="hidden" id="hdnCourseId" value="@Model.enquiry[0].courseId" />
+<input type="hidden" id="hdnVendorId" value="@Model.enquiry[0].VendorId" />
+
+<div class="content-body p-0"> 
+    <div class="row cen sec-header" style="background-color:#00c292;text-align:center;height: 40px; padding-top: 1px;height: auto !important;" ">
+        <div class="col-12 col-sm-12 col-xs-12">
+            <label>Webinar Detail</label>
+        </div>
+    </div>
+    <div class="row mb-20">
+        <div class="col-12 col-sm-12 col-xs-12 mb-20">
+            <label>
+                Your registration for a webinar.
+            </label>
+        </div>
+        <div class="col-12 col-sm-12 col-xs-12 mb-20">
+            <label>
+                Following are the Details :
+            </label>
+        </div>
+        <div class="col-12 col-sm-12 col-xs-12">
+            <div class="col-2 col-sm-2 col-xs-12">
+                <label>
+                    Course :
+                </label>
+            </div>
+            <div class="col-10 col-sm-10 col-xs-12">
+                <label>
+                    @if (String.IsNullOrEmpty(@Model.enquiry[0].CourseUrl))
+                    {
+                        <a id="IdCourseName" href="#" target="_blank">
+                            @Model.enquiry[0].CName
+                        </a>
+                    }
+                    else
+                    {
+                        <a id="IdCourseName" href="@Model.enquiry[0].CourseUrl" target="_blank">
+                            @Model.enquiry[0].CName
+                        </a>
+                    }
+                </label>
+            </div>
+        </div>
+   
+        <div class="col-12 col-sm-12 col-xs-12 mb-20">
+            <div class="col-2 col-sm-2 col-xs-12">
+                <label>
+                    Customer Success Manager:- :
+                </label>
+            </div>
+            <div class="col-8 col-sm-8 col-xs-12">
+                <label>
+                    @Model.enquiry[0].CCEName (@Model.enquiry[0].CCEEmail)
+                    @if (!string.IsNullOrEmpty(@Model.enquiry[0].CCEPhone))
+                    {
+                        <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">
+                        <a link="" href="https://wa.me/@Model.enquiry[0].CCEPhone.Replace("+91","").Trim()" target="_blank">
+                            @Model.enquiry[0].CCEPhone
+                        </a>
+                    }
+                </label>
+            </div>
+        </div>
+
+
+        <div class="col-12 col-sm-12 col-xs-12 mb-20">
+            <div class="col-2 col-sm-2 col-xs-12">
+                <label>
+                    Event Manager :
+                </label>
+            </div>
+            <div class="col-8 col-sm-8 col-xs-12">
+                <label>
+                    @Model.enquiry[0].CCEName (@Model.enquiry[0].CCEEmail)
+                    @if (!string.IsNullOrEmpty(@Model.enquiry[0].CCEPhone))
+                    {
+
+                        <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">
+                        <a link="" href="https://wa.me/@Model.enquiry[0].CCEPhone.Replace("+91","").Trim()" target="_blank">
+                            @Model.enquiry[0].CCEPhone
+                        </a>
+                    }
+                </label>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-12 col-xs-12 mb-20" id="dvEnqFutureAssignment">
+        </div>
+
+        <div class="col-12 col-sm-12 col-xs-12 mb-20" id="dvWebinar">
+
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+
+
+@* MO ON SL *@
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+
+<style>
+    .event a {
+        background-color: green;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .event2 a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: white !important;
+        /*background: red !important;*/
+    }
+
+    .ui-datepicker {
+        width: unset !important;
+    }
+
+    #rectangleGreen {
+        width: 10px;
+        height: 10px;
+        background: green;
+    }
+
+    #rectangleRed {
+        width: 10px;
+        height: 10px;
+        background: red;
+    }
+
+    #rectangleBook {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .rectangleperpal {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .Green1 {
+        color: green;
+    }
+
+    .Green {
+        fill: green;
+    }
+
+    .Purple1 {
+        color: #800080;
+    }
+
+    .blue1 {
+        color: #007bff;
+    }
+
+    .Purple {
+        fill: #800080;
+    }
+
+    .Selected_Date a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .ui-datepicker td span, .ui-datepicker td a {
+        text-align: center;
+    }
+
+    table.ui-datepicker-calendar tbody tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead th {
+        border-bottom: 0;
+    }
+
+    .ui-datepicker table {
+        font-size: 12px;
+        font-family: Arial;
+    }
+
+    #datepicker_t {
+        width: 100%;
+    }
+
+    .ui-datepicker > .ui-widget-header {
+        background: #007bff !important;
+        color: #ffffff;
+    }
+
+    .ui-datepicker-prev > span.ui-icon {
+        background: url(../../../images/prev1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-next > span.ui-icon {
+        background: url(../../../images/next1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-prev-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-datepicker-next-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-state-hover {
+        border: 0 !important;
+    }
+</style>
+
+
+<script>
+    var clear = () => {
+
+    }
+
+    var OnSuccess = (data) => {
+        $("#btnclose").click();
+        bootbox.alert(data);
+    }
+
+    var OnFailure = (data) => {
+        bootbox.alert(data);
+    }
+
+</script>
+
+<script type="text/javascript">
+   
+    $(function () {
+
+        $.ajax({
+            url: '/StudentDetail/Webinar/',
+            data: "{'vid': '" + $('#hdnVendorId').val() + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#dvWebinar').html('');
+                $('#dvWebinar').html(data);
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+
+
+        $.ajax({
+            url: '/StudentDetail/FutureAssignment/',
+            data: "{'courseid': '" + $('#hdnCourseId').val() + "','country': '" + $('#IdCountryName').text() + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#dvEnqFutureAssignment').html('');
+                $('#dvEnqFutureAssignment').html(data);
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+
+
+
+    });
+
+</script>
+

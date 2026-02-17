@@ -1,0 +1,198 @@
+﻿
+@model Koenig.Web.Models.StudentModel
+
+@{
+//Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+//DateTime CurrentDate = DateTime.Now;   
+}
+
+<input type="hidden" id="hdnClientName" value="@Model.StudentAssignment.StdName" />
+<input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+<input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+<input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+<input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+<input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+<input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+<input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+<input type="hidden" id="hdnMode" value="@Model.StudentAssignment.Mode" />
+
+
+<div class="row main-box mb-4 justify-content-around">
+
+    <div class="col-md-12 bg-light-blue p-4 mb-4">
+        <table class="table table-bordered custom-table mb-0">
+            <tbody>
+                <tr>
+                    <td><b><i class="fa-solid fa-book"></i> Beyond the Book session</b></td>
+                    <td>
+                        @Model.studentBTB[0].CourseName
+                    </td>
+                </tr>
+
+
+                @if (!string.IsNullOrEmpty(Model.studentBTB[0].MeetingLink))
+                {
+                    <tr>
+                        <td>
+                            <b><img src="/assets_TC/img/meeting-link-01.svg" width="15" /> Meeting Link </b>
+                        </td>
+                        <td>
+                            <label>
+                                <a href="@Model.studentBTB[0].MeetingLink" target="_blank">Join</a>
+                            </label>
+                        </td>
+                    </tr>
+
+                }
+
+                @if (!String.IsNullOrEmpty(Model.studentBTB[0].TrainerName))
+                {
+                    <tr>
+                        <td>
+                            <b><i class="fa-solid fa-user"></i> Trainer </b>
+                        </td>
+                        <td>
+                            <label>
+                                @Model.studentBTB[0].TrainerName (@Model.studentBTB[0].TrainerEmail)
+                                @if (!string.IsNullOrEmpty(Model.studentBTB[0].TrainerPhoneNo) && Model.studentBTB[0].TrainerPhoneNo != "0")
+                                {
+                                    var cceOrgNo = Model.studentBTB[0].TrainerPhoneNo;
+
+                                    if (cceOrgNo.Contains(','))
+                                    {
+                                        cceOrgNo = cceOrgNo.Split(',')[0];
+                                    }
+
+                                    if (cceOrgNo.Length > 0)
+                                    {
+                                        if (cceOrgNo.Contains("+91"))
+                                        {
+                                            cceOrgNo = cceOrgNo.Replace("+91", "").Replace("-", "").Replace(" ", "");
+                                        }
+                                        else
+                                        {
+                                            cceOrgNo = cceOrgNo.Replace("-", "").Replace(" ", "");
+                                        }
+                                    }
+
+                                    if (Model.studentBTB[0].TrainerPhoneNo.Contains("+91"))
+                                    {
+                                        <span>,&nbsp;</span>
+                                        <span>
+                                            <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">
+                                            <a link="" href="https://wa.me/@cceOrgNo" target="_blank">
+                                                @Model.studentBTB[0].TrainerPhoneNo
+                                            </a>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>,&nbsp;</span>
+                                        <span>
+                                            <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">
+                                            <a link="" href="https://wa.me/@cceOrgNo" target="_blank">
+                                                @Model.studentBTB[0].TrainerPhoneNo
+                                            </a>
+                                        </span>
+                                    }
+                                }
+                            </label>
+
+                        </td>
+                    </tr>
+                }
+
+
+                <tr>
+                    <td>
+                        <b>
+                            <i class="fa fa-calendar" aria-hidden="true"></i> Date & Time
+                        </b>
+                    </td>
+                    <td>
+                        @Convert.ToDateTime(Model.studentBTB[0].sessionDate).Date.ToString("dd-MMM-yy") @Convert.ToDateTime(Model.studentBTB[0].AvailableTime).ToString("HH:mm") @Model.studentBTB[0].timezone
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+
+
+    <div class="col-md-12 mt-2" id="BTBDv">
+
+    </div>
+</div>
+
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+
+
+<script>
+
+    $(function () {
+
+        
+        
+
+                //alert("hello");
+        //        $('#BTBDv').html('');
+        //$.ajax({
+        //        url: '/StudentDetail/GetBTBDetail/',
+        //    data: "{'courseId': '" + $('#CourseId').val() + "','clientId': '" + $('#hdnClientId').val() + "','isTC': '0'}",
+        //    //data: {courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+        //    //dataType: "json",
+        //    type: "POST",
+        //    async: true,
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+        //        $('#BTBDv').html('');
+        //        $('#BTBDv').html(data);
+        //    },
+        //    error: function (response) {
+        //        $('#BTBDv').hide();
+        //        $('#BTBDv').html('');
+        //    },
+        //    failure: function (response) {
+        //        $('#BTBDv').hide();
+        //        $('#BTBDv').html('');
+        //    }
+        //});
+
+  
+        if ($('#hdnMode').val() == "21" || $('#hdnMode').val() == "22" || $('#hdnMode').val() == "18") {
+
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white-flexi-logo.svg');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/flexi');
+            $('#dvFAQopt').show();
+        }
+        else if ($('#hdnMode').val() == "-9999" || $('#hdnMode').val() == "-9998") {
+            $('#dvFAQopt').hide();
+            
+        }
+        else {
+
+            $('#dvFAQopt').show();
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white_logo1.png');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/');
+        }
+
+        $('#lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val()+"</b>");
+
+    });
+
+
+</script>

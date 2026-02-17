@@ -1,0 +1,272 @@
+﻿@model List<Koenig.Web.Models.KoenigCraftedCourseModel>
+
+@if (!Request.Browser.IsMobileDevice)
+{
+    if (Model != null && Model.Count > 0)
+    {
+        foreach (var item in Model)
+        {
+
+            string _UploadFilePath = item.UploadFilePath.Split('/').LastOrDefault();
+            <tr class="cls">
+                <td style="text-align:center"><a href="/@item.CraftedCourseUrl">@item.CraftedCourseName</a></td>
+                @*<td style="text-align:center"><a href="/@item.BaseCourseNameURL">@item.BaseCourseName</a></td>*@
+                <td style="text-align:center">
+                    <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                        <i class="fa fa-download" aria-hidden="true"></i>
+                    </a>
+                </td>
+                <td style="text-align:center">@item.VName</td>
+                <td style="text-align:center">
+                    @if (item.StDuration == 1)
+                    {
+                        @MvcHtmlString.Create(string.Format("<b>{0} {1}</b>", item.StDuration.ToString(), "Day"))
+                    }
+                    else
+                    {
+                        @MvcHtmlString.Create(string.Format("<b>{0} {1}</b>", item.StDuration.ToString(), "Days"))
+                    }
+
+                </td>
+                <td style="text-align:center">@item.GtFee</td>
+                <td>
+
+                    <table style="width:100%">
+                        <tbody style="border-color:unset!important">
+                            <tr style="background-color:unset!important">
+
+
+                                @if (item.Date.Count > 0)
+                                {
+                                    foreach (var item2 in item.Date.Where(y => y.CourseSDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => new { Mid = x.CourseSDate.GetValueOrDefault().Month, Mname = x.CourseSDate.GetValueOrDefault().ToString("MMM") }).Distinct())
+                                    {
+                                        var coun1 = item.Date.Where(y => y.CourseSDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.CourseSDate.GetValueOrDefault().Month).Distinct().ToList().Count;
+
+                                        string border = "border-right: 2px solid #39494d;";
+                                        if (coun1 == 1)
+                                        {
+                                            border = string.Empty;
+
+                                        }
+                                        <td style="border:unset!important;vertical-align:top!important;text-align:center">
+                                            @*<div class="div_1 course-class">*@
+                                            <h6>@MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.Mname.ToString()))</h6>
+
+
+                                            <div class="row">
+                                                <div class="col-4">
+                                                    @foreach (var item3 in item.Date.Where(y => y.CourseSDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.CourseSDate }).Select(g => g.First()).ToList())
+                                                    {
+
+                                                        if (item2.Mid == item3.CourseSDate.GetValueOrDefault().Month)
+                                                        {
+
+
+                                                            if (item3.CourseEDate == null)
+                                                            {
+                                                                @MvcHtmlString.Create(string.Format("{0}", item3.CourseSDate.GetValueOrDefault().ToString("dd")))
+                                                            }
+                                                            else
+                                                            {
+
+                                                                if (item3.CourseSDate == item3.CourseEDate)
+                                                                {
+                                                                    @MvcHtmlString.Create(string.Format("{0}", item3.CourseSDate.GetValueOrDefault().ToString("dd")))
+
+                                                                }
+                                                                else
+                                                                {
+
+                                                                    if (item3.CourseSDate.GetValueOrDefault().Month == item3.CourseEDate.GetValueOrDefault().Month)
+                                                                    {
+
+                                                                        @MvcHtmlString.Create(string.Format("{0}-{1}", item3.CourseSDate.GetValueOrDefault().ToString("dd"), item3.CourseEDate.GetValueOrDefault().ToString("dd")))
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @MvcHtmlString.Create(string.Format("{0}-{1}", item3.CourseEDate.GetValueOrDefault().ToString("dd MMM"), item3.CourseEDate.GetValueOrDefault().ToString("dd MMM")))
+                                                                    }
+
+                                                                }
+                                                            }
+                                                            <br />
+
+                                                        }
+                                                    }
+                                                </div>
+
+                                            </div>
+                                            @*</div>*@
+                                        </td>
+
+
+                                    }
+                                }
+                                else
+                                {
+                                    <td style="border:unset!important;vertical-align:top!important;text-align:center">
+
+                                        On Request
+
+                                    </td>
+                                }
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+
+        }
+    }
+    else
+    {
+        <tr>
+            <td style="text-align:center" colspan="6">No recard found</td>
+        </tr>
+    }
+}
+
+@if (Request.Browser.IsMobileDevice)
+{
+    if (Model != null && Model.Count > 0)
+    {
+        foreach (var item in Model)
+        {
+
+
+            <tr class="cls">
+                <td style="text-align:center"><b>Koenig Crafted Course</b></td>
+                <td style="text-align:center"><a href="/@item.CraftedCourseUrl">@item.CraftedCourseName</a></td>
+            </tr>
+            @*<tr>
+                    <td style="text-align:center"><b>Base Course</b></td>
+                    <td style="text-align:center"><a href="/@item.BaseCourseNameURL">@item.BaseCourseName</a></td>
+                </tr>*@
+            <tr class="cls">
+                <td style="text-align:center"><b>Vendor</b></td>
+                <td style="text-align:center">@item.VName</td>
+            </tr>
+
+
+            <tr class="cls">
+                <td style="text-align:center"><b>Duration</b></td>
+                <td style="text-align:center">
+                    @if (item.StDuration == 1)
+                    {
+                        @MvcHtmlString.Create(string.Format("<b>{0} {1}</b>", item.StDuration.ToString(), "Day"))
+                    }
+                    else
+                    {
+                        @MvcHtmlString.Create(string.Format("<b>{0} {1}</b>", item.StDuration.ToString(), "Days"))
+                    }
+
+                </td>
+            </tr>
+
+
+            <tr class="cls">
+                <td style="text-align:center;width:8%!important"> <b>Fee</b></td>
+                <td style="text-align:center">@item.GtFee</td>
+            </tr>
+
+            <tr class="cls">
+                <td style="width:30%!important;text-align:center;"> <b>Schedule</b></td>
+                <td>
+
+                    <table style="width:100%">
+                        <tbody style="border-color:unset!important">
+                            <tr style="background-color:unset!important">
+
+
+                                @if (item.Date.Count > 0)
+                                {
+                                    foreach (var item2 in item.Date.Where(y => y.CourseSDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => new { Mid = x.CourseSDate.GetValueOrDefault().Month, Mname = x.CourseSDate.GetValueOrDefault().ToString("MMM") }).Distinct())
+                                    {
+                                        var coun1 = item.Date.Where(y => y.CourseSDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.CourseSDate.GetValueOrDefault().Month).Distinct().ToList().Count;
+
+                                        string border = "border-right: 2px solid #39494d;";
+                                        if (coun1 == 1)
+                                        {
+                                            border = string.Empty;
+
+                                        }
+                                        <td style="border:unset!important;vertical-align:top!important;text-align:center">
+                                            @*<div class="div_1 course-class">*@
+                                            <h6>@MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.Mname.ToString()))</h6>
+
+
+                                            <div class="row">
+                                                <div class="col-4">
+                                                    @foreach (var item3 in item.Date.Where(y => y.CourseSDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.CourseSDate }).Select(g => g.First()).ToList())
+                                                    {
+
+                                                        if (item2.Mid == item3.CourseSDate.GetValueOrDefault().Month)
+                                                        {
+
+
+                                                            if (item3.CourseEDate == null)
+                                                            {
+                                                                @MvcHtmlString.Create(string.Format("{0}", item3.CourseSDate.GetValueOrDefault().ToString("dd")))
+                                                            }
+                                                            else
+                                                            {
+
+                                                                if (item3.CourseSDate == item3.CourseEDate)
+                                                                {
+                                                                    @MvcHtmlString.Create(string.Format("{0}", item3.CourseSDate.GetValueOrDefault().ToString("dd")))
+
+                                                                }
+                                                                else
+                                                                {
+
+                                                                    if (item3.CourseSDate.GetValueOrDefault().Month == item3.CourseEDate.GetValueOrDefault().Month)
+                                                                    {
+
+                                                                        @MvcHtmlString.Create(string.Format("{0}-{1}", item3.CourseSDate.GetValueOrDefault().ToString("dd"), item3.CourseEDate.GetValueOrDefault().ToString("dd")))
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        @MvcHtmlString.Create(string.Format("{0}-{1}", item3.CourseEDate.GetValueOrDefault().ToString("dd MMM"), item3.CourseEDate.GetValueOrDefault().ToString("dd MMM")))
+                                                                    }
+
+                                                                }
+                                                            }
+                                                            <br />
+
+                                                        }
+                                                    }
+                                                </div>
+
+                                            </div>
+                                            @*</div>*@
+                                        </td>
+
+
+                                    }
+                                }
+                                else
+                                {
+                                    <td style="border:unset!important;vertical-align:top!important;text-align:center">
+
+                                        On Request
+
+                                    </td>
+                                }
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+
+        }
+    }
+    else
+    {
+         
+        <tr>          
+            <td style="text-align:center;width: 421px;">No recard found</td>
+        </tr>
+    }
+}

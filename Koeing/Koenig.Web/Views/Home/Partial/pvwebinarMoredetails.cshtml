@@ -1,0 +1,46 @@
+﻿@model Koenig.Web.Models.WebinarModel
+@using reCAPTCHA.MVC
+@{
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var Wbnr = _unitOfWork.KoenigDB.WebinarTables.Where(x => x.WebinarID == Model.Id).FirstOrDefault();
+    var Convertdatetime = ((Koenig.Web.Controllers.HomeController)this.ViewContext.Controller).GetConvertedTime(Wbnr.Date.GetValueOrDefault(), Wbnr.Time, Wbnr.TimeZone, Model.CountryName);
+    var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+}
+
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabelmore" style="font-size: 1.1rem!important;">Webinar on : @Wbnr.Topic</h5>
+                <button type="button" id="webMoreclose" class="close" data-dismiss="modal" aria-label="Close" onclick="closeWebmor()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="_webinormoredetails">
+
+                @Html.HiddenFor(x => x.Id)
+                <div class="container">
+                    <div class="form-row">
+
+                       
+                        <div class="form-group col-lg-12">
+                            <label> Date : @Wbnr.Date.GetValueOrDefault().ToString("dd MMM yyyy")</label>
+                        </div>
+                        <div class="form-group col-lg-12">
+                            <label> Time : @Convertime.ToString("hh:mm tt") @Convertdatetime.TimeZone</label>
+                        </div>
+                        <div class="form-group col-lg-12">
+                            <label> Webinar Link : <a href="@Wbnr.WebinarUrl">@Wbnr.WebinarUrl</a></label>
+                        </div>
+
+                        <div class="form-group col-lg-12">
+                            <label>The webinar is limited to max 100 attendant on first -come first-served basis.</label>
+                        </div>
+                        <div class="form-group col-lg-12">
+                            <label>You can register by clicking here <a href="javascript:void()" id="wbr" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="NewWebRegForm(@Wbnr.WebinarID)">Register Now !</a> </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+

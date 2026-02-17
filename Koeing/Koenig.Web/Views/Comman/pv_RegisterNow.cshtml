@@ -1,0 +1,40 @@
+﻿@model Koenig.Web.Models.GetsecuredGetcertifiedModel
+@using (Html.BeginForm("PostReserveYourFreeSeatNow", "Comman", FormMethod.Post, new { id = "NewUpdateForm" }))
+{
+    @Html.HiddenFor(x => x.CourseName, new { Value = "SC-900" })
+    @Html.HiddenFor(x => x.Time, new { id = "_Time" })
+    @Html.HiddenFor(x => x.Hours, new { id = "_Hours" })
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.DropDownListFor(x => x.Schedule,
+    new SelectList(new List<SelectListItem> {       
+         
+         
+         new SelectListItem { Text = "29 Dec", Value = "29 Dec"}
+     }, "Value", "Text"),
+    "Select Schedule",
+    new { @class = "form-control", @onchange = "fnGetTme(this)" })
+        @Html.ValidationMessageFor(m => m.Schedule, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+
+        <button type="submit" title="Send Message" class="btn btn-warning">Submit</button>
+    </div>
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>

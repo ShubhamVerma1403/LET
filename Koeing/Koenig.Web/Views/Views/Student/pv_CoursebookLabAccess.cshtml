@@ -1,0 +1,1029 @@
+@model Koenig.Web.Models.StudentModel
+
+
+
+
+@{
+    DateTime startDateRange = DateTime.Now;
+    try
+    {
+        startDateRange = Model.StudentAssignment.StartDate.Value.Date.AddDays(-5);
+    }
+    catch
+    {
+        startDateRange = DateTime.Now;
+    }
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var dates = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Date, s.StHour, s.StMinute, s.EndHour, s.EndMinute, s.Duration }).AsQueryable().Distinct().OrderBy(o => o.Date).ToList();
+
+    var showLabSection = (Model.LabAccessDetails.Count > 0 || (Model.DC_Type == 36 && DateTime.Now.Date <= Model.StudentAssignment.EndDate) || (Model.ShowLabSection == 2 && DateTime.Now.Date >= startDateRange && DateTime.Now.Date < Model.StudentAssignment.StartDate)) ?
+        1 : ((Model.IsLOD == true && DateTime.Now.Date < Model.StudentAssignment.StartDate) ? 2 : 0);
+
+    long[] validSCIDs = { 169604, 169632, 169636, 169641, 169643, 169771, 169645,
+                     169773, 169650, 169653, 169655, 169456, 169659, 169661,
+                     169667, 169670, 169673, 169675, 169677 };
+
+    var showCbSection = false;
+}
+
+
+
+<div class="OtherInformationMain">
+
+
+    <!--Lab details section starts-->
+
+    <div class="OtherInformationInnerDiv" id="brdrCls">
+        @if (showLabSection != 0)
+        {
+            
+            <div class="pdCustom2">
+                <div class="OtherInformationRow">
+                    <div class="OtherInformationtitleMain">
+                        <p class="OtherInformationtitleRound">Your Labs Access</p>
+                    </div>
+
+                    @if (showLabSection == 1)
+                    {
+
+                        if (Model.DC_Type == 36 && DateTime.Now.Date <= Model.StudentAssignment.EndDate)
+                        {
+                            <button class="CBBtns">Trainer will provide you the credentials</button>
+                            if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.DCAttachment))
+                            {
+                                <a class="CBBtns" title="Content" style="margin-left:18px;text-decoration:none;" href="@Model.StudentAssignment.Attachments.DCAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                                    How to get DC Support
+                                </a>
+                            }
+                        }
+                        else if (Model.LabAccessDetails.Count > 0)
+                        {
+                            <button class="CBBtns" onclick="openLabAccessDetail()">View Lab Details</button>
+
+                            if (validSCIDs.Contains(Model.StudentAssignment.SCID))
+                            {
+                                <a class="CBBtns" href="/CourseContent/LabAccessFile/Microsoft_Cloud_Weeks_Student_Experience.pdf" target="_blank"> How to Access Labs </a>
+                            }
+                            else if (Model.vendorId == 17)
+                            {
+                                <button class="CBBtns" data-htmlcontent="@Model.voucherProcess[6].HtmlContent.ToString()" onclick="LabAccessInfoShd(this.dataset.htmlcontent)">Redemption Instructions for Labs users</button>
+                            }
+                            else if (Model.DC_Type == 18)
+                            {
+                                <a class="CBBtns" href="/CourseContent/LabAccessFile/Open_edX_StudentLabUserGuide.pdf" target="_blank"> How to Access Labs </a>
+                            }
+                            else if (Model.vendorId == 19)
+                            {
+                                <a class="CBBtns" href="/CourseContent/LabAccessFile/19_EC_Council_LAB_Access_Instructions.pdf" target="_blank"> How to Access Labs </a>
+
+                            }
+                            else if (Model.DC_Type == 27 || Model.scType == 2)
+                            {
+                                <button class="CBBtns" data-htmlcontent="@Model.voucherProcess[18].HtmlContent.ToString()" onclick="LabAccessInfoShd(this.dataset.htmlcontent)">Redemption Instructions for Labs users</button>
+                            }
+                            else if (!String.IsNullOrEmpty(Model.LabAccessDetails[0].LodKey) || Model.IsLOD == true)
+                            {
+                                if (Model.LabAccessDetails[0].OracleRemarks == "AzurePass+KoenigDC")
+                                {
+                                    <a class="CBBtns" href="/CourseContent/LabAccessFile/Azure_Pass_Redemption_Process.pdf" target="_blank"> How to Access Labs </a>
+                                    <a class="CBBtns" href="/CourseContent/LabAccessFile/How_to_raise_Ticket_on_LOD..pdf" target="_blank">Troubleshooting </a>
+                                }
+                                else
+                                {
+                                    @*<a class="CBBtns" href="/CourseContent/LabAccessFile/access_labs_using_lab_code_without_user_account.pdf" target="_blank"> How to Access Labs </a>*@
+                                    <a class="CBBtns" href="/CourseContent/LabAccessFile/How_to_raise_Ticket_on_LOD..pdf" target="_blank">Troubleshooting </a>
+                                }
+                            }
+                            if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.DCAttachment))
+                            {
+                                <a class="CBBtns" title="Content" href="@Model.StudentAssignment.Attachments.DCAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                                    How to get DC Support
+                                </a>
+                            }
+
+                <div class="LabAccessDetail" id="LabAccessDetail">
+                    <div class="d-flex align-items-center justify-content-between mt-3">
+                        <p>Lab Access Detail</p>
+                        <button class="minPlsBtn" id="minuspls" onclick="closeLabAccessDetail()"><i class="fa-solid fa-minus"></i></button>
+                    </div>
+                    @foreach (var vv in Model.LabAccessDetails)
+                    {
+                        if (vv.SERVER == "Security")
+                        {
+                            <div class="tableDivNew">
+
+
+                                <table  cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <th>User Name</th>
+                                                <th>Password</th>
+                                            }
+                                            <th>Url Security</th>
+                                            <th>Window 10 User</th>
+                                            <th>Window 10 Password</th>
+                                            <th>Download</th>
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <th>LodKey</th>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.VM_Details))
+                                            {
+                                                <th>VM Details</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr style="white-space:nowrap">
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <td>@vv.UserName</td>
+                                                <td>@vv.Password</td>
+                                            }
+
+                                            <td>@vv.Url_Security</td>
+                                            <td>@vv.Window10User</td>
+                                            <td>@vv.WindowPassword</td>
+                                            <td></td>
+                                            @*<td><a href="~/CourseContent/LabAccessFile/Connect_KoenigSecurity.docx" target="_blank"><i class="fa fa-download" aria-bs-hidden="true"></i></a></td>*@
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <td>@vv.LodKey</td>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.VM_Details))
+                                            {
+                                                <th>@vv.VM_Details</th>
+                                            }
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        }
+                        else if (vv.SERVER == "VMWare")
+                        {
+                            //UserName,Password,CloudName IP, GatewayIP_oracle[Gateway Url],
+                            // GatewayUser_oracle[GatewayUser], GatewayPwd_oracle[GatewayPwd]
+
+
+                            //IP Address/ Computer name	User ID	Password	RD Gateway Details	Gateway User	Gateway Password	Kitname	Server	Scid
+                            <div class="tableDivNew">
+                                <table  cellspacing="0">
+                                    <thead>
+                                        <tr style="white-space:nowrap">
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <th>User Name</th>
+                                                <th>Password</th>
+                                            }
+                                            <th>IP / Computer Name</th>
+                                            <th>RD Gateway</th>
+                                            <th>Gateway User</th>
+                                            <th>Gateway Password</th>
+                                            <th>Lab Name</th>
+                                            <th>Server</th>
+
+                                            <th>Download</th>
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <th>LodKey</th>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.VM_Details))
+                                            {
+                                                <th>VM Detail</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <td>@vv.UserName</td>
+                                                <td>@vv.Password</td>
+                                            }
+                                            <td>@vv.CloudName</td>
+                                            <td>@vv.GatewayIP_oracle</td>
+                                            <td>@vv.GatewayUser_oracle</td>
+                                            <td>@vv.GatewayPwd_oracle</td>
+                                            <td>@vv.KitName</td>
+                                            <td>@vv.SERVER</td>
+
+                                            <td><a href="~/CourseContent/LabAccessFile/RDP_Connect_Proc_of_VMwareAndOracle.pdf" target="_blank"><i class="fa fa-download" aria-bs-hidden="true"></i></a></td>
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <td>@vv.LodKey</td>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.VM_Details))
+                                            {
+                                                <th>@Html.Raw(vv.VM_Details)</th>
+                                            }
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else if (vv.SERVER == "Linux")
+                        {
+                            <div class="tableDivNew">
+                                <table  cellspacing="0">
+                                    <thead>
+                                        <tr style="white-space:nowrap">
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <th>User Name</th>
+                                                <th>Password</th>
+                                            }
+                                            <th>Url Security</th>
+                                            <th>Window 10 User</th>
+                                            <th>Window 10 Password</th>
+
+                                            <th>Download</th>
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                if (vv.OracleRemarks == "AzurePass+KoenigDC")
+                                                {
+                                                    <th>Azure Pass</th>
+                                                }
+                                                else
+                                                {
+                                                    <th>LodKey</th>
+                                                }
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.VM_Details))
+                                            {
+                                                <th>VM Details</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <td>@vv.UserName</td>
+                                                <td>@vv.Password</td>
+                                            }
+                                            <td>@vv.Url_Security</td>
+                                            <td>@vv.Window10User</td>
+                                            <td>@vv.WindowPassword</td>
+
+                                            <td><a href="~/CourseContent/LabAccessFile/Connect_KoenigLinux_DC.pdf" target="_blank"><i class="fa fa-download" aria-bs-hidden="true"></i></a></td>
+
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <td>@vv.LodKey</td>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.VM_Details))
+                                            {
+                                                <th>@vv.VM_Details</th>
+                                            }
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+
+                        else if (vv.SERVER == "Others")
+                        {
+                            <div class="tableDivNew">
+                                <table  cellspacing="0" >
+                                    <thead>
+                                        <tr style="white-space:nowrap">
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <th>User Name</th>
+                                                <th>Password</th>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.HostIP))
+                                            {
+                                                <th>Landing PC/HostIP</th>
+                                            }
+                                            @if (Model.StudentAssignment.IsKoenigDc == true)
+                                            {
+                                                <th colspan="2">Download</th>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                if (vv.OracleRemarks == "AzurePass+KoenigDC")
+                                                {
+                                                    <th>Azure Pass</th>
+                                                }
+                                                else
+                                                {
+                                                    <th>LodKey</th>
+                                                }
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.Url_Security))
+                                            {
+                                                <th>URL Security</th>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.VM_Details))
+                                            {
+                                                <th>VM Details</th>
+                                            }
+                                        </tr>
+                                        <tr style="display:none;">
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <th>&nbsp;</th>
+                                                <th>&nbsp;</th>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.HostIP))
+                                            {
+                                                <th>&nbsp;</th>
+                                            }
+                                            @if (Model.StudentAssignment.IsKoenigDc == true)
+                                            {
+                                                <th>Windows</th>
+                                                <th>Mac OS</th>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <th>&nbsp;</th>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.Url_Security))
+                                            {
+                                                <th>&nbsp;</th>
+                                            }
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            @if (String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <td>@vv.UserName</td>
+                                                <td>@vv.Password</td>
+                                            }
+
+                                            @if (!String.IsNullOrEmpty(vv.HostIP))
+                                            {
+                                                <td>@vv.HostIP</td>
+                                            }
+                                            @if (Model.StudentAssignment.IsKoenigDc == true)
+                                            {
+                                                <td><a href="~/CourseContent/LabAccessFile/Procedure_to_Connect_RDP_For_Window.pdf" target="_blank"><i class="fa fa-download" aria-bs-hidden="true"></i></a></td>
+                                                <td><a href="~/CourseContent/LabAccessFile/Procedure_to_connect_RDO_For_MacBook.pdf" target="_blank"><i class="fa fa-download" aria-bs-hidden="true"></i></a></td>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.LodKey))
+                                            {
+                                                <td>@vv.LodKey</td>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.Url_Security))
+                                            {
+                                                <td>@vv.Url_Security</td>
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.VM_Details))
+                                            {
+                                                <th>@vv.VM_Details</th>
+                                            }
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                </div>
+                                }
+                                }
+                            </div>
+
+                            <div class="LabAccessInfo" id="LabAccessInfo">
+                                <div class="d-flex align-items-center justify-content-between mt-3">
+                                    <p class="LAIPara">Lab Access Information</p>
+                                    <button class="minPlsBtn" onclick="closeLabAccessInfo();"><i class="fa-solid fa-minus"></i></button>
+                                </div>
+                                <p id="redemptionData" style="font-size: 16px; font-weight: 400; line-height: 18.32px; text-align: left; color: #22262A; margin-bottom: 15px; margin-top: 15px;">
+
+                                </p>
+
+                            </div>
+
+
+                            if (dates.Select(s => s.Date.Value.Date.ToString("dd MMM yy")).Contains(DateTime.Now.Date.ToString("dd MMM yy")) && Model.getVmStatus.Count == 0)
+                            {
+
+                                <div class="CbPara">
+                                    <p>
+                                        To save the <a href="https://www.koenig-solutions.com/koenig-environmental-policy" target="_blank">environment</a>, your virtual labs are only available during the time you are logged into LET, when intending to use VM, always log into LET.
+                                    </p>
+                                </div>
+                            }
+                            if (Model.scType == 2)
+                            {
+                                <div class="CbPara">
+                                    <p>
+                                        Enroll for labs during the session. You cannot enrol for labs after session end date. After enrolment, labs are available for 180 days post session end date.
+                                    </p>
+                                </div>
+                            }
+                        }
+
+                        if (DateTime.Now.Date >= startDateRange && DateTime.Now.Date < Model.StudentAssignment.StartDate)
+                        {
+                            if (Model.ShowLabSection == 2)
+                            {
+
+
+                                <a class="CBBtns" href="https://www.skillable.com/customer-support/speed-test/" target="_blank" onclick="commonLOG('Network connectivity link clicked','Network connectivity link clicked','Network connectivity link clicked')">Test your Network connectivity</a>
+
+
+                                <a class="CBBtns" href="https://labclient.labondemand.com/LaunchLink/0b9c1028-fbff-41a8-beac-21483e24bf45" target="_blank" onclick="commonLOG('Lab connectivity link clicked','Lab connectivity link clicked','Lab connectivity link clicked')">Check your lab connectivity</a>
+
+                            }
+                            else if (Model.ShowLabSection == 1)
+                            {
+                                <div class="CbPara">
+                                    <p>
+                                        <b>Note:</b>
+                                        Your lab is ready. Kindly test it before the training session. If you face any errors, please write to us at <span style="color:dodgerblue">asd@koenig-solutions.com</span>
+                                    </p>
+                                </div>
+                            }
+                            <label style="margin-top:10px;">
+                                <b>Note:</b> Your lab is ready. Kindly test it before the training session. If you face any errors, please write to us at <span style="color:dodgerblue">asd@koenig-solutions.com</span>
+                            </label>
+                        }
+                        <p style="color: #7A8C96; font-size: 14px !important; font-weight: 400; line-height: 16.03px; text-align: left; "> Please Note:Do not copy and paste the credentials.</p>
+
+
+
+                    }
+
+
+
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <!--Lab details section ends-->
+    <!--Achievement URL section starts-->
+
+    @{
+        var isCheck = (Convert.ToDateTime(Model.StudentAssignment.StartDate).Date == Convert.ToDateTime(Model.StudentAssignment.EndDate).Date && Convert.ToDateTime(Model.StudentAssignment.EndDate).Date == DateTime.Now.Date)
+            || (Convert.ToDateTime(Model.StudentAssignment.EndDate).Date < DateTime.Now.Date && Convert.ToDateTime(Model.StudentAssignment.StartDate).Date != Convert.ToDateTime(Model.StudentAssignment.EndDate).Date);
+    }
+    @if (Model.vendorId == 1 && !String.IsNullOrEmpty(Model.StudentAssignment.Microsoft_Courseware_URL) &&
+                    (!String.IsNullOrEmpty(Model.StudentAssignment.CourseCode) || !String.IsNullOrEmpty(Model.StudentAssignment.Course_learn_Num)) && !String.IsNullOrEmpty(Model.StudentAssignment.AchievementURL))
+    {
+    
+        <div class="OtherInformationInnerDiv OIInnerDiv ml16" style=" transition: 0.5s ease-in-out">
+            <div class="pdCustom2">
+                <div class="OtherInformationRow">
+                    <div class="OtherInformationtitleMain">
+                        @*<a class="OtherInformationtitleRound" href="@Model.StudentAssignment.AchievementURL"
+                            target="_blank">>Click to Access Achievement Code</a>*@
+                        <p class="OtherInformationtitleRound">Click to Access Achievement Code</p>
+                    </div>
+                    <div class="cbMsgDiv">
+                        <p>to open Achievement link and <b>STAND A CHANCE TO WIN AN I-PAD</b></p>
+                    </div>
+
+                    <div class="cbCnterDiv">
+                        <a class="CBBtns" href="@Model.StudentAssignment.AchievementURL"
+                           onclick="commonLOG('Achievement URL clicked', 'Achievement URL clicked', 'Achievement URL Clicked')"
+                           target="_blank">CLICK HERE</a>
+                    </div>
+
+                    <div class="cbBtnDiv justify-content-between">
+                        @if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                        {
+
+                            <a class="CBBtns newSt" title="Content" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank"
+                               onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                                How to get Coursebook Support
+                            </a>
+
+                        }
+                        @*<button class="CBBtns newSt">How to get Coursebook Support</button>*@
+                        <button class="CBBtns newSt" onclick="cbListDivShd()">Here's how to share your course badge:</button>
+                    </div>
+                    <div class="cbListDiv" id="cbListDiv">
+                        <ul>
+                            <li>Click on the above achievement link (create or login to your MS learn account, as prompted)</li>
+                            <li>Click on the redeem button on the pop-up (this will add the badge to your profile)</li>
+                            <li>Click on view profile</li>
+                            <li>In Achievements section, Select Modules, Courses & More</li>
+                            <li>Find your course badge</li>
+                            <li>Click on the share icon and select the platform to Celebrate your achievements</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    }
+
+    <!--Achievement URL section ends-->
+    <!--Coursebook code section starts-->
+
+    @{
+        int checkCourseware = 0;
+        var isPPT = false;
+    }
+
+    <div class="OtherInformationInnerDiv mt30" id="cbcode" style="width:632px;display:none;">
+        <div class="pdCustom2">
+            <div class="OtherInformationRow">
+                <div class="OtherInformationtitleMain">
+                    <p class="OtherInformationtitleRound">Coursebook Code</p>
+                </div>
+
+                @if ((!string.IsNullOrEmpty(Model.StudentAssignment.DMOCCode) || !String.IsNullOrEmpty(Model.EnrollmentLink)) && Model.vendorId != 1)
+                {
+                    showCbSection = true;
+                    <div class="cbExpCode">
+                        
+                        @if (!String.IsNullOrEmpty(Model.EnrollmentLink))
+                        {
+                            <b><a class="CBBtns" href="@Model.EnrollmentLink" target="_blank" onclick="commonLOG('Enrollment Link Clicked', 'Enrollment Link Clicked', 'Enrollment Link Clicked by Student Login')">Enrollment Link</a> </b>
+                        }
+
+                        @if (!String.IsNullOrEmpty(Model.StudentAssignment.DMOCCode))
+                        {
+                            <p><b>@Model.StudentAssignment.DMOCCode</b></p>
+                            <b>
+                                &nbsp;
+                                (Code Expiry Date:  @Convert.ToDateTime(@Model.StudentAssignment.DMOCCodeExpiryDate).Date.ToString("dd MMM yyyy"))
+                            </b>
+                        }
+
+                        @if (Model.StudentAssignment.SCID == 176143)
+                        {
+                            <label>
+                                <b><a class="CBBtns" href="https://learn.microsoft.com/en-us/training/courses/MB-240T00?WT.mc_id=ilt_partner_webpage_wwl&ocid=508978&GTLPROG=DEPR%20#study-guide">Course-Book Access Link </a>  </b>
+                            </label>
+                            <br />
+                            <b>Please note MS has changed course material access from skillpipe to MS learn. Now all your learning will be added to learn account, as you have purchased it from a Learning Partner you are eligible to get one achievement code on completing the course. This code will be added to your login after 3 days, use that to add these badges and credentials to your account.</b>
+                        }
+                        else if (Model.vendorId == 1 && !String.IsNullOrEmpty(Model.StudentAssignment.Microsoft_Courseware_URL) && !String.IsNullOrEmpty(Model.StudentAssignment.Course_learn_Num) && (Model.StudentAssignment.StartDate > Convert.ToDateTime("2022-10-01").Date))  // for microsoft display common Courseware code
+                        {
+                            if (Model.scType == 2) // for GSI URL is different
+                            {
+                                <label>
+                                    <b>
+                                        <a class="CBBtns" href="https://learn.microsoft.com/en-us/training/courses/@Model.StudentAssignment.Course_learn_Num?WT.mc_id=ilt_partner_webpage_wwl&ocid=508978&amp;GTLPROG=DEPR#study-guide" onclick="commonLOG('Courseware Access Clicked', 'Courseware Access Clicked', 'Courseware Access Clicked by Student Login')">Course Book Access Link </a>
+                                    </b>
+                                </label>
+                            }
+                            else
+                            {
+                                <label>
+                                    <b><a class="CBBtns" href="https://docs.microsoft.com/training/courses/@Model.StudentAssignment.Course_learn_Num?WT.mc_id=ilt_partner_webpage_wwl&ocid=@Model.StudentAssignment.Microsoft_Courseware_URL" onclick="commonLOG('Courseware Access Clicked', 'Courseware Access Clicked', 'Courseware Access Clicked by Student Login')">Course Book Access Link </a>  </b>
+                                </label>
+                            }
+                            <br />
+                            <b>Please note MS has changed course material access from skillpipe to MS learn. Now all your learning will be added to learn account, as you have purchased it from a Learning Partner you are eligible to get one achievement code on completing the course. This code will be added to your login after 3 days, use that to add these badges and credentials to your account.</b>
+                        }
+
+                        @if (Model.vendorId == 1)
+                        {
+                            <a href="" class="CBBtns" data-bs-toggle="modal" data-bs-target="#redeemCourseware" data-bs-backdrop="static" data-bs-keyboard="false">(Instructions to access Course-Book/ Azure pass)</a>
+                        }
+                        else if (Model.vendorId == 85 || Model.vendorId == 46)   // Axelos and The open Group.
+                        {
+                            <a href="" class="CBBtns" data-bs-toggle="modal" data-bs-target="#infoCourseware" data-bs-backdrop="static" data-bs-keyboard="false">(Reset Password / Access Content)</a>
+                        }
+                        else if (Model.vendorId == 3 || Model.vendorId == 10)
+                        {
+
+                        }
+                        else
+                        {
+                            <a href="" class="CBBtns" data-bs-toggle="modal" data-bs-target="#redeemCourseware" data-bs-backdrop="static" data-bs-keyboard="false"> How to redeem course-book</a>
+                        }
+                        @if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                        {
+                            <a title="Content" class="CBBtns" style="margin-left:18px;" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                                How to get Coursebook Support <i class="fa-regular fa-file-pdf"></i>
+                            </a>
+                        }
+
+                        @if (Model.coursecontent != null)
+                        {
+                            if (Model.coursecontent.Count > 0)
+                            {
+                                foreach (var s in Model.coursecontent)
+                                {
+                                    if (s.ToString().Contains("ppt") || s.ToString().Contains("pptx"))
+                                    {
+                                        isPPT = true;
+                                        <label>
+                                            <a class="CBBtns" title="Content" href="@s.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('PPT', 'PPT Clicked', 'Download PPT Clicked')">
+                                                <i class="fa fa-download" aria-bs-hidden="true"></i>
+                                            </a>
+                                        </label>
+                                    }
+                                }
+                                if (isPPT)
+                                {
+                                    <b style="color:#ce7473"> (Download the Presentation)</b>
+                                    isPPT = false;
+                                }
+                            }
+                        }
+
+                        <div class="modal fade" id="infoCourseware" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" style="text-align:center">Access course book content and Reset Password</h5>
+                                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                    </div>
+                                    <div class="modal-body">
+
+                                        @if (Model.vendorId == 85 || Model.vendorId == 46)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[0].HtmlContent);
+                                        }
+                                    </div>
+                                    <div class="modal-footer" id="f1">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="modal fade" id="redeemCourseware" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                            <div class="modal-dialog  modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" style="text-align:center">Course Book Code Redemption Process</h5>
+                                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                    </div>
+                                    <div class="modal-body" style="max-height:70vh;overflow-x:auto;">
+
+                                        @if (Model.vendorId == 17)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[0].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 1)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[1].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 19)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[2].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 32)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[3].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 1140)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[4].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 38)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[5].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 39)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[7].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 24)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[8].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 8)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[9].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 87)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[10].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 1179)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[11].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 84)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[12].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 4)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[13].HtmlContent);
+                                        }
+                                        else if (Model.vendorId == 8)
+                                        {
+                                            @MvcHtmlString.Create(Model.redeemProcess[13].HtmlContent);
+                                        }
+
+                                    </div>
+                                    <div class="modal-footer" id="f1">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+                else if (Model.vendorId == 20) // Android ATC
+                {
+                    showCbSection = true;
+                    <p>
+                        Check your inbox or spam for mail received from androidatc.com with an email including username and password and how to access your e-book portal.
+                    </p>
+
+                    <a class="CBBtns" href="~/CourseContent/Courseware/Courseware_android_ATC.pdf" target="_blank"> Guideline for Course Book Redemption </a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a title="Content" class="CBBtns" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+
+                }
+                else if (Model.vendorId == 87) // BCS
+                {
+                    showCbSection = true;
+                    <p>
+                        Check your inbox or spam for voucher code from ebook.com ,once you have received a gift voucher via email, simply open the email and click on the "Redeem Now" button
+                    </p>
+
+                    <a class="CBBtns" href="~/CourseContent/Courseware/Courseware_bcs.pdf" target="_blank"> Guideline for Course Book Redemption </a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a title="Content" class="CBBtns" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")"
+                           target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+
+                }
+                else if (Model.vendorId == 14) // 14 SCRUMstudy
+                {
+                    showCbSection = true;
+                    <p>
+                        Check your inbox or spam for mail received from noreply@trainingmailserver.com with an email with login credentials and redemption guide.Sample email is attached.
+                    </p>
+
+                    <a class="CBBtns" href="~/CourseContent/Courseware/Courseware_scrum_study.pdf" target="_blank"> Guideline for Course Book Redemption. </a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a title="Content" class="CBBtns" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")"
+                           target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+
+                }
+                else if (Model.vendorId == 85) // open group.
+                {
+                    showCbSection = true;
+                    <p>
+                        Check your inbox or spam for mail received from shine.itpreneurs.com with login credential and redemption guide.
+                    </p>
+
+                    <a class="CBBtns" href="~/CourseContent/Courseware/Courseware_The_open_group.pdf" target="_blank"> Guideline for Course Book Redemption. </a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a class="CBBtns" title="Content" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")"
+                           target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+
+                }
+                else if (Model.vendorId == 46) // Axelos
+                {
+                    showCbSection = true;
+                    <p>
+                        Check your inbox or spam for mail received from shine.itpreneurs.com or mail shared from Koenig  with login credential and redemption guide.
+                    </p>
+                    <a href="" class="CBBtns" data-bs-toggle="modal" data-bs-target="#CourseBookRedemption" data-bs-backdrop="static" data-bs-keyboard="false"> Guideline for Course Book Redemption</a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a title="Content" class="CBBtns" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")"
+                           target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+                    <div class="modal fade" id="CourseBookRedemption" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title"> Guideline for Course Book Redemption </h5>
+                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+
+                                </div>
+                                <div class="modal-body" style="text-align:left">
+                                    @if (Model.voucherProcess != null && Model.voucherProcess.Count > 0)
+                                    {
+                                        @MvcHtmlString.Create(Model.voucherProcess[17].HtmlContent.ToString())
+                                    }
+                                </div>
+                                <div class="modal-footer" id="f1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                else if (Model.vendorId == 16) // 16 APM
+                {
+                    showCbSection = true;
+                    <p>
+                        Check for codes on your LET portal  and follow the redemption guide.
+                    </p>
+
+                    <a class="CBBtns" href="~/CourseContent/Courseware/Courseare_Redeem_a_Code_apm.pdf" target="_blank"> Guideline for Course Book Redemption. </a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a class="CBBtns" title="Content" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+
+                }
+                else if (Model.vendorId == 85 || Model.vendorId == 46)   // Axelos and The open Group.
+                {
+                    showCbSection = true;
+                    <a class="CBBtns" href="" data-bs-toggle="modal" data-bs-target="#infoCourseware" data-bs-backdrop="static" data-bs-keyboard="false">Reset Password / Access Content</a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a class="CBBtns" title="Content" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+                    <div class="modal fade" id="infoCourseware" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" style="text-align:center">Access Course Book content and Reset Password</h5>
+                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                </div>
+                                <div class="modal-body">
+
+                                    @if (Model.vendorId == 85 || Model.vendorId == 46)
+                                    {
+                                        @MvcHtmlString.Create(Model.redeemProcess[6].HtmlContent);
+                                    }
+                                </div>
+                                <div class="modal-footer" id="f1">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (Model.vendorId == 1179)
+                {
+                    showCbSection = true;
+                    <a href="" class="CBBtns" data-bs-toggle="modal" data-bs-target="#redeemCourseware_1179" data-bs-backdrop="static" data-bs-keyboard="false">How to redeem Course Book</a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a title="Content" class="CBBtns" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+                    <div class="modal fade" id="redeemCourseware_1179" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                        <div class="modal-dialog  modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" style="text-align:center">Course Book Code Redemption Process</h5>
+                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                </div>
+                                <div class="modal-body">
+                                    @MvcHtmlString.Create(Model.redeemProcess[11].HtmlContent)
+                                </div>
+                                <div class="modal-footer" id="f1">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                else if (Model.vendorId == 32)
+                {
+                    showCbSection = true;
+                    if (Convert.ToDateTime(Model.StudentAssignment.StartDate).Date >= DateTime.Now.Date)
+                    {
+                        <label>Course Book will be accessible on first day of training.</label>
+                    }
+                    <a href="" data-bs-toggle="modal" data-bs-target="#redeemCourseware" data-bs-backdrop="static" data-bs-keyboard="false">(How to redeem Course Book)</a>
+                    if (Model.StudentAssignment.Attachments != null && !string.IsNullOrEmpty(Model.StudentAssignment.Attachments.CWAttachment))
+                    {
+                        <a title="Content" class="CBBtns" href="@Model.StudentAssignment.Attachments.CWAttachment.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('How to get Coursebook Support clicked', 'How to get Coursebook Support clicked', 'How to get Coursebook Support Clicked')">
+                            How to get Coursebook Support
+                        </a>
+                    }
+                    <div class="modal fade" id="redeemCourseware" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                        <div class="modal-dialog  modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" style="text-align:center">Course Book Code Redemption Process</h5>
+                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                </div>
+                                <div class="modal-body">
+                                    @if (Model.vendorId == 32)
+                                    {
+                                        @MvcHtmlString.Create(Model.redeemProcess[3].HtmlContent);
+                                    }
+                                </div>
+                                <div class="modal-footer" id="f1">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                else
+                {
+                    if (Model.coursecontent != null || !string.IsNullOrEmpty(Model.CourseWareContent))
+                    {
+                        if ((Model.coursecontent.Count > 0 || !string.IsNullOrEmpty(Model.CourseWareContent)) && Model.vendorId != 1)
+                        {
+                            checkCourseware = 1;
+                            showCbSection = true;
+                            foreach (var s in Model.coursecontent)
+                            {
+                                <label>
+                                    <a title="Content" class="CBBtns" href="@s.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")"
+                                       target="_blank"><i class="fa fa-download" aria-bs-hidden="true"></i></a>
+                                </label>
+                            }
+                            if (!string.IsNullOrEmpty(Model.CourseWareContent))
+                            {
+                                <a href="" class="CBBtns" data-bs-toggle="modal" data-bs-target="#getCourseBookContent" data-bs-backdrop="static" data-bs-keyboard="false">@Model.CourseWareHeader</a>
+
+                                <div class="modal fade" id="getCourseBookContent" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                    <div class="modal-dialog  modal-lg" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" style="text-align:center">@Model.CourseWareHeader</h5>
+                                                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                            </div>
+                                            <div class="modal-body">
+                                                @MvcHtmlString.Create(Model.CourseWareContent)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+
+                        }
+                        else if (Model.vendorId == 109 || Model.vendorId == 100)
+                        {
+                        }
+
+                    }
+                    else if (Model.vendorId == 109 || Model.vendorId == 100)
+                    {
+
+                    }
+
+                }
+
+            </div>
+        </div>
+        <div class="cbIssuReld">
+            @if (Model.vendorId == 38)
+            {
+                <p class="cbIssuReldp1">
+                    For any issues related to Course-Book - please contact ISACA's Customer Experience Team by submitting a ticket at <a href="" target="_blank">https://support.isaca.org</a> and share the support ticket with courseware@koenig-solutions.com
+                </p>
+            }
+            else
+            {
+                <p class="cbIssuReldp1">For any issues related to Coursebook</p>
+                <p class="cbIssuReldp2"><a href="mailto:courseware@koenig-solutions.com">courseware@koenig-solutions.com</a></p>
+                <button class="CBBtns cbbemlbtn">Email <i class="fa-regular fa-envelope"></i></button>
+            }
+
+        </div>
+    </div>
+
+
+    <!--Coursebook code section ends-->
+
+
+</div>
+
+<script>
+    if ('@showCbSection' == 'true' || '@showCbSection' == 'True') {
+        $("#cbcode").show();
+         $("#cbSectionBtn").show();
+    }
+    else {
+        $("#cbcode").hide();
+        $("#cbSectionBtn").hide();
+        if (@showLabSection == 0) {
+            
+            $("#CBLabAccessTab").hide();
+        }
+
+    }
+    if (@showLabSection == 0) {
+        $("#labSectionBtn").hide();
+    }
+
+   
+</script>

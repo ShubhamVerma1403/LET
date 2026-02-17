@@ -1,0 +1,38 @@
+﻿@model List<Koenig.Web.Models.CourseViewModel>
+@{
+    //string file = Server.MapPath("~/App_Data/TopCourseData.json");
+    //string Json = System.IO.File.ReadAllText(file);
+    //System.Web.Script.Serialization.JavaScriptSerializer ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+    //var _Model = ser.Deserialize<List<Koenig.Web.Models.CourseViewModel>>(Json);
+}
+
+
+
+<style>
+
+    #topCourse ul li:last-child a {
+        background: none !important;
+    }
+
+    .tool{
+        display:none!important;
+    }
+</style>
+
+
+<div class="uXtooltip">
+    <ul>
+        @foreach (var cour in Model)
+        {
+
+            <li>
+                @*<a href="@Url.Action("Details","Course",new {courseUrl= @cour.CourseURL })" style="color: #333;">@cour.CName</a>  <div onclick="PopularityIndex()" style="float: right;cursor:pointer;padding-right: 5px;" title="Popularity Index">@Convert.ToInt32(cour.Frequency)</div>*@
+                <a href="@Url.Action("Details","Course",new {courseUrl= @cour.CourseURL })" style="color: #333;">@cour.CName</a>
+                <span class="tool" data-tip="The number of batches run in the last three months." tabindex="1" style="float: right;cursor:pointer;padding-right: 5px;">
+                    <b>@Convert.ToInt32(cour.Frequency)</b> 
+                </span>
+            </li>
+
+        }
+    </ul>
+</div>

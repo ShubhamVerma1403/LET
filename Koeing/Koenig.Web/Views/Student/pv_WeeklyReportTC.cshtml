@@ -1,0 +1,71 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@if (Model.reportWeeklyTC == null)
+{
+    <div class="col-9 col-sm-9 col-xs-12">
+        No Record Found
+    </div>
+}
+else
+{
+
+    if (Model.reportWeeklyTC.Count > 0)
+    {
+        <div class="col-12 col-sm-12 col-xs-12">
+            <table class="table table-bordered custom-table mb-0">
+                <tbody class="text-center">
+                    <tr>
+                        <th style="width:11%;">Start Date</th>
+                        <th style="width:11%;">End Date</th>
+                        <th>Assignment ID</th>
+                        <th>SCID</th>
+                        @if (Model.StudentAssignment.Mode == "2")
+                        {
+                            <th>GSI Name</th>
+                        }
+                        else
+                        {
+                            <th>Partner Name</th>
+                        }
+                        <th>SPOC Name</th>
+                        @*<th>Course Code</th>*@
+                        <th>Course Title</th>
+                        @*<th>Course name</th>*@
+                        @*<th>Attendance</th>*@
+                        <th># of Pax</th>
+                        @*<th>Rating</th>*@
+                    </tr>
+                    @foreach (var item in Model.reportWeeklyTC.OrderBy(x => x.StartDate))
+                    {
+                <tr>
+                    <td>@item.StartDate.ToString("dd MMM yyyy")</td>
+                    <td>@item.EndDate.ToString("dd MMM yyyy")</td>
+                    <td><a style="text-decoration: underline;" onclick="showGSIAssignmentDetailPopup(@item.AssignmentId);">@item.AssignmentId</a></td>
+                    <td>@item.SCID</td>
+                    <td>@item.PartnerName.ToUpper()</td>
+                    <td>@item.SPOC_Name</td>
+                    @*<td>@item.CourseCode</td>*@
+                    <td>@item.CourseTitle</td>
+                    @*<td>@item.CName</td>*@
+                    <td>@item.total_pax</td>
+                    @*<td>5</td>*@
+                </tr>
+                    }
+
+                    @* MTM Feedback rating for that Assignment*@
+
+                </tbody>
+            </table>
+
+        </div>
+
+    }
+    else
+    {
+        <div class="col-9 col-sm-9 col-xs-12">
+            No Record Found
+        </div>
+    }
+
+ 
+}

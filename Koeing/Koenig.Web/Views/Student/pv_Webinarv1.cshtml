@@ -1,0 +1,1528 @@
+
+@model Koenig.Web.Models.StudentModel
+
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    DateTime CurrentDate = DateTime.Now;
+
+    var isFeedbackProvided = Model.studentwebinar != null && (Model.studentwebinar[0].Attendance == 1 || Model.studentwebinar[0].FeedbackId > 0);
+    var isPayment = Model.studentwebinar[0].IsPaymentDone;
+    var vendorLogo = string.Empty;
+    if (Model != null && !string.IsNullOrEmpty(Model.studentwebinar[0].VLogo))
+    {
+        vendorLogo = Model.studentwebinar[0].VLogo.Replace("../course_logolp", "");
+        //vendorLogo = "https://www.koenig-solutions.com/img/" + vendorLogo;
+    }
+
+    var ongoingWebinar = (dynamic)null;
+    TimeZoneInfo istZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+    DateTime currentIST = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, istZone);
+
+    //Model.studentwebinar[0].IsPaidWebinar = Model.ClientId == 8305787 ? true : false;
+
+    try
+    {
+        foreach (var w in Model.OngoingWebinarList)
+        {
+            DateTime webinarDate = w.DATE.Date;
+            DateTime webinarTime;
+
+            if (!DateTime.TryParseExact(w.TIME.Trim(), "hh:mm tt", System.Globalization.CultureInfo.InvariantCulture,
+                                        System.Globalization.DateTimeStyles.None, out webinarTime))
+            {
+                continue;
+            }
+
+            DateTime webinarStart = webinarDate.Add(webinarTime.TimeOfDay);
+            double durationHours = 0;
+            double.TryParse(w.Duration, out durationHours);
+            DateTime webinarEnd = webinarStart.AddHours(durationHours);
+            bool isOngoing = currentIST >= webinarStart && currentIST <= webinarEnd;
+
+            if (isOngoing && !Model.AllAssignmentList.Where(y => y.Mode == "-9999").Select(s => s.TrainerBatchId).Contains(w.WebinarID))
+            {
+                ongoingWebinar = w;
+                break;
+            }
+        }
+    }
+    catch { }
+}
+
+<input type="hidden" id="hdnClientName" value="@Model.StudentAssignment.StdName" />
+<input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+<input type="hidden" id="CourseId" value="@Model.studentwebinar[0].CourseId" />
+<input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+<input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+<input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+<input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+<input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+<input type="hidden" id="hdnMode" value="@Model.StudentAssignment.Mode" />
+<input type="hidden" id="hdnWebinarId" value="@Model.studentwebinar[0].WebinarID" />
+<input type="hidden" id="hdnYC_TemplateId" value="@Model.studentwebinar[0].WebinarCredlyBadge" />
+
+@{
+    var vendorId = Model.studentwebinar[0].Vid;
+}
+<style>
+    .success-cards {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        padding: 0.5rem;
+        max-width: 304px;
+        width: 100%;
+        position: relative;
+        border-left: 6px solid #4ade80;
+        position: absolute;
+        top: 40px;
+        left: 0;
+        right: 0;
+        margin: auto;
+        /*  display: none;*/
+    }
+
+    #joinModal .modal-body {
+        position: relative;
+    }
+
+    .success-icon {
+        width: 50px;
+        height: 50px;
+        border: 2px solid #4ade80;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem auto;
+    }
+
+        .success-icon i {
+            color: #4ade80;
+            font-size: 24px;
+        }
+
+    .success-text {
+        text-align: center;
+        color: #22262A;
+        font-size: 16px !important;
+        font-weight: 500;
+        line-height: 26px;
+        font-family: 'GTWalsheimPro-Medium';
+    }
+
+    .main-pos-req {
+        position: relative;
+        padding: 20px 20px;
+        margin-top: 10px;
+    }
+
+    .stream-video {
+        background: #D0EFFF;
+        height: 112px;
+    }
+
+    .stream-live {
+        background: #fff;
+        border-radius: 8px;
+        padding: 17px 0px;
+        margin: 25px 0px;
+        border: 1px solid #5CCBFB;
+    }
+
+    .stream-title i {
+        vertical-align: baseline;
+    }
+
+    .stream-title {
+        font-size: 24px;
+        color: #093148;
+        line-height: 26px;
+        font-weight: 700;
+        text-align: center;
+        padding: 42px 0px;
+        font-family: 'GTWalsheimPro-Medium';
+    }
+
+
+    .stream-live p {
+        text-align: center;
+        font-size: 20px !important;
+        color: #0694D1;
+        font-weight: 500;
+        font-family: 'GTWalsheimPro-Medium';
+        vertical-align: middle;
+    }
+
+    .join-but button {
+        background: #0694d1;
+        color: #fff;
+        padding: 12px 50px;
+        border: none;
+        border-radius: 50px;
+        margin: 33px 0px 23px 0px;
+        font-size: 18px;
+        font-weight: 500;
+        font-family: 'GTWalsheimPro-Medium';
+    }
+
+
+        .join-but button:hover {
+            background-color: #093148;
+            color: #fff;
+        }
+
+
+    #joinModal .modal-content {
+        border-top-left-radius: 25px !important;
+        border-top-right-radius: 25px;
+        border-bottom-right-radius: 20px;
+        border-bottom-left-radius: 25px !important;
+    }
+
+    #joinModal .modal-header {
+        height: 47px !important;
+        color: #fff;
+        width: 100%;
+    }
+
+    #joinModal .modal-title {
+        margin-bottom: 0;
+        line-height: 1.5;
+        text-align: center !important;
+        width: 100%;
+        font-weight: 400;
+        font-family: 'GTWalsheimPro';
+    }
+
+    .req {
+        position: absolute;
+        left: 24px;
+        color: #FF0000;
+        top: 24px;
+    }
+
+    .grey-bg-2 {
+        background: #F6F6F6;
+        border-bottom-left-radius: 25px;
+        border-bottom-right-radius: 25px;
+        padding: 20px;
+    }
+
+        .grey-bg-2 button {
+            border-radius: 50px;
+            background: #0694d1;
+            padding: 2px 36px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 500;
+            font-family: 'GTWalsheimPro-Medium';
+        }
+
+    #joinModal .modal-body {
+        padding: 0px;
+        width: 100%;
+    }
+
+    #joinModal .form-control {
+        height: 42px;
+    }
+
+
+    .btn-change-coursebnr {
+        font-family: GTWalsheimPro-Medium;
+        padding: 0px 20px;
+        border-radius: 50px;
+        background: #FFFFFF;
+        border: 1px solid #0694D1;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        color: #0694D1;
+        /*            margin-left: 20px;*/
+        margin-top: 5px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 45px;
+    }
+
+        .btn-change-coursebnr span {
+            max-width: 250px;
+            text-wrap: nowrap;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            font-weight: 500;
+            font-size: 22px;
+            line-height: 25.19px;
+            color: #0694D1;
+            outline: none
+        }
+
+    a:hover {
+        color: unset !important;
+    }
+
+    .certificateBtn {
+        font-family: GTWalsheimPro-Medium;
+        padding: 9.5px 20px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
+        background-color: #0694D1;
+        color: #fff;
+        margin-left: 20px;
+        margin-top: 5px;
+        line-height: 27px;
+        text-decoration: none;
+        transition: 0.5s ease-in-out;
+    }
+
+        .certificateBtn:hover {
+            background-color: #093148;
+            color: #fff !important;
+        }
+
+    .certificateBtnNewClr {
+        background-color: #093148 !important;
+        color: #fff !important;
+        border: 1px solid #093148 !important;
+    }
+
+        .certificateBtnNewClr:hover {
+            background-color: #0694D1 !important;
+            color: #fff !important;
+            border: 1px solid #0694D1 !important;
+        }
+
+    .btn-change-coursebnr:hover {
+        background: #FFFFFF;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+    }
+
+    .fntsizetype {
+        font-weight: 500;
+        font-size: 18px;
+        line-height: 20.61px;
+        text-align: center;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        padding: 0px 20px;
+        justify-content: center;
+    }
+
+    .mtbnr a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 52px;
+        padding: 0px 20px;
+        margin-top: 0px;
+    }
+
+    .bannerCourseHedng {
+        font-weight: 400;
+        font-size: 22px !important;
+        line-height: 25.19px;
+        text-align: center;
+        color: #076D9D;
+        margin-bottom: 15px;
+    }
+
+    .bannerDateTime, .bannerCallEml {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        margin-top: 20px;
+        margin-left: 20px;
+        flex-wrap: wrap;
+    }
+
+    .bannerDateTime {
+        margin-bottom: 15px;
+        margin-left: 0px;
+    }
+
+        .bannerDateTime p {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            font-weight: 500;
+            font-size: 16px;
+            line-height: 18.32px;
+            color: #076D9D;
+            font-family: GTWalsheimPro-Medium !important;
+        }
+
+            .bannerDateTime p svg {
+                margin-right: 5px;
+                font-size: 24px;
+            }
+
+    .bannerCallEml {
+        margin-left: 0px !important
+    }
+
+        .bannerCallEml p {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            font-weight: 400;
+            font-size: 15px !important;
+            line-height: 17.18px;
+            color: #0694D1;
+            text-wrap: nowrap;
+        }
+
+            .bannerCallEml p svg {
+                margin: 0px 5px;
+            }
+
+    .csmPara p {
+        font-weight: 400;
+        font-size: 15px !important;
+        line-height: 20px;
+        color: #093148;
+        margin-top: 20px;
+    }
+
+        .csmPara p b {
+            font-size: 18px !important;
+        }
+
+    .containerbnrtopText {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+        .containerbnrtopText h2 {
+            font-family: GTWalsheimPro-Medium !important;
+            font-weight: 500;
+            font-size: 22px;
+            line-height: 25.19px;
+            color: #22262A;
+            text-align: center;
+        }
+
+        .containerbnrtopText p {
+            font-weight: 400;
+            font-size: 18px !important;
+            line-height: 26px;
+            text-align: center;
+        }
+
+    .courses {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .course-card {
+        background-color: white;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #0694D1;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-weight: 400;
+        font-size: 15px;
+        line-height: 20px;
+        transition: 0.5s ease-in-out;
+    }
+
+        .course-card p:first-child {
+            width: 96%;
+        }
+
+        .course-card svg {
+            transition: 0.3s ease-in-out;
+            color: #22262A;
+            font-size: 15px;
+        }
+
+        .course-card:hover svg {
+            transform: scale(1.2);
+        }
+
+    .modal-content {
+        background-color: transparent !important;
+        border: none !important;
+        outline: none;
+    }
+
+    .explore-btn {
+        display: inline-block;
+        margin-top: 20px;
+        background-color: #0078D4;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+        .explore-btn:hover {
+            background-color: #005a9e;
+        }
+
+    .exploreBtn {
+        width: 100%;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+        .exploreBtn a {
+            margin-left: 0px;
+        }
+
+    .modal-course-list table tr:nth-child(odd) td {
+        background-color: #FBFBFB;
+    }
+
+    .modal-course-list table tr td {
+        padding: 20px;
+        text-align: center;
+        font-family: GTWalsheimPro-Medium;
+    }
+
+    .txt-light-gray {
+        color: #717171;
+    }
+
+    .VendorLogoText {
+        padding: 4px;
+        border-top: 0.5px solid #0694D1;
+        width: 100%;
+        height: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .mrginCntr {
+        margin-left: 20px;
+    }
+
+    .bannerDateTime p:last-child {
+        margin-left: 12.5px;
+    }
+
+    .VendorLogoImg img {
+        display: block;
+    }
+
+    .bannerCallEml p:last-child {
+        margin-left: 15px;
+    }
+
+    .otherPageTitle {
+        display: none;
+    }
+
+    .webinarTitle {
+        display: block;
+        text-align: center;
+    }
+    /* .modal {
+          box-shadow: none ;
+          --bs-modal-box-shadow: none  ;
+          background-color: rgba(0, 0, 0, 0.5)  ;
+      }*/
+    #PopUpRateYourEnq .modal-body {
+        padding: 25px;
+        border-bottom-right-radius: 0px !important;
+        border-bottom-left-radius: 0px !important;
+    }
+
+    #PopUpRateYourEnq .modal-content {
+        padding: 0px;
+    }
+
+    .showOnDesk {
+        display: block;
+    }
+
+    .showOnMob {
+        display: none;
+    }
+
+    #staticBackdrop {
+        --bs-modal-width: 610px !important;
+    }
+
+        #staticBackdrop .modal-content {
+            width: 610px;
+        }
+
+    .bntContainerBanner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    @@media(max-width: 1366px) {
+        .btn-change-coursebnr span {
+            font-size: 18px;
+            max-width: 200px;
+        }
+
+        .fntsizetype {
+            font-size: 16px;
+        }
+    }
+
+    @@media(max-width: 1290px) {
+        .btn-change-coursebnr span {
+            max-width: 300px;
+            font-size: 18px;
+        }
+
+        .bannerDateTime {
+            margin-left: 0px;
+        }
+
+        .fntsizetype {
+            font-size: 14px;
+            margin-top: 20px !important;
+        }
+
+        .bntContainerBanner a {
+            padding: 9.5px 15px;
+            font-size: 14px;
+        }
+
+        .bntContainerBanner {
+            flex-wrap: wrap;
+        }
+    }
+
+    @@media(max-width: 991px) {
+        .certificateBtn {
+            margin-left: 20px;
+        }
+
+        .bannerDateTime p:last-child {
+            margin-left: 0px;
+        }
+
+        .bannerDateTime {
+            margin-left: 0px;
+        }
+
+        .btn-change-coursebnr span {
+            max-width: 220px;
+            font-size: 16px;
+        }
+
+        .bannerDateTime p, .bannerCallEml p {
+            margin-bottom: 10px;
+        }
+    }
+
+    @@media(max-width: 860px) {
+        .certificateBtn {
+            margin-left: 23px;
+        }
+
+        #downloadWebCertificate {
+            margin-left: 0px;
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .btn-change-coursebnr span {
+            max-width: 200px;
+            font-size: 18px;
+        }
+
+        #staticBackdrop .modal-content {
+            width: 100%;
+        }
+
+        .showOnDesk {
+            display: none;
+        }
+
+        .bannrVendrCourseNameMain {
+            align-items: center;
+        }
+
+        .showOnMob {
+            display: block;
+        }
+
+        .course-card {
+            background-color: #F0FAFF;
+            width: 100%;
+        }
+
+        .courses {
+            gap: 12px;
+            flex-wrap: wrap;
+            display: flex;
+        }
+
+        .containerbnr {
+            padding: 0px 20px;
+        }
+
+        .bannerDateTime p svg {
+            margin: 0px 5px;
+            font-size: 13px;
+        }
+
+        .afterTrainingShow {
+            margin-top: 0px !important;
+        }
+
+        .certificateBtn {
+        }
+
+        .certificateBtn {
+            margin-left: 0px;
+            font-size: 14px;
+        }
+
+        .bannerDateTime {
+            justify-content: center;
+            margin: 12px 0px;
+            margin-bottom: 8px;
+        }
+
+        .bannerCallEml p {
+            display: flex;
+            justify-content: center;
+            font-size: 13px !important;
+            text-wrap: nowrap;
+            flex-wrap: nowrap;
+        }
+
+        .containerbnrtopText h2 {
+            font-size: 20px;
+            line-height: 30px
+        }
+
+        .containerbnrtopText p {
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 26px;
+            text-align: center;
+        }
+
+        .bannerDateTime, .bannerCallEml {
+            justify-content: center;
+            margin-top: 12px;
+            /*                margin-left: 20px;*/
+            flex-wrap: nowrap;
+        }
+
+        .csmPara p {
+            margin-top: 15px;
+        }
+
+        .fntsizetype {
+            margin-top: 15px !important;
+        }
+
+        .bannerDateTime p, .bannerCallEml p {
+            margin-bottom: 0px;
+            font-size: 14px !important;
+        }
+
+        .smalignBanner {
+            display: flex !important;
+            flex-wrap: wrap;
+            width: 100%;
+            justify-content: center !important;
+        }
+
+        .certificateBtn {
+            padding: 9.5px 16px !important;
+        }
+
+        .bannerCallEml p svg {
+            margin: 0px 2px;
+        }
+
+        .mrginCntr {
+            margin-left: 0px;
+        }
+
+        .bannrMain {
+            padding: 20px 0px;
+            padding-bottom: 0px;
+        }
+
+        .smBgClr {
+            background-color: #fff !important;
+        }
+
+        .containerbnr .exploreBtn {
+            margin-bottom: 30px;
+        }
+
+        .bannerCallEml {
+            justify-content: center;
+            margin-top: 12px;
+            flex-wrap: nowrap;
+            padding-bottom: 20px;
+        }
+
+        .containerbnrtopText {
+            margin-top: 25px;
+        }
+
+        .bannerCallEml {
+            display: block;
+        }
+
+        .containerbnrtopText p {
+            font-size: 16px !important;
+        }
+
+        .bannerCallEml p:last-child {
+            margin-top: 12px;
+            margin-left: 0px;
+        }
+
+        .smmrginEml {
+            padding-bottom: 0px;
+        }
+
+        .smhtWebinar {
+            height: 121px !important;
+            box-shadow: 0px 4px 4px 0px #D1D1D140;
+        }
+
+        #SmMenu .webAllCrs, #SmMenu .webedtprfl {
+            display: flex;
+            float: right;
+            justify-content: flex-end;
+            width: fit-content;
+            position: absolute;
+            right: 0px;
+        }
+
+        #SmMenu .webedtprfl {
+            top: 66px;
+            right: 8px;
+        }
+
+        #SmMenu .webAllCrs {
+            top: 16px;
+            right: 8px;
+        }
+
+        .logoDiv {
+            width: 136px !important;
+            height: 45px;
+        }
+        /*        #SmMenu .container-fluid .row .col-auto a{
+          width: fit-content !important;
+          display: block;
+
+      }*/
+        #SmMenu .container-fluid .row:nth-child(2) {
+            margin-top: 0px !important;
+        }
+
+        #SmMenu .dropdownCoursess {
+            font-size: 16px !important;
+        }
+
+        .EditProfileBtn {
+            font-size: 16px !important;
+            padding: 9px 28px !important
+        }
+
+        .smrtmrgin {
+            margin-right: 0px !important;
+            margin-left: 0px !important;
+        }
+
+        #SmMenu .wenrCrnterTextSm {
+            text-align: center !important;
+            width: 60%;
+            max-width: 60%;
+        }
+
+        #SmMenu .jcc {
+            justify-content: center !important
+        }
+
+        .webfntSmsev {
+            font-weight: 500;
+            font-size: 17px !important;
+            line-height: 22px;
+            text-align: center;
+        }
+
+        .webfntSm {
+            font-weight: 400;
+            font-size: 15px !important;
+            line-height: 22px;
+            text-align: center;
+        }
+
+        .dropdownCoursess {
+            padding: 8px 16px !important;
+        }
+
+        #SmMenu .container-fluid .row:nth-child(2) {
+            justify-content: space-between !important
+        }
+
+        .modal-content {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width:500px) {
+        .logoDiv img, .smMenuIcon img {
+            width: 136px !important;
+            margin-left: 15px !important;
+            margin-top: 0px !important;
+            margin-bottom: 0px !important;
+            margin-right: 0px !important;
+        }
+
+        .btnRcs {
+            font-size: 15px !important;
+        }
+    }
+
+    @@media only screen and (min-width: 320px) and (max-width: 480px) {
+        .modal-body {
+            border-top-left-radius: 0px !important;
+            border-top-right-radius: 0px !important;
+        }
+    }
+
+    @@media (max-width: 391px) {
+        .btn-change-coursebnr span {
+            max-width: 150px;
+            font-size: 18px;
+        }
+    }
+</style>
+
+<section>
+    @if (ongoingWebinar != null)
+    {
+        <div class="stream-video" id="stream-video">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="stream-live">
+                            <p><i class="fa-brands fa-youtube"></i> Streaming Live</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="stream-title" id="stream-title">
+                            @ongoingWebinar.Topic
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-2">
+                        <div class="join-but">
+                            <input type="hidden" value="" id="webid" />
+                            <button class="btn" data-bs-toggle="modal" data-bs-target="#joinModal" onclick="WebjoiningForm(@ongoingWebinar.WebinarID)">Join Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+</section>
+
+<section class="bannrMain" id="webinarMain">
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="bannrVendrCourseNameMain">
+                    @if (!string.IsNullOrEmpty(vendorLogo))
+                    {
+                        <div class="VendorLogoMain">
+                            <div class="VendorLogoImg">
+                                <img src="~/img/vendor_logo/@vendorLogo" alt="@Model.studentwebinar[0].VName" />
+                            </div>
+                            <div class="VendorLogoText">
+                                <p>
+                                    <b>
+                                        @Model.studentwebinar[0].VName
+                                    </b>
+                                </p>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="d-block">
+                        <div class="mrginCntr">
+                            <div class="d-flex align-items-end justify-content-start smalignBanner"
+                                 style="flex-wrap:wrap;">
+                                <div>
+                                    @*@if (Model.studentwebinar[0].Vid == 1)
+                                        {
+                                            <p class="bannerCourseHedng">
+                                                Session Topic
+                                            </p>
+                                        }
+                                        else
+                                        {*@
+                                    <p class="bannerCourseHedng">
+                                        Webinar Topic
+                                    </p>
+                                    @*}*@
+
+                                    <button type="button" data-bs-toggle="modal" data-bs-target="#staticBackdrop" class="btn btn-change-coursebnr courseDropdown"
+                                            style="margin-top: 0px;">
+                                        <span>
+                                            @Model.studentwebinar[0].Topic
+                                        </span> <i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                @if (Model.AllAssignmentList != null && Model.AllAssignmentList.Count > 1 && Model.AllAssignmentList.Any(x => x.Mode != "-9999"))
+                                {
+                                    <a href="#" class="afterTrainingShow certificateBtn fntsizetype mt-0 currentActive"
+                                       onclick="fnGetAssignment('@Model.AllAssignmentList.Where(x => x.Mode != "-9999").OrderByDescending(y => y.StartDate).FirstOrDefault().searchkey')">
+                                        LET for Training
+                                    </a>
+                                }
+
+                            </div>
+                            <div id="dvCertificate1" class="afterTrainingShow1 mtbnr currentActive showOnDesk">
+                                <div class="col-12 col-sm-12 col-xs-12">
+                                    <div class="bannerDateTime">
+                                        <p>
+                                            <i class="fa-regular fa-calendar-days "></i>
+                                            <span class="formattedDate2" data-date="@Convert.ToDateTime(Model.studentwebinar[0].DATE).Date">@Convert.ToDateTime(Model.studentwebinar[0].DATE).Date.ToString("dd MMM yyyy")</span>
+                                        </p>
+                                        <p><i class="fa-regular fa-clock"></i> @Model.studentwebinar[0].TIME <span style="font-weight: 400; margin-left: 3px; font-family: GTWalsheimPro !important; font-size: 14px !important; line-height: 100%; "> @Model.studentwebinar[0].TimeZone</span> </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="dvCertificate1" class="afterTrainingShow1 mtbnr currentActive showOnMob">
+                    <div class="col-12 col-sm-12 col-xs-12">
+                        <div class="bannerDateTime">
+                            <p>
+                                <i class="fa-regular fa-calendar-days "></i>
+                                <span class="formattedDate2" data-date="@Convert.ToDateTime(Model.studentwebinar[0].DATE).Date">@Convert.ToDateTime(Model.studentwebinar[0].DATE).Date.ToString("dd MMM yyyy")</span>
+                            </p>
+                            <p><i class="fa-regular fa-clock"></i> @Model.studentwebinar[0].TIME <span style="font-weight: 400; margin-left: 3px; font-family: GTWalsheimPro !important; font-size: 14px !important; line-height: 100%; "> @Model.studentwebinar[0].TimeZone</span> </p>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+
+
+
+                <div class="afterTrainingShow currentActive" style="margin-top: 25px;">
+
+
+
+                    @if (Convert.ToDateTime(Model.studentwebinar[0].DATE).Date <= DateTime.Now.Date)
+                    {
+                        <label>
+                            <div class="bntContainerBanner">
+                                <a href="@Model.studentwebinar[0].StudentFeedbackURL" target="_blank" class="btn certificateBtn ms-0"
+                                   onclick="commonLOG('Webinar Feedback Link Clicked', 'Webinar Feedback Link Clicked', 'Webinar Feedback Link Clicked via Webinar LOGIN')">Provide Feedback </a>
+
+                                @*<a href="#" target="_blank" class="btn certificateBtn ms-0">View Recording </a>*@
+
+                                @if (Model.studentwebinar[0].IsPaidWebinar)
+                                {
+                                    if (Model.studentwebinar[0].IsPaymentDone)
+                                    {
+                                        <div class="unlock-div" style="overflow: hidden; width: fit-content">
+                                            <a target="_blank" class="btn certificateBtn" id="downloadWebCertificate"
+                                               style="margin-left: 0px !important;" href="#">Download Certificate </a>
+
+                                            @if (!string.IsNullOrEmpty(Model.studentwebinar[0].WebinarCredlyBadge))
+                                            {
+                                                <button onclick="WebinarBadge()" class="btn certificateBtn ms-0">Claim Credly Badge </button>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <a href="javascript:void(0)" class="btn certificateBtn certificateBtnNewClr" id="paidButton" style="margin-left: 0px !important; overflow: hidden; width: fit-content; display: inline-block; " onclick="GetPaymentDetails()">
+                                            Access Badge &amp; Certificate
+                                        </a>
+                                    }
+
+                                }
+                                else
+                                {
+                                    <a target="_blank" class="btn certificateBtn" id="downloadWebCertificate" href="#">Download Certificate </a>
+                                }
+                            </div>
+                        </label>
+                    }
+
+                    @if (!String.IsNullOrEmpty(Model.studentwebinar[0].CCEName))
+                    {
+                        <div class="csmPara">
+                            <p>Customer Success Manager: <b>@Model.studentwebinar[0].CCEName</b> </p>
+                        </div>
+
+                        <div class="bannerCallEml smmrginEml">
+                            @if (!string.IsNullOrEmpty(Model.studentwebinar[0].CceContactNumber) && Model.studentwebinar[0].CceContactNumber != "0")
+                            {
+                                var cceOrgNo = Model.studentwebinar[0].CceContactNumber;
+
+                                if (cceOrgNo.Contains(','))
+                                {
+                                    cceOrgNo = cceOrgNo.Split(',')[0];
+                                }
+
+                                if (cceOrgNo.Length > 0)
+                                {
+                                    if (cceOrgNo.Contains("+91"))
+                                    {
+                                        cceOrgNo = cceOrgNo.Replace("+91", "").Replace("-", "").Replace(" ", "");
+                                    }
+                                    else
+                                    {
+                                        cceOrgNo = cceOrgNo.Replace("-", "").Replace(" ", "");
+                                    }
+                                }
+
+                                <p>
+                                    <a href="https://wa.me/@cceOrgNo" target="_blank" onclick="commonLOG('CCE Contact Number', 'CCE Contact Number Clicked', 'LET Webinar LOGIN')">
+                                        <i class="fa-brands fa-whatsapp"></i>
+                                        @Model.studentwebinar[0].CceContactNumber
+                                    </a>
+                                </p>
+                            }
+
+                            <p><a href="mailto:@Model.studentwebinar[0].CCEEmail)"> <i class="fa-regular fa-envelope"></i>@Model.studentwebinar[0].CCEName (@Model.studentwebinar[0].CCEEmail)  </a> </p>
+                        </div>
+                    }
+
+                    <div class="dottedLine"></div>
+
+                    <div class="bannerCallEml">
+                        <p style="color: #093148">Explore Upcoming Webinars:</p>
+                        <p><a href="https://www.koenig-solutions.com/upcoming-webinars" target="_blank" onclick="commonLOG('Upcoming webinars clicked', 'Upcoming webinars clicked', 'LET Webinar LOGIN')"> <i class="fa-solid fa-video"></i> Koenig Webinars </a> </p>
+                    </div>
+                </div>
+            </div>
+
+            @Html.Partial("~/Views/Student/pv_SuggestedCourses.cshtml", Model)
+        </div>
+
+    </div>
+
+</section>
+
+<section>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12" id="Webinar-qubits-details">
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="payment-page">
+    <div class="payment-container">
+
+    </div>
+</section>
+
+<div class="modal fade" id="joinModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content ">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel"> Webinar Registration </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="btnwebclose"></button>
+            </div>
+            <div class="modal-body" id="_joinModal">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="success-cards" id="successCards" style="display:none">
+    <div class="success-icon">
+        <i class="fa-solid fa-check"></i>
+    </div>
+    <div class="success-text">
+        The webinar joining link has been<br>sent to your email ID.
+    </div>
+</div>
+
+<script>
+
+     $(".actual-chat").show();
+    $('#lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val() + "</b>");
+    $('.lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val() + "</b>");
+    $("#request-more-info").show();
+    $(".need-assistance-class").addClass("display-none");
+    $(".FAQBtn").hide();
+
+
+        try {
+         var vid = @Model.studentwebinar[0].Vid;
+var dateStr = '@Model.studentwebinar[0].DATE';
+
+
+var webinarDate = new Date(dateStr);
+var today = new Date();
+
+
+webinarDate.setHours(0,0,0,0);
+today.setHours(0,0,0,0);
+
+
+if (false && vid == 1 && webinarDate <= today)
+            {
+                ShowLoader();
+                $.ajax({
+                    url: '/StudentDetail/GetWebinarQubitsDetails',
+                    type: 'GET',
+                    data: {
+                        webinarId: '@Model.studentwebinar[0].WebinarID', clientId: $('#hdnClientId').val(), courseId: '@Model.studentwebinar[0].CourseId'
+                    },
+                    success: function (data) {
+                        HideLoader();
+
+                        if (data != null) {
+                            $("#Webinar-qubits-details").html(data);
+                        }
+
+                    },
+                    error: function (error) {
+                        HideLoader();
+                        console.error('Error:', error);
+                    }
+                });
+            }
+        }
+        catch
+        {
+        }
+
+    var newLink = '@Model.LETVideoURL';
+    if (newLink != null && newLink != "") {
+        //$(".LETVideo").show();
+        $("#openModal").show();
+        $("#LetVideoLink").val(newLink);
+        $('#video-container iframe').remove();
+        var iframeCode = '<iframe id="yt-player" style="width:100%; height: 70vh;" src="' + newLink + '" title="How LET works" frameborder="0" allow="accelerometer; autoplay; clipboard - write; encrypted - media; gyroscope; picture -in -picture" allowfullscreen></iframe>';
+        $('#video-container').append(iframeCode);
+        //$("#yt-player").attr("src", newLink);
+        var myElement = document.getElementById("VideoDiv");
+        myElement.style.display = "block";
+    }
+    else {
+        //$(".LETVideo").hide();
+        $("#openModal").hide();
+    }
+
+    $(".LETVideo").hide();
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+
+
+<script>
+
+    $(function () {
+
+        if ($('#hdnMode').val() == "21" || $('#hdnMode').val() == "22" || $('#hdnMode').val() == "18") {
+
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white-flexi-logo.svg');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/flexi');
+            $('#dvFAQopt').show();
+        }
+        else if ($('#hdnMode').val() == "-9999") {
+
+            $('#dvFAQopt').hide();
+        }
+        else {
+
+            $('#dvFAQopt').show();
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white_logo1.png');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/');
+        }
+    });
+
+
+    function createModal() {
+        var modalContent = `
+                <div class="modal fade" id="ModalMoreInfo" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-xl" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header" style="background-color:#0793d1; color:white">
+                                <h5 class="modal-title" style="text-align:center">Connect with our Customer Success Manager</h5>
+                                <button type="button" class="close closeEnquireModalButton" data-dismiss="modal" style="font-size: 15px; margin-top: -10px;">&times;</button>
+                            </div>
+                            <div class="modal-body" style="background-color:#0793d1; color:white">
+                                <div class="container">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        $('body').append(modalContent);
+    }
+
+
+
+    $('#request-more-info').on('click', function () {
+        ShowLoader();
+        if (!$('#ModalMoreInfo').length) {
+            createModal();
+        }
+        $('.closeEnquireModalButton').on('click', function () {
+            $('#ModalMoreInfo').modal('hide');
+        });
+
+        $.ajax({
+            url: '/StudentDetail/GetMoreInfoPopupData',
+            type: 'GET',
+            success: function (data) {
+                HideLoader();
+
+                $('#ModalMoreInfo .modal-body .container').html(data);
+
+
+                $('#ModalMoreInfo').modal('show');
+
+            },
+            error: function (error) {
+                console.error('Error:', error);
+            }
+        });
+    });
+
+</script>
+
+
+
+<script>
+    //$("#openModal").hide();
+    //$(".LETVideo").hide();
+    $(".oldLayout").css("display", "none");
+    $("#kcflexidropdown").hide();
+    function getBody() {
+        return 'Hi,%0D%0AVisit the following to get more information:%0D%0A' + window.location.href;
+    }
+
+
+    function toggleTag(input) {
+
+        if ($(input).find("i").hasClass('fa-caret-down')) {
+            $(input).find(".fa").addClass("fa-caret-up").removeClass("fa-caret-down");
+        } else {
+            $(input).find(".fa").addClass("fa-caret-down").removeClass("fa-caret-up");
+        }
+    }
+
+    function newRediect(input) {
+        window.location.href = $(input).val();
+    }
+
+    $('.formattedDate2').each(function () {
+        var rawDate = $(this).data('date'); // Get the raw date from data attribute
+
+
+        var date = new Date(rawDate);
+
+
+        var day = date.getDate();
+        var month = date.toLocaleString('default', { month: 'short' }); // Short month name, e.g., "Oct"
+        var year = date.getFullYear();
+
+
+        function getDaySuffix(day) {
+            if (day % 10 === 1 && day !== 11) return 'st';
+            if (day % 10 === 2 && day !== 12) return 'nd';
+            if (day % 10 === 3 && day !== 13) return 'rd';
+            return 'th';
+        }
+
+
+        var formattedDate = day + getDaySuffix(day) + " " + month + " " + year;
+
+
+        $(this).text(formattedDate);
+    });
+
+    try {
+        document.getElementById("downloadWebCertificate").addEventListener("click", function () {
+
+            if ('@isFeedbackProvided' == "true" || '@isFeedbackProvided' == "True" || '@isPayment' == 'true' ||'@isPayment' == 'True')
+            {
+
+                commonLOG('Webinar Download Certificate', 'Webinar Download Certificate link Clicked', 'LET Webinar LOGIN - '+ @Model.studentwebinar[0].WebinarID)
+
+                var validWebinarIds = [1091, 1111, 1131, 1121, 1187, 1188, 1189, 1109, 1113, 1115, 1050, 1123, 1117, 1119];
+                if (validWebinarIds.includes(@Model.studentwebinar[0].WebinarID))
+                {
+                    window.open("https://rms.koenig-solutions.com/Trainer/WebinarCertificateNew.aspx?stdid=@Model.StudentAssignment.ClientId&&wid=@Model.studentwebinar[0].WebinarID", "_blank");
+                }
+                else {
+                    window.open("https://rms.koenig-solutions.com/Trainer/WebinarCertificate.aspx?stdid=@Model.StudentAssignment.ClientId&&wid=@Model.studentwebinar[0].WebinarID", "_blank");
+                }
+
+            }
+            else {
+                event.preventDefault();
+                alert("Fill out the feedback form in order to download the webinar participation certificate.");
+                commonLOG('Webinar Download Certificate', 'Webinar Download Certificate link Clicked - Feedback criteria not met', 'LET Webinar LOGIN')
+            }
+
+        });
+    } catch { }
+
+    function GetPaymentDetails() {
+        ShowLoader();
+        $.ajax({
+     url: '/StudentDetail/GetPaymentDetails',
+     type: 'GET',
+     data: {
+         webinarId: '@Model.studentwebinar[0].WebinarID', clientId: $('#hdnClientId').val(), courseId: '@Model.studentwebinar[0].CourseId'
+     },
+     success: function (data) {
+         HideLoader();
+
+         if (data != null) {
+             $("#webinarMain").hide();
+             $(".payment-page").show();
+             $(".payment-container").html(data);
+         }
+     },
+     error: function (error) {
+         HideLoader();
+         console.error('Error:', error);
+         }
+
+        });
+        commonLOG('Access Badge and Certificate Clicked', 'Access Badge and Certificate Clicked', 'Access Badge and Certificate Clicked via Webinar LOGIN')
+ }
+
+     function WebjoiningForm(webinarId)
+     {
+         ShowLoader();
+         $.ajax({
+             type: 'POST',
+             url: '/StudentDetail/WebinarJoinForm',
+             data: { WebId: webinarId, email: $('#hdnIndexClientEmail').val() },
+             async: true,
+             success: function (data) {
+                 HideLoader();
+                 $('#_joinModal').html("");
+                 $('#_joinModal').html(data);
+             }
+         });
+         commonLOG('Webinar Live - Join now registration clicked', 'Webinar Live - Join now registration clicked', 'LET Webinar');
+
+    }
+
+    function OnWebJoinSuccess(data) {
+        $("#btnwebclose").click();
+        if (data.IsStatus) {
+            JoinwebClosed();
+        } else {
+            bootbox.alert("Already registered in webinar!")
+        }
+    }
+    function JoinwebClosed() {
+        $("#successCards").show();
+        setTimeout(() => {
+            $("#successCards").hide();
+            window.location.reload();
+        }, 3000);
+    }
+
+    function WebinarBadge() {
+        ShowLoader();
+        $.ajax({
+            url: '/StudentDetail/YC_WebinarCert/',
+            data: "{'webinarId': '" + $('#hdnWebinarId').val() + "','email': '" + $('#hdnIndexClientEmail').val() + "','clientId': '" + $('#hdnClientId').val()
+                + "','courseId': '" + $('#CourseId').val() +  "','TemplateId':'" + $('#hdnYC_TemplateId').val() + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                HideLoader();
+                 bootbox.alert(data.message);
+                //if (data.imageUrl != null && data.imageUrl != "" && data.imageUrl != undefined) {
+                //    bootbox.alert({
+                //        message: '<p style=" margin-top: 5%" ">' + data.message + '</p>' +
+                //            '<a id="share"  onclick="ShareViaLinkedIn(\'' + data.imageUrl + '\')">Share on LinkedIn</a>',
+                //        backdrop: true
+                //    });
+                //    $('.bootbox-close-button').hide();
+                //    $(".bootbox-body").css("text-align", "center");
+                //}
+                //else {
+                //    bootbox.alert(data.message);
+                //}
+
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+        commonLOG('Webinar YourAcclaim Clicked Via LET Webinar', 'Webinar YourAcclaim Clicked Via LET Webinar', 'LET Webinar');
+    }
+
+
+
+</script>
+
+
+<script type="text/javascript">
+    try {
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "lk2ogvcvsb");
+    } catch (error) {
+        console.error("Error loading Clarity script:", error);
+    }
+
+
+
+</script>

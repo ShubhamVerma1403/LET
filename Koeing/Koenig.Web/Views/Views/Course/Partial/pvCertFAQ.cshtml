@@ -1,0 +1,92 @@
+﻿@model Koenig.Web.Models.CertDetailsModel
+
+<div>
+    <h3>FAQ's</h3>
+</div>
+<hr />
+
+
+<div class="bs-example">
+    <div class="accordion" id="accordionExample">
+        @*<div class="card">
+                <div class="card-header" id="headingOne0">
+                    <h2 class="mb-0">
+                        <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                            <i class="fa fa-plus"></i>
+                            Is GST/ VAT applicable on the published fee?
+                        </button>
+                    </h2>
+                </div>
+                <div id="collapse0" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                    <div class="card-body">
+                        <p>
+                            No, the published fee includes all applicable taxes.
+                        </p>
+                    </div>
+                </div>
+            </div>*@
+
+
+        @if (Model.country.ToLower() != "india".ToLower())
+        {
+            <div class="card">
+                <div class="card-header" id="headingOne0">
+                    <h2 class="mb-0">
+                        <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                            <i class="fa fa-plus"></i>
+                            Is GST/ VAT applicable on the published fee?
+                        </button>
+                    </h2>
+                </div>
+                <div id="collapse0" class="f1 collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                    <div class="card-body">
+                        @if (Model.country.ToLower() == "united kingdom".ToLower() || Model.country.ToLower() == "australia".ToLower() || Model.country.ToLower() == "united states".ToLower() || Model.country.ToLower() == "canada".ToLower() || Model.country.ToLower() == "united arab emirates".ToLower())
+                        {
+                            <p>
+                                Yes, fee excludes local taxes.
+                            </p>
+                        }
+                        else
+                        {
+                            <p>
+                                No, the published fee includes all applicable taxes.
+                            </p>
+
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+
+        }
+
+        @if (Model.CertFAQ.Count() > 0)
+        {
+
+            foreach (var item in Model.CertFAQ)
+            {
+                <div class="card">
+                    <div class="card-header" id="headingOne@(item.QuestionId)">
+                        <h2 class="mb-0">
+                            <button type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @item.QuestionId)">
+                                <i class="fa fa-plus"></i>
+                                @MvcHtmlString.Create(@item.Question.Replace(".aspx", ""))
+                            </button>
+                        </h2>
+                    </div>
+                    <div id="@MvcHtmlString.Create("collapse" + @item.QuestionId)" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                        <div class="card-body">
+                            <p>
+                                @MvcHtmlString.Create(@item.Answer.Replace(".aspx", ""))
+
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            }
+        }
+    </div>
+</div>
+

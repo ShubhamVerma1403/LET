@@ -1,0 +1,1248 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    string invoiceNoEnc = string.Empty;
+    if (!String.IsNullOrEmpty(Model.StudentAssignment.invoiceNo))
+    {
+        invoiceNoEnc = EnDeFile.EnDec.EncryptRoleId(Model.StudentAssignment.invoiceNo);
+    }
+}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+<input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+<input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+<input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+<input type="hidden" id="hdnMode" value="@Model.StudentAssignment.Mode" />
+<input type="hidden" id="hdnScType" value="@Model.scType" />
+<input type="hidden" id="hdnPrePostTest" value="@Model.StudentAssignment.PrePostTest.ToString()" />
+
+<input type="hidden" id="hdnFB" value="@Model.sectionFilter.DisplayFeedback.ToString()" />
+<input type="hidden" id="hdnQ" value="@Model.sectionFilter.DisplayQubits.ToString()" />
+<input type="hidden" id="hdnRec" value="@Model.sectionFilter.DisplayRecording.ToString()" />
+<input type="hidden" id="hdnVC" value="@Model.sectionFilter.DisplayValuedClient.ToString()" />
+<input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+
+<input type="hidden" id="hdnCCEEMail" value="@Model.StudentAssignment.CCEmail" />
+<input type="hidden" id="hdnCCEName" value="@Model.StudentAssignment.CCEName" />
+<input type="hidden" id="hdnCountryName" value="@Model.clientCountry" />
+<input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+<input type="hidden" id="hdnIsExamApplicable" value="@Model.StudentAssignment.IsExamWithSC.ToString()" />
+<input type="hidden" id="hdnTrainerEmailId" value="@Model.StudentAssignment.TrainerEmail" />
+<input type="hidden" id="hdnTrainerName" value="@Model.StudentAssignment.TrainerName" />
+<input type="hidden" id="hdnTrainerId" value="@Model.StudentAssignment.TrainerId" />
+<input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+
+
+
+<style>
+    /* #ListItem {
+        background: no-repeat;
+        border: none;
+        outline: none;
+        color: black;
+    }*/
+
+    #modulesListPopup a {
+        text-decoration: none;
+    }
+
+    .content-mod {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        max-width: 50%;
+        width: 100%;
+        max-height: 100%;
+        overflow: auto;
+        text-align: left;
+        background-color: white;
+        box-sizing: border-box;
+        padding: 10px;
+        z-index: 100;
+    }
+
+    /*.modal {
+        z-index: 9999999;
+    }*/
+
+    .content-mod-outer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10000;
+        display: none;
+        background: rgba(0, 0, 0, 0.9);
+    }
+
+    .close-btn-module {
+        position: absolute;
+        right: 20px;
+        top: 15px;
+        /*background-color: black;
+        color: white;
+        border-radius: 50%;
+        padding: 4px;*/
+    }
+
+    .txtDecoNone1 {
+        text-decoration: none;
+    }
+</style>
+
+
+@*
+    <input type="hidden" id="hdnClientName" value="@Model.StudentAssignment.StdName" />
+    <input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+    <input type="hidden" id="hdnTimeZone" value="@Model.StudentAssignment.TimeZone" />
+    <input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+    <input type="hidden" id="hdnTrainerEmpId" value="@Model.StudentAssignment.TrainerEmpId" />
+    <input type="hidden" id="hdnASDate" value="@Model.StudentAssignment.StartDate" />
+    <input type="hidden" id="hdnAEDate" value="@Model.StudentAssignment.EndDate" />
+    <input type="hidden" id="hdnCUrl" value="@Model.courseUrl" />
+    <input type="hidden" id="hdnTrainerEmailId" value="@Model.StudentAssignment.TrainerEmail" />
+    <input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+    <input type="hidden" id="hdnIsQubitsAvailable" value="@Model.IsQubitsAvailable.ToString()" />
+*@
+
+<!---------buttons------>
+<div class="row main-box mb-4">
+    <div class="col-md-2 p-0 d-flex justify-content-center">
+        <div href="#" class="top-card">
+            <div class="icon-box">
+                <img src="~/assets_TC/img/meeting-link-01.svg" width="23">
+            </div>
+            @if (!String.IsNullOrEmpty(Model.StudentAssignment.MittingLink))
+            {
+                <p class="mb-0 ml-1">
+                    <a href="@Model.StudentAssignment.MittingLink" id="meetingLink1" target="_blank" onclick="commonLOG('Meeting Link Button Clicked', 'Meeting Link Button Clicked', 'LET-TC');">Meeting Link</a>
+                    <a onclick="copyToClipBoard()" id="meetingLink1_copy"><i class="fa fa-copy"></i></a>
+                </p>
+            }
+        </div>
+    </div>
+
+    @if (Model.sectionFilter.DisplayRecording == false)  // 0 mean -  y, 1 mean - N
+    {
+        <div class="col-md-4 d-flex justify-content-center">
+            <div href="#" class="top-card">
+                <div class="icon-box">
+                    <img src="~/assets_TC/img/recording-01.svg" width="40">
+                </div>
+                <p class="mb-0 ml-1">
+                    <a style="cursor: pointer;" onclick="recordingDetail(@Model.StudentAssignment.TrainerBatchId)" data-bs-toggle="modal" data-bs-target="#popUpRecordingInfo">View Recordings (as for Student)</a>
+                </p>
+            </div>
+        </div>
+        <div class="modal fade" id="popUpRecordingInfo" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header d-flex justify-content-end">
+                        <a class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</a>
+                        @*<h5 class="modal-title" style="text-align:center">Lab Access Information</h5>*@  &nbsp;
+                    </div>
+                    <div class="modal-body" style="overflow-x:auto">
+                        <a href="javascript:void()" id="_btnNewSub1" class="btn-block">Loading Please Wait....</a>
+                        <div id="recList">
+
+                        </div>
+
+                    </div>
+                    @*<div class="modal-footer" id="f1">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>*@
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="col-md-2 p-0 d-flex justify-content-center">
+        <div href="#" class="top-card">
+            <div class="icon-box">
+                <img src="~/assets_TC/img/pdf-01.svg" width="25">
+            </div>
+            <p class="mb-0 ml-1">
+                @using (Html.BeginForm("TC_GeneratePdf1", "StudentDetail", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                {
+                    <input type="hidden" value="" name="gridPDF" />
+                    <input type="hidden" value="@Model.StudentAssignment.TrainerBatchId" name="TC_PDF_assignmentID" />
+                    <input type="hidden" value="@Model.StudentAssignment.Mode" name="TC_PDF_mode" />
+                    <input type="hidden" value="@Model.StudentAssignment.ClientId" name="TC_PDF_ClientId" />
+                    <input type="hidden" value="@Model.StudentAssignment.CName" name="TC_PDF_CName" />
+                    <input type="hidden" value="@Model.StudentAssignment.CourseId" name="TC_PDF_CId" />
+                    <input type="hidden" value="@Model.StudentAssignment.SCID" name="TC_PDF_SCID" />
+                    <input type="hidden" value="@Model.StudentAssignment.PrePostTest" name="TC_PDF_PrePostTest" />
+                    <input type="hidden" value="@Model.scType" name="TC_PDF_SCTYPE" />
+
+                    <button type="submit" id="btnPdf1"> Generate PDF of this page </button>
+                }
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-3 d-flex justify-content-center">
+        <div href="#" class="top-card">
+            <div class="icon-box">
+                <img src="~/assets_TC/img/pdf-01.svg" width="25">
+            </div>
+            <p class="mb-0 ml-1">
+                <a onclick="showSOL()" href="~/CourseContent/LabAccessFile/Science_Of_Learning.pdf" target="_blank">Important Instructions for Learners</a>
+            </p>
+        </div>
+    </div>
+
+
+    @*<div class="col-md-3 d-flex justify-content-center">
+            <div href="#" class="top-card">
+                <div class="icon-box">
+                    <img src="~/assets_TC/img/pdf-01.svg" width="25">
+                </div>
+                <p class="mb-0 ml-1">
+                    <a class="grey-btns" href="https://rms.koenig-solutions.com/Accounts/PrintInvoice_LET.aspx?InvNo=@invoiceNoEnc" target="_blank">
+                        Invoice
+                        <i class="fa fa-download" aria-bs-hidden="true"></i>
+                    </a>
+                </p>
+            </div>
+        </div>*@
+</div>
+
+
+<!---------tables & data------>
+<div class="row m-0 justify-content-center">
+
+    <div class="col-md-11 main-card mb-3">
+        <div class="row">
+            <div class="col-md-12">
+                @if (Model.StudentAssignment.PrePostTest == true)
+                {
+                    <input type="checkbox" id="preposttestFlag" name="preposttestFlag" value="preposttestFlag" checked>
+                    <label for="preposttestFlag">Pre and Post Test Training Assesment mandatory for every participants. </label>
+                }
+                else
+                {
+                    <input type="checkbox" id="preposttestFlag" name="preposttestFlag" value="preposttestFlag">
+                    <label for="preposttestFlag">Pre and Post Test Training Assesment mandatory for every participants.</label>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-11 main-card mb-3">
+        <div class="row">
+            <div class="col-md-12">
+                @*Is there any other information you will like to see in this panel?
+                    <a style="cursor: pointer;text-decoration:underline;" data-bs-toggle="modal" data-bs-target="#popUpTellUsAboutIt" onclick="commonLOG('LET-TC', 'Information you like to see in Panel Link Clicked','Link Clicked to submit Information required in Panel')">Tell us about it.</a>
+                    &nbsp;&nbsp;*@
+                <a style="cursor: pointer;text-decoration:underline;" data-bs-toggle="modal" data-bs-target="#popUpHelpUsKnowUBetter" onclick="GetHelpUsKnowBetterForm()">Help us know you better</a>
+                @*@using (Ajax.BeginForm("SendRequestForDataInPanel", "StudentDetail",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "OnReqSuccess",
+                        OnFailure = "OnReqFailure",
+                        HttpMethod = "POST",
+                        OnBegin = "ShowLoader",
+                        OnComplete = "HideLoader",
+                        InsertionMode = InsertionMode.Replace,
+                    }))
+                    {
+                        <div class="modal fade" id="popUpTellUsAboutIt" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header d-flex justify-content-end">
+                                        <a class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</a>
+                                    </div>
+                                    <div class="modal-body" style="overflow-x:auto">
+                                        <div>
+                                            <textarea cols="60" rows="5" required name="popup-DIP-info" placeholder="What other information will you want to see here." style="font-style:italic"></textarea>
+                                            <input type="hidden" name="popup-DIP-AssignmentId" value="@Model.StudentAssignment.TrainerBatchId" />
+                                            <input type="hidden" name="popup-DIP-CCEEmail" value="@Model.StudentAssignment.CCEmail" />
+                                            <input type="hidden" name="popup-DIP-CCEName" value="@Model.StudentAssignment.CCEName" />
+
+                                        </div>
+                                        <div style="float:right;">
+                                            <input type="submit" class="btn btn-primary" value="Submit" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }*@
+
+
+
+                @using (Ajax.BeginForm("SendHelpUsKnowBetter", "StudentDetail",
+             new AjaxOptions
+             {
+                 OnSuccess = "OnReqSuccess",
+                 OnFailure = "OnReqFailure",
+                 HttpMethod = "POST",
+                 OnBegin = "ShowLoader",
+                 OnComplete = "HideLoader",
+                 InsertionMode = InsertionMode.Replace,
+             }))
+                {
+                    <div class="modal fade" id="popUpHelpUsKnowUBetter" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                        <div class="modal-dialog" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header d-flex justify-content-end">
+                                    <a class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</a>
+                                </div>
+                                <div class="modal-body" style="overflow-x:auto">
+                                    <a href="javascript:void()" id="_btnNewSub5" class="btn-block">Loading Please Wait....</a>
+                                    <div id="hnkb-dv">
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-md-11 main-card mb-3">
+        <div class="row">
+            <div class="col-md-12">
+
+                Student can  <a href="" onclick="preBindPersonalizeOpt()" data-bs-toggle="modal" data-bs-target="#personalizeListPopup" data-bs-backdrop="static" data-bs-keyboard="false">Personalize</a> the training after logging into LET.
+
+                <div class="modal fade" id="personalizeListPopup" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header" style="padding:10px 0px 4px 16px;">
+                                <h6 class="modal-title">Personalize your Training</h6>
+                                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 10px;margin-top: -10px;margin-right:12px;">&times;</button>
+                            </div>
+                            <div class="modal-body" style="max-height:100%;padding:0px;">
+                                <style>
+                                    .Personalize-c {
+                                        background-color: #6466f1;
+                                        color: white;
+                                        padding: 9px;
+                                        width: 100%;
+                                        border: none;
+                                        text-align: left;
+                                        outline: none;
+                                        font-size: 14px;
+                                        transition: 0.4s;
+                                    }
+                                </style>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-xs-12">
+
+                                        <div class="col-12 col-sm-12 col-xs-12 card">
+                                            <div class="Personalize-c">#1. Tell us your primary objective.</div>
+                                            <div class="panel" style="max-height:122px;">
+                                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                                    <ul style="list-style-type:none;padding-left:12px;">
+                                                        <li>
+                                                            <input type="checkbox" name="personlaizeR" value="1" checked disabled /> Passing the Exam
+                                                        </li>
+                                                        <li>
+                                                            <input type="checkbox" name="personlaizeR" value="2" checked disabled /> Gaining Knowledge
+                                                        </li>
+                                                        <li>
+                                                            <input type="checkbox" name="personlaizeR" value="3" checked disabled /> Can't Say
+                                                        </li>
+                                                        <li>
+                                                            <input name="StyleLearningChecked" type="checkbox" value="1" checked disabled />  I have a specific project to discuss
+                                                        </li>
+                                                        <li>
+                                                            <input name="StyleLearningChecked" type="checkbox" value="3" checked disabled />  I already possess some knowledge of the course content.
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+
+                                            @if (Model.module != null && Model.module.Count() > 0)
+                                            {
+                                                <div class="Personalize-c">#2. Select module of greater interest to you.This Data will be shared with you trainer for an enhanced learning experience.</div>
+                                                <div class="panel" style="overflow-y:auto;max-height:190px!important;">
+                                                    <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                                        @{
+                                                            var dv = "m";
+                                                            var un = "_";
+                                                            var pp = "|";
+                                                        }
+                                                        @foreach (var i in Model.module)
+                                                        {
+                                                            <div class="row mb-2">
+                                                                <div class="col-8 col-sm-8 col-xs-10">
+                                                                    <label style="list-style-type:none;padding-left:12px;">@i.chapter_name</label>
+                                                                </div>
+                                                                <div class="col-1 col-sm-1 col-xs-1">
+                                                                    <input name="AreChecked" type="checkbox" value="@i.chapter_id@pp@i.chapter_name" checked disabled />
+                                                                </div>
+                                                                <div class="col-3 col-sm-3 col-xs-3">
+
+                                                                    @if (i.topic_list.Count > 0)
+                                                                    {
+                                                                        <a onclick="togglePopup('@dv@un@i.sequence_number')">View Topics</a>
+                                                                        <div class="content-mod-outer" id="@dv@un@i.sequence_number" style="display:none;">
+                                                                            <div class="content-mod">
+                                                                                <div>
+                                                                                    <h4 class="modal-title"><b>Topics</b></h4>
+                                                                                    <button type="button" onclick="togglePopup('@dv@un@i.sequence_number')" class="close-btn-module">&times;</button>
+                                                                                </div>
+                                                                                <hr />
+                                                                                <div style="max-height:100%;">
+                                                                                    @foreach (var nn in i.topic_list)
+                                                                                    {
+                                                                                        <div>
+                                                                                            @nn.topic_sequence_number &nbsp;:&nbsp;
+                                                                                            @nn.topic_name
+                                                                                        </div>
+                                                                                    }
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        }
+
+                                                    </div>
+                                                </div>
+                                            }
+
+                                            <div class="Personalize-c">#3. More Information to select. The best instructor for you.</div>
+                                            <div class="panel" style="max-height:42px;">
+                                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc" style="max-height:auto;">
+                                                    <ul style="list-style-type:none;padding-left:12px;">
+                                                        <li style="vertical-align:middle;">
+                                                            <label style="float:left;">The Industry I work in</label> &nbsp;&nbsp;
+                                                            <select id="personalizeIndustry" name="personalizeIndustry" style="width:250px;height:25px;">
+                                                                <option value="">Select industry</option>
+                                                            </select>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+
+                                            @*<div class="panel" style="max-height:42px;" id="dv-personalize-pretest">
+                                                    <div class="col-12 col-sm-12 col-xs-12 cnt_acc" style="max-height:auto;">
+                                                        Take test to judge your prior knowledge <a class="primary-theme-button" id="personalize-pretest" href="#">Start Test</a>
+                                                    </div>
+                                                </div>*@
+
+                                        </div>
+
+                                    </div>
+                                    <div class="col-8 col-xs-4 col-xs-offset-4" style="padding-top: 15px;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-md-11 main-card mb-3">
+        <div class="row">
+            <div class="col-md-12">
+                Students can log into LET using their email address and @Model.StudentAssignment.TrainerBatchId as password.
+            </div>
+        </div>
+    </div>
+
+
+    <!-------------------Student Attendance card starts from here----------------->
+    <div class="col-md-11 main-card mb-3">
+        <div class="row">
+            <div class="col-md-3">
+                <img src="/assets_TC/img/tables-icons/student-attendance-img.svg" />
+            </div>
+            <div class="col-md-9 d-flex align-items-center">
+                <div class="w-100" id="qvAttendanceSummary" style="overflow:auto;">
+                    <h4 class="headline-tc">Student Attendance</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-------------------Qubits42 Test Attempts card starts from here----------------->
+    <div class="col-md-11 main-card mb-3">
+        <div class="row">
+            <div class="col-md-3">
+                <img src="/assets_TC/img/tables-icons/qubits-test-img_Artboard.svg" />
+            </div>
+            <div class="col-md-9 d-flex align-items-center">
+                <div class="w-100 overflow-x" id="qvQubitsSummary" style="overflow:auto;">
+                    <h4 class="headline-tc">Qubits42 Test Attempts</h4>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-------------------Feedback card starts from here----------------->
+    <div class="col-md-11 main-card mb-3">
+        <div class="row">
+            <div class="col-md-3">
+                <img src="/assets_TC/img/tables-icons/feedback-img.svg" />
+            </div>
+            <div class="col-md-9 d-flex align-items-center">
+                <div class="w-100" id="dvFeedback" style="overflow:auto;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="col-md-11 main-card mb-3" id="qvVoucherAllocation-parent">
+        <div class="row">
+            <div class="col-md-12 d-flex align-items-center">
+                <div class="w-100 overflow-x" id="qvVoucherAllocation" style="overflow:auto;">
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-11 main-card mb-3" id="qvVoucherResult-parent">
+        <div class="row">
+            @*<div class="col-md-3">
+                    <div id="vouchercharts" style="width: 600px; height: 300px;">
+
+                    </div>
+                </div>*@
+            
+            <div class="col-md-12 d-flex align-items-center">
+                <div class="w-100 overflow-x" id="qvVoucherResult" style="overflow:auto;">
+
+                </div>
+            </div>
+
+            @*<div class="col-md-12 d-flex align-items-center">
+
+                </div>*@
+
+        </div>
+    </div>
+
+    <!-------------------Webinar Details starts from here----------------->
+    <div class="col-md-11 main-card mb-3" id="dvDetail">
+        <div class="row">
+            <div class="col-md-3">
+                <img src="/assets_TC/img/tables-icons/student-attendance-img.svg" />
+            </div>
+            <div class="col-md-9 d-flex align-items-center">
+                <div class="w-100" id="dvWebinarDetail" style="overflow:auto;">
+                    <h4 class="headline-tc">Webinar Detail</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+
+</script>
+
+
+<script>
+
+    function isEmail(email) {
+        var regex = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+        return regex.test(email);
+    }
+
+
+</script>
+
+
+<script>
+    function togglePopup(id) {
+        $('#' + id).toggle();
+    }
+
+    function recordingDetail(id) {
+        $('#_btnNewSub1').show();
+        $('#recList').html('');
+        $('#recList').hide();
+
+        $.ajax({
+            url: '/StudentDetail/GetRecordingDetail/',
+            data: "{'id': '" + $('#hdnTrainerBatchId').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#recList').show();
+                $('#recList').html(data);
+                $('#_btnNewSub1').hide();
+
+
+                //alert(data);
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+            }
+        });
+
+        commonLOG("LET-TC", "View Recording click", "View recording button clicked");
+
+    }
+
+
+    function GetHelpUsKnowBetterForm() {
+        $('#_btnNewSub5').show();
+        $('#hnkb-dv').html('');
+        $.ajax({
+            async: true,
+            url: '/StudentDetail/HelpUsKnowBetterForm',
+            data: { cid: $('#hdnClientId').val(), countryId: $('#hdnCountryName').val() },
+            contentType: 'application/html; charset=utf-8',
+            type: 'GET',
+            dataType: 'html'
+        })
+            .success(function (result) {
+                $('#hnkb-dv').html(result);
+                $('#_btnNewSub5').hide();
+            })
+            .error(function (xhr, status) {
+                console.log(status);
+            });
+
+        commonLOG('LET-TC', 'Help us know you better Clicked', 'Link Clicked Help us know you better');
+    }
+
+
+
+
+</script>
+
+<script>
+
+    $(function () {
+
+        $('#dvFeedback').html('');
+
+        //alert(df);
+        if ($('#hdnFB').val() == 'False') {
+            $.ajax({
+                url: '/StudentDetail/FeedbackDetail/',
+                data: "{'id': '" + $('#hdnTrainerBatchId').val() + "','cid': '" + $('#CourseId').val() + "','scid':'" + $('#hdnScid').val() + "','stdid':'" + $('#hdnStdIdAll').val() + "'}",
+                //dataType: "json",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $('#dvFeedback').html('');
+                    $('#dvFeedback').html(data);
+                    //alert(data);
+                },
+                error: function (response) {
+
+                },
+                failure: function (response) {
+                }
+            });
+
+        }
+
+        $('#qvQubitsSummary').html('');
+        if ($('#hdnQ').val() == 'False') {
+
+            $.ajax({
+                url: '/StudentDetail/QubitsSummaryDetail/',
+                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','PrePost':'" + $('#hdnPrePostTest').val() + "' ,'scid':'" + $('#hdnScid').val() + "','courseId': '" + $('#CourseId').val() + "'}",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $('#qvQubitsSummary').html('');
+                    $('#qvQubitsSummary').html(data);
+                },
+                error: function (response) {
+
+                },
+                failure: function (response) {
+
+                }
+            });
+        }
+
+
+        $('#qvAttendanceSummary').html("::" );
+        $.ajax({
+            url: '/StudentDetail/AttendanceSummaryDetail/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','mode': '" + $('#hdnMode').val() + "','stdid': '" + $('#hdnClientId').val() + "','scid':'" + $('#hdnScid').val() + "','VendorId':'" + $('#hdnVendorId').val() + "','cceEmail':'" + $('#hdnCCEEMail').val() + "','cceName':'" + $('#hdnCCEName').val() + "' }",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#qvAttendanceSummary').html('');
+                $('#qvAttendanceSummary').html(data);
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+
+        $('#qvVoucherAllocation').html('');
+        if ($('#hdnIsExamApplicable').val().toLowerCase() == 'true' || $('#hdnIsExamApplicable').val() == '1') {
+
+            //$.ajax({
+            //    url: '/StudentDetail/TCVoucherDetail/',
+            //    data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid':'" + $('#hdnScid').val() + "','stdid': '" + $('#hdnClientId').val() + "'}",
+            //    type: "POST",
+            //    async: true,
+            //    contentType: "application/json; charset=utf-8",
+            //    success: function (data) {
+            //        if (data != '') {
+            //            $("#qvVoucherAllocation-parent").css("display", "block");
+            //            $('#qvVoucherAllocation').html('');
+            //            $('#qvVoucherAllocation').html(data);
+            //        }
+            //        else {
+            //            $("#qvVoucherAllocation-parent").css("display", "none");
+            //        }
+            //    },
+            //    error: function (response) {
+            //    },
+            //    failure: function (response) {
+
+            //    }
+            //});
+
+
+            $.ajax({
+                url: '/StudentDetail/_TCVD_Al/',
+                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid':'" + $('#hdnScid').val() + "','stdid': '" + $('#hdnClientId').val() + "'}",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    if (data != '') {
+                        $("#qvVoucherAllocation-parent").css("display", "block");
+                        $('#qvVoucherAllocation').html('');
+                        $('#qvVoucherAllocation').html(data);
+                    }
+                    else {
+                        $("#qvVoucherAllocation-parent").css("display", "none");
+                    }
+                },
+                error: function (response) {
+                },
+                failure: function (response) {
+
+                }
+            });
+
+
+
+        }
+
+
+        $('#qvVoucherResult').html('');
+        if ($('#hdnIsExamApplicable').val().toLowerCase() == 'true' || $('#hdnIsExamApplicable').val() == '1') {
+
+            $.ajax({
+                url: '/StudentDetail/TCVoucherResultDetail/',
+                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid':'" + $('#hdnScid').val() + "','stdid': '" + $('#hdnClientId').val() + "'}",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    if (data != '') {
+                        $("#qvVoucherResult-parent").css("display", "block");
+                        $('#qvVoucherResult').html('');
+                        $('#qvVoucherResult').html(data);
+                    }
+                    else {
+                        $("#qvVoucherResult-parent").css("display", "none");
+                    }
+                },
+                error: function (response) {
+                },
+                failure: function (response) {
+
+                }
+            });
+        }
+
+
+        $('#dvWebinarDetail').html('');
+        $.ajax({
+            url: '/StudentDetail/GetWebinarDetail/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid':'" + $('#hdnScid').val() + "','stdid': '" + $('#hdnClientId').val() + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                
+                if (data != null && data.trim() != "") {
+                    $('#dvWebinarDetail').html('');
+                    $('#dvWebinarDetail').html(data);
+                }
+                else {
+                    $('#dvDetail').hide()
+                }
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+
+
+        if ($('#hdnClientEmail').val().indexOf('@@tcs') > 0 || $('#hdnClientEmail').val() == 'jayita.b@tcs.com') {
+
+        }
+        else {
+            $.ajax({
+                url: '/StudentDetail/GetCourseList/',
+                data: "{'hdnCountryName': '" + $('#hdnCountryName').val() + "'}",
+                //dataType: "json",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    $('#dvMftCourse').html('');
+                    $('#dvMftCourse').html(data);
+                },
+                error: function (response) {
+                },
+                failure: function (response) {
+                }
+            });
+        }
+
+
+
+        //  BTB List
+        //$('#BTBDv').html('');
+        //$.ajax({
+        //    url: '/StudentDetail/GetBTBDetail/',
+        //    data: "{'courseId': '" + $('#CourseId').val() + "','clientId': '" + $('#hdnClientId').val() + "','isTC': '1'}",
+        //    //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+        //    //dataType: "json",
+        //    type: "POST",
+        //    async: true,
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+        //        $('#BTBDv').html('');
+        //        $('#BTBDv').html(data);
+        //    },
+        //    error: function (response) {
+        //        $('#BTBDv').hide();
+        //        $('#BTBDv').html('');
+        //    },
+        //    failure: function (response) {
+        //        $('#BTBDv').hide();
+        //        $('#BTBDv').html('');
+        //    }
+        //});
+
+
+
+        if ($('#hdnClientEmail').val().indexOf('@@tcs') > 0) {
+
+            $('#LET-lOGO').attr('src', '/assets_TC/img/koenig_tcs.png');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/');
+            $('#LET-lOGO').attr('width', '250px');
+        }
+        else if ($('#hdnMode').val() == "21" || $('#hdnMode').val() == "22" || $('#hdnMode').val() == "18") {
+
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white-flexi-logo.svg');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/flexi');
+            $('#LET-lOGO').attr('width', '160px');
+        }
+        else {
+
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white_logo1.png');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/');
+            $('#LET-lOGO').attr('width', '160px');
+        }
+
+    });
+
+
+
+    //$(function () {
+
+    //    async.parallel({
+    //        one: function (callback) {
+
+    //            $('#dvFeedback').html('');
+
+    //            //alert(df);
+    //            if ($('#hdnFB').val() == 'False') {
+    //                $.ajax({
+    //                    url: '/StudentDetail/FeedbackDetail/',
+    //                    data: "{'id': '" + $('#hdnTrainerBatchId').val() + "','cid': '" + $('#CourseId').val() + "','scid':'" + $('#hdnScid').val() + "','stdid':'" + $('#hdnStdIdAll').val() + "'}",
+    //                    //dataType: "json",
+    //                    type: "POST",
+    //                    async: true,
+    //                    contentType: "application/json; charset=utf-8",
+    //                    success: function (data) {
+    //                        $('#dvFeedback').html('');
+    //                        $('#dvFeedback').html(data);
+    //                        //alert(data);
+    //                    },
+    //                    error: function (response) {
+
+    //                    },
+    //                    failure: function (response) {
+    //                    }
+    //                });
+
+    //            }
+
+
+    //        },
+    //        two: function (callback) {
+
+    //            $('#qvQubitsSummary').html('');
+    //            if ($('#hdnQ').val() == 'False') {
+
+    //                $.ajax({
+    //                    url: '/StudentDetail/QubitsSummaryDetail/',
+    //                    data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','PrePost':'" + $('#hdnPrePostTest').val() + "' ,'scid':'" + $('#hdnScid').val() + "'}",
+    //                    type: "POST",
+    //                    async: true,
+    //                    contentType: "application/json; charset=utf-8",
+    //                    success: function (data) {
+    //                        $('#qvQubitsSummary').html('');
+    //                        $('#qvQubitsSummary').html(data);
+    //                    },
+    //                    error: function (response) {
+
+    //                    },
+    //                    failure: function (response) {
+
+    //                    }
+    //                });
+    //            }
+
+
+    //        },
+    //        three: function (callback) {
+    //            $('#qvAttendanceSummary').html('');
+
+    //            $.ajax({
+    //                url: '/StudentDetail/AttendanceSummaryDetail/',
+    //                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','mode': '" + $('#hdnMode').val() + "','stdid': '" + $('#hdnClientId').val() + "','scid':'" + $('#hdnScid').val() + "','VendorId':'" + $('#hdnVendorId').val() + "'}",
+    //                type: "POST",
+    //                async: true,
+    //                contentType: "application/json; charset=utf-8",
+    //                success: function (data) {
+    //                    $('#qvAttendanceSummary').html('');
+    //                    $('#qvAttendanceSummary').html(data);
+    //                },
+    //                error: function (response) {
+    //                },
+    //                failure: function (response) {
+    //                }
+    //            });
+
+
+    //        },
+    //        Four: function (callback) {
+
+    //            //  BTB List
+    //            $('#BTBDv').html('');
+    //            $.ajax({
+    //                url: '/StudentDetail/GetBTBDetail/',
+    //                data: "{'courseId': '" + $('#CourseId').val() + "','clientId': '" + $('#hdnClientId').val() + "'}",
+    //                //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+    //                //dataType: "json",
+    //                type: "POST",
+    //                async: true,
+    //                contentType: "application/json; charset=utf-8",
+    //                success: function (data) {
+    //                    $('#BTBDv').html('');
+    //                    $('#BTBDv').html(data);
+    //                },
+    //                error: function (response) {
+    //                    $('#BTBDv').hide();
+    //                    $('#BTBDv').html('');
+    //                },
+    //                failure: function (response) {
+    //                    $('#BTBDv').hide();
+    //                    $('#BTBDv').html('');
+    //                }
+    //            });
+
+
+
+    //        },
+    //          Five: function (callback) {
+
+    //              $.ajax({
+    //                  url: '/StudentDetail/GetCourseList/',
+    //                  data: "{'hdnCountryName': '" + $('#hdnCountryName').val() + "'}",
+    //                  //dataType: "json",
+    //                  type: "POST",
+    //                  async: true,
+    //                  contentType: "application/json; charset=utf-8",
+    //                  success: function (data) {
+    //                      $('#dvMftCourse').html('');
+    //                      $('#dvMftCourse').html(data);
+    //                  },
+    //                  error: function (response) {
+    //                  },
+    //                  failure: function (response) {
+    //                  }
+    //              });
+
+
+
+
+    //        },
+    //        Six: function (callback) {
+
+    //            $('#qvVoucherAllocation').html('');
+    //            if ($('#hdnIsExamApplicable').val().toLowerCase() == 'true' || $('#hdnIsExamApplicable').val() == '1') {
+
+    //                $.ajax({
+    //                    url: '/StudentDetail/TCVoucherDetail/',
+    //                    data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid':'" + $('#hdnScid').val() + "','stdid': '" + $('#hdnClientId').val() + "'}",
+    //                    type: "POST",
+    //                    async: true,
+    //                    contentType: "application/json; charset=utf-8",
+    //                    success: function (data) {
+    //                        if (data == '') {
+    //                            $("#qvVoucherAllocation-parent").css("display", "block");
+    //                            $('#qvVoucherAllocation').html('');
+    //                            $('#qvVoucherAllocation').html(data);
+    //                        }
+    //                        else {
+    //                            $("#qvVoucherAllocation-parent").css("display", "none");
+    //                        }
+    //                    },
+    //                    error: function (response) {
+    //                    },
+    //                    failure: function (response) {
+
+    //                    }
+    //                });
+    //            }
+
+
+
+
+    //        }
+
+
+
+    //        },
+    //        function (err, results) {
+    //            // results is now equals to: {one: 1, two: 2} AirArabiaSearchListPartialO
+    //        });
+
+
+
+    //    if ($('#hdnMode').val() == "21" || $('#hdnMode').val() == "22" || $('#hdnMode').val() == "18") {
+    //        $('#LET-lOGO').attr('src', '/assets_TC/img/white-flexi-logo.svg');
+    //        $('#logo-url').attr('href', 'https://www.koenig-solutions.com/flexi');
+    //    }
+    //    else {
+    //        $('#LET-lOGO').attr('src', '/assets_TC/img/white_logo.png');
+    //        $('#logo-url').attr('href', 'https://www.koenig-solutions.com/');
+    //    }
+
+
+
+    //});
+
+</script>
+
+<script>
+    function studLET() {
+        $.ajax({
+            url: '/StudentDetail/TC_GeneratePdf_student/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','mode': '" + $('#hdnMode').val() + "','stdid': '" + $('#hdnClientId').val() + "','scType':'" + $('#hdnScType').val() + "' }",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+
+        commonLOG("LET-TC", "Generate Pdf clicked", "Generate button clicked");
+    }
+
+
+
+
+    function copyToClipBoard() {
+        var test = $('#meetingLink1').attr('href');
+        const temp = document.createElement("input");
+        temp.setAttribute("value", test);
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        alert('Link Copied !!!!');
+        commonLOG('Meeting Link Copy Click', 'Copy Link Clicked', 'Meeting Link Copied to Clipboard');
+    }
+
+    function showSOL() {
+        // for Tracking
+        $.ajax({
+            url: '/StudentDetail/LOG_Activity_SOL/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','cName': '','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','TrackerType':'LET-TC'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                //$('#dvScienceOfLearning').html('');
+                //$('#dvScienceOfLearning').html(data);
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+    }
+
+
+
+</script>
+
+
+<script>
+    function OnReqSuccess(response) {
+        if (response.Status = 'Success') {
+            $(".close").click();
+            alert(response.message);
+            $(".close").click();
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+    function OnReqFailure(response) {
+        if (response.Status = 'Success') {
+            $(".close").click();
+            alert(response.message);
+            $(".close").click();
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+
+    $('#preposttestFlag').change(function () {
+
+        var flg = 0;
+        if ($(this).is(':checked')) {
+            flg = 1;
+        }
+        else {
+            flg = 0;
+        }
+
+        $.ajax({
+            url: '/StudentDetail/UpdatePrePostFlag/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid': '" + $('#hdnScid').val() + "','flg': '" + flg + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                alert("Saved Succesfully !!!!!");
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+        commonLOG('Pre-Post Flag', 'LET-TC pre post flag updated', 'Click From LET-TC to change pre -post flag');
+
+    });
+
+</script>
+
+
+<script>
+
+    function preBindPersonalizeOpt() {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/BindIndustryList',
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    let ele = document.getElementById('personalizeIndustry');
+
+                    for (let i = 0; i < data.length; i++) {
+                        ele.innerHTML = ele.innerHTML +
+                            '<option value="' + data[i].Value + '">' + data[i].Text + '</option>';
+                    }
+                },
+                error: function (xhr, status, error) {
+                }
+            })
+
+    }
+
+</script>
+
+@*<script type="text/javascript">
+        $(function () {
+            $("#btnPdf").click(function () {
+                $("input[name='gridPDF']").val($("#gridHtml").html());
+            });
+        });
+    </script>*@

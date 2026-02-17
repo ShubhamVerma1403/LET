@@ -1,0 +1,38 @@
+﻿@model List<Koenig.Web.Models.CostudentModel>
+@if (Model != null && Model.Count > 0)
+{
+    var countryList = Model.Select(x => x.Country).Distinct().ToList();
+    string countryData = string.Join(", ", countryList);
+
+    <div class="row">
+        <div class="col-lg-12" style="text-align:center">
+            <p>
+                One of the advantages of live training is that the student learn & network with co-students benefit.
+                @*We try to maximize this by also giving an opportunity for a geographically diverse co-horts.*@
+            </p>
+            @if (Model.Count == 1)
+            {
+                <b class="display-block w-100">
+                    This batch has @Model.Count  Co-Student from @countryData
+                </b>
+            }
+            else
+            {
+                <b class="display-block w-100">
+                    This batch has @Model.Count  Co-Students from @countryData
+                </b>
+            }
+
+        </div>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-lg-12" style="text-align:center">
+            <p>
+                One of the advantages of live training is that the student learn & network with co-students benefit.
+            </p>
+        </div>
+    </div>
+}

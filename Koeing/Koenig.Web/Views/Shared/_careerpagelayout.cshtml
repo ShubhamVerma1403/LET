@@ -1,0 +1,621 @@
+﻿
+<!DOCTYPE html>
+@using System.Configuration
+
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+    @*<META NAME="ROBOTS" CONTENT="NOINDEX, NOFOLLOW">*@
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="@ViewBag.MetaDescription">
+    <meta name='keywords' content='@ViewBag.MetaKeyword' />
+    <meta name="author" content="">
+    <title>@ViewBag.Title</title>
+    @{
+        var Koenigsolutions = "@Koenigsolutions";
+        var koenigsolutions = "@koenigsolutions";
+
+        System.Globalization.TextInfo _textInfo1 = new System.Globalization.CultureInfo("en-US", false).TextInfo;
+
+        var newUrl = Request.Url.ToString();
+        var _NewUrl = newUrl.Split('/').LastOrDefault();
+        var Pname = _NewUrl.Replace("-", " ");
+        string url = string.Empty;
+        if (Koenig.Web.Utility.CustomCookies.Url != _NewUrl)
+        {
+            if (ViewBag.Title != null)
+            {
+                string name = ViewBag.Title;
+                if (name.Contains("|") == true)
+                {
+                    Pname = name.Contains("|") == true ? name.Split('|').FirstOrDefault() : name;
+                }
+                else if (name.Contains("/") == true)
+                {
+                    Pname = name.Contains("/") == true ? name.Split('/').FirstOrDefault() : name;
+                }
+                else
+                {
+                    Pname = name;
+                }
+            }
+
+            Koenig.Web.Utility.CustomCookies.PageName = _textInfo1.ToTitleCase(Pname);
+            Koenig.Web.Utility.CustomCookies.Url = _NewUrl;
+
+        }
+
+
+    }
+    @if (@ViewBag.SURL == null)
+    {
+        var CUrl = Request.Url.AbsoluteUri.Split('?').FirstOrDefault().Split('/').LastOrDefault();
+        ViewBag.SURL = "https://www.koenig-solutions.com/" + CUrl;//.TrimEnd('/');
+    }
+
+    @if (@ViewBag.SURL != null)
+    {
+        url = Convert.ToString(ViewBag.SURL);
+        if (!url.Contains("https:"))
+        {
+            url = url.Replace("http:", "https:");
+        }
+        <link rel="canonical" href="@url" />
+    }
+    <!--New Add-->
+    <meta property="og:locale" content="en-US" />
+    <meta property="og:site_name" content="Koenig-solutions.com" />
+    <meta property="og:url" content="@url">
+    <meta property="og:title" content="@ViewBag.Title">
+    <meta property="og:description" content="@ViewBag.MetaDescription">
+    <meta property="og:image" content="https://www.koenig-solutions.com/img/logo.png">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="app" />
+    <meta name="twitter:site:id" content="@Koenigsolutions" />
+    <meta name="twitter:creator" content="@Koenigsolutions" />
+    <meta property="twitter:app:name:iphone" content="Koenigsolutions" />
+    <meta property="twitter:app:id:iphone" content="437090598" />
+    <meta property="twitter:app:name:ipad" content="Koenig" />
+    <meta property="twitter:app:id:ipad" content="437090598" />
+    <meta property="twitter:app:name:googleplay" content="Koenig" />
+    <meta property="twitter:app:id:googleplay" content="com.koenigapp_react" />
+    <meta name="twitter:url" content="@url">
+    <meta name="twitter:site" content="@koenigsolutions" />
+    <meta name="twitter:title" content="@ViewBag.Title">
+    <meta name="twitter:description" content="@ViewBag.MetaDescription">
+    <meta name="twitter:image" content="https://www.koenig-solutions.com/img/logo.png">
+
+    @if (!string.IsNullOrEmpty(url))
+    {
+        <link rel="canonical" href="@url" />
+    }
+
+    <!-- -->
+
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/favicon-16x16.png">
+
+    <link rel="preload" href="~/Content/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" href="~/Content/muzi-course-css/bootstrap-muzi.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" href="~/Content/muzi-course-css/font-awesome-muzi.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+
+
+    <!-- Overriding CSS -->
+    @RenderSection("header", required: false)
+
+
+
+    <!-- Google Tag Manager -->
+    <!-- Google Tag Manager -->
+    <script type="text/javascript">
+
+
+
+        function downloadGaAtOnload() {
+
+            var PAGE_DELAY_CONFIG = { "gtm": 6000, "gamooga": 6000, "we": 6000 };
+
+            //GTM init
+            var delay = window.CUSTOM_DELAY || window.pageLoadDelay || 0;
+            if (!delay) {
+                delay = (typeof PAGE_DELAY_CONFIG === "object" && !isNaN(PAGE_DELAY_CONFIG.gtm)) ? PAGE_DELAY_CONFIG.gtm : 0;
+            }
+            setTimeout(function () {
+
+                gtmLoadScript();
+                Zendexcode();
+
+            }, delay)
+        }
+
+        if (window.addEventListener)
+            window.addEventListener("load", downloadGaAtOnload, false);
+        else if (window.attachEvent)
+            window.attachEvent("onload", downloadGaAtOnload);
+        else window.onload = downloadGaAtOnload;
+
+        function gtmLoadScript() {
+            // set user_params.utm_params. This should run before gtm trigger
+            //fetchUTMSource();
+            (function (w, d, s, l, i) {
+                w[l] = w[l] || [];
+                w[l].push({
+                    'gtm.start': new Date().getTime(),
+                    event: 'gtm.js'
+                });
+                var f = d.getElementsByTagName(s)[0],
+                    j = d.createElement(s), dl = l != 'user_params' ? '&l=' + l : '';
+                j.async = true;
+                j.src = '//www.googletagmanager.com/gtm.js?id=' + i + dl;
+                f.parentNode.insertBefore(j, f);
+                //alert('hi');
+            })(window, document, 'script', 'dataLayer', 'GTM-NFLVMQ');
+        }
+
+
+    </script>
+    @{
+        string zopimurl = _NewUrl.Split('?').FirstOrDefault();
+    }
+
+    @if (zopimurl.ToLower() != "upcoming-webinars" && zopimurl.ToLower() != "freelancer-trainers")
+    {
+        <script>
+            function Zendexcode() {
+                window.$zopim || (function (d, s) {
+                    var z = $zopim = function (c) { z._.push(c) }, $ = z.s =
+                        d.createElement(s), e = d.getElementsByTagName(s)[0]; z.set = function (o) {
+                            z.set.
+                                _.push(o)
+                        }; z._ = []; z.set._ = []; $.async = !0; $.setAttribute("charset", "utf-8");
+                    $.src = "https://v2.zopim.com/?1xiPESBYT85KPvavXmGz8j2LfQR2owx8"; z.t = +new Date; $.
+                        type = "text/javascript"; e.parentNode.insertBefore($, e)
+                })(document, "script");
+            }
+
+        </script>
+    }
+    else
+    {
+        <script>
+            function Zendexcode() {
+            }
+        </script>
+    }
+    <!-- End Google Tag Manager -->
+    <!-- End Google Tag Manager -->
+
+
+
+    @if (@ViewBag.SName != null)
+    {
+        <script type="application/ld+json">
+            {
+            "@@context": "https://schema.org/",
+            "@@type": "WebPage",
+            "name": "@ViewBag.SName",
+            "description": "@ViewBag.Sdescription",
+            "url": "@ViewBag.SURL"
+            }
+        </script>
+
+
+    }
+
+    @*@if (@ViewBag.SURL == null)
+        {
+            var CUrl = Request.Url.AbsoluteUri;
+            ViewBag.SURL = CUrl.TrimEnd('/');
+        }
+
+        @if (@ViewBag.SURL != null)
+        {
+            string url = Convert.ToString(ViewBag.SURL);
+            if (!url.Contains("https:"))
+            {
+                url = url.Replace("http:", "https:");
+            }
+            <link rel="canonical" href="@url" />
+        }*@
+
+
+
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "Organization",
+        "name" : "Koenig Solutions",
+        "url" : "@ViewBag.SURL",
+        "sameAs" : ["https://www.facebook.com/ KoenigSolutions/","https://www.twitter.com/koenigsolutions","https://www.youtube.com/user/KoenigSol","http://www.linkedin.com/company/koenig-solutions/","https://www.instagram.com/koenigsolutions/","https://in.pinterest.com/koenigsolutions/"],
+        "logo": " https://www.koenig-solutions.com/img/logo.png",
+        "legalName" : " Koenig Solutions Pvt. Ltd.",
+        "email":"info@koenig-solutions.com",
+        "address":[
+        { "@@type": "PostalAddress", "addressCountry": "India", "addressLocality": "Moti Nagar", "addressRegion": "New Delhi", "postalCode": "110015", "streetAddress": " B-39, Plot No. 70, KLJ Complex-1, Shivaji Marg " }
+        ,
+        { "@@type": "PostalAddress", "addressCountry": "USA", "addressLocality": "New York", "addressRegion": "New York City", "postalCode": "10022", "streetAddress": "477 Madison Avenue, 6th floor," }
+        ,
+        { "@@type": "PostalAddress", "addressCountry": "Australia", "addressLocality": "Sydney", "addressRegion": "New South Wales", "postalCode": "2000", "streetAddress": "Australia Sqaure PlazaLevel 12, 95 Pitt Street" }
+        ,
+        { "@@type": "PostalAddress", "addressCountry": "UAE", "addressLocality": "Dubai", "addressRegion": "Dubai", "postalCode": "503220", "streetAddress": "Block 3, Office G10, Dubai Knowledge" }
+        ,
+        { "@@type": "PostalAddress", "addressCountry": "UK", "addressLocality": "London", "addressRegion": "London", "postalCode": "EC2M 1QS", "streetAddress": "Level 17, Dashwood House,69 Old Broad Street" }
+        ,
+
+        { "@@type": "PostalAddress", "addressCountry": "Canada", "addressLocality": "New Westminster", "addressRegion": "BC", "postalCode": "V3L0H2", "streetAddress": "#1608-271 Francis Way" }
+        ],
+        "contactPoint" : [
+        { "@@type" : "ContactPoint", "telephone" : "+1(604)8251567", "contactType" : "Customer Service", "contactOption" : "Phone", "areaServed" : ["US","CA","MX"] }
+        ,
+        { "@@type" : "ContactPoint", "telephone" : "+(91)-8095-073-333", "contactType" : "Customer Service", "contactOption" : "Phone", "areaServed" : "IN" }
+        ,
+        { "@@type" : "ContactPoint", "telephone" : "+447786378779", "contactType" : "Customer Service", "contactOption" : "TollFree", "areaServed" : "UK" }
+        ,
+        { "@@type" : "ContactPoint", "telephone" : "+61290995670", "contactType" : "Customer Service", "contactOption" : "TollFree", "areaServed" : "AU" }
+        ,
+        { "@@type" : "ContactPoint", "telephone" : "+971524856717", "contactType" : "Customer Service", "contactOption" : "TollFree", "areaServed" : "UAE" }
+        ]
+        }
+    </script>
+    <!.............*************************************** Organization  Schema Code**********************************************.....>
+
+    <!............. *************************************** Local Business Schema Code ******************************************.....>
+
+    <!.................India Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions Pvt. Ltd.",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+(91)-8095-073-333",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " Koenig Campus B-39, Plot No. 70,KLJ Complex-1,Shivaji Marg",
+        "addressLocality" : "Moti Nagar",
+        "addressRegion" : "New Delhi",
+        "addressCountry" : "India",
+        "postalCode" : "110015"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +91-8095-073-333 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+    <!.................UK Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions Limited",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+447786378779",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " Pennine House Office 3A28 Leman St,",
+        "addressLocality" : "Whitechapel",
+        "addressRegion" : "London",
+        "addressCountry" : "UK",
+        "postalCode" : "E1 8ER"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +447786378779 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+    <!.................USA Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions Pvt. Ltd.",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+1(604)8251567",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " 100 Ring Road, Suite 300 (PH)Garden City",
+        "addressLocality" : "NY",
+        "addressRegion" : "NY",
+        "addressCountry" : "USA",
+        "postalCode" : "11530"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +1(604)8251567 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+    <!.................Australia Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions Pty Ltd",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+61290995670",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " WOTSO, L3, 55 Pyrmont Bridge RoadPyrmont",
+        "addressLocality" : "NSW",
+        "addressRegion" : "NSW",
+        "addressCountry" : "Australia",
+        "postalCode" : "2009"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +61290995670 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+
+    <!.................Dubai Location ......................>
+
+    <script type="application/ld+json">
+        {
+        "@@context" : "http://schema.org",
+        "@@type" : "LocalBusiness",
+        "name" : "Koenig Solutions FZ LLC",
+        "image" : "https://www.koenig-solutions.com/img/logo.png",
+        "telephone" : "+971524856717",
+        "email" : "info@koenig-solutions.com",
+        "address" : {
+        "@@type" : "PostalAddress",
+        "streetAddress" : " Block 3, Office G10, Dubai Knowledge",
+        "addressLocality" : "Dubai",
+        "addressRegion" : "Dubai",
+        "addressCountry" : "UAE",
+        "postalCode" : "503220"
+        },
+        "url" : "https://www.koenig-solutions.com/",
+        "aggregateRating" : {
+        "@@type" : "AggregateRating",
+        "ratingValue" : "4.7",
+        "bestRating" : "5",
+        "ratingCount" : "500"
+        },
+        "priceRange" : "Call ☎ +971524856717 | ✉ info@koenig-solutions.com" }
+        }
+    </script>
+</head>
+<body>
+    <noscript>
+        <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NFLVMQ" height="0" width="0" style="display:none;visibility:hidden"></iframe>
+    </noscript>
+
+    @Html.Partial("~/Views/Shared/_Headercareer.cshtml")
+    <section id="breadcrumb">
+        <div class="container clearfix">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb px-0">
+                    <li class="breadcrumb-item home-icon">
+                        <a href="@Url.Action("Index","Home")">
+                            <img width="20" height="20" src="@Url.Content("~/img/home_icon.png")" alt="Koenig-logo">
+                        </a>
+                    </li>
+                    @RenderSection("BreadCrumb", true)
+                </ol>
+            </nav>
+        </div>
+    </section>
+
+
+    <section class=" ">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </section>
+    <div id="div-Footer">
+        @Html.Partial(@"~\Views\Shared\_FooterCourse.cshtml")
+    </div>
+
+
+    <script src="~/Scripts/bootstrap.min.js" defer></script>
+    <script src="~/Scripts/main.js" defer></script>
+    <script src="~/Scripts/app/bootbox.min.js" defer></script>
+
+
+    @RenderSection("scripts", required: false)
+
+    <script>
+           $(document).ready(function () {
+            checkReferrer();
+        })
+      function checkReferrer() {
+            var ref = document.referrer;
+             $.ajax({
+            type: 'Get',
+            url: '@Url.Action("ReferrerUrl", "Home")',
+             data: {Url:ref }, //input parameters to action
+                 async: true,
+                 success: function (data) {
+
+
+            }
+                });
+        }
+    </script>
+
+
+    <style>
+        glance-head1 {
+            font-weight: 400;
+            margin-bottom: 10px;
+            width: 100%;
+            margin-top: 10px;
+            font-size: 21px;
+        }
+
+        .Acenter {
+            text-align: center;
+        }
+
+        .joinIf {
+            width: 100%;
+            display: block;
+        }
+
+            .joinIf ul {
+                margin: 0 auto 20px auto;
+                padding: 0;
+            }
+
+                .joinIf ul li {
+                    list-style: none;
+                    background: url(../../images/tick.jpg) left 9px no-repeat;
+                    padding: 5px 0 0 20px;
+                    font-size: 16px;
+                }
+
+                    .joinIf ul li ul li {
+                        background: none;
+                        padding-left: 10px;
+                    }
+
+
+        .everyear {
+            width: 100%;
+            float: left;
+            margin: 30px auto;
+            border-bottom: 1px solid #cccccc;
+            display: flex;
+            justify-content: space-between;
+        }
+
+            .everyear .arrow-r {
+                background: url(images/arrow_gptw.jpg) center 10px no-repeat;
+            }
+
+            .everyear .tooltip[data-title]::after {
+                content: attr(data-title);
+                display: block;
+                text-align: center;
+                background: #890b17;
+                color: #fff;
+                border-radius: 11px;
+                margin-top: 60px;
+                padding: 0px 0 1px;
+                width: 50px;
+            }
+
+
+
+        .tooltip {
+            position: relative;
+            vertical-align: top;
+            cursor: pointer;
+            display: inline-block;
+            margin-top: 30px;
+            padding: 10px;
+        }
+
+            .tooltip[data-title]::before {
+                content: attr(data-title);
+                visibility: hidden;
+                width: 100px;
+                height: 40px;
+                background-color: #202c60;
+                color: #fff;
+                text-align: center;
+                border-radius: 6px;
+                padding: 5px 0;
+                position: absolute;
+                z-index: 1;
+                bottom: 92%;
+                left: 70%;
+                margin-left: -60px;
+                background: url(images/year-bg.svg) center 0px no-repeat;
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+
+            .tooltip[data-title]:hover::before {
+                visibility: visible;
+                opacity: 1;
+            }
+
+
+        ul.GPR {
+            margin-left: 0;
+            padding-left: 20px;
+        }
+
+            ul.GPR li {
+                font-size: 16px;
+                line-height: 25px;
+            }
+
+        .everyear2 {
+            display: none;
+        }
+
+        a {
+            transition: unset;
+        }
+
+        @@media only screen and (min-width :1px) and (max-width :991px) {
+            .everyear {
+                display: none;
+            }
+
+            .everyear2 {
+                display: block;
+            }
+
+                .everyear2 img {
+                    height: auto;
+                }
+
+            .current-opening table tr td {
+                padding: 15px 5px !important;
+            }
+        }
+
+        @@media only screen and (min-width :992px) and (max-width :1199px) {
+            .tooltip {
+                padding: 5px;
+            }
+
+                .tooltip > img.top1 {
+                    width: 100%;
+                }
+
+                .tooltip.sw {
+                    width: 100px;
+                }
+        }
+    </style>
+</body>
+</html>

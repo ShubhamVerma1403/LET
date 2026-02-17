@@ -1,0 +1,70 @@
+@model Koenig.Web.Models.clsCourseadviceStartTestModel
+<div class="row justify-content-center">
+    <div class="col-md-12">
+        <h5 class="font-17 mb-2" style="font-weight: 500;">
+            Step 1: Select Technology of your interest.
+        </h5>
+        <h5 class="font-17 mb-4" style="font-weight: 500;">
+            @Html.DropDownListFor(x => x.VendorId, Model.ddlvendor, "Select Technology", new { @class = "form-control" })
+        </h5>
+        <h5 class="font-17 mb-4" style="font-weight: 500;">
+            Step 2: <a href="javascript:void(0);" class="btn btn-primary" onclick="sentoQubits()">Start Test</a>
+            <a href="t" id="qbt" class="btn btn-primary" style="display:none">Start Test</a>
+        </h5>
+        @if (Model.CourseList != null && Model.CourseList.Count > 0)
+        {
+            var c = Model.CourseList.FirstOrDefault();
+            <h5 class="font-17 mb-4" style="font-weight: 500;">
+                Course Suggested <b><a href="/@c.CourseUrl">@c.CourseName</a></b>
+            </h5>
+
+        }
+        @*else
+            {
+                <h5 class="font-17 mb-4" style="font-weight: 500;">
+                    Stape 3: Course Suggest for you they will automatically appear after test has been taken.
+                </h5>
+            }*@
+    </div>
+</div>
+
+
+
+
+@*@if (Model.CourseList != null && Model.CourseList.Count > 0)
+        {
+    <div class="mb-4">
+        <table class="table table-condensed table-striped table-bordered  dataTable no-footer">
+            <thead>
+                <tr><th>Sr No</th><th>Course List</th></tr>
+            </thead>
+            <tr>
+                <td>dummy 1</td>
+                <td>dummy 2</td>
+            </tr>
+            <tbody>
+                    @foreach (var item in Model.CourseList)
+                    {
+                        <tr>
+                            <td></td>
+                        </tr>
+                    }
+
+                </tbody>
+        </table>
+    </div>
+    }*@
+
+<script>
+    function sentoQubits() {
+        if ($("#VendorId").val() != "") {
+            var newurl = 'https://www.qubits42.com/cdredirect/' + $("#VendorId").val();
+            $("#qbt").attr("href", newurl);
+            $("#qbt").click();
+            var myLink = document.getElementById('qbt');
+            myLink.click();
+        } else {
+            alert("Please select technology");
+        }
+    }
+</script>

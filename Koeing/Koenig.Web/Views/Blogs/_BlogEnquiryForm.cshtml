@@ -1,0 +1,373 @@
+﻿@model Koenig.Web.Models.BlogEnquiryModel
+ 
+@{
+    string country = string.Empty;
+
+    
+    string PhoneNumber = string.Empty;
+    string continent = Model.continent;
+    country = Model.Country;
+    if (continent == "Asia" && country == "india")
+    {
+        PhoneNumber = "+91-8095073333";
+    }
+    else if (continent == "Asia" && country == "United Arab Emirates")
+    {
+        PhoneNumber = "+971524856717";
+    }
+    else if (continent == "Europe")
+    {
+        PhoneNumber = "+447786378779";
+    }
+    else if (continent == "Oceania")
+    {
+        PhoneNumber = "+61478075980";
+    }
+    else if (continent == "North America")
+    {
+        PhoneNumber = "+1(604)8251567";
+    }
+    else if (country.ToLower() == "Dubai".ToLower())
+    {
+        PhoneNumber = "+971524856717";
+    }
+    else
+    {
+        PhoneNumber = "+91-8095073333";
+    }
+
+}
+
+<style>
+    .modal-body {
+        border: 1px solid #cccccc;
+        background-color: #f9f9f9;
+    }
+
+    .modal-header {
+        background-color: #495057;
+        color: #ffffff;
+        border-radius: 0;
+        padding-top: 10px !important;
+    }
+
+    #frmEnqven > .container {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .widget select {
+        margin-top: 0;
+        margin-bottom: 0;
+        height: 37px;
+    }
+
+    .form-control {
+        -webkit-box-shadow: inset -2px -3px 6px -3px rgba(50, 50, 50, 0.35);
+        -moz-box-shadow: inset -2px -3px 6px -3px rgba(50, 50, 50, 0.35);
+        box-shadow: inset -2px -3px 6px -3px rgba(50, 50, 50, 0.35);
+    }
+</style>
+@*@using (Ajax.BeginForm("BlogEnquiryForm", "blogs", new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "frmEnq", OnSuccess = "OnSuccess", OnFailure = "OnFailure" }))*@
+
+@using (Ajax.BeginForm("BlogEnquiryForm", "blogs", new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "frmEnq", OnSuccess = "OnEnqSuccess" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="modal-header">
+        <h3>
+            Enquire Now <br />
+             
+        </h3>
+        
+    </div>
+
+    <div class="modal-body" id="frmEnqven">
+        <div class="container">
+            <div class="form-row">
+                @Html.HiddenFor(m => m.CourseId)
+                @Html.HiddenFor(m => m.VendorId)
+                @Html.HiddenFor(m => m.TechId)
+                @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })
+
+                @Html.HiddenFor(m => m.Country, new { @id = "hfCountryform" })
+                @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCityform" })
+
+                <div class="form-group col-lg-12">
+                    @*<label>Name</label>*@
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                    <div class="rdColor hid" id="nmRequired">Name Required !!!!</div>
+                </div>
+                <div class="form-group col-lg-12">
+                    @*<label>Email address</label>*@
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                    <div class="rdColor hid" id="emRequired">Valid Email Required !!!!</div>
+                </div>
+                <div class="form-group col-lg-12">
+                    @*<label>Phone</label>*@
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                    <div class="rdColor hid" id="phRequired">Phone Required !!!!</div>
+                    <div class="rdColor hid" id="phInvalid">Invalid Phone !!!!</div>
+                </div>
+                <div class="form-group col-lg-12">
+                    @*<label>Phone</label>*@
+                    @*@Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })*@
+                    @Html.DropDownListFor(x => x.CountryId, Model.ListCountry, "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @*@Html.DropDownListFor(x => x.CityId, Model.SelectHelper.ListCity(), "Select Your Nearest City", new { @class = "form-control", @id = "CityEnquiryform" })*@
+                    @Html.DropDownListFor(x => x.CityId, Model.ListCity , "Select Your Nearest City", new { @class = "form-control", @id = "CityEnquiryform" })
+                    @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Select Zone", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @*<label>Remark</label>*@
+                    @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Remark" })
+                    @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+                    <div class="rdColor hid" id="rmRequired">Remark Required !!!!</div>
+                </div>
+                <div class="form-group col-lg-12">
+                    <input type="checkbox" id="IsCallBack" value="Call Back Required ?" />
+                    <label for="IsCallBack"> Call Back Required ?</label><br>
+                </div>
+                <div class="form-group col-lg-12 cap-div">
+                    @*@Html.Recaptcha(theme: CaptchaTheme.Light)*@
+                </div>
+
+                <div class="form-group col-lg-12">
+                    <p style="color:red;"> @ViewBag.ErrMessage </p>
+                    <img id="loader1" src="~/img/ajax-loader1.gif" class="hid" alt="Loading..." title="Saving Comment" />
+                    @*<button id="submitEnquiry" type="submit" class="btn btn-warning btn-block">Submit</button>*@
+                    <button id="submitEnquiry12" type="button" class="btn btn-warning btn-block">Submit</button>
+                    <label class="gnColor hid" id="lblErrSubmitEnquiry">Submitted SuccessFully!!!!</label>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+}
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+
+<script>
+    $(document).ready(function () {
+        hideOnLoad(); // add this line
+        //alert('Hi')
+        $('#CountryEnquiryform').change(function () {
+            var value = $(this).val();
+            $("#hfCountryform").val($("#CountryEnquiryform option:selected").text());
+
+            if (value == '93') {
+                $('#CityEnquiryform option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquiryform').show();
+                $('#ValCityEnquiry').show();
+            } else if (value != '93') {
+                $('#CityEnquiryform').hide();
+                $('#ValCityEnquiry').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquiryform').change(function () {
+            $("#hfCityform").val($("#CityEnquiryform option:selected").text());
+        });
+
+
+
+        function hideOnLoad() {
+            //alert('hi')
+            if ($('#CountryEnquiryform').val() == '93') {
+                $('#CityEnquiryform').show();
+                $('#ValCityEnquiry').show();
+            }
+            else {
+                //alert('hi')
+                $('#CityEnquiryform').hide();
+                $('#ValCityEnquiry').hide();
+                $('#CityEnquiryform').val('1');
+            }
+        }     
+    });
+
+    $("#submitEnquiry12").click(function () {
+        //var v = grecaptcha.getResponse(1);
+        //
+        //if (v.length == 0) {
+        //    alert("You can't leave without Captcha.");
+        //    return;
+        //}
+
+        var flag = true;
+        var n = $('#Name').val();
+        var em = $('#Email').val();
+        var p = $('#Phone').val();
+        var coun = $('#CountryEnquiryform option:selected').val();
+        var city = $('#CityEnquiryform option:selected').val();
+        var zid = $('#ZoneId option:selected').val();
+        var rem = $('#Remark').val();
+        var cal = $('#IsCallBack').is(':checked') == true ? true : false;
+        var cityid = $('#CityEnquiryform option:selected').val();
+        var countryid = $('#CountryEnquiryform option:selected').val();
+
+        if (n == "") {
+            $('#nmRequired').show();
+            flag = false;
+        }
+        else {
+            $('#nmRequired').hide();
+        }
+
+        if (em == "") {
+            $('#emRequired').show();
+            flag = false;
+        }
+        else if (!IsEmail(em)) {
+            $('#emRequired').show();
+        }
+        else {
+            $('#emRequired').hide();
+        }
+
+        if (p == "") {
+            $('#phRequired').show();
+            flag = false;
+        }
+        else {
+            $('#phRequired').hide();
+        }
+        
+        if (!validatePhone(p)) {
+            $('#phInvalid').show();
+            flag = false;            
+        }
+        else {
+            $('#phInvalid').hide();
+        }
+
+        if (rem == "") {
+            $('#rmRequired').show();
+            flag = false;
+        }
+        else {
+            $('#rmRequired').hide();
+        }
+
+
+         
+        if (flag) {
+             
+            $.ajax(
+                {
+                    async: true,
+                    type: 'POST',
+                    url: '/Blogs/BlogEnquiryForm',                    
+                    data: { "name": n , "email": em, "phone": p, "city": city, "remark": rem, "country": coun, "countryid": countryid, "cityid": cityid, "IsCallBack": cal },
+                    //async: false,
+                    beforeSend: function () {
+                         
+                        $('#loader1').show();
+                        $('#submitEnquiry').hide();
+                      
+                    },
+                    success: function (data) {
+
+                         
+                        $('#loader1').hide();
+                        $('#submitEnquiry').show();
+                        
+                        if (data.IsStatus) {
+
+                            window.location.href = '/Home/Thankyou';
+                        }
+                        else {
+                            alert('Something Went Wrong !!!! Try Again');
+                        }
+
+                    },
+                    error: function (data) {
+                         
+                        console.log(data)
+                        $('#loader1').hide();
+                        $('#submitEnquiry').show();
+                        $('#lblErrSubmitEnquiry').hide();
+                        alert('Something Went Wrong !!!! Try Again');
+                    }
+                });
+
+        }
+
+    });
+
+    function _onBeginSubmit() {
+        
+        var v = grecaptcha.getResponse(1);
+        if (v.length == 0) {
+            bootbox.alert("You can't leave without Captcha.");
+        }
+    };
+
+    function IsEmail(email) {
+        var regex = /^([a-zA-Z0-9_\.\-\+])+\@@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+        if (!regex.test(email)) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    function validatePhone(txtPhone) {
+        
+        var filter = /^((\+[1-9]{1,4}[ \-]*)|(\([0-9]{2,3}\)[ \-]*)|([0-9]{2,4})[ \-]*)*?[0-9]{3,4}?[ \-]*[0-9]{3,4}?$/;
+        if (filter.test(txtPhone)) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+    function OnEnqSuccess(response) {
+        
+        if (response.IsStatus == true) {
+            window.location.href = '@Url.Action("Thankyou", "Home")';
+        } else {
+            if (response.Message != "") {
+                bootbox.alert(response.Message);
+            }
+        }
+    }
+
+    function OnSuccess(data) {
+        
+        alert('HTTP Status Code: ' + data.param1 + "  " + data.param2);
+    }
+
+    function OnFailure(data) {
+        
+        alert('HTTP Status Code: ' + data.param1 + '  Error Message: ' + data.param2);
+    }
+
+</script>
+
+
+@*<script type="text/javascript">
+     $.validator.unobtrusive.parse("#frmClient form");
+    </script>*@
+
+@*<div class="text-center">
+        <a href="" class="btn btn-default btn-rounded mb-4" data-toggle="modal" data-target="#modalContactForm">
+            Launch
+            Modal Contact Form
+        </a>
+    </div>*@

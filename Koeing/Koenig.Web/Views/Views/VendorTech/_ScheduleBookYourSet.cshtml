@@ -1,0 +1,488 @@
+﻿
+@model Koenig.Web.Models.ReserveOneOnOneSetModel
+
+@{
+
+    var ddlCountryList = SelectHelper.ListCountry();
+    var CountryId = ddlCountryList.Where(x => x.Text.ToLower() == Model.Country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+        Model.CountryId = Convert.ToInt32(CountryId);
+
+    }
+    var _TiemZone = SessionHelper.GetZoneByIdbyCountryName(Model.Country);
+    if (_TiemZone.ZoneById > 0)
+    {
+        Model.ZoneId = _TiemZone.ZoneById;
+    }
+}
+
+@using (Ajax.BeginForm("ScheduleBookYourSet", "Vendor",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "OncheduleSuccess",
+                       OnBegin = "validateForm",
+                       OnFailure = "OnFailureScheduleBook",
+                       HttpMethod = "POST"
+           //InsertionMode = InsertionMode.Replace,
+           //UpdateTargetId = "dialog-edit-vender"
+
+       }))
+{
+<div class="container">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.IsChangeCurency, new { Value = Model.IsChangeCurency })
+    @Html.HiddenFor(m => m.Amount, new { Value = Model.Amount })
+    @Html.HiddenFor(m => m.ChangeCurency, new { Value = Model.ChangeCurency })
+    @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+    @Html.HiddenFor(m => m.TrainingType, new { Value = "ILO" })
+    @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+    @Html.HiddenFor(m => m.PageName, new { Value = Model.PageName })
+    @Html.HiddenFor(m => m.City, new { Value = Model.City })
+    @Html.HiddenFor(m => m.Country, new { Value = Model.Country })
+    @Html.HiddenFor(m => m.ActuallCountry, new { Value = Model.ActuallCountry })
+    @Html.HiddenFor(m => m.DurationPerDay)
+    @Html.HiddenFor(m => m.OneOnOnePrice)
+    @Html.HiddenFor(m => m.Type, new { Value = "1-on-1" })
+    @Html.HiddenFor(m => m.DateRange)
+    @Html.HiddenFor(m => m.VendorId)
+
+    @Html.HiddenFor(m => m.Fee, new { Value = Model.OneOnOnePrice })
+    @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })
+    @Html.HiddenFor(m => m.PaymentType1, new { Value = "Payment" })
+    @Html.HiddenFor(m => m.FormId, new { Value = 8 })
+    @Html.HiddenFor(m => m.IsWeekEnd, new { Value = false })
+    <div class="form-group">
+        @Html.Action("GetGroupTrainingAssignment", "Vendor", new { CourseId = Model.CourseId, country = Model.Country, Duration = Model.DurationPerDay, IsFourHoursShow = Model.IsFourHoursShow })
+    </div>
+
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "--Select Country--", new { @class = "form-control", @id = "CountryEnquirySchedule" })
+        @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control", @id = "CityEnquirySchedule" })
+        @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+    </div>
+
+    <div class="form-group">
+        @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Time Zone", new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone", @maxlength = 15 })
+        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+    </div>
+
+
+    @if (Model.VendorId == 1 || Model.VendorId == 2)
+    {
+
+
+        <div class="form-group">
+            <div id="DivQubits41">
+
+                <hr>
+                <div class="bs-example">
+                    <div class="accordion" id="accordionExample">
+                        @if (Model.VendorId == 1)
+                        {
+                            @Html.HiddenFor(m => m.PaymentType, new { Value = "SATV" })
+
+                            <div class="card">
+                                <div class="card-header" id="headingOne4852">
+                                    <h2 class="mb-0">
+                                        <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse4852">
+                                            <i class="fa fa-plus"></i>
+
+                                        </button>
+                                        <a href="/training-vouchers-credits" target="_blank" style="font-size:14px;">Software Assurance Training Vouchers - SATV ( optional)</a>
+                                    </h2>
+                                </div>
+                                <div id="collapse4852" class="q1 collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        @Html.TextAreaFor(x => x.CLCDetail, new { @class = "form-control" })
+                                    </div>
+                                </div>
+                            </div>
+
+                        }
+                        @if (Model.VendorId == 2)
+                        {
+                            @Html.HiddenFor(m => m.PaymentType, new { Value = "CLC" })
+
+                            <div class="card">
+                                <div class="card-header" id="headingOne4853">
+                                    <h2 class="mb-0">
+                                        <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse4853">
+                                            <i class="fa fa-plus"></i>
+                                            Cisco Learning Credit -CLC (optional)
+                                        </button>
+                                    </h2>
+                                </div>
+                                <div id="collapse4853" class="q1 collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        @Html.TextAreaFor(x => x.CLCDetail, new { @class = "form-control" })
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+                <div class="w-100">&nbsp;</div>
+
+            </div>
+        </div>
+    }
+    @if (Model.VendorId == 1)
+    {
+        <div class="form-row">
+            <button type="submit" id="btnBuyNow" style="display:none" class="btn btn-primary btn-block">Buy Now</button>
+            <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-lg-4">
+                @*<button type="button" id="btnBuyNow" onclick="AddValue('Credit Card')" class="btn btn-primary btn-block">Buy Now Using Credit Card</button>*@
+                <button type="button" id="btnBuyNow" onclick="AddValue('Credit Card')" class="btn btn-primary btn-block">Pay By Credit Card</button>
+            </div>
+            <div class="form-group col-lg-4">
+                <button type="button" id="btnBuyNow" onclick="AddValue('SATV')" class="btn btn-primary btn-block">Pay By SATV</button>
+            </div>
+            <div class="form-group col-lg-4">
+                <button type="button" id="btnBillMyEmployer" data-toggle="modal" data-target="#BillEmployerModal" class="btn btn-primary btn-block">Bill My Employer</button>
+            </div>
+
+        </div>
+    }
+    @if (Model.VendorId == 2)
+    {
+        <div class="form-row">
+            <button type="submit" id="btnBuyNow" style="display:none" class="btn btn-primary btn-block">Buy Now</button>
+            <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-lg-6">
+                <button type="button" id="btnBuyNow1" onclick="AddValue('Credit Card')" class="btn btn-primary btn-block">Pay By Credit Card</button>
+            </div>
+            <div class="form-group col-lg-6">
+                <button type="button" id="btnBuyNow2" onclick="AddValue('CLC')" class="btn btn-primary btn-block">Pay By CLC</button>
+            </div>
+
+        </div>
+    }
+    @if (Model.VendorId != 1 && Model.VendorId != 2)
+    {
+
+        <div class="form-row">
+            <button type="submit" id="btnBuyNow" class="btn btn-primary btn-block">Buy Now</button>
+            <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+        </div>
+
+    }
+
+
+
+
+</div>
+
+ 
+    <div id="BillEmployerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal" style="display:none">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>
+                        My Employer
+                    </h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="tblcloseH">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="frmEnqven">
+                    <div class="container">
+                        <div class="form-group">
+                            @Html.TextBoxFor(m => m.EmployerName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Employer Name" })
+                            @Html.ValidationMessageFor(m => m.EmployerName, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.TextBoxFor(m => m.EmployerEmail, new { @class = "form-control", @autocomplete = "off", @placeholder = "Employer Email" })
+                            @Html.ValidationMessageFor(m => m.EmployerEmail, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-row">
+                            <button type="submit" id="btnBuyNow2" name="BillEmployer" style="display:none;" class="btn btn-primary btn-block">Submit</button>                           
+                            <a href="javascript:void()" id="_btnBuyNow2" onclick="_BillEmployer()" class="btn btn-primary btn-block" style="color:white!important;">Submit</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<div id="divStrip">
+
+</div>
+<div id="VenueDetail">
+    <div id="tblVenueDetail">
+    </div>
+</div>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<style>
+    #myBtn {
+        background: none !important;
+        border: none;
+        padding: 0 !important;
+        /*optional*/
+        font-family: arial, sans-serif;
+        /*input has OS specific font-family*/
+        color: #069;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .stripe-button-el {
+        display: none !important;
+    }
+    .modal-backdrop.show {
+       
+        z-index: 100;
+    }
+    .bootbox-cancel {
+        margin-right: 6px;
+    }
+</style>
+<script type="text/javascript">
+     function AddValue(TypeVal) {
+        $("#PaymentType1").val(TypeVal);
+        $("#btnBuyNow").click();
+    }
+
+    
+    function _BillEmployer() {
+        if ($("#EmployerName").val() == "") {
+            bootbox.alert("Please enter employer name");
+            return false;
+        }
+        if ($("#EmployerEmail").val() == "") {
+            bootbox.alert("Please enter employer email");
+            return false;
+        }       
+        $("#btnBuyNow2").click();
+        
+    }
+    function OnFailureScheduleBook(err) {
+        $('#dialog-edit-vender').dialog("close");
+        console.log(err);
+        window.location.href = '@Url.Action("Thankyou", "Home")';
+
+    }
+    function OncheduleSuccess(response) {
+       
+        if (response.IsVerified) {
+            if (response.IsStatus) {
+                if (response.PaymentType == "Rozor") {
+                    $("#tblcloseH").click();
+                    $('#dialog-edit-vender').dialog("close")
+                    razorpay(response);
+                }
+                else if (response.PaymentType == "Strip") {
+                    $("#divStrip").html(response.StripHTMLString)
+                    setTimeout(
+                        function () {
+                            $("#tblcloseH").click();
+                            $('#dialog-edit-vender').dialog("close")
+                            $(".stripe-button-el").click();
+                            
+                        }, 5000);
+                } else {
+                    window.location.href = '@Url.Action("Thankyou", "Home")';
+
+                }
+
+            } else {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+
+            }
+        } else {
+              $('#dialog-edit-vender').dialog("close")
+             bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        }
+
+
+    }
+    function validateForm() {
+        
+        if ($("#lblGTDateRange").html() != "") {
+            $("#DateRange").val($("#lblGTDateRange").html());
+        } else {
+            bootbox.alert("Please select Date range.");
+            return false;
+        }
+
+        if ($("#CountryEnquirySchedule").val() == 93) {
+            if ($("#VendorId").val() == 7) {
+                if ($("#Phone").val() == "") {
+                    bootbox.alert("Phone is required.");
+                    return false;
+                }
+            }
+        }
+        $.validator.unobtrusive.parse('form');
+        //$("_SSubmit").hide();
+
+
+        $("#_btnBuyNow").show();
+         $('._SSubmit').attr('disabled','disabled');
+         // return $('form').validate().form();
+
+        return true;
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+
+        $(".ui-dialog-titlebar-close").click(function () {
+            if ($("#Name").val() != "" && $("#Email").val() != "") {
+
+                var StringFystring = JSON.stringify({CourseId:$("#CourseId").val(), Name: $("#Name").val(), Email: $("#Email").val(), TimeZone: $("#TimeZone").val(), Country: $("#hfCountrySchedule").val(), City: $("#hfCitySchedule").val(), CourseName: $("#CourseName").val() });
+                 $.ajax({
+                     type: "POST",
+                     
+                    contentType: "application/json; charset=utf-8",
+                    data: StringFystring,
+                    url: "@Url.Action("CloseBuyNow", "Close")",
+                    dataType: "json",
+                    success: function (data) {
+
+                    }
+                })
+            }
+        });
+
+        hideOnLoad(); // add this line
+    if ('@CountryId' == '93') {
+            $('#CityEnquirySchedule').show();
+        }
+        else {
+            $('#CityEnquirySchedule').hide();
+        }
+        //$('#CityEnquirySchedule').hide();
+
+        $('#CountryEnquirySchedule').change(function () {
+            //alert('Hi');
+            var value = $(this).val();
+            $("#hfCountrySchedule").val($("#CountryEnquirySchedule option:selected").text());
+            if (value == '93') {
+                //alert('Aditya');
+                $('#CityEnquirySchedule option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquirySchedule').show();
+                $('#ValCityEnquiry').show();
+            } else if (value != '93') {
+                $('#CityEnquirySchedule').hide();
+                $('#ValCityEnquiry').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquirySchedule').change(function () {
+            $("#City").val($("#CityEnquirySchedule option:selected").text());
+
+        });
+
+         $('#ZoneId').change(function () {
+            $("#TimeZone").val($("#ZoneId option:selected").text());
+        });
+    });
+
+    function alertPopup() {
+        bootbox.alert("As per various studies, spaced learning is said to be  more effective. Forgetting and re-learning aids memorization.");
+    }
+
+    function hideOnLoad() {
+        $('#CityEnquirySchedule').hide();
+        $('#ValCityEnquiry').hide();
+        if ($('#CountryEnquirySchedule').val() == '93') {
+            $('#CityEnquirySchedule').show();
+            $('#ValCityEnquiry').show();
+        }
+        else {
+            $('#CityEnquirySchedule').val('1');
+            $('#ValCityEnquiry').hide();
+        }
+
+    }
+
+
+</script>
+
+
+<script>
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val().trim() == "") {
+                    $(this).val("");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+
+
+    });
+</script>
+
+
+
+
+
+<script>
+    function razorpay(Payment) {
+
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "callback_url": "https://www.koenig-solutions.com/Home/Paymentsuccess",
+            "prefill": {
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": Payment.phone
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+
+
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>

@@ -1,0 +1,35 @@
+﻿@model Koenig.Web.Models.CertDetailsModel
+
+@if (Model.CertCertificateDate.Count() == 0)
+{
+    <span>On Request</span>
+}
+else
+{
+    foreach (var item2 in Model.CertCertificateDate.Select(x => x.Month).Distinct())
+    {
+        <div style="float:left;margin:0 5px 0 5px;">
+            @MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString())) <br />
+
+            @foreach (var item3 in Model.CertCertificateDate.GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+            {
+                //if (item2 == item3.Month && item3.Location != "Dubai" && item3.Location != "London")
+                if (item2 == item3.Month)
+                {
+                    if (item3.StartDate == item3.EndDate)
+                    {
+                       
+                        @MvcHtmlString.Create(string.Format("{0}", item3.StartDate.ToString("dd")))
+                    }
+                    else
+                    {
+                       
+                        @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd")))
+                    }
+                    <br />
+                }
+            }
+        </div>
+    }
+
+}

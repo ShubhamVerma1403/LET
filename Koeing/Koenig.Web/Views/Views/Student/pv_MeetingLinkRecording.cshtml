@@ -1,0 +1,207 @@
+@model Koenig.Web.Models.StudentModel
+@{
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var timeZoneAbbreviation = "";
+    var TimeZone = "India Standard Time";
+    var totalDuration = 0.0;
+    var isFreelancerDisplay = false;
+    var i = 0;
+    var dates = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Date, s.StHour, s.StMinute, s.EndHour, s.EndMinute, s.Duration, s.LeaveForDay, s.Reason }).AsQueryable().Distinct().OrderBy(o => o.Date).ToList();
+
+    var lastDateRec = dates.OrderBy(Dt => Dt.Date.Value).ToList().Last();
+    var trainingDate = "";
+    try
+    {
+
+
+        var firstDateRec = dates.FirstOrDefault();
+        var lastDate = dates.LastOrDefault();
+        if (firstDateRec != null && lastDateRec != null)
+        {
+            isFreelancerDisplay = (firstDateRec.Date.Value.Date) <= DateTimeOffset.UtcNow.Date && (lastDate.Date.Value.Date) >= DateTimeOffset.UtcNow.Date;
+        }
+    }
+    catch { }
+
+    foreach (var s in dates)
+    {
+        try
+        {
+            totalDuration = totalDuration + Convert.ToDouble(s.Duration);
+        }
+        catch
+        {
+        }
+    }
+}
+
+
+@if (Model != null)
+{
+    <div class="MeetingtabPanel">
+        <div class="row p-0">
+            <div class="col-md-12 p-0">
+                <div class="classrecordings">
+                    <p>Class Recordings</p>
+                    <div class="classrecordingsIcon">
+                        <img src="~/assets/newimages/userFile.png" alt="userFile" width="31" height="31" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row p-0">
+            <div class="col-md-12">
+                <div class="RecordingCardMain">
+
+                    @foreach (var s in dates)
+                    {
+                        try
+                        {
+                            var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(s.StHour.ToString() + ":" + s.StMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            var EnDt = s.EndHour >= 24 ? (s.EndHour - 24) : s.EndHour;
+                            var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(EnDt + ":" + s.EndMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+
+                            if (Model.StudentAssignment.TimeZone == "Eastern Standard Time")
+                            {
+                                timeZoneAbbreviation = "EST";
+                            }
+                            else if (Model.StudentAssignment.TimeZone == "US Eastern Standard Time")
+                            {
+                                timeZoneAbbreviation = "EST";
+                            }
+                            else
+                            {
+                                timeZoneAbbreviation = SelectHelper.GetStandardName(Model.StudentAssignment.TimeZone);
+                            }
+
+                            TimeZone = Model.StudentAssignment.TimeZone;
+
+                            trainingDate = scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy");
+                       
+                        var attendance = Model.StudentAssignment.stdAttendance.Where(h => h.AttendanceDate.Date == Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy"))).FirstOrDefault();
+
+                        <div class="RecCardInnerDiv">
+                            <div class="RecDatetimeMain">
+                                <div class="RecDate">
+                               <p class="formattedDate" data-date="@trainingDate"></p>
+                                    <!-- <p>@trainingDate</p> -->
+                                    @if (DateTime.Now.Date <= DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null))
+                                    {
+                                        <p>
+                                            @scheduleStart.newtime.ToString().Substring(0, 5) to @scheduleEnd.newtime.ToString().Substring(0, 5) @timeZoneAbbreviation.ToString()
+                                        </p>
+                                    }
+                                </div>
+                                <div class="RecUser">
+                                    <div class="RecUserIcon">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+
+                                    @if (DateTime.Now.Date > DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null))
+                                    {
+                                        if (attendance != null && attendance.IsPresent == 1)
+                                        {
+                                            <div class="RecCheckCrossIcon">
+                                                <i class="fa-solid fa-check"></i>
+                                            </div>
+
+                                        }
+                                        else
+                                        {
+                                            <div class="RecCheckCrossIcon" style="background-color: #FA1313; ">
+                                                <i class="fa-solid fa-x"></i>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+
+                                    }
+                                </div>
+                            </div>
+                            <div class="RecViewBtnDiv">
+                                @if (DateTime.Now.Date > DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null))
+                                {
+                                    if ((Model.StudentAssignment.IsRecordingProhibited == true || Model.vendorId == 4 || Model.vendorId == 5 || Model.vendorId == 32 || Model.vendorId == 3 || Model.vendorId == 2
+                                        || (Model.vendorId == 8 && Model.StudentAssignment.StartDate > Convert.ToDateTime("2024-05-15").Date)) && Model.StudentAssignment.TrainerBatchId != 120340 && Model.StudentAssignment.SCID != 274806
+                                        && Model.StudentAssignment.TrainerBatchId != 120338 && Model.StudentAssignment.SCID != 174898 && Model.StudentAssignment.SCID != 174671 && Model.StudentAssignment.TrainerBatchId != 161971 && Model.StudentAssignment.TrainerBatchId != 177133
+                                        && Model.StudentAssignment.TrainerBatchId != 153328 && Model.StudentAssignment.TrainerBatchId != 161979 && Model.StudentAssignment.TrainerBatchId != 161980 && Model.StudentAssignment.TrainerBatchId != 179018 && Model.StudentAssignment.SCID != 274160
+                                        && Model.StudentAssignment.TrainerBatchId != 178551 && Model.StudentAssignment.TrainerBatchId != 191762) { }
+                                    else if ((Model.RecordingType == 2 || Model.StudentAssignment.SCID == 172684) && (Model.StudentAssignment.SCID != 184420) && Model.StudentAssignment.TrainerBatchId != 153328
+                                            && Model.StudentAssignment.SCID != 197648 && Model.StudentAssignment.SCID != 274806 && Model.StudentAssignment.TrainerBatchId != 183567)
+                                    {
+
+                                    }
+                                    else if (Model.ILORecordingList != null && Model.ILORecordingList.Count > 0)
+                                    {
+                                        foreach (var item in Model.ILORecordingList)
+                                        {
+                                            if (item.OneDriveCreateDate.Value.Date == DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null))
+                                            {
+                                                <a class="RecViewBtn" href="@item.URL" target="_blank">View Recording</a>
+
+                                            }
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    <button onclick="window.location.href='@Model.StudentAssignment.MittingLink'" target="_blank" class="RecViewBtn">Join Meeting</button>
+                                }
+                            </div>
+                        </div>
+                        }
+                        catch
+                        {
+                            var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse((s.StHour == null ? "00" : s.StHour.ToString()) + ":" + (s.StMinute == null ? "00" : s.StMinute.ToString())), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            var EnDt = s.EndHour >= 24 ? (s.EndHour - 24) : s.EndHour;
+                            var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(EnDt + ":" + (s.EndMinute == null ? "00" : s.EndMinute.ToString())), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            timeZoneAbbreviation = SelectHelper.GetStandardName("India Standard Time");
+                            TimeZone = "India Standard Time";
+                            trainingDate = scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy");
+
+                        }
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+}
+
+<script>
+    if ('@isFreelancerDisplay' == 'True' && $(".statusHide").is(":visible")) {
+       $('.trainerDiv').show();
+    }
+
+   $(document).ready(function() {
+    $('.formattedDate').each(function() {
+        var rawDate = $(this).data('date'); // Get the raw date from data attribute
+
+        // Convert to a JavaScript Date object if necessary (depending on the format of your raw date)
+        var date = new Date(rawDate); 
+
+        // Extract day, month, and year
+        var day = date.getDate();
+        var month = date.toLocaleString('default', { month: 'short' }); // Short month name, e.g., "Oct"
+        var year = date.getFullYear();
+
+        // Function to get the correct suffix for the day
+        function getDaySuffix(day) {
+            if (day % 10 === 1 && day !== 11) return 'st';
+            if (day % 10 === 2 && day !== 12) return 'nd';
+            if (day % 10 === 3 && day !== 13) return 'rd';
+            return 'th';
+        }
+
+        // Format the date string
+        var formattedDate = day + getDaySuffix(day) + " " + month + " " + year;
+
+        // Set the formatted date as the content of the <p> tag
+        $(this).text(formattedDate);
+    });
+});
+</script>
+

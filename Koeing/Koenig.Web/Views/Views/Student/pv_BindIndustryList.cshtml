@@ -1,0 +1,29 @@
+@model Koenig.Web.Models.StudentModel
+
+<span>
+    @using (Ajax.BeginForm("UpdateIndustry", "StudentDetail",
+                          new AjaxOptions
+                          {
+                              OnSuccess = "CommonReqSuccess",
+                              OnFailure = "CommonReqFailure",
+                              HttpMethod = "POST",
+                              InsertionMode = InsertionMode.Replace,
+                              OnBegin = "ShowLoader",
+                              OnComplete = "HideLoader",
+
+                          }))
+    {
+        @Html.DropDownList("IndustryList", null, new { @class = "form-select primary-clr-text select-prop mb-3 IndustryList", style = "width: 250px;" })
+        <input type="submit" id="industry-update" class="primary-theme-button" />
+
+        <input type="hidden" value="@Model.StudentAssignment.ClientId" name="hdn-Pref-clientid" id="hdn-Pref-clientid" />
+    }
+</span>
+
+<script type="text/javascript">
+    $(function () {
+        $(".IndustryList").each(function () {
+            $(this).select2();
+        });
+    });
+</script>

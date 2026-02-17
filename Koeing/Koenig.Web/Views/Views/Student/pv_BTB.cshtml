@@ -1,0 +1,162 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var cnt = 1;
+}
+
+@if (Model != null)
+{
+    if (Model.studentBTB != null)
+    {
+        <style>
+            .btb_font {
+                font-size: 14px;
+            }
+        </style>
+
+        <div class="col-md-12 mt-1 mb-2">
+            <div class="col-md-12 mb-3">
+                <div class="col-md-12 mb-3">
+                    <h4><b> <a href="https://www.koenig-solutions.com/beyond-the-book" target="_blank">Upcoming BTB sessions:</a></b></h4>
+                </div>
+                <div class="col-md-12">
+                    <table class="Koenig-data-table table table-condensed table-striped table-bordered course-and-certifi dataTable no-footer">
+                        <tbody class="text-center">
+                            <tr style="background: #6466f1;">
+                                <th style="color:white;">#</th>
+                                <th style="color:white;">Course Name</th>
+                                <th style="color:white;">Trainer Name</th>
+                                <th style="color:white;">Available Date</th>
+                                <th style="color:white;">Available Time</th>
+                                <th></th>
+                            </tr>
+
+                            @foreach (var vv in Model.studentBTB)
+                            {
+                                <tr>
+                                    <td class="btb_font">
+                                        <span>@cnt</span>
+                                    </td>
+                                    <td class="btb_font" style="text-align:left;padding-left:20px">
+                                        @vv.CourseName
+                                    </td>
+                                    <td class="btb_font" style="text-align:left;padding-left:20px">
+                                        @vv.TrainerName
+                                    </td>
+                                    <td class="btb_font" style="text-align:left;padding-left:20px">
+                                        @vv.AvailableDate.ToString("dd-MMM-yyyy")
+                                    </td>
+                                    <td class="btb_font" style="text-align:left;padding-left:20px">
+                                        @vv.AvailableTime.ToString("HH:MM") @vv.timezone
+                                    </td>
+                                    <td class="btb_font">
+                                        @*<button type="button" class="edit btn btn-warning btn-sm" >Register</button>*@
+                                        <a class="edit btn btn-warning btn-sm" style="cursor: pointer;text-decoration:none;" data-bs-toggle="modal" data-bs-target="#popBTBRegisterDate" cName="@vv.CourseName" time="@vv.AvailableTime" date="@vv.AvailableDate" timezone="@vv.timezone" onclick="regBTBCourse('@vv.Id', '@vv.CourseId', '@vv.TrainerId', this)">Register</a>
+                                    </td>
+                                </tr>
+                                { cnt = cnt + 1; }
+                            }
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+
+
+        using (Ajax.BeginForm("RegisterForBTB", "StudentDetail",
+    new AjaxOptions
+    {
+        OnSuccess = "OnReqBTBSuccess",
+        OnFailure = "OnReqBTBFailure",
+        HttpMethod = "POST",
+        OnBegin = "ShowLoader",
+        OnComplete = "HideLoader",
+        InsertionMode = InsertionMode.Replace,
+    }))
+        {
+            <div class="modal fade" id="popBTBRegisterDate" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content" style="text-align: left;">
+                        <div class="modal-header d-flex">
+                            <h6 class="modal-title"></h6>
+                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">×</button>
+                        </div>
+                        <div class="modal-body" style="overflow-x:auto">
+                            <div class="row">
+                                <div class="col-md-12 mb-4">
+                                    <label><b>Do you want to continue?</b></label>
+                                    <input type="hidden" id="btb-CName" name="btb-CName" value="">
+                                    <input type="hidden" id="btb-AvailableTime" name="btb-AvailableTime" value="">
+                                    <input type="hidden" id="btb-AvailableDate" name="btb-AvailableDate" value="">
+                                    <input type="hidden" id="btb-Id" name="btb-Id" value="">
+                                    <input type="hidden" id="btb-CId" name="btb-CId" value="">
+                                    <input type="hidden" id="btb-TrainerId" name="btb-TrainerId" value="">
+                                    <input type="hidden" id="btb-TimeZone" name="btb-TimeZone" value="">
+                                    <input type="hidden" id="btb-std-name" name="btb-std-name" value="">
+                                    <input type="hidden" id="btb-std-email" name="btb-std-email" value="">
+                                    <input type="hidden" id="btb-std-id" name="btb-std-id" value="">
+                                    <input type="hidden" id="btb-std-country" name="btb-std-country" value="">
+                                    <input type="hidden" id="btb-std-phone" name="btb-std-phone" value="">
+                                    <input type="hidden" id="btb-scid" name="btb-scid" value="">
+                                    <input type="hidden" id="btb-assignmentid" name="btb-assignmentid" value="">
+
+                                </div>
+                                <div class="col-md-9">
+
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+
+        <script>
+
+            function regBTBCourse(id, cid, tid, input) {
+
+                var desc = $(input).attr("cName");
+                var time = $(input).attr("time");
+                var date = $(input).attr("date");
+                var TimeZoneName = $(input).attr("timezone");
+
+                $("#btb-CName").val(desc);
+                $("#btb-AvailableDate").val(date);
+                $("#btb-Id").val(id);
+                $("#btb-CId").val(cid);
+                $("#btb-TrainerId").val(tid);
+                $("#btb-AvailableTime").val(time);
+                $("#btb-TimeZone").val(TimeZoneName);
+
+                $("#btb-std-name").val($('#hdnClientName').val());
+                $("#btb-std-email").val($('#hdnClientEmail').val());
+                $("#btb-std-country").val($("#hdnClientCountry").val());
+                $("#btb-std-phone").val($("#hdnClientPhone").val());
+                $("#btb-std-id").val($('#hdnClientId').val());
+
+                $("#btb-assignmentid").val($('#hdnTrainerBatchId').val());
+                $("#btb-scid").val($('#hdnScid').val());
+
+
+            }
+            var OnReqBTBSuccess = (data) => {
+                $(".close").click();
+                bootbox.alert(data.message);
+            }
+
+            var OnReqBTBFailure = (data) => {
+                bootbox.alert(data.message);
+            }
+
+        </script>
+
+
+
+    }
+
+}

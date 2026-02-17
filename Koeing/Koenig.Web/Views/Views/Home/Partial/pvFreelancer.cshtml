@@ -1,0 +1,69 @@
+﻿@model Koenig.Web.Models.FreelancerTrainersModel
+
+
+@using (Ajax.BeginForm("FreelancerApplyNow", "Home", new AjaxOptions() { HttpMethod = "POST", OnSuccess = "OnFormSuccess" }, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.RequestId)
+    @Html.HiddenFor(x => x.CourseName)
+    @*@Html.HiddenFor(x => x.CurrentLocation)*@
+    <div class="modal-header">
+        <h3>
+            Candidate Application Form
+        </h3>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="tblcloseH">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body" id="frmEnqven">
+        <div class="container">
+            <div class="form-row">
+
+
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @Html.TextBoxFor(m => m.Skill, new { @class = "form-control", @autocomplete = "off", @placeholder = "Skill" })
+                    @Html.ValidationMessageFor(m => m.Skill, "", new { @class = "text-danger" })
+                </div>
+                 
+                <div class="form-group col-lg-12">
+                    <label>Upload Resume: </label>
+                    @Html.TextBoxFor(m => m.Resume, new { @class = "form-control", type = "file", @onchange = "this.style.color = '#495057';", @style = "padding: 0.175rem 0.75rem; color:transparent;" })
+                    @Html.ValidationMessageFor(m => m.Resume, "", new { @class = "text-danger" })
+
+                </div>
+                <div class="form-group col-lg-12">
+                    <p style="color:red;">  @ViewBag.ErrMessage </p>
+                    <button type="submit" class="btn btn-warning btn-block">Submit</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#CurrentLocationId').change(function () {            
+            $("#CurrentLocation").val($("#CurrentLocationId option:selected").text());
+        });
+    });
+
+</script>

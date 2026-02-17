@@ -1,0 +1,33 @@
+﻿@model List<Koenig.Web.Models.ChieldTopMenu>
+
+@foreach (var item in Model)
+{
+    <li class='drop-down' onclick="GetCourseMenu(this)" techid="@item.Id">
+        <a href="/@item.Url"> @item.Name</a>
+    </li>
+}
+
+
+
+<script>
+
+
+      function GetCourseMenu(input) {
+      
+         var hoverElem = input;
+                var _Id = $(input).attr("techid");
+                 $.ajax({
+                type: "POST",
+                url: '/Home/MChildMenu',
+                data: {Id:_Id},
+                success: function (data) {
+                    $(hoverElem).append(data);
+                },
+                error: function (data) {
+                    console.log(data);
+                }
+            });
+    }
+   
+
+</script>

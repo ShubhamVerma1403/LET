@@ -1,0 +1,140 @@
+﻿
+
+@model Koenig.Web.Models.KoenigAustraliaEnqueryModel
+
+
+@using (Ajax.BeginForm("PostMSNewZealandEnquery", "MicrosoftWebpage",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "_OnSuccess"
+           // OnBegin = "validateForm($(this))"
+       }, new { id = "form" }))
+{
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h4 class="modal-title InB">Registration Form</h4>   @*<button type="button" class="close" data-dismiss="modal">&times;</button>*@
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(x => x.CourseId)
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Name, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Name) })
+                            @Html.ValidationMessageFor(x => x.Name)
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Email, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Email) })
+                            @Html.ValidationMessageFor(x => x.Email)
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Phone, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Phone) })
+                            @Html.ValidationMessageFor(x => x.Phone)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.DropDownListFor(m => m.CourseName, new List<SelectListItem>
+                 {
+
+                        new SelectListItem{ Text="Power Platform App Maker", Value = "Power Platform App Maker" },
+                        new SelectListItem{ Text="Power Platform Functional Consultant", Value = "Power Platform Functional Consultant" },
+                        new SelectListItem{ Text="Power Platform Developer", Value = "Power Platform Developer" },
+                         new SelectListItem{ Text="Cybersecurity Architect", Value = "Cybersecurity Architect" },
+                           new SelectListItem{ Text="Security Operations Analyst", Value = "Security Operations Analyst" },
+                             new SelectListItem{ Text="Identity and Access Administrator", Value = "Identity and Access Administrator" }
+
+                  }, "Select Track.", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.CourseName, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextAreaFor(x => x.Remark, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Remark) })
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <input type="submit" id="btnsubmit1" value="Submit" class="btn btn-primary" name="Submit" />
+                <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPopupClose">Close</button>
+            </div>
+
+        </div>
+    </div>
+
+
+
+
+
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        //$(".close").click(function () {
+        //    $("#RegistrationForm").hide();
+
+        //});
+        //$("#btnPopupClose").click(function () {
+        //    $("#RegistrationForm").hide();
+
+        //});
+
+    });
+    function _OnSuccess(data) {
+        if (data.IsVerified) {
+            bootbox.alert(data.Message);
+            $("#btnPopupClose").click();
+        } else {
+            bootbox.alert("Some thing wrorng");
+            $("#btnPopupClose").click();
+        }
+    }
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+</script>
+
+
+
+
+

@@ -1,0 +1,92 @@
+﻿@model Koenig.Web.Models.GetsecuredGetcertifiedModel
+
+
+
+
+ 
+
+<div class="modal-body">
+
+
+    @using (Html.BeginForm("PostReserveYourFreeSeatNow", "Comman", FormMethod.Post, new { id = "NewUpdateForm" }))
+    {
+        @Html.HiddenFor(x => x.CourseName, new { Value = Model.CourseName })
+        @Html.HiddenFor(x => x.Time, new { id = "_Time1" })
+        @Html.HiddenFor(x => x.Hours, new { id = "_Hours1" })
+        @*@using (Ajax.BeginForm("BuyNow", "Comman",
+                           new AjaxOptions
+                           {
+                               OnSuccess = "_OnSuccess",
+                           }, new { id = "NewUpdateForm" }))
+            {*@
+        @Html.AntiForgeryToken()
+
+
+
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="name">Name</label>
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group">
+                <label for="contact">Contact</label>
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+
+
+            <div class="form-group">
+                <label for="date">Select Schedule</label>
+
+                @Html.DropDownListFor(x => x.Schedule,
+    new SelectList(new List<SelectListItem> {             
+            
+              
+          
+             new SelectListItem { Text = "29 Dec", Value = "29 Dec"}
+         }, "Value", "Text"),
+    "Select Schedule",
+     new { @class = "form-control", @onchange = "fnGetTme1(this)" })
+                @Html.ValidationMessageFor(m => m.Schedule, "", new { @class = "text-danger" })
+            </div>
+
+        </div>
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+
+
+
+
+
+    }
+</div>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+
+
+</script>
+
+

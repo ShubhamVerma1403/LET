@@ -1,0 +1,283 @@
+﻿@{
+    ViewBag.Title = "Enquiry Form | Koenig Solutions";
+    ViewBag.MetaDescription = "Enquiry Form | Koenig Solutions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model Koenig.Web.Models.EnquireFormModel
+@using reCAPTCHA.MVC
+
+@{
+
+    string country = string.Empty;
+
+    if (Request.UrlReferrer != null)
+    {
+        if (!string.IsNullOrEmpty(Request.UrlReferrer.Query))
+        {
+
+            var Query = Request.UrlReferrer.Query.Replace("?", "");
+            var Queryarr = Query.Split('&');
+            var QueryValue = Queryarr.Where(x => x.ToLower().Contains("country")).FirstOrDefault();
+            if (!string.IsNullOrEmpty(QueryValue))
+            {
+                country = QueryValue.Split('=')[1];
+
+            }
+        }
+    }
+    if (Request.QueryString != null)
+    {
+        country = Request.QueryString["country"];
+    }
+
+    if (string.IsNullOrEmpty(country))
+    {
+        country = SelectHelper.GetCountryName().ToLower();
+    }
+    if (string.IsNullOrEmpty(country))
+    {
+        country = "india";
+    }
+
+    if (new string[] { "bangladesh", "bhutan", "burma (myanmar)", "burma", "sri lanka", "nepal", "myanmar", "india" }.Contains(country.ToLower()))
+    {
+        country = "india";
+    }
+
+    country = country.Replace("%20", " ");
+
+    if (country.ToLower() == "uk")
+    {
+        country = "united kingdom";
+    }
+    else if (country.ToLower() == "nz")
+    { country = "new zealand"; }
+    else if (country.ToLower() == "us")
+    { country = "united states"; }
+    else if (country.ToLower() == "usa")
+    { country = "united states"; }
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+
+    Model.Country = country.ToLower();
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var Zone = SessionHelper.GetZoneByIdbyCountryName(country);
+    var TimeZoneList = _unitOfWork.KoenigDB.tblTimeZoneAbbreviations.Select(x => new { x.Id, x.TimeZoneAbbreviation }).ToList();
+    Model.ddlTimeZone = new SelectList(TimeZoneList, "Id", "TimeZoneAbbreviation");
+    Model.ZoneId = Zone.ZoneById;
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.CityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.City = cityName;
+}
+
+
+@section BreadCrumb
+            {
+    <li class="breadcrumb-item">
+        <a href="#">Enquiry Form</a>
+    </li>
+}
+<section id="contact" class="main-section">
+
+    <div class="container">
+
+        <div class="main-heading">
+            <h1>
+                Enquiry Form
+            </h1>
+        </div>
+
+
+    </div>
+
+    <div class="row">
+        <div class="col-md-2"></div>
+            <div class="col-md-8">
+
+                <div class="modal-body" id="frmEnqven">
+                    @using (Ajax.BeginForm("EnquiryForm", "home", new AjaxOptions() { HttpMethod = "POST",OnBegin="_onBeginSubmit",  OnSuccess = "_OnSuccess" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <div class="container">
+                            <div class="form-row">
+                                @Html.HiddenFor(m => m.CourseId)
+                                @Html.HiddenFor(m => m.VendorId)
+                                @Html.HiddenFor(m => m.TechId)
+                                @Html.HiddenFor(m => m.CourseId)
+                                @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Zone.ZoneById.ToString()).Select(x => x.Text).FirstOrDefault() })
+
+                                @Html.HiddenFor(m => m.Country, new { @id = "hfCountryform" })
+                                @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCityform" })
+
+                                <div class="form-group col-lg-12">
+                                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="form-group col-lg-12">
+                                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="form-group col-lg-12">
+                                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="form-group col-lg-12">
+                                    @Html.TextBoxFor(m => m.CourseName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Course Name" })
+                                    @Html.ValidationMessageFor(m => m.CourseName, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="form-group col-lg-12">
+                                    @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="form-group col-lg-12">
+                                    @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control", @id = "CityEnquiryform" })
+                                    @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+                                </div>
+                                <div class="form-group col-lg-12">
+                                    @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Select Your Nearest City", new { @class = "form-control" })
+                                    @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })
+                                </div>
+                                <div class="form-group col-lg-12">
+                                    @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Query\\Requirement" })
+                                    @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+                                </div>
+
+                                <div class="form-group col-lg-12 cap-div">
+                                    @Html.Recaptcha(theme: CaptchaTheme.Light)
+                                </div>
+                                <div class="form-group col-lg-12">
+                                    <p style="color:red;">  @ViewBag.ErrMessage </p>
+                                    <button type="submit" class="btn btn-warning btn-block">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                                               
+                    }
+                </div>
+            </div>
+        </div>
+</section>
+        <script src="~/Scripts/jquery.validate.min.js"></script>
+        <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+        <script>
+            function _OnSuccess(res) {
+                if (res.IsStatus) {
+                    window.location.href = '@Url.Action("Thankyou", "Home")';
+                } else {
+                    bootbox.alert(res.Message)
+                }
+         
+      
+        
+    }
+            $(document).ready(function () {
+
+                hideOnLoad(); // add this line
+
+                 $("#CourseName").autocomplete({
+
+            source: function (request, response) {
+                $.ajax({
+                    url: "/Home/CourseSearch",
+                    type: "POST",
+                    dataType: "json",
+                    data: { prefix: request.term },
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return { label: item.CName, value: item.CName, Id: item.CId };
+                        }))
+                    }
+                })
+            },
+             select: function (e, i) {
+                  
+                $("#CourseId").val(i.item.Id);
+            },
+            minLength: 1,
+
+        });
+
+
+                $('#CountryEnquiryform').change(function () {
+                    var value = $(this).val();
+                    $("#hfCountryform").val($("#CountryEnquiryform option:selected").text());
+
+
+                    if (value == '93') {
+                        $('#CityEnquiryform option:eq(0)').attr('selected', 'selected');
+                        $('#CityEnquiryform').show();
+                        $('#ValCityEnquiry').show();
+                    } else if (value != '93') {
+                        $('#CityEnquiryform').hide();
+                        $('#ValCityEnquiry').hide();
+                    } else {
+                        hideOnLoad();
+                    }
+                });
+
+                $('#CityEnquiryform').change(function () {
+                    $("#hfCityform").val($("#CityEnquiryform option:selected").text());
+                });
+            });
+
+            function hideOnLoad() {
+                //alert('hi')
+                if ($('#CountryEnquiryform').val() == '93') {
+                    $('#CityEnquiryform').show();
+                    $('#ValCityEnquiry').show();
+                }
+                else {
+                    //alert('hi')
+                    $('#CityEnquiryform').hide();
+                    $('#ValCityEnquiry').hide();
+                    $('#CityEnquiryform').val('1');
+                }
+            }
+
+            function _onBeginSubmit() {
+                 
+                var v = grecaptcha.getResponse();
+                if (v.length == 0) {
+                    bootbox.alert("You can't leave without Captcha.");
+                    return false;
+
+                }
+            };
+
+            $(function () {
+                $('input').on('keypress', function (e) {
+                    if (e.which == 32) {
+                        if ($(this).val() == "") {
+                            return false;
+                        } else {
+                            return true;
+                        }
+                    }
+                });
+            });
+
+
+        </script>
+
+        <script type="text/javascript">
+            try {
+                (function (c, l, a, r, i, t, y) {
+                    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+                    t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+                    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+                })(window, document, "clarity", "script", "lk2ogvcvsb");
+            } catch (error) {
+                console.error("Error loading Clarity script:", error);
+            }
+        </script>
+
+

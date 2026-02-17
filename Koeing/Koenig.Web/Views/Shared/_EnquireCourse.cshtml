@@ -1,0 +1,396 @@
+﻿@model Koenig.Web.Models.EnquireModel
+
+
+@{
+
+    string country = string.Empty;
+
+    if (Request.UrlReferrer != null)
+    {
+        if (!string.IsNullOrEmpty(Request.UrlReferrer.Query))
+        {
+
+            var Query = Request.UrlReferrer.Query.Replace("?", "");
+            var Queryarr = Query.Split('&');
+            var QueryValue = Queryarr.Where(x => x.ToLower().Contains("country")).FirstOrDefault();
+            if (!string.IsNullOrEmpty(QueryValue))
+            {
+                country = QueryValue.Split('=')[1];
+
+            }
+        }
+    }
+    if (Request.QueryString != null)
+    {
+        country = Request.QueryString["country"];
+    }
+
+    if (string.IsNullOrEmpty(country))
+    {
+        country = SelectHelper.GetCountryName().ToLower();
+    }
+    if (string.IsNullOrEmpty(country))
+    {
+        country = "india";
+    }
+
+    if (new string[] { "bangladesh", "bhutan", "burma (myanmar)", "burma", "sri lanka", "nepal", "myanmar", "india" }.Contains(country.ToLower()))
+    {
+        country = "india";
+    }
+
+    country = country.Replace("%20", " ");
+
+    if (country.ToLower() == "uk")
+    {
+        country = "united kingdom";
+    }
+    else if (country.ToLower() == "nz")
+    { country = "new zealand"; }
+    else if (country.ToLower() == "us")
+    { country = "united states"; }
+    else if (country.ToLower() == "usa")
+    { country = "united states"; }
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+
+    Model.Country = country.ToLower();
+
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+
+
+    var Zone = SessionHelper.GetZoneByIdbyCountryName(country);
+    var TimeZoneList = _unitOfWork.KoenigDB.tblTimeZoneAbbreviations.Select(x => new { x.Id, x.TimeZoneAbbreviation }).ToList();
+    Model.ddlTimeZone = new SelectList(TimeZoneList, "Id", "TimeZoneAbbreviation");
+    Model.ZoneId = Zone.ZoneById;
+
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.CityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.City = cityName;
+}
+
+
+
+
+<div class="modal-header">
+    <h3>
+        Enquire Now <br />
+    </h3>
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="btnenclose">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+<div class="modal-body" id="frmEnqven">
+
+
+    @using (Html.BeginForm("NewEnquire", "course", FormMethod.Post, new { id = "UpdateForm" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="container">
+            <div class="form-row">
+                @Html.HiddenFor(m => m.CourseId)
+                @Html.HiddenFor(m => m.VendorId, new { @id = "V1Id" })
+                @Html.HiddenFor(m => m.TechId, new { @id = "T1Id" })
+                @Html.HiddenFor(m => m.SocialTracking)
+                @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Zone.ZoneById.ToString()).Select(x => x.Text).FirstOrDefault() })
+
+                @Html.HiddenFor(m => m.Country, new { @id = "hfCountryform" })
+                @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCityform" })
+                @Html.HiddenFor(m => m.FormId, new { Value = 13 })
+
+                <div class="form-group col-lg-12">
+                    @*<label>Name</label>*@
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @*<label>Email address</label>*@
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @*<label>Phone</label>*@
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @*<label>Phone</label>*@
+                    @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                    @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control", @id = "CityEnquiryform" })
+                    @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Select Time Zone", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    <label>Provide Details about your technical background and course objectives:</label>
+                    @*@Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Enter Query\\Your Requirement" })*@
+                    @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off" })
+                    @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-md-6 mb-2">
+                    @Html.CheckBoxFor(x => x.IsCallBack, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                    <label style="margin:0 0 0 31px;">Request a call back?</label>
+                </div>
+                <div class="form-group col-md-6 mb-2">
+                    <a href="javascript:void()" data-toggle="modal" data-target="#privacyPolicyModal">Privacy Policy</a>
+                   
+                </div>
+                <div class="form-group col-lg-12">
+                    <p style="color:red;">  @ViewBag.ErrMessage </p>
+                    <button type="submit" id="btnformsubmit" class="btn btn-warning btn-block">Submit</button>
+                    <a href="javascript:void()" id="btnsubmitloder" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+                </div>
+            </div>
+        </div>
+
+
+
+    }
+</div>
+
+
+
+<div id="privacyPolicyModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel2" class="cls modal">
+  
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="col-md-6"></div>
+                    <h5 style="margin: 14px 0 0 14px;">
+                        Privacy Policy <br />
+                    </h5>
+                    <button style="margin-top:-30px; margin-right:​11px;" class="close" type="button" onclick="pclose()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="col-md-12">
+
+                    <ul class="fullrow web-listing termsservice">
+                        <li>
+                            Koenig collects certain information from individuals availing our services like name, contact number, email address, residential address and work information.The information is collected while going through the following procedures:
+                            <br>  <br>
+                            <ul class="fullrow web-listing termsservice">
+                                <li>When any information is requested through lead generation form, messages or calls</li>
+                                <li>While registering for a particular course</li>
+                                <li>When communicating with Koenig for further assistance</li>
+                                <li>While making payment for any service</li>
+                                <li>Connecting with us through our social media profiles/pages/groups on Facebook, LinkedIn, Google+, Instagram, Twitter, Pinterest, StumbleUpon</li>
+                            </ul>
+                        </li>
+                        <li>Information collected through this site is kept confidential and not passed to third party organizations for marketing or promotional purposes.</li>
+                        <li>All credit/debit card details and personally identifiable information will NOT be stored, sold, shared, rented or leased to any third party.</li>
+
+                        <li>Koenig uses cookies, tracking pixels and related technologies from third parties like Google, Facebook and affiliate marketing agencies. Cookies are small data files that are served by third party tools and stored on your device. We use cookies dropped by us or third parties for a variety of purposes including operating and personalizing the website. Also, cookies may also be used to track how you use the site to target ads to you on other websites.</li>
+
+                        @*<li>Some of the advertisements you see on the Site are selected and delivered by third parties, such as ad networks, advertising agencies, advertisers, and audience segment providers. These third parties may collect information about you and your online activities, either on the Site or on other websites, through cookies, web beacons, and other technologies in an effort to understand your interests and deliver advertisements that are tailored to your interests. Please remember that we do not have access to, or control over the information these third parties may collect. The information practices of these third parties are not covered under this privacy policy.</li>*@
+
+                        <li>If you supply us with your email address, you may receive occasional emails from us relating to the services we provide. If you do not wish to receive such e-mails, please inform us at <a href="mailto:info@koenig-solutions.com">info@koenig-solutions.com</a>  and you will not receive any future emails from us.</li>
+
+                        <li>Due to overcautious spam filters, our email might not always reach you. To ensure that our enquiries are served diligently, we send a follow-up email (using an alternate email address - <a href="mailto:koenigindia@gmail.com">koenigindia@gmail.com</a>) in case we do not receive a read report or a reply to our email.</li>
+                        @*<li>To Opt Out mail us on <a href="mailto:info@koenig-solutions.com">info@koenig-solutions.com</a></li>*@
+                        <li>The Website Policies and Terms &amp; Conditions may be changed or updated occasionally to meet the requirements and standards. Therefore the Customers’ are encouraged to frequently visit these sections in order to be updated about the changes on the website. Modifications will be effective on the day they are posted.</li>
+                    </ul>
+
+                    <h2 class="content-heading awards-bg">Policy for Middle East ( Koenig Solutions, Dubai)</h2>
+
+                    <ul class="fullrow web-listing termsservice">
+                        <li>In addition to the abovementioned Privacy Policy, following are applicable for our Dubai Operations:</li>
+                    </ul>
+
+                    <div class="fullrow margin-top-20">
+
+                        <p class="strongline ques">Terms  and Conditions</p>
+
+                        <ul class="fullrow web-listing termsservice">
+                            <li>Any dispute or claim arising out of or in connection with this website shall be governed and construed in accordance with the laws of UAE.</li>
+                            <li>United Arab of Emirates is our country of domicile.</li>
+                            <li>Minors under the age of 18 @*shall*@ are prohibited to register as a User of this website and are not allowed to transact or use the website.</li>
+                            <li>If you make a payment for our products or services on our website, the details you are asked to submit will be provided directly to our payment provider via a secured connection.</li>
+                            <li>The cardholder must retain a copy of transaction records and Merchant policies and rules.</li>
+                        </ul>
+                    </div>
+
+                    <div class="fullrow margin-top-20">
+
+                        <p class="strongline ques">Method  of Payment</p>
+
+                        <ul class="fullrow web-listing termsservice">
+                            <li>We accept payments online using Visa and MasterCard credit/debit card in USD, GBP, EUR, AED &amp; INR currency.</li>
+                        </ul>
+                    </div>
+
+                    <div class="fullrow margin-top-20">
+
+                        <p class="strongline ques">Delivery/Shipment  Policy</p>
+
+                        <ul class="fullrow web-listing termsservice">
+                            <li><a href="https://www.koenig-solutions.com/" target="_blank">Koenig Solutions Pvt. Ltd.</a>  will NOT deal or provide any services or products to any of OFAC sanctions countries in accordance with the law of UAE. </li>
+                            <li>Multiple shipments/delivery may result in multiple postings to the cardholder’s monthly statement</li>
+                        </ul>
+                    </div>
+                    <div class="fullrow margin-top-20">
+                        <p class="strongline ques">Refund  Policy</p>
+                        <ul class="fullrow web-listing termsservice">
+                            <li>Refunds will be done only through the Original Mode of Payment</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .cls {
+        padding-right: 0 !important
+    }
+</style>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    function pclose() {
+       // $("#pbtnenclose").click();
+        $('#privacyPolicyModal').modal('hide');
+    }
+    $(document).ready(function () {
+
+        $("#UpdateForm").submit(function (e) {
+            var form = $("#UpdateForm");
+            form.validate();
+            if (form.valid()) {
+                $("#btnformsubmit").hide();
+                $("#btnsubmitloder").show();
+            }  
+           
+        });
+
+        hideOnLoad(); // add this line
+        if ($("#_TId").length > 0) {
+            $("#T1Id").val($("#_TId").val());
+        }
+        if ($("#_VId").length > 0) {
+            $("#V1Id").val($("#_VId").val());
+        }
+        if ($("#_CId").length > 0) {
+            $("#CourseId").val($("#_CId").val());
+        }
+
+
+        if ($("#ZoneOneOnOneId").length > 0) {
+            fnGetTimeZone();
+        }
+        $('#CountryEnquiryform').change(function () {
+            var value = $(this).val();
+            $("#hfCountryform").val($("#CountryEnquiryform option:selected").text());
+
+
+            if (value == '93') {
+                $('#CityEnquiryform option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquiryform').show();
+                $('#ValCityEnquiry').show();
+            } else if (value != '93') {
+                $('#CityEnquiryform').hide();
+                $('#ValCityEnquiry').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquiryform').change(function () {
+            $("#hfCityform").val($("#CityEnquiryform option:selected").text());
+        });
+    });
+
+    function hideOnLoad() {
+        //alert('hi')
+        if ($('#CountryEnquiryform').val() == '93') {
+            $('#CityEnquiryform').show();
+            $('#ValCityEnquiry').show();
+        }
+        else {
+            //alert('hi')
+            $('#CityEnquiryform').hide();
+            $('#ValCityEnquiry').hide();
+            $('#CityEnquiryform').val('1');
+        }
+    }
+
+    function _onBeginSubmit() {
+
+        var v = grecaptcha.getResponse(1);
+        if (v.length == 0) {
+            bootbox.alert("You can't leave without Captcha.");
+
+        }
+    };
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+
+    function LoginWithFacebook() {
+        FB.login(function (response) {
+            statusChangeCallback(response);
+        }, { scope: 'public_profile,email' });
+    }
+
+    //function checkLoginState() {
+    //    FB.getLoginStatus(function (response) {
+    //        statusChangeCallback(response);
+    //    });
+    //}
+
+    function statusChangeCallback(response) {
+        console.log('statusChangeCallback');
+        console.log(response);
+        if (response.status === 'connected') {
+            FaceBookAPI();
+        } else {
+            //alert("Oops: Something went wrong...pls try again or login via web");
+        }
+    }
+
+
+    function OnEnqnewSuccess(response) {
+
+        if (response.IsVefied) {
+            if (response.IsStatus == true) {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+            } else {
+                if (response.Message != "") {
+                    bootbox.alert(response.Message);
+                }
+
+            }
+        } else {
+            $("#btnenclose").click();
+            bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        }
+    }
+
+</script>
+

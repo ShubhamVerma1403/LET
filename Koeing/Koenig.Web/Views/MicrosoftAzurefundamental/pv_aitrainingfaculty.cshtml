@@ -1,0 +1,287 @@
+﻿@model List<Koenig.Web.Models.ESIIndiaCourseViewModel>
+@{
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+
+
+}
+<div class="row">
+
+    <div class="col-lg-12 tableFIx">
+        <div class="tableB">
+            <table class="table table-condensed table-striped table-responsive">
+                <thead>
+                    <tr style="background-color:#0077b1;color:#fff;font-size:14px; text-align:center">
+                        <th style="width:30%">Courses</th>
+                        <th style="width:60%">Schedule</th>
+                        <th style="width:10%"></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+
+                        var CourseName = @item.CourseName.Replace("(", "").Replace(")", "");
+                        var CCode = item.CCode ?? "";
+                        string strId = "#viewCourseDetail" + item.CourseId.ToString();
+                        string strId1 = "viewCourseDetail" + item.CourseId.ToString();
+                        <tr>
+                            <td style="vertical-align:top!important;">
+                                <b>
+                                    @*<a onclick="fnshowCourseDetail('@strId')" href="/microsoft-azure-fundamentals-training-faculty">*@
+                                    <a href="/microsoft-azure-ai-fundamentals-training-faculty">
+                                        @if (!CourseName.ToLower().Contains(CCode.ToLower()))
+                                        {
+                                            CourseName = string.Concat(item.CCode, ": ", CourseName);
+                                        }
+                                        @item.CourseName
+                                    </a>
+                                </b>
+                                <br />
+                                @if (!string.IsNullOrWhiteSpace(item.UploadFilePath))
+                                {
+                                    <a class="btn btn-primary  marTp" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", item.UploadFilePath.Split('/').LastOrDefault()))' target="_blank">
+                                        Course Contents  <span class="glyphicon glyphicon-download-alt" title="Course Content"></span>
+                                    </a>
+                                }
+                                <br />
+                                @MvcHtmlString.Create(string.Format(Indian, "<del>{0:C0}</del>&nbsp;&nbsp;<ins>{1:C0}</ins>", item.Fee.Ps_Fee_Domestic_GT, 0))
+                                <div class="modal viewCourseDetail" id="@strId1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <!-- Modal Header -->
+                                            <div class="modal-header">
+                                                <div class="row">
+                                                    <div class="col-lg-12">
+                                                        <h4 class="modal-title InB">About Course</h4>
+                                                        <button type="button" class="close" data-dismiss="modal" onclick="fnhideCourseDetail('@strId')">&times;</button>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+
+                                            <!-- Modal body -->
+                                            <div class="modal-body" style="overflow: scroll;height: 550px;">
+                                                <div class="row">
+                                                    <div class="col-lg-12">
+                                                        @Html.Raw(item.CourseIntro)
+                                                    </div>
+                                                </div>
+                                                @if (!string.IsNullOrEmpty(item.Infographic))
+                                                {
+                                                    <div class="row">
+                                                        <div class="col-lg-12">
+                                                            <img loading="lazy" src="https://rms.koenig-solutions.com/Sync_data/Infographic/@item.Infographic" style="width: 100%;height: 100%">
+                                                        </div>
+                                                    </div>
+                                                }
+                                                <div class="row">
+                                                    <div class="col-lg-12">
+                                                        @Html.Raw(item.CoursePreRequisites)
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </td>
+                            <td>
+                                <table style="width:100%!important;" class="table table-condensed table-striped tdRow" id="tbl_@item.CourseId">
+                                    <tbody>
+                                        <tr>
+                                            <td></td>
+                                            <td><b>Start Date</b></td>
+                                            <td><b>End Date</b></td>
+                                            <td><b>Hours/Day</b></td>
+                                            <td><b>Training Mode</b></td>
+                                            <td><b>Time</b></td>
+                                        </tr>
+
+
+                                        @if (item.Dates.Count > 0)
+                                        {
+
+                                            int i = 0;
+
+
+                                            foreach (var item1 in item.Dates)//.Where(y => y.StartDate <= System.DateTime.Now.Date.AddDays(90)).OrderBy(x => x.StartDate).ToList().GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                                            {
+                                                if (item1.StartDate != null)
+                                                {
+                                                    if (item1.StartDate.DayOfWeek == DayOfWeek.Sunday)
+                                                    {
+                                                        continue;
+                                                    }
+
+                                                }
+
+
+                                                string Row = "r_" + (i++).ToString() + "_";
+                                                DateTime EndTime = DateTime.Now;
+                                                item1.HoursPerDay = item1.HoursPerDay ?? 8;
+                                                string Time = string.Empty;
+                                                Time = Convert.ToDateTime(item1.Start_Time).ToString("hh:mm tt") + "   " + Convert.ToDateTime(item1.EndTime).ToString("hh:mm tt") + " " + item1.TimeZone;
+
+                                                <tr>
+                                                    <td style="text-align:right;padding: 0 0 0 0;">
+                                                        <input checked="checked" type="radio" rowid="@Row" name="rdo_@item.CourseId" value="@MvcHtmlString.Create(string.Format("{0}-{1}-{2}", item1.StartDate.ToString("MM/dd/yyyy"), item1.EndDate.ToString("MM/dd/yyyy"), Time))">
+                                                    </td>
+                                                    <td>
+                                                        <input type="hidden" id="hdn_@Row@item.CourseId" value="@item1.StartDate.ToString("dd-MMM-yyyy")" />
+                                                        <input type="hidden" id="hdnEn_@Row@item.CourseId" value="@item1.EndDate.ToString("dd-MMM-yyyy")" />
+                                                        <input type="hidden" id="hdn_@Row@item.CourseId" value="@item1.StartDate.ToString("dd-MMM-yyyy")" />
+                                                        <input type="hidden" id="StartDate_@Row@item.CourseId" value="@item1.StartDate.ToString("dd-MMM-yyyy")" />
+                                                        <input type="hidden" id="StartTime_@Row@item.CourseId" value="@Time" />
+                                                        @item1.StartDate.ToString("dd-MMM-yyyy")
+                                                    </td>
+                                                    <td>
+                                                        <input type="hidden" id="EndDate_@Row@item.CourseId" value="@item1.EndDate.ToString("dd-MMM-yyyy")" />
+                                                        @item1.EndDate.ToString("dd-MMM-yyyy")
+                                                    </td>
+
+
+                                                    <td>
+                                                        @*@item1.ToatlHour*@
+                                                        2 Hours
+                                                    </td>
+                                                    <td>
+                                                        ILO
+                                                    </td>
+                                                    <td>
+                                                        @Html.Raw(Time)
+                                                    </td>
+                                                </tr>
+
+                                            }
+
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td></td>
+                                                <td>On Request</td>
+                                                <td>On Request</td>
+
+                                                <td>On Request</td>
+                                                <td>On Request</td>
+                                                <td>On Request</td>
+                                            </tr>
+                                        }
+
+
+                                    </tbody>
+                                </table>
+                            </td>
+                            <td style="vertical-align:top!important">
+
+                                @*@if (item.CourseId != 235)
+        {
+            if (item.DateFees.Count > 0)
+            {
+                <a href="javascript:void(0);" data-toggle="tooltip" title="Register Now" class="btn btn-primary btnRegistered" style="font-size: 12px!important;" tid="tbl_@item.CourseId" cname='@CourseName' cid="@item.CourseId">
+                    Reserve Your Seat Now  <span class="glyphicon glyphicon-user"></span>
+
+                </a>
+            }
+            else
+            {
+
+                <a href="#" data-toggle="tooltip" title="Register Now" class="btn btn-primary OnRequestForm" style="font-size: 12px!important;" tid="tbl_@item.CourseId" cname='@CourseName' cid="@item.CourseId">
+                    Reserve Your Seat Now <span class="glyphicon glyphicon-user"></span>
+                </a>
+            }
+        }*@
+                                @*<a href="#" data-toggle="tooltip" title="Register Now" class="btn btn-primary btnPrivateRegistered" pName='@item.CourseName' pId="@item.CourseId">
+            Book Private Event <span class="glyphicon glyphicon-calendar"></span>
+        </a>*@
+                                @if (item.Dates.Count > 0)
+                                {
+                                    if (DateTime.Now < Convert.ToDateTime("3/14/2022 03:01:00 PM"))
+                                    {
+                                        <a href="javascript:void(0);" data-toggle="tooltip" title="Register Now" class="btn btn-primary btnRegistered" style="font-size: 12px!important;" tid="tbl_@item.CourseId" cname='@CourseName' cid="@item.CourseId">
+                                            Reserve Your Seat Now  <span class="glyphicon glyphicon-user"></span>
+
+                                        </a>
+                                    }
+                                }
+
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+<div class="modal" id="RegistrationForm">
+
+</div>
+<script>
+
+    function fnshowCourseDetail(id) {
+        $(id).draggable({ handle: ".modal-header" });
+        $(id).show();
+    }
+
+    function fnhideCourseDetail(id) {
+
+        $(id).hide();
+    } 
+    $(function () {
+        $(".btnRegistered").click(function (e) {
+
+            e.preventDefault(); 
+            var courseId = $(this).attr("cId");
+            var desc = $(this).attr("cName");
+            var _Id = "rdo_" + courseId;
+            if ($("input[name='" + _Id + "']").is(":checked")) {
+                $('#CourseName').val('');
+                $('#CourseName').text(desc);
+                var rowid = $("input[name='" + _Id + "']:checked").attr("rowid");
+                var date = $("input[name='" + _Id + "']:checked").val();
+                var Startdate = "Start Date: " + date.split('-')[0] + "<br /> End Date: " + date.split('-')[1] + "<br /> Time: " + date.split('-')[2];//+"-"+date.split('-')[3];
+               
+
+                $.ajax({
+                    url: '@Url.Action("GetEnqueryForm", "MicrosoftAzurefundamental")',
+                    type: 'POST',
+                    success: function (data) {
+                       $("#RegistrationForm").html("");
+                       $("#RegistrationForm").html(data);
+                        $('#CourseId').val(desc);
+                        $('#CourseName').val(desc);
+                        $('#_CourseName').html(desc);
+                        $('#_Date').html(Startdate);
+                        $('#CourseId').val(courseId);
+                        $('#SubDomainId').val(14);
+                        //$('#ReservationDate').val($("input[name='" + _Id + "']:checked").val());
+                        //$('#Currency').val($("#Currency_" + courseId).val());
+                        //$('#Amount').val($("#Amount_" + courseId).val());                     
+                        $('#StartDate').val($("#StartDate_" + rowid + courseId).val());
+                        $('#EndDate').val($("#EndDate_" + rowid + courseId).val());
+                        $('#Time').val($("#StartTime_" + rowid + courseId).val());
+
+                    },
+                    error: function (data) {
+
+                        bootbox.alert(data.statusText);
+                    }
+                });
+
+                $("#RegistrationForm").draggable({ handle: ".modal-header" });
+                $("#RegistrationForm").show();
+            }
+            else {
+                bootbox.alert(desc + "<br /><br />Please select date.");
+            }
+        });
+    });
+
+</script>

@@ -1,0 +1,43 @@
+﻿@model Koenig.Web.Utility.RazorpayOrder
+@{
+    var DataKey = "";
+
+    if (Model.currency.ToLower() == "sgd" || Model.currency.ToLower() == "aud" || Model.currency.ToLower() == "gbp" || Model.currency.ToLower() == "eur" || Model.currency.ToLower() == "cad")
+    {
+        //singapore Key
+        DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+        //DataKey = "STRIPE_PK_TEST_PLACEHOLDER";
+    }
+    else
+    {
+        DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+        //Usa
+    }
+}
+
+
+
+<form action="/Course/OracleVoucherPayment" method="POST">
+    <article style="display:none">
+        @*<label>Amount: $5.00</label>*@
+        <label>Amount: @Model.currency @Model.amount</label>
+    </article>
+    <script src="//checkout.stripe.com/v2/checkout.js"
+            class="stripe-button"
+            data-key="@DataKey"
+            data-locale="auto"
+            data-description="Koenig Solutions Pvt. Ltd."
+            data-amount="@Model.amount"
+            data-email="@Model.email"
+            data-image="https://www.koenig-solutions.com/img/kologo.png">
+    </script>
+    @*<script src="//checkout.stripe.com/v2/checkout.js"
+                class="stripe-button"
+                data-key="STRIPE_PK_TEST_PLACEHOLDER"
+                data-locale="auto"
+                data-description="Koenig Solutions Pvt. Ltd."
+                data-amount="@Model.amount"
+                data-image="https://www.koenig-solutions.com/img/logo.png">
+        </script>*@
+</form>
+

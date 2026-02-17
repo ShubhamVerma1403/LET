@@ -1,0 +1,2127 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@{
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var VideoLink = "";
+    var VideoURl = "";
+    var Cid = 0;
+    var GHLLink = "";
+    var GHLDescription = "";
+    var isModel = Model != null && Model.courseQuestion.Count > 0;
+
+    var courseContentUrl = string.Empty;
+    var courseBookAccessUrl = string.Empty;
+    if (Model != null) {
+        if (Model.StudentAssignment.SCID == 176143)
+        {
+            courseBookAccessUrl = "https://learn.microsoft.com/en-us/training/courses/MB-240T00?WT.mc_id=ilt_partner_webpage_wwl&ocid=508978&GTLPROG=DEPR%20#study-guide";
+        }
+        else if (Model.StudentAssignment.VendorId == 1 && !String.IsNullOrEmpty(Model.StudentAssignment.CourseBookAccessURL))
+        {
+            courseBookAccessUrl = Model.StudentAssignment.CourseBookAccessURL;
+        }
+        else if (Model.StudentAssignment.VendorId == 1 && !String.IsNullOrEmpty(Model.StudentAssignment.Microsoft_Courseware_URL) && !String.IsNullOrEmpty(Model.StudentAssignment.Course_learn_Num))  // for microsoft display common Courseware code
+        {
+            if (Model.scType == 2) // for GSI URL is different
+            {
+                courseBookAccessUrl = "https://learn.microsoft.com/en-us/training/courses/" + Model.StudentAssignment.Course_learn_Num + "?WT.mc_id=ilt_partner_webpage_wwl&ocid=508978&amp;GTLPROG=DEPR#study-guide";
+            }
+            else
+            {
+                courseBookAccessUrl = "https://docs.microsoft.com/training/courses/" + @Model.StudentAssignment.Course_learn_Num + "?WT.mc_id=ilt_partner_webpage_wwl&ocid=" + @Model.StudentAssignment.Microsoft_Courseware_URL;
+            }
+        }
+
+        if (!String.IsNullOrEmpty(@Model.CourseDownloadContentUrl) && Model.StudentAssignment.VendorId == 1)
+        {
+            string _UploadFilePath = @Model.CourseDownloadContentUrl.Replace("~", "").ToString();
+            courseContentUrl = "https://rms.koenig-solutions.com/" + _UploadFilePath;
+
+        }
+    }
+
+}
+
+@{try
+    {
+        if ((isModel || (!string.IsNullOrEmpty(courseBookAccessUrl) || !string.IsNullOrEmpty(courseBookAccessUrl))) && (Model.StudentAssignment.Mode == "1" || Model.StudentAssignment.Mode == "2" || Model.StudentAssignment.Mode == "3"))
+        {
+
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+            <script src="/Scripts/youtube/highlight.min.js"></script>
+            <script src="/Scripts/youtube/iframe_api.js"></script>
+            <script src="/Scripts/youtube/script.js"></script>
+
+
+            <style>
+
+                
+                .bs-example {
+                    margin: 0px;
+                }
+
+                .accordion .fa {
+                    margin-right: 0.5rem;
+                }
+
+                .table-responsive {
+                    display: inline-table;
+                }
+            </style>
+
+            Cid = Model.StudentAssignment.CourseId;
+            var VideoLinklist = Model.courseQuestion.Where(x => x.VideoLink.Contains("youtube.com")).Select(x => x.VideoLink).ToList();
+
+            var res = (from e1 in _unitOfWork.CourseMasterDB.LNK_COURSE_EXAM
+                       join e2 in _unitOfWork.CourseMasterDB.MST_EXAM
+                           on e1.examid equals e2.ExamId
+                       where e1.examid > 0 && e1.courseid == Cid
+                       orderby e1.CourseExamId descending
+                       select new
+                       {
+                           ExamName = e2.EName,
+                           ExamCode = e2.Code
+                       }).ToList();
+
+            var vm = from c in Model.courseQuestion
+                     group c by new
+                     {
+                         c.QMSType,
+                         c.TypeName,
+                         c.ShortedOrder
+                     } into gcs
+                     select new // CourseDetailModel()
+                     {
+                         TypeId = gcs.Key.QMSType,
+                         TypeName = gcs.Key.TypeName,
+                         courseId = Cid,
+                         ShortedOrder = gcs.Key.ShortedOrder,
+                         CourseModel = gcs.Select(x => new
+                         {
+                             QustionId = x.QMSID,
+                             Description = x.Description,
+                             VideoLink = x.VideoLink,
+                             QMSPicturePath = x.QMSPicturePath,
+                             CourseName = x.CName,
+                             EvangelistName = x.EvangelistName,
+                             EvangelistEmail = x.EvangelistEmail,
+                             CourseURL = x.CourseURL,
+                             ShortDescription = x.ShortDescription,
+                             MetaDescription = x.MetaDescription,
+                             MetaTitle = x.MetaTitle
+
+                         }).ToList()
+                     };
+
+            var inclusionList = new List<int> { 2, 12, 16 };
+
+            var QmsTypelist = _unitOfWork.KoenigDB.ProcQmsMasterMvc(4, 0, 0, "").Select(x => new
+            {
+                QmsType = x.VendorName,
+                QmsTypeId = x.VendorId
+            }).ToList();
+
+            var CourseDetailModel = vm.OrderBy(x => x.ShortedOrder).ToList();
+            var CourseName = CourseDetailModel.Select(x => x.CourseModel.ToList().FirstOrDefault().CourseName).FirstOrDefault();
+            var EvangelistName = CourseDetailModel.Select(x => x.CourseModel.ToList().FirstOrDefault().EvangelistName).FirstOrDefault();
+            var EvangelistEmail = CourseDetailModel.Select(x => x.CourseModel.ToList().FirstOrDefault().EvangelistEmail).FirstOrDefault();
+            var CourseURL = CourseDetailModel.Select(x => x.CourseModel.ToList().FirstOrDefault().CourseURL).FirstOrDefault();
+            var courseId = CourseDetailModel.Select(x => x.courseId).FirstOrDefault();
+
+
+
+
+            foreach (var item in VideoLinklist)
+            {
+                if (VideoURl == string.Empty)
+                {
+                    VideoURl = item;
+                }
+                else
+                {
+                    VideoURl = VideoURl + "," + item;
+                }
+                var url1 = item.Replace("v=", ",");
+                if (url1.Contains(","))
+                {
+                    url1 = url1.Split(',')[1];
+                }
+                if (url1.IndexOf("=") != -1)
+                {
+                    url1 = url1.Split('=')[0];
+                    if (url1.IndexOf("&") != -1)
+                    {
+                        url1 = url1.Split('&')[0];
+                    }
+                }
+
+                if (VideoLink == string.Empty)
+                {
+                    VideoLink = url1;
+                }
+                else
+                {
+                    VideoLink = VideoLink + "," + url1;
+                }
+            }
+
+            var QMSTypeModel = QmsTypelist;
+
+
+            //var IsQubits = _unitOfWork.CourseMasterDB.;//.Where(x => x.QuesCourseId == Cid && x.IsActive == 1).Any();
+
+            //if (CourseDetailModel.Count > 0)
+            //{
+            //    var CourseExamModel = res;
+            //}
+
+            //var CourseName = GHLContent.Select(x => x.CourseModel.ToList().FirstOrDefault().CourseName).FirstOrDefault();
+            //var EvangelistName = GHLContent.Select(x => x.CourseModel.ToList().FirstOrDefault().EvangelistName).FirstOrDefault();
+
+            <style>
+                .headerGHL {
+                    background: #6466f1;
+                    color: white;
+                }
+            </style>
+
+            <div class="row" id="QustionList" style="width: 100%; ">
+                <div class="col-lg-12">
+                    @Html.Hidden("YoutubeURL")
+                    @*@if (!string.IsNullOrEmpty(ShortDescription))
+                        {
+                            <div class="row">
+                                <div class="col-lg-9">
+                                    <h5>
+                                        @ShortDescription
+                                    </h5>
+                                </div>
+
+                            </div>
+                        }*@
+
+                    @*@if (res.Count > 0)
+                        {
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <h5>
+                                        @CourseName
+                                    </h5>
+                                </div>
+                            </div>
+                        }*@
+
+                    @*<div class="row">
+                            <div class="col-lg-8" style="visibility:hidden">
+
+                                @if (res.Count > 0)
+                                {
+                                    <div class="row">
+                                        <div class="col-lg-3" style="padding-right: 0;max-width: 11%!important">
+
+                                            <h5>
+                                                Exam :
+                                            </h5>
+                                        </div>
+                                        <div class="col-lg-9" style="padding-left: 0;">
+
+                                        </div>
+                                    </div>
+
+                                }
+                                else
+                                {
+                                    <h5>
+                                        @CourseName
+                                    </h5>
+                                }
+
+                            </div>
+                            <div class="col-lg-4" style="display:none">
+                                <div class="row">
+                                    <div class="col-lg-2" style="text-align:right!important;    padding: 5px 0 0 0!important;">
+                                        Type:
+                                    </div>
+                                    <div class="col-lg-10" style="text-align:left!important;padding:0!important">
+                                        <select class="form-control" id="CourseType" name="CourseType">
+                                            <option>All</option>
+                                            @foreach (var item in QMSTypeModel)
+                                            {
+                                                <option value="@item.QmsTypeId">@item.QmsType</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>*@
+
+                </div>
+            </div>
+            <!--<div class="row">
+            <div class="col-md-12 mb-3">
+                <h4><b>Additional Resources</b></h4>-->
+            @*<a href="" style="float: right; display: block;" data-bs-toggle="modal" data-bs-target="#GHLFeedback"  data-bs-backdrop="static" data-bs-keyboard="false">Provide your Feedback</a>*@
+            <!--</div>
+
+            </div>-->
+
+
+            <table class="Koenig-data-table table table-condensed table-striped table-bordered course-and-certifi dataTable no-footer" style="display:none;">
+                <tbody>
+                    @*<tr style="background: #6466f1;">
+                            <th class="text-center" style="width: 80%;color:white;">Topic</th>
+                            <th class="text-center" style="color:white;">Link</th>
+                            <th class="text-center" style="color:white;">Feedback</th>
+                        </tr>*@
+
+                    @if (!string.IsNullOrEmpty(courseBookAccessUrl))
+                    {
+                        <tr>
+                            <td>
+                                <span style="font-size: 14px;">
+                                    Course Book Access Link
+                                </span>
+                            </td>
+
+                            <td class="text-center">
+                                <a href='@courseBookAccessUrl' target="_blank" class="counterClick">
+                                    <span title="@courseBookAccessUrl" style="font-size: 14px;"> View Link </span>
+                                </a>
+                            </td>
+                            <td class="text-center;" style="color:#0793d1;display:flex;justify-content:center;">
+                                <a><i class="fa-regular fa-comment-dots"></i></a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!string.IsNullOrEmpty(courseContentUrl))
+                    {
+                        <tr>
+                            <td><span style="font-size: 14px;">Course Contents</span></td>
+                            <td class="text-center"><a href='@courseContentUrl' target="_blank" class="counterClick"><span title="@courseContentUrl" style="font-size: 14px;"> View Link </span></a></td>
+                            <td class="text-center;" style="color: #0793d1; display: flex; justify-content: center;">
+                                <a><i class="fa-regular fa-comment-dots"></i></a>
+                            </td>
+                        </tr>
+                    }
+                    @if (((Model.coursecontent != null && Model.coursecontent.Count > 0) || !string.IsNullOrEmpty(Model.CourseWareContent)) && Model.StudentAssignment.VendorId == 1)
+                    {
+                        int i = 1;
+                        string labeltext = "";
+
+                        <tr>
+                            <td><span style="font-size: 14px;">Course Materials</span></td>
+                            <td class="text-center">
+
+                                @foreach (var s in Model.coursecontent)
+                                {
+                                    labeltext = Model.coursecontent.Count > 1 ? "Course Material " + i : "Download File";
+                                    <a href="@s.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" class="counterClick"><span style="font-size: 14px;"> @labeltext </span></a>
+                                    <br />
+                                    i++;
+                                }
+                                @if (!string.IsNullOrEmpty(Model.CourseWareContent))
+                                {
+                                    <a href="" data-bs-toggle="modal" data-bs-target="#getCourseBookContent" data-bs-backdrop="static" data-bs-keyboard="false" style="margin-left:2%">@Model.CourseWareHeader</a>
+
+                                    <div class="modal fade" id="getCourseBookContent" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                        <div class="modal-dialog  modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" style="text-align:center">@Model.CourseWareHeader</h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    @MvcHtmlString.Create(Model.CourseWareContent)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+                            </td>
+                            <td class="text-center;" style="color:#0793d1;display:flex;justify-content:center;">
+                                <a><i class="fa-regular fa-comment-dots"></i></a>
+                            </td>
+                        </tr>
+
+                    }
+                </tbody>
+            </table>
+
+            if (!string.IsNullOrEmpty(courseBookAccessUrl))
+            {
+<div class="AddintionalInfoInnerDiv">
+    <div class="AddintionalInfoTitle">
+        <p> Course Book Access Link </p>
+    </div>
+
+    <div class="showMoreLess">
+        <p>Show More <i class="fa-regular fa-circle-down"></i></p>
+    </div>
+    <div class="AddintionalInfoBtndiv">
+        <a href="@courseBookAccessUrl" target="_blank" style=" font-size: 14px;" onclick="commonLOG('Coursebook access url clicked' , 'Coursebook access url clicked', 'LET STUDENT ');">
+            <button class="AddintionalInfoBtn">View Link <i class="fa-regular fa-eye"></i></button>
+        </a>
+    </div>
+</div>
+            } 
+            if (!string.IsNullOrEmpty(courseContentUrl))
+            {
+<div class="AddintionalInfoInnerDiv">
+    <div class="AddintionalInfoTitle">
+        <p> Course Contents</p>
+    </div>
+
+    <div class="showMoreLess">
+        <p>Show More <i class="fa-regular fa-circle-down"></i></p>
+    </div>
+    <div class="AddintionalInfoBtndiv">
+        <a href="@courseContentUrl" target="_blank" style=" font-size: 14px;" onclick="commonLOG('Course content url clicked' , 'Course content url clicked', 'LET STUDENT ');">
+            <button class="AddintionalInfoBtn">View Link <i class="fa-regular fa-eye"></i></button>
+        </a>
+    </div>
+</div>
+            }
+          
+            foreach (var item in CourseDetailModel)
+            {
+                foreach (var vv in item.CourseModel)
+                {
+
+
+                    if (item.TypeName == "Analogies")
+                    {
+                        <div class="AddintionalInfoInnerDiv">
+                            <div class="AddintionalInfoTitle">
+                                <p> @vv.ShortDescription </p>
+                            </div>
+                            <div class="showMoreLess">
+                                <p>Show More <i class="fa-regular fa-circle-down"></i></p>
+                            </div>
+
+                            @{var dynamicid = "#getAnalogy" + @vv.QustionId.ToString();
+                                var dyId = "getAnalogy" + @vv.QustionId.ToString();
+                            }
+
+                            <div class="AddintionalInfoBtndiv">
+                                <a href="" data-bs-toggle="modal" data-bs-target=@dynamicid data-bs-backdrop="static" data-bs-keyboard="false" style=" font-size: 14px;" onclick="commonLOG('Analogy link Clicked '  + @vv.QustionId.ToString(), 'Analogy link Clicked', 'LET STUDENT ');">
+                                    <button class="AddintionalInfoBtn">View Link <i class="fa-regular fa-eye"></i></button>
+                                </a>
+                            </div>
+
+
+                            <div class="modal fade" id=@dyId role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                <div class="modal-dialog  modal-lg" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" style="text-align:center">@vv.ShortDescription</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body" style="height:80vh;overflow:auto;">
+                                            @MvcHtmlString.Create(vv.Description)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        </div>
+
+
+                    }
+                    else
+                    {
+                        GHLLink = "";
+                        GHLDescription = "";
+                        var Description = item.TypeName == "Teams Meeting GHL Content" ? (string.IsNullOrEmpty(vv.Description) ? vv.ShortDescription.Replace("\"", "") : vv.Description.Replace("\"", "")) : vv.Description;
+
+                        <div class="AddintionalInfoInnerDiv" id="mainHt_@Description">
+                            <div class="AddintionalInfoTitle" id="title_@Description">
+                                <p>
+                                    @if (vv.Description.Contains("ILO Recording"))
+                                    {
+                                        GHLDescription = vv.Description;
+                                        @vv.Description
+                                    }
+                                    else
+                                    {
+                                        GHLDescription = string.Concat(Html.Raw(vv.Description).ToString(), " (", item.TypeName, ")");
+                                        <span> @Html.Raw(Description) (@item.TypeName)</span>
+                                    }
+                                </p>
+                            </div>
+                            @*<div class="showMoreLess">
+                                    <p id="showMoreLessTextchange" onclick="ShowMoreAc();">Show More <i class="fa-regular fa-circle-down" id="classListChnge"></i></p>
+                                </div>*@
+
+                            <div class="showMoreLess">
+                                <p id="showMoreLessTextchange_@Description" onclick="ShowMoreAc('@Description');">
+                                    Show More
+                                    <i class="fa-regular fa-circle-down"></i>
+                                </p>
+                            </div>
+
+                            <div class="AddintionalInfoBtndiv">
+
+                                @if (!string.IsNullOrWhiteSpace(vv.VideoLink))
+                                {
+                                    GHLLink = vv.VideoLink;
+                                    if (vv.VideoLink.Contains("youtube.com"))
+                                    {
+                                        <a href='javascript:void(0);' youtube="@vv.VideoLink" questionId="@vv.QustionId" class="counterClick YouTube" onclick="commonLOG('GHL Video link Clicked '+ @vv.QustionId.ToString() , 'GHL Video link Clicked', 'LET STUDENT');">
+                                            @if (!String.IsNullOrEmpty(vv.VideoLink))
+                                            {
+                                                <button class="AddintionalInfoBtn">View Video <i class="fa-brands fa-youtube"></i></button>
+                                            }
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a href='@vv.VideoLink' target="_blank" questionId="@vv.QustionId" class="counterClick" onclick="commonLOG('GHL Video link Clicked ' + @vv.QustionId.ToString(), 'GHL Video link Clicked', 'LET STUDENT');">
+                                            @if (!String.IsNullOrEmpty(vv.VideoLink))
+                                            {
+                                                <button class="AddintionalInfoBtn">View Link <i class="fa-regular fa-eye"></i></button>
+
+                                            }
+                                        </a>
+                                    }
+                                }
+                                else
+                                {
+                                    <a href='@vv.VideoLink' target="_blank" questionId="@vv.QustionId" class="counterClick" onclick="commonLOG('GHL Video link Clicked ' +@vv.QustionId.ToString(), 'GHL Video link Clicked', 'LET STUDENT');">
+                                        @if (!String.IsNullOrEmpty(vv.VideoLink))
+                                        {
+                                            <button class="AddintionalInfoBtn">View Link <i class="fa-regular fa-eye"></i></button>
+                                        }
+                                    </a>
+                                }
+
+                                @if (!String.IsNullOrEmpty(vv.QMSPicturePath) && !String.IsNullOrEmpty(vv.VideoLink))
+                                {
+
+                                }
+                                @if (!String.IsNullOrEmpty(vv.QMSPicturePath))
+                                {
+                                    GHLLink = String.Format("{0}{1}", "https://rms.koenig-solutions.com", vv.QMSPicturePath.ToString().Replace("..", "").Replace("~", ""));
+                                    @*change in HTML*@
+                                    <a style="font-size: 14px;" href='@String.Format("{0}{1}", "https://rms.koenig-solutions.com", vv.QMSPicturePath.ToString().Replace("..", "").Replace("~", ""))' title='View' cName="@CourseName" topicName="@vv.Description" questionid="@vv.QustionId" class="donloadCounterClick" target="_blank" onclick="commonLOG('GHL  link Clicked', 'GHL  link Clicked', 'LET STUDENT');">
+                                        <button class="AddintionalInfoBtn">Download File <i class="fa-regular fa-file-lines"></i></button>
+                                    </a>
+
+                                }
+                                else
+                                {
+                                }
+
+                            </div>
+                        </div>
+
+
+
+
+
+                        @*<tr>
+
+
+                                <td class="text-center" style="color:#0793d1">
+                                    <a onclick="ProvideGHLFeedback('@vv.QustionId.ToString()',true,'@GHLDescription', '@GHLLink')"><i class="fa-regular fa-comment-dots"></i></a>
+                                </td>
+                            </tr>*@
+                    }
+                }
+            }
+
+
+
+
+
+
+            <div class="modal" id="YouTube">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="width: 625px; left: 50%; transform: translateX(-50%);">
+                        <!-- Modal Header -->
+                        <div class="modal-header" style="display:block !important">
+                            <div class="row pull-right">
+                                <div class="col-lg-12">
+                                    <button type="button" class=" btn-close" data-dismiss="modal" id="_btnPopupClose">@*<i class="fa-solid fa-xmark"></i>*@</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            @*<iframe id="video" width="600" height="400" frameborder="0" style="display:none" allowfullscreen></iframe>*@
+                            <div id="videoplayer"></div>
+
+                        </div>
+
+                        <!-- Modal footer -->
+                        @*
+                              <div class="modal-footer">
+                                  <i class="fa fa-thumbs-up" style="font-size: 20px; cursor:pointer"><span style="font-size: 13px;"></span> </i>
+                                  <i class="fa fa-thumbs-down" style="font-size: 20px; cursor:pointer"><span style="font-size: 13px;"></span> </i>
+                            </div>
+                        *@
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal" id="YouTubelike">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="width: 625px; left: 50%; transform: translateX(-50%);">
+                        <!-- Modal Header -->
+                        <div class="modal-header">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <h4 class="modal-title">YouTube</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            <input type="email" onchange="fnValidateEmail(this)" id="likeEmal" class="form-control" placeholder="Enter Email" /><br />
+                            <textarea name="likekmessage" id="likekmessage" rows="5" cols="30" class="form-control" placeholder="Enter Your Message"></textarea>
+                        </div>
+                        <!-- Modal footer -->
+                        @*<div class="modal-footer">
+                                <button type="button" onclick="Addlike()" class="btn btn-success" id="btnSunmit">Submit</button>
+                                <button type="button" class="btn btn-danger" data-dismiss="modal" id="_btnPopupClose2">Close</button>
+                            </div>*@
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal" id="YouTubedislike">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="width: 625px; left: 50%; transform: translateX(-50%);">
+                        <!-- Modal Header -->
+                        <div class="modal-header">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <h4 class="modal-title">YouTube</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            <input type="email" onchange="fnValidateEmail(this)" id="dislikeEmal" class="form-control" placeholder="Enter Email" /><br />
+                            <textarea name="dislikemessage" id="dislikemessage" rows="5" cols="30" class="form-control" placeholder="Enter Your Message"></textarea>
+                        </div>
+
+                        <!-- Modal footer -->
+                        <div class="modal-footer">
+                            <button type="button" onclick="Adddislike()" class="btn btn-success" id="btnSunmit">Submit</button>
+                            <button type="button" class="btn btn-danger" data-dismiss="modal" id="_btnPopupClose1">Close</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            using (Ajax.BeginForm("RequestGHLFeedback", "StudentDetail",
+        new AjaxOptions
+        {
+            OnSuccess = "FeedbackReq",
+            OnFailure = "ReferenceThrownException",
+            HttpMethod = "Post",
+            OnBegin = "ShowLoader",
+            OnComplete = "HideLoader",
+            InsertionMode = InsertionMode.Replace,
+        }
+        )
+        )
+            {
+                <div class="modal fade" id="GHLFeedback" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                    <div class="modal-dialog " role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <label> Please Share your Feedback</label>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" style=""></button>
+                            </div>
+                            @Html.AntiForgeryToken()
+                            <div class="modal-body" style="max-height:100%;  ">
+                                <div class="col-md-12  p-3">
+                                    <textarea name="_qfbG_pv_q" placeholder="Provide your Feedback..." style="width:100%;font-size:14px;" rows="3"></textarea>
+                                </div>
+                                <div class="">
+
+                                </div>
+                                <div class="">
+                                    <input type="hidden" name="_fbG_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+                                    <input type="hidden" name="_fbG_clid" value="@Model.StudentAssignment.ClientId" />
+                                    <input type="hidden" name="_fbG_cid" value="@Model.StudentAssignment.CourseId" />
+                                    <input type="hidden" name="_fbG_cemailid" value="@Model.StudentAssignment.StdEmail" />
+                                    <input type="hidden" name="_fbG_Scid" value="@Model.StudentAssignment.SCID" />
+                                    <input type="hidden" name="_fbG_IsQubits" value="0" />
+                                    <input type="hidden" id="_fbG_GHLId" name="_fbG_GHLId" value="0" />
+                                    <input type="hidden" id="_fbG_IsGHL" name="_fbG_IsGHL" value="" />
+                                    <input type="hidden" id="_fbG_GHLLink" name="_fbG_GHLLink" value="" />
+                                    <input type="hidden" id="_fbG_GHLDesc" name="_fbG_GHLDesc" value="" />
+
+
+
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" onclick="commonLOG('Feedback submitted for GHL','Feedback submitted for GHL','LET')">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <input type="hidden" id="Videoplaylist" value="@ViewBag.VideoLink" />
+            <input type="hidden" id="VideoURL" value="@ViewBag.VideoURL" />
+            <input type="hidden" id="CourseId" value="@courseId" />
+
+            <style>
+                .like {
+                    color: green;
+                }
+
+                .dislike {
+                    color: red;
+                }
+            </style>
+
+
+
+
+            <script>
+
+                function ProvideGHLFeedback(GHLId, IsGHL, Description, Link) {
+                    $("#_fbG_GHLDesc").val(Description);
+                    $("#_fbG_IsGHL").val(IsGHL);
+                    $("#_fbG_GHLId").val(GHLId);
+                    $("#_fbG_GHLLink").val(Link);
+                    $('#GHLFeedback').modal('show');
+                    commonLOG('GHL Feedback link clicked', 'GHL Feedback link clicked', 'GHL Feedback link clicked');
+                }
+
+                function initialize() {
+                    updateTimerDisplay();
+                    updateProgressBar();
+                    clearInterval(time_update_interval);
+                    time_update_interval = setInterval(function () {
+                        updateTimerDisplay();
+                        updateProgressBar();
+                    }, 1000);
+                    $('#volume-input').val(Math.round(player.getVolume()));
+                }
+
+
+                $(function () {
+                    $(".YouTube").click(function (e) {
+                        e.preventDefault();
+                        var desc = $(this).attr("youtube");
+                        var url = desc;
+                        $("#YoutubeURL").val(desc);
+                        $(".fa-thumbs-up").removeClass("like");
+                        $(".fa-thumbs-down").removeClass("dislike");
+                        debugger;
+                        // Getlikedislike();
+                        url = url.split('v=')[1];
+                        if (url.indexOf("=") != -1) {
+                            url = url.split('=')[0];
+                            if (url.indexOf("&")) {
+                                url = url.split('&')[0];
+                            }
+                        }
+                        debugger;
+                        //$("#video")[0].src = "//www.youtube.com/embed/" + url;
+                        var Playlist = url;
+                        // $(this).attr("youtube");
+                        //url = $("#Videoplaylist").val();
+                        //alert(url);
+
+                        debugger;
+                        // alert(Playlist);
+                        // Playlist = Playlist.replace(url, '');
+                        //url = Playlist;
+                        player = new YT.Player('videoplayer', {
+                            width: 600,
+                            height: 400,
+                            videoId: url,
+                            cc_lang_pref: 'en',
+                            cc_load_policy: 1,
+                            playerVars: {
+                                color: 'white',
+                                playlist: url,
+                                autoplay: 1
+                            },
+                            events: {
+                                onReady: initialize
+                            }
+                        });
+                        $("#video").show();
+                        $("#YouTube").show();
+                    });
+                    $("#_btnPopupClose").click(function (e) {
+                        //var iframe = document.getElementById("video");
+                        //iframe.src = ""
+                        player.destroy();
+                        VdeoURl = "";
+                        $("#YoutubeURL").val("");
+                        $("#YouTube").hide();
+                        $(".fa-thumbs-down>span").html("");
+                        $(".fa-thumbs-up>span").html("");
+                    });
+
+                    $(".btnSendEmail").click(function (e) {
+                        e.preventDefault()
+                        var desc = $(this).attr("decId");
+                        $("#QuestionDetail").val('');
+                        $("#QuestionDetail").val(desc);
+                        $("#SendEmail").show();
+
+                    });
+
+                    $(".close").click(function () {
+                        $("#SendEmail").hide();
+                    });
+                    $("#btnPopupClose").click(function () {
+                        $("#SendEmail").hide();
+                    });
+                    $("#btnSunmit_err").click(function () {
+
+                        var email = $("#Email").val();
+                        var description = $("#Description").val();
+                        if (email == "") {
+                            alert("Please enter email.")
+                            return false;
+                        }
+                        if (!isEmail(email)) {
+                            alert("Please enter valid email.")
+                            return false;
+                        }
+                        if (description == "") {
+                            alert("Please enter description.")
+                            return false;
+                        }
+                        var errorModel = new Object();
+                        errorModel.QuestionDetail = $('#QuestionDetail').val();
+                        errorModel.Email = email;
+                        errorModel.Description = description;
+                        if (errorModel != null) {
+                            $.ajax({
+                                url: '/Content/SendErrorEmail',
+                                type: 'POST',
+                                data: JSON.stringify(errorModel),
+                                contentType: 'application/json; charset=utf-8',
+                                success: function (data) {
+
+                                    $("#Email").val('');
+                                    $("#Description").val('');
+                                    $("#SendEmail").hide();
+                                    alert("Your query submitted successfully.")
+                                },
+                                error: function () {
+                                    alert("error");
+                                }
+                            });
+                        }
+                    });
+
+                    $(".fa-thumbs-up").click(function (e) {
+                        // $("#YouTubelike").show();
+                        Addlike(this);
+                        $(this).addClass("like");
+
+                    });
+                    $(".fa-thumbs-down").click(function (e) {
+                        // $("#YouTubedislike").show();
+                        Adddislike(this);
+                        $(this).addClass("dislike");
+
+
+                    });
+                    $("#_btnPopupClose2").click(function (e) {
+                        $("#likeEmal").val("");
+                        $("#likekmessage").val("");
+                        $("#YouTubelike").hide();
+                    });
+                    $("#_btnPopupClose1").click(function (e) {
+                        $("#dislikeEmal").val("");
+                        $("#dislikemessage").val("");
+                        $("#YouTubedislike").hide();
+
+                    });
+
+                });
+
+                function isEmail(email) {
+                    var regex = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+                    return regex.test(email);
+                }
+
+                $(function () {
+                    $('#Description').on('keypress', function (e) {
+                        if (e.which == 32) {
+                            if ($(this).val() == "") {
+                                return false;
+                            } else {
+                                return true;
+                            }
+                        }
+                    });
+                    $('#Email').on('keypress', function (e) {
+                        if (e.which == 32) {
+                            if ($(this).val() == "") {
+                                return false;
+                            } else {
+                                return true;
+                            }
+                        }
+                    });
+                });
+
+            </script>
+
+            <script type="text/javascript">
+                $(document).ready(function () {
+                    $("#CourseType").change(function () {
+                        var selectedType = $(this).children("option:selected").val();
+                        var FoucuId = "#" + selectedType;
+                        $('html, body').animate({
+                            scrollTop: $(FoucuId).offset().top
+                        }, 1500);
+                        // $.scrollTo($("#test12"),1000);
+                    });
+
+                    $('[data-toggle="tooltip"]').tooltip();
+
+                    //$(".counterClick").click(function () {
+                    //    var qustionId = $(this).attr("questionid");
+                    //    $.ajax({
+                    //        url: '/Content/CountClick',
+                    //        type: 'POST',
+                    //        data: '{questionId:"' + qustionId + '"}',
+                    //        contentType: "application/json;charset=utf-8",
+                    //        dataType: "json",
+                    //        success: function (data) {
+                    //            // alert("Request sent successfully.");
+                    //        },
+                    //        error: function () {
+                    //          //  alert("Something goes wrong, please try again later");
+                    //        }
+                    //    });
+                    //});
+
+                    $(".donloadCounterClick").click(function () {
+                        var qustionId = $(this).attr("questionid");
+                        var linkUrl = $(this).attr("href");
+                        var courseName = $(this).attr("cName");
+                        var topicName = $(this).attr("topicName");
+                        //alert(linkUrl);
+                        //'{questionId:"' + qustionId + '",downloadLink:"'+linkUrl+'"}'
+                        var data = JSON.stringify({
+                            'qustionId': qustionId,
+                            'downloadLink': linkUrl,
+                            'courseName': courseName,
+                            'topicName': topicName
+                        });
+
+                        $.ajax({
+                            url: '/StudentDetail/CheckFileExist',
+                            type: 'POST',
+                            data: data,
+                            contentType: "application/json;charset=utf-8",
+                            dataType: "json",
+                            success: function (data) {
+                                // alert("Request sent successfully.");
+
+                            },
+                            error: function () {
+                                //  alert("Something goes wrong, please try again later");
+                            }
+                        });
+                    });
+
+
+
+                });
+            </script>
+
+            <script>
+    $(document).ready(function () {
+        // Add minus icon for collapse element which is open by default
+        $(".collapse.show").each(function () {
+            $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+        });
+
+        // Toggle plus minus icon on show hide of collapse element
+        $(".collapse.show").on('show.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+        }).on('hide.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+        });
+    });
+    function Addlike(input){
+        //if ($("#likeEmal").val() == "") {
+        //    alert("Please enter email id");
+        //} else {
+
+            //var StringFystring = JSON.stringify({ email: $("#likeEmal").val(), Comments: $("#likekmessage").val(), like: 1, dislike: 0,YoutubeURL:$("#YoutubeURL").val() });
+            var StringFystring = JSON.stringify({like: 1, dislike: 0,YoutubeURL:$("#YoutubeURL").val() });
+            $.ajax({
+                    url: "@Url.Action("UpateYouTybeLike","Home")",
+                    type: 'POST',
+                    data: StringFystring,
+                contentType: 'application/json; charset=utf-8',
+                      dataType: "json",
+                    success: function (data) {
+                        if (data.IsStatus) {
+                            alert("Thanks for your support.");
+                              Getlikedislike();
+                        } else {
+                              alert(data.Message);
+                        }
+                    },
+                error: function (ms) {
+                     //   alert("Something goes wrong, please try again later");
+                    }
+                });
+        //}
+    }
+
+    function Adddislike(input){
+        //if ($("#dislikeEmal").val() == "") {
+        //    alert("Please enter email id");
+        //} else {
+           //var StringFystring = JSON.stringify({ email: $("#likeEmal").val(), Comments: $("#likekmessage").val(), like: 0, dislike: 1 });
+        var StringFystring = JSON.stringify({like: 0, dislike: 1,YoutubeURL:$("#YoutubeURL").val() });
+                $.ajax({
+                    url: "@Url.Action("UpateYouTybeLike","Home")",
+                    type: 'POST',
+                    data: StringFystring,
+                    contentType: 'application/json; charset=utf-8',
+                      dataType: "json",
+                    success: function (data) {
+                        if (data.IsStatus) {
+                            alert("Thanks for your support.");
+                              Getlikedislike();
+                        } else {
+                              alert(data.Message);
+                        }
+                    },
+                    error: function () {
+                      //  alert("Something goes wrong, please try again later");
+                    }
+                });
+        //}
+    }
+
+    function fnValidateEmail(email){
+        var expr = /^([\w-\.]+)@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+        if (expr.test(email)==false) {
+            $(email).val("");
+            alert("Please enter valid email");
+        }
+    };
+
+    function Getlikedislike() {
+            var StringFystring = {YoutubeURL:$("#YoutubeURL").val() };
+            $.ajax({
+                    url: "@Url.Action("GetLikeDisLike","Home")",
+                    type: 'GET',
+                    data: StringFystring,
+                    contentType: 'application/json; charset=utf-8',
+                      dataType: "json",
+                success: function (data) {
+
+                    if(data.IsStatus){
+                        if (data.YouTubelike>0){
+                            $(".fa-thumbs-up>span").html("&nbsp;Like " + data.YouTubelike);
+                            $(".fa-thumbs-up").addClass("like");
+                        }
+                        else{
+                            $(".fa-thumbs-up>span").html("");
+                        }
+
+                        if(data.YouTubeDislike>0){
+                            $(".fa-thumbs-down>span").html("&nbsp;Dislike " + data.YouTubeDislike);
+                            $(".fa-thumbs-down").addClass("dislike");
+                        } else {
+                            $(".fa-thumbs-down>span").html("");
+                        }
+                      }
+                    },
+                error: function (ms) {
+
+                       // alert("Something goes wrong, please try again later");
+                    }
+                });
+                    }
+
+
+
+
+            </script>
+
+
+
+
+
+
+        }
+        else if (isModel)
+        {
+
+
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+            <script src="~/Scripts/youtube/highlight.min.js"></script>
+            <script src="~/Scripts/youtube/iframe_api.js"></script>
+            <script src="~/Scripts/youtube/script.js"></script>
+
+
+            <style>
+                .bs-example {
+                    margin: 0px;
+                }
+
+                .accordion .fa {
+                    margin-right: 0.5rem;
+                }
+
+                .table-responsive {
+                    display: inline-table;
+                }
+            </style>
+
+            Cid = Model.StudentAssignment.CourseId;
+            var VideoLinklist = Model.courseQuestion.Where(x => x.VideoLink.Contains("youtube.com")).Select(x => x.VideoLink).ToList();
+
+            var res = (from e1 in _unitOfWork.CourseMasterDB.LNK_COURSE_EXAM
+                       join e2 in _unitOfWork.CourseMasterDB.MST_EXAM
+                           on e1.examid equals e2.ExamId
+                       where e1.examid > 0 && e1.courseid == Cid
+                       orderby e1.CourseExamId descending
+                       select new
+                       {
+                           ExamName = e2.EName,
+                           ExamCode = e2.Code
+                       }).ToList();
+
+            var vm = from c in Model.courseQuestion
+                     group c by new
+                     {
+                         c.QMSType,
+                         c.TypeName,
+                         c.ShortedOrder
+                     } into gcs
+                     select new // CourseDetailModel()
+                     {
+                         TypeId = gcs.Key.QMSType,
+                         TypeName = gcs.Key.TypeName,
+                         courseId = Cid,
+                         ShortedOrder = gcs.Key.ShortedOrder,
+                         CourseModel = gcs.Select(x => new
+                         {
+                             QustionId = x.QMSID,
+                             Description = x.Description,
+                             VideoLink = x.VideoLink,
+                             QMSPicturePath = x.QMSPicturePath,
+                             CourseName = x.CName,
+                             EvangelistName = x.EvangelistName,
+                             EvangelistEmail = x.EvangelistEmail,
+                             CourseURL = x.CourseURL,
+                             ShortDescription = x.ShortDescription,
+                             MetaDescription = x.MetaDescription,
+                             MetaTitle = x.MetaTitle
+
+                         }).ToList()
+                     };
+
+            var inclusionList = new List<int> { 2, 12, 16 };
+
+            var QmsTypelist = _unitOfWork.KoenigDB.ProcQmsMasterMvc(4, 0, 0, "").Select(x => new
+            {
+                QmsType = x.VendorName,
+                QmsTypeId = x.VendorId
+            }).ToList();
+
+            var CourseDetailModel = vm.OrderBy(x => x.ShortedOrder).ToList();
+            var CourseName = CourseDetailModel.Select(x => x.CourseModel.ToList().FirstOrDefault().CourseName).FirstOrDefault();
+            var EvangelistName = CourseDetailModel.Select(x => x.CourseModel.ToList().FirstOrDefault().EvangelistName).FirstOrDefault();
+            var EvangelistEmail = CourseDetailModel.Select(x => x.CourseModel.ToList().FirstOrDefault().EvangelistEmail).FirstOrDefault();
+            var CourseURL = CourseDetailModel.Select(x => x.CourseModel.ToList().FirstOrDefault().CourseURL).FirstOrDefault();
+            var courseId = CourseDetailModel.Select(x => x.courseId).FirstOrDefault();
+
+
+
+
+            foreach (var item in VideoLinklist)
+            {
+                if (VideoURl == string.Empty)
+                {
+                    VideoURl = item;
+                }
+                else
+                {
+                    VideoURl = VideoURl + "," + item;
+                }
+                var url1 = item.Replace("v=", ",");
+                if (url1.Contains(","))
+                {
+                    url1 = url1.Split(',')[1];
+                }
+                if (url1.IndexOf("=") != -1)
+                {
+                    url1 = url1.Split('=')[0];
+                    if (url1.IndexOf("&") != -1)
+                    {
+                        url1 = url1.Split('&')[0];
+                    }
+                }
+
+                if (VideoLink == string.Empty)
+                {
+                    VideoLink = url1;
+                }
+                else
+                {
+                    VideoLink = VideoLink + "," + url1;
+                }
+            }
+
+            var QMSTypeModel = QmsTypelist;
+
+            //var IsQubits = _unitOfWork.CourseMasterDB.;//.Where(x => x.QuesCourseId == Cid && x.IsActive == 1).Any();
+
+            //if (CourseDetailModel.Count > 0)
+            //{
+            //    var CourseExamModel = res;
+            //}
+
+            //var CourseName = GHLContent.Select(x => x.CourseModel.ToList().FirstOrDefault().CourseName).FirstOrDefault();
+            //var EvangelistName = GHLContent.Select(x => x.CourseModel.ToList().FirstOrDefault().EvangelistName).FirstOrDefault();
+
+            <style>
+                .headerGHL {
+                    background: #6466f1;
+                    color: white;
+                }
+            </style>
+
+            <div class="row" id="QustionList" style="width: 100%;">
+                <div class="col-lg-12">
+                    @Html.Hidden("YoutubeURL")
+                    @*@if (!string.IsNullOrEmpty(ShortDescription))
+                        {
+                            <div class="row">
+                                <div class="col-lg-9">
+                                    <h5>
+                                        @ShortDescription
+                                    </h5>
+                                </div>
+
+                            </div>
+                        }*@
+
+                    @*@if (res.Count > 0)
+                        {
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <h5>
+                                        @CourseName
+                                    </h5>
+                                </div>
+                            </div>
+                        }*@
+
+                    @*<div class="row">
+                            <div class="col-lg-8" style="visibility:hidden">
+
+                                @if (res.Count > 0)
+                                {
+                                    <div class="row">
+                                        <div class="col-lg-3" style="padding-right: 0;max-width: 11%!important">
+
+                                            <h5>
+                                                Exam :
+                                            </h5>
+                                        </div>
+                                        <div class="col-lg-9" style="padding-left: 0;">
+
+                                        </div>
+                                    </div>
+
+                                }
+                                else
+                                {
+                                    <h5>
+                                        @CourseName
+                                    </h5>
+                                }
+
+                            </div>
+                            <div class="col-lg-4" style="display:none">
+                                <div class="row">
+                                    <div class="col-lg-2" style="text-align:right!important;    padding: 5px 0 0 0!important;">
+                                        Type:
+                                    </div>
+                                    <div class="col-lg-10" style="text-align:left!important;padding:0!important">
+                                        <select class="form-control" id="CourseType" name="CourseType">
+                                            <option>All</option>
+                                            @foreach (var item in QMSTypeModel)
+                                            {
+                                                <option value="@item.QmsTypeId">@item.QmsType</option>
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>*@
+
+                </div>
+            </div><div class="row">
+                <div class="col-md-12 mb-3">
+                    <h4><b>Additional Resources</b></h4>
+                    @*<a href="" style="float: right; display: block;" data-bs-toggle="modal" data-bs-target="#GHLFeedback"  data-bs-backdrop="static" data-bs-keyboard="false">Provide your Feedback</a>*@
+                </div>
+
+            </div><div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="viewlinkContainer">
+                        @*<table class="Koenig-data-table table table-condensed table-striped table-bordered course-and-certifi dataTable no-footer">
+                            <tbody>*@
+                        @*<tr style="background: #6466f1;">
+                                <th class="text-center" style="width: 80%;color:white;">Topic</th>
+                                <th class="text-center" style="color:white;">Link</th>
+                                <th class="text-center" style="color:white;">Feedback</th>
+                            </tr>*@
+                        @if (!string.IsNullOrEmpty(courseBookAccessUrl))
+                        {
+                            <div class="additionalResDiv additionalResDiv1">
+                                <p> Course Book Access Link </p>
+                                <div class="vlinkBtn">
+                                    <a href='@courseBookAccessUrl' target="_blank" class="counterClick">
+                                        <span title="@courseBookAccessUrl" style="font-size: 14px;"> View Link </span>
+                                    </a>
+                                    <button class="commentBtn"><a><i class="fa-regular fa-comment-dots"></i></a></button>
+                                </div>
+                            </div>
+
+                            @*<tr>
+                                    <td>
+                                        <span style="font-size: 14px;">
+
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+
+                                    </td>
+                                    <td class="text-center;" style="color:#0793d1;display:flex;justify-content:center;">
+
+                                    </td>
+                                </tr>*@
+                        }
+                        @if (!string.IsNullOrEmpty(courseContentUrl))
+                        {
+                            <div class="additionalResDiv additionalResDiv1">
+                                <p> Course Contents </p>
+                                <div class="vlinkBtn">
+                                    <a href='@courseContentUrl' target="_blank" class="counterClick"><span title="@courseContentUrl" style="font-size: 14px;"> View Link </span></a>
+                                    <button class="commentBtn"> <a><i class="fa-regular fa-comment-dots"></i></a></button>
+                                </div>
+                            </div>
+
+                            @*<tr>
+                                    <td><span style="font-size: 14px;"></span></td>
+                                    <td class="text-center">
+
+
+
+                                    </td>
+                                    <td class="text-center;" style="color: #0793d1; display: flex; justify-content: center;">
+
+                                    </td>
+                                </tr>*@
+                        }
+                        @if (((Model.coursecontent != null && Model.coursecontent.Count > 0) || !string.IsNullOrEmpty(Model.CourseWareContent)) && Model.StudentAssignment.VendorId == 1)
+                        {
+                            int i = 1;
+                            string labeltext = "";
+                            <div class="additionalResDiv additionalResDiv1">
+                                <p>Course Materials </p>
+                                <div class="vlinkBtn">
+                                    @foreach (var s in Model.coursecontent)
+                                    {
+
+                                        labeltext = Model.coursecontent.Count > 1 ? "Course Material " + i : "Download File";
+                                        <a href="@s.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" class="counterClick"><span style="font-size: 14px;"> @labeltext </span></a>
+                                        <br />
+                                        i++;
+
+
+                                    }
+                                    @if (!string.IsNullOrEmpty(Model.CourseWareContent))
+                                    {
+                                        <a href="" data-bs-toggle="modal" data-bs-target="#getCourseBookContent" data-bs-backdrop="static" data-bs-keyboard="false" style="margin-left:2%">@Model.CourseWareHeader</a>
+
+                                        <div class="modal fade" id="getCourseBookContent" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                            <div class="modal-dialog  modal-lg" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" style="text-align:center">@Model.CourseWareHeader</h5>
+                                                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        @MvcHtmlString.Create(Model.CourseWareContent)
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    }
+                                    <button class="commentBtn">  <a><i class="fa-regular fa-comment-dots"></i></a> </button>
+                                </div>
+                            </div>
+
+                            @*<tr>
+                                    <td><span style="font-size: 14px;">Course Materials</span></td>
+                                    <td class="text-center">
+
+                                        @foreach (var s in Model.coursecontent)
+                                        {
+                                            labeltext = Model.coursecontent.Count > 1 ? "Course Material " + i : "Download File";
+                                            <a href="@s.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" class="counterClick"><span style="font-size: 14px;"> @labeltext </span></a>
+                                            <br />
+                                            i++;
+                                        }
+                                        @if (!string.IsNullOrEmpty(Model.CourseWareContent))
+                                        {
+                                            <a href="" data-bs-toggle="modal" data-bs-target="#getCourseBookContent" data-bs-backdrop="static" data-bs-keyboard="false" style="margin-left:2%">@Model.CourseWareHeader</a>
+
+                                            <div class="modal fade" id="getCourseBookContent" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                                <div class="modal-dialog  modal-lg" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" style="text-align:center">@Model.CourseWareHeader</h5>
+                                                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            @MvcHtmlString.Create(Model.CourseWareContent)
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        }
+                                    </td>
+                                    <td class="text-center;" style="color:#0793d1;display:flex;justify-content:center;">
+                                        <a><i class="fa-regular fa-comment-dots"></i></a>
+                                    </td>
+                                </tr>*@
+
+                        }
+                        @foreach (var item in CourseDetailModel)
+                        {
+                            foreach (var vv in item.CourseModel)
+                            {
+
+
+                                if (item.TypeName == "Analogies")
+                                {
+                                    <div class="additionalResDiv additionalResDiv1">
+                                        <p> @vv.ShortDescription </p>
+                                        <div class="vlinkBtn">
+                                            @{var dynamicid = "#getAnalogy" + @vv.QustionId.ToString();
+                                                var dyId = "getAnalogy" + @vv.QustionId.ToString();
+                                            }
+                                            <a href="" data-bs-toggle="modal" data-bs-target=@dynamicid data-bs-backdrop="static" data-bs-keyboard="false" style=" font-size: 14px;" onclick="commonLOG('Analogy link Clicked', 'Analogy link Clicked', 'LET STUDENT' + @vv.QustionId.ToString());">View Link</a>
+
+                                            <button class="commentBtn"> <a onclick="ProvideGHLFeedback('@vv.QustionId.ToString()',true,'@vv.ShortDescription', '@vv.Description')"><i class="fa-regular fa-comment-dots"></i></a></button>
+
+
+
+
+                                            <div class="modal fade" id=@dyId role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                                <div class="modal-dialog  modal-lg" role="document">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" style="text-align:center"></h5>
+                                                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                        </div>
+                                                        <div class="modal-body" style="height:80vh;overflow:auto;">
+                                                            @MvcHtmlString.Create(vv.Description)
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @*<tr>
+                                            <td> <span style="font-size: 14px;"> @vv.ShortDescription</span></td>
+                                            <td class="text-center">
+                                                @{var dynamicid = "#getAnalogy" + @vv.QustionId.ToString();
+                                                    var dyId = "getAnalogy" + @vv.QustionId.ToString();
+                                                }
+                                                <a href="" data-bs-toggle="modal" data-bs-target=@dynamicid data-bs-backdrop="static" data-bs-keyboard="false" style=" font-size: 14px;" onclick="commonLOG('Analogy link Clicked', 'Analogy link Clicked', 'LET STUDENT' + @vv.QustionId.ToString());">View Link</a>
+
+                                                <div class="modal fade" id=@dyId role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                                    <div class="modal-dialog  modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title" style="text-align:center"></h5>
+                                                                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                            </div>
+                                                            <div class="modal-body" style="height:80vh;overflow:auto;">
+                                                                @MvcHtmlString.Create(vv.Description)
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center" style="color:#0793d1;">
+                                                <a onclick="ProvideGHLFeedback('@vv.QustionId.ToString()',true,'@vv.ShortDescription', '@vv.Description')"><i class="fa-regular fa-comment-dots"></i></a>
+                                            </td>
+                                        </tr>*@
+
+                                }
+                                else
+                                {
+                                    GHLLink = "";
+                                    GHLDescription = "";
+
+                                    <div class="additionalResDiv additionalResDiv1">
+                                        <p>
+                                            @if (vv.Description.Contains("ILO Recording"))
+                                            {
+                                                GHLDescription = vv.Description;
+                                                <span style="font-size: 14px;">  @vv.Description</span>
+                                            }
+                                            else
+                                            {
+                                                GHLDescription = string.Concat(Html.Raw(vv.Description).ToString(), " (", item.TypeName, ")");
+                                                <span style="font-size: 14px;"> @Html.Raw(vv.Description) (@item.TypeName)</span>
+                                            }
+                                        </p>
+                                        <div class="vlinkBtn">
+
+                                            @if (!string.IsNullOrWhiteSpace(vv.VideoLink))
+                                            {
+                                                GHLLink = vv.VideoLink;
+                                                if (vv.VideoLink.Contains("youtube.com"))
+                                                {
+                                                    <a href='javascript:void(0);' youtube="@vv.VideoLink" questionId="@vv.QustionId" class="counterClick YouTube" onclick="commonLOG('GHL Video link Clicked ' + @vv.QustionId.ToString(), 'GHL Video link Clicked', 'LET STUDENT');">
+                                                        @if (!String.IsNullOrEmpty(vv.VideoLink))
+                                                        {
+                                                            <span title="@vv.VideoLink" style="font-size: 14px;"> View Video </span>
+                                                        }
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a href='@vv.VideoLink' target="_blank" questionId="@vv.QustionId" class="counterClick" onclick="commonLOG('GHL Video link Clicked ' + @vv.QustionId.ToString(), 'GHL Video link Clicked', 'LET STUDENT');">
+                                                        @if (!String.IsNullOrEmpty(vv.VideoLink))
+                                                        {
+                                                            <span title="@vv.VideoLink" style="font-size: 14px;"> View Link </span>
+                                                        }
+                                                    </a>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <a href='@vv.VideoLink' target="_blank" questionId="@vv.QustionId" class="counterClick" onclick="commonLOG('GHL link Clicked ' + @vv.QustionId.ToString(), 'GHL link Clicked', 'LET STUDENT');">
+                                                    @if (!String.IsNullOrEmpty(vv.VideoLink))
+                                                    {
+                                                        <span title="@vv.VideoLink" style="font-size: 14px;"> View Link </span>
+                                                    }
+                                                </a>
+                                            }
+
+                                            @if (!String.IsNullOrEmpty(vv.QMSPicturePath) && !String.IsNullOrEmpty(vv.VideoLink))
+                                            {
+                                                <br />
+                                            }
+                                            @if (!String.IsNullOrEmpty(vv.QMSPicturePath))
+                                            {
+                                                GHLLink = String.Format("{0}{1}", "https://rms.koenig-solutions.com", vv.QMSPicturePath.ToString().Replace("..", "").Replace("~", ""));
+                                                @*change in HTML*@
+                                                <a style="font-size: 14px;" href='@String.Format("{0}{1}", "https://rms.koenig-solutions.com", vv.QMSPicturePath.ToString().Replace("..", "").Replace("~", ""))' title='View' cName="@CourseName" topicName="@vv.Description" questionid="@vv.QustionId" class="donloadCounterClick" target="_blank" onclick="commonLOG('GHL  link Clicked'+ @vv.QustionId.ToString(), 'GHL  link Clicked ', 'LET STUDENT' );">
+                                                    <span> Download File</span>
+                                                </a>
+
+                                            }
+                                            else
+                                            {
+                                            }
+                                            <button class="commentBtn">  <a onclick="ProvideGHLFeedback('@vv.QustionId.ToString()',true,'@GHLDescription', '@GHLLink')"><i class="fa-regular fa-comment-dots"></i></a> </button>
+                                        </div>
+                                    </div>
+
+
+
+                                }
+                            }
+                        }
+                        @*</tbody>
+                            </table>*@
+
+                    </div>
+                </div>
+            </div>
+
+
+
+
+            <div class="modal" id="YouTube">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="width:625px">
+                        <!-- Modal Header -->
+                        <div class="modal-header" style="display:block !important">
+                            <div class="row pull-right">
+                                <div class="col-lg-12">
+                                    @*<h4 class="modal-title">Youtube</h4>*@
+                                    <button type="button" class="btn btn-danger" data-dismiss="modal" id="_btnPopupClose">X</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            @*<iframe id="video" width="600" height="400" frameborder="0" style="display:none" allowfullscreen></iframe>*@
+                            <div id="videoplayer"></div>
+
+                        </div>
+
+                        <!-- Modal footer -->
+                        @*
+                              <div class="modal-footer">
+                                  <i class="fa fa-thumbs-up" style="font-size: 20px; cursor:pointer"><span style="font-size: 13px;"></span> </i>
+                                  <i class="fa fa-thumbs-down" style="font-size: 20px; cursor:pointer"><span style="font-size: 13px;"></span> </i>
+                            </div>
+                        *@
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal" id="YouTubelike">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="width:625px">
+                        <!-- Modal Header -->
+                        <div class="modal-header">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <h4 class="modal-title">YouTube</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            <input type="email" onchange="fnValidateEmail(this)" id="likeEmal" class="form-control" placeholder="Enter Email" /><br />
+                            <textarea name="likekmessage" id="likekmessage" rows="5" cols="30" class="form-control" placeholder="Enter Your Message"></textarea>
+                        </div>
+                        <!-- Modal footer -->
+                        @*<div class="modal-footer">
+                                <button type="button" onclick="Addlike()" class="btn btn-success" id="btnSunmit">Submit</button>
+                                <button type="button" class="btn btn-danger" data-dismiss="modal" id="_btnPopupClose2">Close</button>
+                            </div>*@
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal" id="YouTubedislike">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="width:625px">
+                        <!-- Modal Header -->
+                        <div class="modal-header">
+                            <div class="row">
+                                <div class="col-lg-12">
+                                    <h4 class="modal-title">YouTube</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Modal body -->
+                        <div class="modal-body">
+                            <input type="email" onchange="fnValidateEmail(this)" id="dislikeEmal" class="form-control" placeholder="Enter Email" /><br />
+                            <textarea name="dislikemessage" id="dislikemessage" rows="5" cols="30" class="form-control" placeholder="Enter Your Message"></textarea>
+                        </div>
+
+                        <!-- Modal footer -->
+                        <div class="modal-footer">
+                            <button type="button" onclick="Adddislike()" class="btn btn-success" id="btnSunmit">Submit</button>
+                            <button type="button" class="btn btn-danger" data-dismiss="modal" id="_btnPopupClose1">Close</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            using (Ajax.BeginForm("RequestGHLFeedback", "StudentDetail",
+        new AjaxOptions
+        {
+            OnSuccess = "FeedbackReq",
+            OnFailure = "ReferenceThrownException",
+            HttpMethod = "Post",
+            OnBegin = "ShowLoader",
+            OnComplete = "HideLoader",
+            InsertionMode = InsertionMode.Replace,
+        }
+        )
+        )
+            {
+                <div class="modal fade" id="GHLFeedback" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                    <div class="modal-dialog " role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <label> Please Share your Feedback</label>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" style=""></button>
+                            </div>
+                            @Html.AntiForgeryToken()
+                            <div class="modal-body" style="max-height:100%;  ">
+                                <div class="col-md-12">
+
+                                    <textarea name="_qfbG_pv_q" placeholder="Provide your Feedback..." class="form-control" style="width:100%; " rows="3"></textarea>
+                                </div>
+                                <div class="">
+
+                                </div>
+                                <div class="">
+                                    <input type="hidden" name="_fbG_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+                                    <input type="hidden" name="_fbG_clid" value="@Model.StudentAssignment.ClientId" />
+                                    <input type="hidden" name="_fbG_cid" value="@Model.StudentAssignment.CourseId" />
+                                    <input type="hidden" name="_fbG_cemailid" value="@Model.StudentAssignment.StdEmail" />
+                                    <input type="hidden" name="_fbG_Scid" value="@Model.StudentAssignment.SCID" />
+                                    <input type="hidden" name="_fbG_IsQubits" value="0" />
+                                    <input type="hidden" id="_fbG_GHLId" name="_fbG_GHLId" value="0" />
+                                    <input type="hidden" id="_fbG_IsGHL" name="_fbG_IsGHL" value="" />
+                                    <input type="hidden" id="_fbG_GHLLink" name="_fbG_GHLLink" value="" />
+                                    <input type="hidden" id="_fbG_GHLDesc" name="_fbG_GHLDesc" value="" />
+
+
+
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="dropdownCoursess" onclick="commonLOG('Feedback submitted for GHL','Feedback submitted for GHL','LET')">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <input type="hidden" id="Videoplaylist" value="@ViewBag.VideoLink" />
+            <input type="hidden" id="VideoURL" value="@ViewBag.VideoURL" />
+            <input type="hidden" id="CourseId" value="@courseId" />
+
+            <style>
+                .like {
+                    color: green;
+                }
+
+                .dislike {
+                    color: red;
+                }
+            </style>
+
+
+
+
+            <script>
+
+                function ProvideGHLFeedback(GHLId, IsGHL, Description, Link) {
+                    $("#_fbG_GHLDesc").val(Description);
+                    $("#_fbG_IsGHL").val(IsGHL);
+                    $("#_fbG_GHLId").val(GHLId);
+                    $("#_fbG_GHLLink").val(Link);
+                    $('#GHLFeedback').modal('show');
+                    commonLOG('GHL Feedback link clicked', 'GHL Feedback link clicked', 'GHL Feedback link clicked');
+                }
+
+                function initialize() {
+                    updateTimerDisplay();
+                    updateProgressBar();
+                    clearInterval(time_update_interval);
+                    time_update_interval = setInterval(function () {
+                        updateTimerDisplay();
+                        updateProgressBar();
+                    }, 1000);
+                    $('#volume-input').val(Math.round(player.getVolume()));
+                }
+
+
+                $(function () {
+                    $(".YouTube").click(function (e) {
+                        e.preventDefault();
+                        var desc = $(this).attr("youtube");
+                        var url = desc;
+                        $("#YoutubeURL").val(desc);
+                        $(".fa-thumbs-up").removeClass("like");
+                        $(".fa-thumbs-down").removeClass("dislike");
+                        debugger;
+                        // Getlikedislike();
+                        url = url.split('v=')[1];
+                        if (url.indexOf("=") != -1) {
+                            url = url.split('=')[0];
+                            if (url.indexOf("&")) {
+                                url = url.split('&')[0];
+                            }
+                        }
+                        debugger;
+                        //$("#video")[0].src = "//www.youtube.com/embed/" + url;
+                        var Playlist = url;
+                        // $(this).attr("youtube");
+                        //url = $("#Videoplaylist").val();
+                        //alert(url);
+
+                        debugger;
+                        // alert(Playlist);
+                        // Playlist = Playlist.replace(url, '');
+                        //url = Playlist;
+                        player = new YT.Player('videoplayer', {
+                            width: 600,
+                            height: 400,
+                            videoId: url,
+                            cc_lang_pref: 'en',
+                            cc_load_policy: 1,
+                            playerVars: {
+                                color: 'white',
+                                playlist: url,
+                                autoplay: 1
+                            },
+                            events: {
+                                onReady: initialize
+                            }
+                        });
+                        $("#video").show();
+                        $("#YouTube").show();
+                    });
+                    $("#_btnPopupClose").click(function (e) {
+                        //var iframe = document.getElementById("video");
+                        //iframe.src = ""
+                        player.destroy();
+                        VdeoURl = "";
+                        $("#YoutubeURL").val("");
+                        $("#YouTube").hide();
+                        $(".fa-thumbs-down>span").html("");
+                        $(".fa-thumbs-up>span").html("");
+                    });
+
+                    $(".btnSendEmail").click(function (e) {
+                        e.preventDefault()
+                        var desc = $(this).attr("decId");
+                        $("#QuestionDetail").val('');
+                        $("#QuestionDetail").val(desc);
+                        $("#SendEmail").show();
+
+                    });
+
+                    $(".close").click(function () {
+                        $("#SendEmail").hide();
+                    });
+                    $("#btnPopupClose").click(function () {
+                        $("#SendEmail").hide();
+                    });
+                    $("#btnSunmit_err").click(function () {
+
+                        var email = $("#Email").val();
+                        var description = $("#Description").val();
+                        if (email == "") {
+                            alert("Please enter email.")
+                            return false;
+                        }
+                        if (!isEmail(email)) {
+                            alert("Please enter valid email.")
+                            return false;
+                        }
+                        if (description == "") {
+                            alert("Please enter description.")
+                            return false;
+                        }
+                        var errorModel = new Object();
+                        errorModel.QuestionDetail = $('#QuestionDetail').val();
+                        errorModel.Email = email;
+                        errorModel.Description = description;
+                        if (errorModel != null) {
+                            $.ajax({
+                                url: '/Content/SendErrorEmail',
+                                type: 'POST',
+                                data: JSON.stringify(errorModel),
+                                contentType: 'application/json; charset=utf-8',
+                                success: function (data) {
+
+                                    $("#Email").val('');
+                                    $("#Description").val('');
+                                    $("#SendEmail").hide();
+                                    alert("Your query submitted successfully.")
+                                },
+                                error: function () {
+                                    alert("error");
+                                }
+                            });
+                        }
+                    });
+
+                    $(".fa-thumbs-up").click(function (e) {
+                        // $("#YouTubelike").show();
+                        Addlike(this);
+                        $(this).addClass("like");
+
+                    });
+                    $(".fa-thumbs-down").click(function (e) {
+                        // $("#YouTubedislike").show();
+                        Adddislike(this);
+                        $(this).addClass("dislike");
+
+
+                    });
+                    $("#_btnPopupClose2").click(function (e) {
+                        $("#likeEmal").val("");
+                        $("#likekmessage").val("");
+                        $("#YouTubelike").hide();
+                    });
+                    $("#_btnPopupClose1").click(function (e) {
+                        $("#dislikeEmal").val("");
+                        $("#dislikemessage").val("");
+                        $("#YouTubedislike").hide();
+
+                    });
+
+                });
+
+                function isEmail(email) {
+                    var regex = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+                    return regex.test(email);
+                }
+
+                $(function () {
+                    $('#Description').on('keypress', function (e) {
+                        if (e.which == 32) {
+                            if ($(this).val() == "") {
+                                return false;
+                            } else {
+                                return true;
+                            }
+                        }
+                    });
+                    $('#Email').on('keypress', function (e) {
+                        if (e.which == 32) {
+                            if ($(this).val() == "") {
+                                return false;
+                            } else {
+                                return true;
+                            }
+                        }
+                    });
+                });
+
+            </script>
+
+            <script type="text/javascript">
+                $(document).ready(function () {
+                    $("#CourseType").change(function () {
+                        var selectedType = $(this).children("option:selected").val();
+                        var FoucuId = "#" + selectedType;
+                        $('html, body').animate({
+                            scrollTop: $(FoucuId).offset().top
+                        }, 1500);
+                        // $.scrollTo($("#test12"),1000);
+                    });
+
+                    $('[data-toggle="tooltip"]').tooltip();
+
+                    //$(".counterClick").click(function () {
+                    //    var qustionId = $(this).attr("questionid");
+                    //    $.ajax({
+                    //        url: '/Content/CountClick',
+                    //        type: 'POST',
+                    //        data: '{questionId:"' + qustionId + '"}',
+                    //        contentType: "application/json;charset=utf-8",
+                    //        dataType: "json",
+                    //        success: function (data) {
+                    //            // alert("Request sent successfully.");
+                    //        },
+                    //        error: function () {
+                    //          //  alert("Something goes wrong, please try again later");
+                    //        }
+                    //    });
+                    //});
+
+                    $(".donloadCounterClick").click(function () {
+                        var qustionId = $(this).attr("questionid");
+                        var linkUrl = $(this).attr("href");
+                        var courseName = $(this).attr("cName");
+                        var topicName = $(this).attr("topicName");
+                        //alert(linkUrl);
+                        //'{questionId:"' + qustionId + '",downloadLink:"'+linkUrl+'"}'
+                        var data = JSON.stringify({
+                            'qustionId': qustionId,
+                            'downloadLink': linkUrl,
+                            'courseName': courseName,
+                            'topicName': topicName
+                        });
+
+                        $.ajax({
+                            url: '/StudentDetail/CheckFileExist',
+                            type: 'POST',
+                            data: data,
+                            contentType: "application/json;charset=utf-8",
+                            dataType: "json",
+                            success: function (data) {
+                                // alert("Request sent successfully.");
+
+                            },
+                            error: function () {
+                                //  alert("Something goes wrong, please try again later");
+                            }
+                        });
+                    });
+
+
+
+                });
+            </script>
+
+            <script>
+    $(document).ready(function () {
+        // Add minus icon for collapse element which is open by default
+        $(".collapse.show").each(function () {
+            $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+        });
+
+        // Toggle plus minus icon on show hide of collapse element
+        $(".collapse.show").on('show.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+        }).on('hide.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+        });
+    });
+    function Addlike(input){
+        //if ($("#likeEmal").val() == "") {
+        //    alert("Please enter email id");
+        //} else {
+
+            //var StringFystring = JSON.stringify({ email: $("#likeEmal").val(), Comments: $("#likekmessage").val(), like: 1, dislike: 0,YoutubeURL:$("#YoutubeURL").val() });
+            var StringFystring = JSON.stringify({like: 1, dislike: 0,YoutubeURL:$("#YoutubeURL").val() });
+            $.ajax({
+                    url: "@Url.Action("UpateYouTybeLike","Home")",
+                    type: 'POST',
+                    data: StringFystring,
+                contentType: 'application/json; charset=utf-8',
+                      dataType: "json",
+                    success: function (data) {
+                        if (data.IsStatus) {
+                            alert("Thanks for your support.");
+                              Getlikedislike();
+                        } else {
+                              alert(data.Message);
+                        }
+                    },
+                error: function (ms) {
+                     //   alert("Something goes wrong, please try again later");
+                    }
+                });
+        //}
+    }
+
+    function Adddislike(input){
+        //if ($("#dislikeEmal").val() == "") {
+        //    alert("Please enter email id");
+        //} else {
+           //var StringFystring = JSON.stringify({ email: $("#likeEmal").val(), Comments: $("#likekmessage").val(), like: 0, dislike: 1 });
+        var StringFystring = JSON.stringify({like: 0, dislike: 1,YoutubeURL:$("#YoutubeURL").val() });
+                $.ajax({
+                    url: "@Url.Action("UpateYouTybeLike","Home")",
+                    type: 'POST',
+                    data: StringFystring,
+                    contentType: 'application/json; charset=utf-8',
+                      dataType: "json",
+                    success: function (data) {
+                        if (data.IsStatus) {
+                            alert("Thanks for your support.");
+                              Getlikedislike();
+                        } else {
+                              alert(data.Message);
+                        }
+                    },
+                    error: function () {
+                      //  alert("Something goes wrong, please try again later");
+                    }
+                });
+        //}
+    }
+
+    function fnValidateEmail(email){
+        var expr = /^([\w-\.]+)@@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+        if (expr.test(email)==false) {
+            $(email).val("");
+            alert("Please enter valid email");
+        }
+    };
+
+    function Getlikedislike() {
+            var StringFystring = {YoutubeURL:$("#YoutubeURL").val() };
+            $.ajax({
+                    url: "@Url.Action("GetLikeDisLike","Home")",
+                    type: 'GET',
+                    data: StringFystring,
+                    contentType: 'application/json; charset=utf-8',
+                      dataType: "json",
+                success: function (data) {
+
+                    if(data.IsStatus){
+                        if (data.YouTubelike>0){
+                            $(".fa-thumbs-up>span").html("&nbsp;Like " + data.YouTubelike);
+                            $(".fa-thumbs-up").addClass("like");
+                        }
+                        else{
+                            $(".fa-thumbs-up>span").html("");
+                        }
+
+                        if(data.YouTubeDislike>0){
+                            $(".fa-thumbs-down>span").html("&nbsp;Dislike " + data.YouTubeDislike);
+                            $(".fa-thumbs-down").addClass("dislike");
+                        } else {
+                            $(".fa-thumbs-down>span").html("");
+                        }
+                      }
+                    },
+                error: function (ms) {
+
+                       // alert("Something goes wrong, please try again later");
+                    }
+                });
+    }
+            </script>
+
+
+
+
+
+
+
+
+        }
+    }
+    catch (Exception ex)
+    {
+        <script>
+            commonLOG('QubitsTest', @Html.Raw(Json.Encode(ex.Message)), 'QubitsTest');
+        </script>
+        <div class="row">
+            <div class="col" style="display:flex; justify-content:center">
+                <div class="qubitBtn">
+                    <button class="CMBtn" style="display: flex; width: max-content;">No Records Found</button>
+                </div>
+            </div>
+        </div>
+    }}
+@if (!isModel && string.IsNullOrEmpty(courseBookAccessUrl) && string.IsNullOrEmpty(courseBookAccessUrl))
+{
+    <div class="row">
+        <div class="col" style="display:flex; justify-content:center">
+            <div class="qubitBtn">
+                <button class="CMBtn" style="display: flex; width: max-content;">No Records Found</button>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+

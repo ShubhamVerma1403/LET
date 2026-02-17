@@ -1,0 +1,212 @@
+﻿@using reCAPTCHA.MVC
+@model Koenig.Web.Models.PlusTrainersModel
+@{ string country = string.Empty;
+
+    country = Model.Country;
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+    string ContinentName = "";
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+        ContinentName = SelectHelper.GetContinentName(Model.Country);
+    }
+
+}
+
+@using (Html.BeginForm("Postplustrainers", "Comman", FormMethod.Post, new { enctype = "multipart/form-data", id = "dtUpdateForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.Country, new { Value = Model.Country, @id = "hfCountry" });
+    <form class="px-3">
+        <div class="form-row">
+            <div class="form-group col-md-6 mb-2">
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-6 mb-2">
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-6 mb-2">
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone Number" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-6 mb-2">
+
+                @Html.DropDownListFor(x => x.CourseId, Model.ddlCourse, "Select Course", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-6 mb-2">
+                @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiry" })
+                @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-6 mb-2">
+                @*@{ if (ContinentName.ToLower().Contains("Middle East".ToLower()) || ContinentName.ToLower().Contains("africa".ToLower()))
+                {
+                    @Html.DropDownListFor(m => m.City, new List<SelectListItem>
+                                   {
+                                       new SelectListItem{ Text="Dubai", Value = "Dubai" },
+                                        new SelectListItem{ Text="Delhi", Value = "Delhi" },
+                                        new SelectListItem{ Text="Goa", Value = "Goa" },
+                                        new SelectListItem{ Text="Bangalore", Value = "Bangalore" },
+                                        new SelectListItem{ Text="Chennai", Value = "Chennai" },
+                                        new SelectListItem{ Text="London", Value = "London" },
+                                        new SelectListItem{ Text="New York", Value = "New York" },
+                                        new SelectListItem{ Text="Singapore", Value = "Singapore" },
+                                        new SelectListItem{ Text="Sydney", Value = "Sydney" },
+                                    }, "City for Training", new { @class = "form-control" })
+                }
+                else if (Model.Country.ToLower() == "united kingdom")
+                {
+                    @Html.DropDownListFor(m => m.City, new List<SelectListItem>
+                                   {
+                                       new SelectListItem{ Text="Dubai", Value = "Dubai" },
+                                        new SelectListItem{ Text="Delhi", Value = "Delhi" },
+                                        new SelectListItem{ Text="Goa", Value = "Goa" },
+                                        new SelectListItem{ Text="Bangalore", Value = "Bangalore" },
+                                        new SelectListItem{ Text="Chennai", Value = "Chennai" },
+                                        new SelectListItem{ Text="New York", Value = "New York" },
+                                        new SelectListItem{ Text="Singapore", Value = "Singapore" },
+                                        new SelectListItem{ Text="Sydney", Value = "Sydney" },
+                                    }, "City for Training", new { @class = "form-control" })
+                }
+                else if (Model.Country.ToLower() == "united states")
+                {
+                    @Html.DropDownListFor(m => m.City, new List<SelectListItem>
+                                  {
+                                      new SelectListItem{ Text="Dubai", Value = "Dubai" },
+                                       new SelectListItem{ Text="Delhi", Value = "Delhi" },
+                                       new SelectListItem{ Text="Goa", Value = "Goa" },
+                                       new SelectListItem{ Text="Bangalore", Value = "Bangalore" },
+                                       new SelectListItem{ Text="Chennai", Value = "Chennai" },
+                                       new SelectListItem{ Text="London", Value = "London" },
+                                       new SelectListItem{ Text="Singapore", Value = "Singapore" },
+                                       new SelectListItem{ Text="Sydney", Value = "Sydney" },
+                                   }, "City for Training", new { @class = "form-control" })
+                }
+                else if (Model.Country.ToLower() == "singapore")
+                {
+                    @Html.DropDownListFor(m => m.City, new List<SelectListItem>
+                                   {
+                                       new SelectListItem{ Text="Dubai", Value = "Dubai" },
+                                        new SelectListItem{ Text="Delhi", Value = "Delhi" },
+                                        new SelectListItem{ Text="Goa", Value = "Goa" },
+                                        new SelectListItem{ Text="Bangalore", Value = "Bangalore" },
+                                        new SelectListItem{ Text="Chennai", Value = "Chennai" },
+                                        new SelectListItem{ Text="London", Value = "London" },
+                                        new SelectListItem{ Text="New York", Value = "New York" },
+                                        new SelectListItem{ Text="Sydney", Value = "Sydney" },
+                                    }, "City for Training", new { @class = "form-control" })
+                }
+                else if (Model.Country.ToLower() == "australia")
+                {
+                    @Html.DropDownListFor(m => m.City, new List<SelectListItem>
+                                   {
+                                       new SelectListItem{ Text="Dubai", Value = "Dubai" },
+                                        new SelectListItem{ Text="Delhi", Value = "Delhi" },
+                                        new SelectListItem{ Text="Goa", Value = "Goa" },
+                                        new SelectListItem{ Text="Bangalore", Value = "Bangalore" },
+                                        new SelectListItem{ Text="Chennai", Value = "Chennai" },
+                                        new SelectListItem{ Text="London", Value = "London" },
+                                        new SelectListItem{ Text="New York", Value = "New York" },
+                                        new SelectListItem{ Text="Singapore", Value = "Singapore" },
+                                    }, "City for Training", new { @class = "form-control" })
+                }
+                else
+                { @Html.DropDownListFor(m => m.City, new List<SelectListItem>
+                             {
+                                 new SelectListItem{ Text="Dubai", Value = "Dubai" },
+                                  new SelectListItem{ Text="Delhi", Value = "Delhi" },
+                                  new SelectListItem{ Text="Goa", Value = "Goa" },
+                                  new SelectListItem{ Text="Bangalore", Value = "Bangalore" },
+                                  new SelectListItem{ Text="Chennai", Value = "Chennai" },
+                                  new SelectListItem{ Text="London", Value = "London" },
+                                  new SelectListItem{ Text="New York", Value = "New York" },
+                                  new SelectListItem{ Text="Singapore", Value = "Singapore" },
+                                  new SelectListItem{ Text="Sydney", Value = "Sydney" },
+                              }, "City for Training", new { @class = "form-control" })
+
+            }}*@
+                @Html.DropDownListFor(m => m.City, new List<SelectListItem>
+                                 {
+                                     new SelectListItem{ Text="Dubai", Value = "Dubai" },
+                                      new SelectListItem{ Text="Delhi", Value = "Delhi" },
+                                      new SelectListItem{ Text="Goa", Value = "Goa" },
+                                      new SelectListItem{ Text="Bangalore", Value = "Bangalore" },
+                                      new SelectListItem{ Text="Chennai", Value = "Chennai" },
+                                      new SelectListItem{ Text="London", Value = "London" },
+                                      new SelectListItem{ Text="New York", Value = "New York" },
+                                      new SelectListItem{ Text="Singapore", Value = "Singapore" },
+                                      new SelectListItem{ Text="Sydney", Value = "Sydney" },
+                                      new SelectListItem{ Text="Cape Town", Value = "Cape Town" },
+                                  }, "City for Training", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.City, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-6 mb-2">
+                @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Remark" })
+            </div>
+            <div class="form-group col-md-6 mb-2" id="CaptchaTheme">
+                @Html.Recaptcha(theme: CaptchaTheme.Light)
+            </div>
+            <div class="form-group col-md-12 cap-div mb-4 text-center">
+                <button type="submit" class="btn btn-warning mt-3 ml-2">Submit </button>
+            </div>
+        </div>
+    </form>
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script type="text/javascript">
+
+    $("#dtUpdateForm").submit(function (e) {
+        var form = $("#dtUpdateForm");
+        form.validate();
+        if (form.valid()) {
+            if ($("#CaptchaTheme").find('.g-recaptcha-response').val() != '') {
+                return true;
+            }
+            else {
+
+                bootbox.alert("Error: captcha is not valid.");
+                return false;
+            }
+
+        }
+    });
+    $(function () {
+        $("#CourseId").chosen();
+
+
+        //$('#CountryEnquiry').change(function () {
+        //    var _Text = $(this).find("option:selected").text();
+        //    $.ajax(
+        //        {
+        //            type: 'POST',
+        //            url: '/Comman/GetILTCity',
+        //            data: { country: _Text },
+        //            success: function (res) {
+        //                $("#City").empty();
+        //                $("#City").append($("<option></option>").val("").html("City for Training"));
+        //                $.each(res, function (data, value) {
+        //                    $("#City").append($("<option></option>").val(value.Text).html(value.Text));
+        //                })
+
+        //            }
+        //        });
+        //});
+    });
+</script>
+<style>
+    .chosen-container-single .chosen-single {
+        height: 36px !important;
+    }
+</style>

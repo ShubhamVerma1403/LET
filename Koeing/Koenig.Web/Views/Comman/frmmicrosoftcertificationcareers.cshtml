@@ -1,0 +1,50 @@
+﻿@model Koenig.Web.Models.WebinarModel
+<div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title" id="exampleModalLongTitle">Register Now</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">
+           
+                @using (Ajax.BeginForm("WebRegForm", "Comman", new AjaxOptions() { HttpMethod = "POST", OnSuccess = "OnWebSuccess" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(x => x.Id)
+                    @Html.HiddenFor(x => x.CountryId)
+                    @Html.HiddenFor(x => x.CountryName)
+
+                    <div class="form-group">
+                        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        @Html.TextBoxFor(m => m.CertificationName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Certification" })
+                        @Html.ValidationMessageFor(m => m.CertificationName, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="form-group">
+                        <input autocomplete="off" disabled="disabled" class="form-control" id="iDate" name="iDate" placeholder="Preferred Date" value="@Model.Date.ToString("MM/dd/yyyy")">
+
+                    </div>
+                    <div class="form-group">
+
+                        <button type="submit" title="Send Message" class="btn btn-warning">Submit</button>
+                    </div>
+                }
+             
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>

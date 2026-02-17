@@ -1,0 +1,120 @@
+﻿@model Koenig.Web.Models.TopFreelancerTrainersModel
+
+@{
+
+    string country = string.Empty;
+
+    country = Model.Country;
+
+    var CountryList = SelectHelper.ListCountry();
+    var CountryId = CountryList.Where(x => x.Text.ToLower() == country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+
+        Model.CountryId = Convert.ToInt32(CountryId);
+    }
+
+
+
+
+}
+
+
+@using (Ajax.BeginForm("EmpanelFreelancerTrainer", "Home", new AjaxOptions
+{
+    HttpMethod = "Post",
+    OnSuccess = "OnAllBottamEnqSuccess",
+}, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.Country, new { Value = Model.Country })
+    <div class="form-row" id="updatearea">
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            <label>Upload Resume</label>
+            @Html.TextBoxFor(m => m.TrainerResume, new { @class = "form-control", type = "file", @onchange = "this.style.color = '#495057';", @style = "padding: 0.175rem 0.75rem; color:transparent;" })
+            @Html.ValidationMessageFor(m => m.TrainerResume, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextAreaFor(m => m.Skill, new { @class = "form-control", @placeholder = "Enter Skills in Brief" })
+            @Html.ValidationMessageFor(m => m.Skill, "", new { @class = "text-danger" })
+        </div>
+
+
+
+
+        <div class="form-group col-md-6">
+            <p style="color:red;"> @ViewBag.ErrMessage</p>
+            <button type="submit" class="btn btn-warning mb-0 pt-1 pb-1 pl-4 pr-4">Submit </button>
+        </div>
+
+    </div>
+
+}
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+@*<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>*@
+
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $('#CountryId').change(function () {
+            $("#Country").val($("#CountryId option:selected").text());
+        })
+    });
+
+    function OnAllBottamEnqSuccess(response)
+    {
+
+       if (response.IsStatus == true) {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+
+            } else {
+                bootbox.alert(response.Message);
+            }
+    }
+    function validateForm()
+      {
+         $.validator.unobtrusive.parse('form');
+      }
+
+    $(function () {
+            $('input').on('keypress', function (e) {
+                if (e.which == 32) {
+                    if ($(this).val().trim() == "") {
+                        $(this).val("");
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }
+            });
+
+
+        });
+</script>
+
+
+

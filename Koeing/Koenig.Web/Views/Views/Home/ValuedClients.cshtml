@@ -1,0 +1,700 @@
+﻿
+@{
+    ViewBag.Title = "Valued Clients - Koenig Solutions";
+    ViewBag.MetaDescription = "Are you a training company struggling to find IT Trainers or Do you want a single source for qualified and competent trainers? Get in touch with Koenig to meet your needs.";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+    string country = ViewBag.country;
+    string Zone = SessionHelper.GetZoneByIdbyCountryName(country).StandardName;
+}
+
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item">
+        <a href="#">Valued Clients</a>
+    </li>
+}
+
+<style>
+    .main-heading h3 {
+        background: unset !important;
+        color: black !important;
+        text-align: center;
+    }
+</style>
+
+
+
+<div class="container px-0">
+
+    <div class="main-heading">
+        <h3>Welcome Koenig Valued Clients</h3>
+    </div>
+    <div class="row">
+
+        <style>
+            .heading-lp {
+                font-size: 20px;
+                font-weight: 500;
+                color: #008dd1;
+            }
+
+            .inline-img {
+                float: left;
+            }
+
+                .inline-img li {
+                    display: inline-block;
+                    margin-right: 10px;
+                    width: 92px;
+                }
+
+                    .inline-img li:nth-child(1) {
+                    }
+
+            .section-header p {
+                text-align: center;
+                margin: auto;
+                font-size: 15px;
+                padding-bottom: 30px;
+                color: #556877;
+                width: 70%;
+            }
+
+            .section-header h3 {
+                font-size: 31px;
+                color: #283d50;
+                text-align: center;
+                font-weight: 500;
+                position: relative;
+                margin-bottom: 14px;
+                margin-top: 10px;
+            }
+
+            hr {
+                border: 0;
+                clear: both;
+                display: block;
+                width: 100%;
+                background-color: #d8d8d8;
+                height: 1px;
+                margin: 2rem 0rem;
+            }
+
+            @@media screen and (min-device-width :320px) and (max-device-width :480px) {
+                .inline-img li {
+                    display: inline-block;
+                    margin-right: 0px;
+                    width: 92px;
+                    margin: 0 auto;
+                    margin-bottom: 15px;
+                }
+
+                .inline-img {
+                    float: left;
+                    padding-left: 20px;
+                }
+
+                .section-header p {
+                    width: 100%;
+                }
+            }
+        </style>
+
+
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            /* Style the input container */
+            .input-container {
+                display: flex;
+                width: 100%;
+                margin-bottom: 15px;
+            }
+
+            /* Style the form icons */
+            .icon {
+                padding: 15px 4px 0 4px;
+                background: dodgerblue;
+                color: white;
+                min-width: 10px;
+                text-align: center;
+            }
+
+            /* Style the input fields */
+            .input-field {
+                width: 100%;
+                padding: 10px;
+                outline: none;
+            }
+
+                .input-field:focus {
+                    border: 2px solid dodgerblue;
+                }
+
+            .fa-arrow-down:before {
+                content: "\f063";
+            }
+
+            .fa-arrow-down:before {
+                content: "\f063";
+            }
+
+            *, ::after, ::before {
+                box-sizing: border-box;
+            }
+
+            .event a {
+                background-color: green;
+                /*background-color: #70e670 !important;*/
+                /* background-color: #007bff !important;*/
+                background-image: none !important;
+                color: #ffffff !important;
+            }
+
+            .event2 a {
+                background-color: red !important;
+                background-image: none !important;
+                color: #ffffff !important;
+                background: red !important;
+            }
+
+            .Selected_Date a {
+                background-color: blue !important;
+                background-image: none !important;
+                color: #ffffff !important;
+            }
+
+            #rectangleGreen {
+                width: 10px;
+                height: 10px;
+                background: green;
+            }
+
+            #rectangleRed {
+                width: 10px;
+                height: 10px;
+                background: red;
+            }
+
+            .halfSheduleView {
+                overflow: hidden;
+                overflow-y: scroll;
+                max-height: 332px;
+            }
+            .gtc {
+                color: green
+            }
+        </style>
+
+
+        <div class="col-md-12 mt-4 mb-3">
+            <div class="form-group row">
+                <div class="col-md-1"></div>
+                <div class="col-md-3" style="text-align:right;margin-top:10px;">
+                    @*<label class="label"><b>Check Availibility:</b></label>*@
+                    <label class="label"><b>Select Course:</b></label>
+                </div>
+
+                <div class="col-sm-4 input-container">
+                    <input class="input-field" placeholder="Select Course" id="txtCourse" type="text" autocomplete="off">
+                    @*<i class="fa fa-arrow-down icon" onclick="CourseFocus();"></i>*@
+                </div>
+                <div class="col-md-4"></div>
+            </div>
+        </div>
+        <div class="col-md-12 mt-4 mb-3" style="display:none;" id="divcal">
+            <div class="form-group row">
+                <div class="col-md-4"></div>
+                <div class="col-md-6">
+                    <label class="label"><b>Trainer Availibility:</b></label>
+                    <div id="datepicker_t"></div>
+                    <div class="row" style="padding-left: 6%; margin-top:16px;">
+                        <div class="col-6">
+                            <div class="row">
+                                <div id="rectangleGreen"></div><div style="margin-top: -6px;padding-left: 5px;">Available</div>
+                            </div>
+                            <br />
+                            <div class="row"><div id="rectangleRed"></div><div style="margin-top: -6px;padding-left: 5px;">Not Available</div></div>
+                            <br />
+
+                        </div>
+                    </div>
+
+                </div>
+                <div class="col-md-2"></div>
+            </div>
+
+        </div>
+        <div class="col-md-12 mt-4 mb-3">
+            <div class="form-group row">
+                <div class="col-md-3"></div>
+                <div class="col-md-6" id="div_Date_1">
+
+                </div>
+                <div class="col-md-3"></div>
+            </div>
+        </div>
+        @*<div class="col-md-12 mt-4 mb-3">
+            <div class="form-group row">
+                <div class="col-md-3"></div>
+                <div class="col-md-9" id="lblBDate" style="display:none">
+                    <label><b id="blbl">Your Booking For: </b><span id="bdateDisplay"></span></label>
+                </div>
+                <div class="col-md-3"></div>
+            </div>
+        </div>*@
+        <div class="col-md-12 mt-4 mb-3">
+
+            @*<div class="applynowForm" style=" margin-top: 0px;">*@
+
+            @*<div class="titleBar" style="margin-top:0px">Reserve Trainer / Register Student</div>*@
+            <div class="row">
+                <div class="col-md-3">
+
+                </div>
+                <div class="col-md-6" id="frmeeq">
+
+
+                </div>
+
+                <div class="col-md-3">
+
+
+                </div>
+            </div>
+
+
+            <div class="overlay1">
+            </div>
+            @*</div>*@
+        </div>
+        <!-- #container end-->
+    </div>
+</div>
+<input type="hidden" id="Newcname" />
+<input type="hidden" id="vduration" value="0" />
+
+<script>
+    var country = "@country";
+    var Timezone = "@Zone";
+    var _dates = [];
+    var VendorSelectedDate = [];
+    var _vendorSelectedDate = "";
+
+    var defaultDate = null;
+    $(document).ready(function () {
+        fnGetButtomEnquery();
+        $("#txtCourse").autocomplete({
+            delay: 0,
+            source: function (request, response) {
+                $.ajax({
+                    url: "/Widget/GetNewCourse",
+                    type: "POST",
+                    dataType: "json",
+                    data: { prefix: request.term},
+                    success: function (data) {
+                        if (data != null) {
+                            $("#CourceName").val("");
+                            response($.map(data, function (item) {
+                                return { label: item.CName, value: item.CId, duration:item.StDuration };
+                            }))
+                        }
+
+                    }
+                })
+
+            },
+            select: function (e, i) {
+                
+                $("#txtCourse").val(i.item.label);
+                $("#CourceName").val(i.item.label);
+                $("#CourseId").val(i.item.value);
+                $("#Newcname").val(i.item.label);
+                $("#vduration").val(i.item.duration);
+               // $("#CId").val(i.item.value)
+                _dates = fnGetAvailableTrainer(i.item.value);
+                GetScheduleDate(i.item.value)
+                $('#datepicker_t').datepicker("refresh");
+                $("#divcal").show();
+                return false;
+            },
+            minLength: 0,
+            autoSelect: true,
+            autoFocus: true,
+        }).focus(function () {
+            $(this).data("uiAutocomplete").search($(this).val());
+        });
+
+        $(".ui-autocomplete-input").bind("focusout", function (event) {
+
+            if ($("#CourceName").val() != null) {
+                var autZonenecomplete = $(this).data("ui-autocomplete");
+                if (!autocomplete.options.autoSelect || autocomplete.selectedItem) { return; }
+                autocomplete.widget().children(".ui-menu-item").each(function () {
+                    var item = $(this).data("ui-autocomplete-item");
+                    if (item != null) {
+                        autocomplete.selectedItem = item;
+                        
+                        $("#txtCourse").val(item.label);
+                        $("#CourceName").val(item.label);
+                        $("#CourseId").val(item.value);
+                        $("#Newcname").val(item.label);
+                        $("#vduration").val(item.duration);
+                        _dates = fnGetAvailableTrainer(item.value);
+                        GetScheduleDate(item.value)
+                        $('#datepicker_t').datepicker("refresh");
+                        $("#divcal").show();
+                        return false;
+                    }
+                });
+                if (autocomplete.selectedItem) {
+                    autocomplete._trigger("select", event, { item: autocomplete.selectedItem });
+                }
+            }
+        });
+
+    var today = new Date();
+        var tomorrow = new Date();
+        var NextMonth = new Date();
+         var tomorrow1 = new Date();
+        tomorrow1.setDate(today.getDate() + 90);
+        defaultDate= tomorrow;
+        if (today.getDate() >= 26) {
+            var nexrMonthDate = NextMonth.setMonth(tomorrow.getMonth() + 1, 1);
+            defaultDate =new Date(nexrMonthDate);
+        }
+        $("#datepicker_t").datepicker({
+            defaultDate: defaultDate,
+            changeMonth: false,
+            changeYear: false,
+            minDate: tomorrow,
+            maxDate: tomorrow1,
+            numberOfMonths:2,
+            beforeShowDay: highlightDays,
+            onSelect: function (dateText, el) {
+                
+                  VendorSelectedDate = [];
+                  _vendorSelectedDate = "";
+                var day = el.selectedDay,
+                    mon = el.selectedMonth,
+                    year = el.selectedYear;
+                var el2 = $(el.dpDiv).find('[data-year="' + year + '"][data-month="' + mon + '"]').filter(function () {
+                    return $(this).find('a').text().trim() == day;
+                });
+
+                if ($(el2[0]).hasClass("event2") == false) {
+
+                  /*  if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {*/
+
+                        var new_Duration = Number($("#vduration").val());
+                        //if ($("input[name=OneOnOne]:checked").val() == 1) {
+                        //    new_Duration = (Number($("#DurationPerDay").val()) * 2) - 1;
+
+                        //} else {
+                        //    new_Duration = Number($("#DurationPerDay").val()) - 1;
+                        //}
+
+
+                        if (VendorSelectedDate.length == 0) {
+                            if (_dates.indexOf(conertDT(dateText)) != -1) {
+                                if (_vendorSelectedDate != dateText) {
+                                    VendorSelectedDate.push(fn_Vendor_1_On_1_Date_Add(dateText, 0));
+                                   // _vendorSelectedDate = dateText;
+                                    if (new_Duration > 0) {
+                                        fullDate = dateText;
+                                        for (i = 1; i < new_Duration; i++) {
+                                            var _fullDate = fullDate;
+                                            for (var i2 = i; i2 < 30; i2++) {
+                                                var newdt = fn_Vendor_1_On_1_Date_Add(_fullDate, i2);
+                                                if (CheckDate(newdt)) {
+                                                    _fullDate = newdt;
+                                                    break;
+                                                } else {
+                                                    _fullDate = newdt;
+                                                }
+                                            }
+
+                                            if (VendorSelectedDate.indexOf(conertDT(_fullDate)) == -1) {
+                                                VendorSelectedDate.push(_fullDate);
+                                            }
+
+                                            fullDate = _fullDate;
+                                        }
+                                    }
+                                } else {
+                                    _vendorSelectedDate = "";
+                                }
+
+                            }
+                        } else {
+                            if (VendorSelectedDate.indexOf(conertDT(dateText)) == -1) {
+                                if (new_Duration != VendorSelectedDate.length - 1) {
+                                    var d1 = dateText;;
+                                    var d2 = "";
+                                    var l1 = true;
+
+                                    while (l1) {
+
+
+                                        for (var k = 0; k < 31; k++) {
+                                            var newdt = fn_Vendor_1_On_1_Date_Add(d1, k);
+                                            if (CheckDate(newdt)) {
+                                                d2 = newdt;
+                                                if (VendorSelectedDate.indexOf(conertDT(d2)) == -1) {
+                                                    break;
+                                                }
+                                            } else {
+                                                d2 = newdt;
+                                            }
+                                        }
+                                        if (VendorSelectedDate.indexOf(conertDT(d2)) == -1) {
+                                            VendorSelectedDate.push(d2);
+                                            l1 = false;
+                                        }
+
+                                        d1 = d2;
+
+                                    }
+
+
+                                } else {
+                                    bootbox.alert("Please unchecked the selected date as per duration.");
+                                }
+                            } else {
+                                var SelectedDatev_1 = VendorSelectedDate.filter(function (dd) {
+                                    return dd != dateText;
+                                });
+                                VendorSelectedDate = SelectedDatev_1;
+                            }
+                        }
+
+                }
+
+                diplayDate();
+
+            }
+
+        });
+    });
+
+
+
+    function rdoval(input) {
+
+        //clrDatenew2();
+
+        VendorSelectedDate = [];
+        VendorSelectedDate = "";
+        $('#datepicker_t').datepicker("refresh");
+        var GroupTrainingdate = $(input).val()
+        var _GroupTrainingdate = GroupTrainingdate.split('_')[0];
+        var _GroupTrainingTime = GroupTrainingdate.split('_')[1];
+        var _GroupTrainingdate = _GroupTrainingdate.split(',');
+        var StrvalSpan = "";
+
+        for (var i = 0; i < _GroupTrainingdate.length; i++) {
+            StrvalSpan += "<span><b>" + _GroupTrainingdate + " " + _GroupTrainingTime.split('-')[0] + " to " + _GroupTrainingTime.split('-')[1] + "</b></span>";
+        }
+
+        $("#bdateDisplay").html(StrvalSpan);
+        $("#Date").val(StrvalSpan);
+        $("#blbl").html("Your Booking: </br> Reserve Seat(s) In: ")
+        $("#Subject").val("We have reserved seat for you:")
+        showlblbDate();
+
+    }
+    function diplayDate() {
+
+        $("input[name=rdoGroupTraining]").prop("checked", false)
+        var startdate = getFormattedDateVendor_2(VendorSelectedDate[0])
+        var enddate = getFormattedDateVendor_2(VendorSelectedDate[VendorSelectedDate.length - 1])
+        var StrvalSpan = "";
+        var strdate = startdate;
+        var enddate = enddate;
+        var strMonth = strdate.split('-')[1];
+        var endMonth = enddate.split('-')[1];
+        if (strMonth == endMonth) {
+            StrvalSpan = "<span><b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b></span>";
+            arr = [];
+        } else {
+            StrvalSpan = "<span><b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + " </b></span>";
+        }
+        $("#bdateDisplay").html(StrvalSpan);
+        $("#Date").val(StrvalSpan);
+        $("#blbl").html("Your Booking :</br> Reserve Trainer For :")
+        $("#Subject").val("We have reserved trainer for you:")
+        showlblbDate();
+    }
+    function getFormattedDateVendor_2(date) {
+        date = new Date(date);
+        let year = date.getFullYear().toString().substr(-2);
+        var m = (1 + date.getMonth()).toString();
+        var d = date.getDate().toString();
+        let month = ("0" + m).slice(-2);
+        let day = ("0" + d).slice(-2);
+        month = date.toLocaleString('default', { month: 'short' })
+        //return month + '/' + day + '/' + year;
+        return day + '-' + month + '-' + year;
+    }
+    function CheckDate(date) {
+        if (_dates.indexOf(conertDT(date)) != -1) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+    function getVendorFormattedDate(date) {
+        let year = date.getFullYear();
+        var m = (1 + date.getMonth()).toString();
+        var d = date.getDate().toString();
+        let month = ("0" + m).slice(-2);
+        let day = ("0" + d).slice(-2);
+        return month + '/' + day + '/' + year;
+    }
+
+    function fn_Vendor_1_On_1_Date_Add(date, IncVal) {
+
+        IncVal = IncVal == 0 ? 0 : 1;
+        let newdate = new Date(date);
+
+        newdate = newdate.setDate(newdate.getDate() + IncVal);
+        newdate = new Date(newdate);
+        var _day = newdate.getDay();
+        //if (_day == 0) {
+        //    newdate = newdate.setDate(newdate.getDate() + 1);
+        //    newdate = new Date(newdate);
+        //}
+        //if (_day == 6) {
+        //    newdate = newdate.setDate(newdate.getDate() + 2);
+        //    newdate = new Date(newdate);
+        //}
+        var dd = getVendorFormattedDate(newdate);
+        return dd;
+    }
+
+    function conertDT(dt) {
+
+        var today = new Date(dt);
+        var dd = today.getDate();
+
+        var mm = today.getMonth() + 1;
+        var yyyy = today.getFullYear();
+        if (dd < 10) {
+            dd = '0' + dd;
+        }
+
+        if (mm < 10) {
+            mm = '0' + mm;
+        }
+        today = mm + '/' + dd + '/' + yyyy;
+
+        return today;
+    }
+
+ function GetScheduleDate(input) {
+        $.ajax({
+            url: "/Course/GetScheduleDateValuedClients",
+            type: "POST",
+            data: { CourseId: input, country: country },
+            success: function (data) {
+                $("#div_Date_1").html(data);
+                $("#scname").text($("#Newcname").val());
+            }
+        })
+    }
+
+function fnGetButtomEnquery() {
+    $.ajax(
+        {
+            type: 'POST',
+            url: '/Course/GetvaluedclientsButtomEnquery',
+            data: { Country: country }, //input parameters to action
+            async: false,
+            beforeSend: function () {
+                $('#frmeeq').show();
+                var img = '<img src="../img/ajax-loader.gif" />';
+                $('#frmeeq').html(img);
+            },
+            success: function (data) {
+                // $('#div-result') -> div in the main view
+                $('#frmeeq').html(data.HTMLString);
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+}
+
+    function CourseFocus() {
+        $("#txtCourse").focus();
+    }
+    function fnGetAvailableTrainer(input) {
+        var trianer = [];
+        $.ajax(
+        {
+            type: 'POST',
+            url: '/Course/GetAvailableTrainer',
+                data: { Id: input},
+                async: false,
+                success: function (data) {
+
+                    $.each(data, function (index, value) {
+                       // var data = { "title": value.title, "start": value.start };
+
+                        trianer.push(value.start);
+
+                             });
+
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+
+       return trianer;
+    }
+
+    //function highlightDays(date) {
+    //    for (var i = 0; i < _dates.length; i++) {
+    //        if (new Date(_dates[i]).toString() == date.toString()) {
+
+    //            return [true, "event", 'Available'];
+    //        }
+    //    }
+    //    return [true, "event2", 'Not Available'];
+
+    //}
+
+    function showlblbDate() {
+        $("#lblBDate").show();
+    }
+    function highlightDays(date) {
+
+
+        for (var i = 0; i < _dates.length; i++) {
+            if (VendorSelectedDate.length > 0) {
+                if (VendorSelectedDate.indexOf(conertDT(date)) != -1) {
+                    return [true, "Selected_Date", 'Booked By You'];
+                }
+                else if (new Date(_dates[i]).toString() == date.toString()) {
+                    return [true, "event", 'Available'];
+                }
+
+            } else {
+                if (new Date(_dates[i]).toString() == date.toString()) {
+                    return [true, "event", 'Available'];
+                }
+            }
+
+        }
+        return [true, "event2", 'Not Available'];
+
+    }
+</script>

@@ -1,0 +1,71 @@
+﻿@model List<Koenig.Web.Models.QubitsAnswerStatus>
+@{
+    var _Model = Model.FirstOrDefault();
+    var ansStr = _Model.AllAnswer.Replace("*$", "_").Split('_');
+}
+@if (Model != null && Model.Count > 0)
+{
+    <div>
+        @if (_Model.IsWordleQuestion != null)
+        {
+            <div class="option px-3 mt-2">
+                <div class="pb-2" style="place-self: center;">
+                    <span class="mr-3">Your Answer : <span>@ViewBag.ans</span></span>
+                </div>
+            </div>
+            <div class="option px-3 mt-2">
+                <div class="pb-2" style="place-self: center; color:#28a745!important">
+                    <span class="mr-3">Correct Answer: @_Model.CorrectAnswer.Replace("*$", "") </span>
+                </div>
+            </div>
+        }
+        else
+        {
+            foreach (var item in ansStr)
+            {
+                <div class="option px-3 mt-2">
+                    <div class="pb-2" style="place-self: center;">
+                        <span class="mr-3">@item</span>
+                    </div>
+                </div>
+            }
+            if (_Model.AnswerStatus.Trim() == "Incorrect")
+            {
+                <div class="option px-3 mt-2 text-danger">
+                    <div class="pb-2" style="place-self: center;">
+                        <span class="mr-3">Incorrect Answer</span>
+                    </div>
+                </div>
+                <div class="option px-3 mt-2">
+                    <div class="pb-2" style="place-self: center;color:#28a745!important">
+                        <span class="mr-3">Correct Answer: @_Model.CorrectAnswer.Replace("*$", "") </span>
+                    </div>
+                </div>
+            }
+            else if (_Model.AnswerStatus.Trim() == "Correct")
+            {
+                <div class="option px-3 mt-2">
+                    <div class="pb-2" style="place-self: center;color:#28a745!important">
+                        <span class="mr-3">Correct Answer</span>
+                    </div>
+                </div>
+
+                <div class="option px-3 mt-2">
+                    <div class="pb-2" style="place-self: center;color:#28a745!important">
+                        <span class="mr-3">Correct Answer: @_Model.CorrectAnswer.Replace("*$", "") </span>
+                    </div>
+                </div>
+
+            }
+            if (_Model.AnswerStatus.Trim() == "Incorrect" && !string.IsNullOrEmpty(_Model.ChapterName))
+            {
+                <div class="option px-3 mt-2 text-danger">
+                    <div class="pb-2" style="place-self: center;">
+                        Please refer - @Html.Raw(_Model.ChapterName);
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+}

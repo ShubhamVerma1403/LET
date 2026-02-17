@@ -1,0 +1,64 @@
+﻿@model Koenig.Web.Models.EEDSModel
+
+@using (Html.BeginForm("CondidateRegister", "Comman", FormMethod.Post, new { @class = "row", id = "feeUpdateForm", @enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @*<form class="row">*@
+    <div class="form-group col-md-6">
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group col-md-6">
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group col-md-6">
+        @Html.DropDownListFor(x => x.Country, SelectHelper.ListCountry().Select(x => new SelectListItem { Text = x.Text, Value = x.Text }).ToList(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+        @Html.ValidationMessageFor(m => m.Country, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group col-md-6">
+        @Html.TextBoxFor(m => m.City, new { @class = "form-control", @autocomplete = "off", @placeholder = "City" })
+        @Html.ValidationMessageFor(m => m.City, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group col-md-6">
+        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group col-md-6">
+        @Html.TextBoxFor(m => m.QualificationSkills, new { @class = "form-control", @autocomplete = "off", @placeholder = "Your Qualification/Skills" })
+        @Html.ValidationMessageFor(m => m.QualificationSkills, "", new { @class = "text-danger" })
+
+    </div>
+    <div class="form-group col-md-6">
+        <label for="Resume" class="mb-1">Upload Resume</label>
+        @Html.TextBoxFor(m => m.Resume, new { @class = "form-control", type = "file", @onchange = "this.style.color = '#495057';", @style = "padding: 0.175rem 0.75rem; color:transparent;" })
+        @Html.ValidationMessageFor(m => m.Resume, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group pt-4 col-md-6">
+
+        @Html.DropDownListFor(m => m.BatchNo, new List<SelectListItem>
+                {
+                    //new SelectListItem{ Text="Batch #51", Value = "Batch #51" },
+                    // new SelectListItem{ Text="Batch #52", Value = "Batch #52" },
+                    //   new SelectListItem{ Text="Batch #53", Value = "Batch #53" },
+                       new SelectListItem{ Text="Boot Camp #54", Value = "Boot Camp #54" },
+                       new SelectListItem{ Text="Boot Camp #55", Value = "Boot Camp #55" },
+                       new SelectListItem{ Text="Boot Camp #56", Value = "Boot Camp #56" },
+                        new SelectListItem{ Text="Boot Camp #57", Value = "Boot Camp #57" },
+                          new SelectListItem{ Text="Boot Camp #58", Value = "Boot Camp #58" },
+                            new SelectListItem{ Text="Boot Camp #59", Value = "Boot Camp #59" },
+                               new SelectListItem{ Text="Boot Camp #60", Value = "Boot Camp #60" },
+                                     new SelectListItem{ Text="Boot Camp #61", Value = "Boot Camp #61" },
+                                         new SelectListItem{ Text="Boot Camp #62", Value = "Boot Camp #62" },
+                                          new SelectListItem{ Text="Boot Camp #63", Value = "Boot Camp #63" }
+
+                 }, "Select Batch No.", new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.BatchNo, "", new { @class = "text-danger" })
+    </div>
+    <div class="col-md-12 d-flex justify-content-center">
+        <button type="submit" class="btn btn-success">Register</button>
+    </div>
+    @*</form>*@
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>

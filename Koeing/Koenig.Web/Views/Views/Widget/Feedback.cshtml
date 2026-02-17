@@ -1,0 +1,117 @@
+﻿@model List<Koenig.Web.Models.ClientFeedBack>
+@{
+    var Country = Convert.ToString(ViewBag.Country);
+    System.Globalization.TextInfo textInfo1 = new System.Globalization.CultureInfo("en-US", false).TextInfo;
+}
+@if (Model != null)
+{
+
+    var feed = Model.Where(x => x.TextAnswer.Length > 50).FirstOrDefault();
+    if (feed != null)
+    {
+
+        TempData["ReviewerDate"] = Convert.ToDateTime(feed.CourseSDate).ToString("yyyy-MM-dd");
+        TempData["ReviewerName"] = feed.StudentName;
+        TempData["ReviewerFeedback"] = feed.TextAnswer.Replace("A2.", "").Replace("A1.", "").Replace("A3.", "").Replace("<i>", "").Replace("</i>", "");
+    }
+}
+
+
+@if (Model.Count() > 0)
+{
+    <div>
+
+        <h3>Student Feedback&nbsp;&nbsp;<span style="font-size: 20px;">(Check Koenig Feedback on <a rel="nofollow" href="https://www.trustpilot.com/review/www.koenig-solutions.com" target="_blank">Trustpilot</a>)</span></h3>
+        <b>Q1</b><i> Say something about the Trainer?</i>&nbsp;<b>Q2</b><i> How is Koenig different from other training Companies?</i>&nbsp;<b>Q3</b><i> Will you come back to Koenig for training ?</i>
+    </div>
+    <hr />
+
+    <table class="table table-condensed table-striped table-responsive table-bordered student-feedback-table">
+        <tr style="background-color:#39494d;color:#fff;font-size:14px">
+            <th width="15%">Student Name</th>
+            <th width="15%">Country</th>
+            @*<th width="10%">Month</th>*@
+            <th width="45%">Feedback</th>
+            <th width="15%">Rating</th>
+        </tr>
+       
+            @foreach (var item in Model.OrderBy(x => x.SrNo).ToList())
+            {
+                var feedtext = System.Text.RegularExpressions.Regex.Replace(item.TextAnswer, @"\s+", " ");
+                <tr>
+                    <td>@item.StudentName</td>
+                    <td>@(string.IsNullOrEmpty(Country) ? item.CountryName : textInfo1.ToTitleCase(Country))</td>
+                    @*<td>@item.Month</td>*@
+                    <td>@MvcHtmlString.Create(feedtext)</td>
+                    <td>
+                        @if (@item.StdId % 2 == 0)
+                        {
+                            <div class="star-rating" style="color:Orange;">
+                                <span class="fa fa-star"></span>
+                                <span class="fa fa-star"></span>
+                                <span class="fa fa-star"></span>
+                                <span class="fa fa-star"></span>
+                                <span class="fa fa-star"></span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="star-rating" style="color:Orange;">
+                                <span class="fa fa-star"></span>
+                                <span class="fa fa-star"></span>
+                                <span class="fa fa-star"></span>
+                                <span class="fa fa-star"></span>
+                                <span class="fa fa-star-half"></span>
+                            </div>
+
+                        }
+                    </td>
+
+                </tr>
+            }
+        
+    </table>
+}
+@if (TempData["PageType"] != null && TempData["ReviewerName"]!=null)
+{
+    if (Convert.ToString(TempData["PageType"]) == "Course")
+    {
+        <style>
+            .table-condensed {
+                display: inline-table !important;
+            }
+        </style>
+        string NewTitle = Convert.ToString(TempData["NewTitle"]);
+        string NewMetaDescription = Convert.ToString(TempData["NewTitle"]);
+        string Currency = Convert.ToString(TempData["Currency"]);
+        string Price = Convert.ToString(TempData["Price"]);
+        
+
+        <script type="application/ld+json">
+                {"@@context": "https://schema.org/",
+                "@@type": "Product",
+                "name": "@NewTitle",
+                "image": ["https://www.koenig-solutions.com/img/logo.png"],
+                "description": "@NewMetaDescription",
+                "sku": "koenigsolutions@(System.DateTime.Now.ToString("yyyyy"))",
+                "mpn": "koenig@(System.DateTime.Now.ToString("yyyyy"))",
+                "brand": {
+                "@@type": "Course",
+                "name": "@NewTitle",
+                "description": "@NewMetaDescription",
+                "provider": {"@@type": "Organization","name": "Koenig Solutions Pvt. Ltd."}
+                },
+                "review": {"@@type": "Review",
+                "reviewRating": {"@@type": "Rating","ratingValue": "4.9","bestRating": "5"},
+                "author": {"@@type": "Person","name": "@TempData["ReviewerName"]"},
+                "datePublished": "@TempData["ReviewerDate"]",
+                "reviewBody": "@TempData["ReviewerFeedback"]",
+                "publisher": "koenig"
+                },
+                "aggregateRating": {"@@type": "AggregateRating","ratingValue": "4.9","reviewCount": "949"},
+                "offers": {"@@type": "Offer","url": "https://www.koenig-solutions.com/","priceCurrency": "@Currency","price": "@Price","priceValidUntil": "@System.DateTime.Now.ToString("yyyyy")-12-31","itemCondition": "NewCondition","availability": "InStock","seller": {"@@type": "Organization","name": "Koenig Solutions Pvt. Ltd."}}
+                }
+        </script>
+    }
+}
+

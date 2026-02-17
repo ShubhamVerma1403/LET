@@ -1,0 +1,151 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var i = 1;
+    var strr = "";
+}
+
+@if (Model != null)
+{
+    if (@Model.AllStdFeedback.Count > 0)
+    {
+        var sortedRecords = Model.AllStdFeedback.OrderByDescending(vv => vv.FeedbackDate).ToList();
+        var distinctRec = sortedRecords.GroupBy(x => x.clientid).Select(x => x.FirstOrDefault()).ToList();
+
+
+
+<h4 class="headline-tc" style="float:left;"> Feedbacks</h4><span onclick="exportData('Feedback-data')" title="Export to Excel"><i class="fas fa-file-excel" style="font-size:24px;color:green;cursor:pointer;margin-left:10px;"></i></span><br /><a href="" style="float:right;" data-bs-toggle="modal" data-bs-target="#modalTCFinalFeedback" data-bs-backdrop="static" data-bs-keyboard="false">Provide your overall Feedback</a><table class="table table-stripped table-bordered" id="Feedback-data">
+            <thead>
+                <tr>
+                    @*<th scope="col">#</th>*@
+                    <th scope="col" style="text-wrap:nowrap">Name</th>
+                    @if (Model.IsCompanyShow)
+                    {
+                        <th scope="col" style="text-wrap:nowrap">Company Name</th>
+                    }
+                    <th scope="col" style="text-wrap:nowrap">Feedback Date</th>
+                    <th scope="col">Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vv in distinctRec)
+                {
+                    var allRec = sortedRecords.Where(c => c.clientid == vv.clientid).ToList();
+                    var feedbackWithoutNumber = allRec.Any(x => x.FeedbackNumber == null) ? 1 : 0;
+                    var feedbackWithNumber = allRec.Where(x => x.FeedbackNumber != null).ToList();
+                    strr = "";
+                    var j = 0;
+                    foreach (var vv1 in allRec)
+                    {
+                        if (vv1.FeedbackNumber == null)
+                        {
+                            strr += vv1.TextAnswer;
+                        }
+                    }
+                    if (feedbackWithoutNumber > 0)
+                    {
+                        <tr>
+                            <td rowspan="@(feedbackWithoutNumber + @feedbackWithNumber.Count())">
+                                @vv.StdName
+                            </td>
+                            @if (Model.IsCompanyShow)
+                            {
+                               <td>
+                                   @(vv.CompanyName)
+                               </td>
+                            }
+
+                            <td>
+                                @(vv.FeedbackDate.ToString("dd MMM yyyy"))
+                            </td>
+                            <td>
+                                @Html.Raw(strr)
+                            </td>
+
+
+
+                        </tr>
+                    }
+
+
+                    foreach (var feedback in feedbackWithNumber)
+                    {
+                        j = j + 1;
+            <tr>
+                @if (feedbackWithoutNumber == 0 && j == 1)
+                {
+                    <td rowspan="@(feedbackWithoutNumber + @feedbackWithNumber.Count())">
+                        @vv.StdName
+                    </td>
+                }
+                @if (Model.IsCompanyShow)
+                {
+                    <td>
+                        @(vv.CompanyName)
+                    </td>
+                }
+                <td>
+                    @(feedback.FeedbackDate.ToString("dd MMM yyyy"))
+                </td>
+                <td>
+                    @Html.Raw(feedback.TextAnswer)
+                </td>
+            </tr>
+                    }
+
+                }
+
+
+
+
+
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <h4 class="headline-tc" style="float:left;">Feedbacks</h4>
+        <a href="" style="float:right;" data-bs-toggle="modal" data-bs-target="#modalTCFinalFeedback" data-bs-backdrop="static" data-bs-keyboard="false">Provide your overall Feedback</a>
+        <br />
+        <br />
+        <b>No Record Found !!!!</b>
+    }
+
+    using (Ajax.BeginForm("TCOverAllFeedback", "StudentDetail",
+                                  new AjaxOptions
+                                  {
+                                      OnSuccess = "ModuleListMailed",
+                                      OnFailure = "ModuleListMailedException",
+                                      HttpMethod = "Post",
+                                      OnBegin = "ShowLoader",
+                                      OnComplete = "HideLoader",
+                                      InsertionMode = InsertionMode.Replace,
+                                  }
+                                )
+                              )
+    {
+        <div class="modal fade" id="modalTCFinalFeedback" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content" style="text-align:left;">
+                    <div class="modal-header" style="color:black;">
+                        <h6 class="modal-title">Your Feedback</h6>
+                        <button type="button" class="closeMe" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                    </div>
+                    <div class="modal-body" style="max-height:100%;color:black;">
+                        <textarea rows="5" cols="5" name="modal-tc-feedback" class="form-control" maxlength="1000"></textarea>
+                    </div>
+                    <div class="modal-footer" style="border-top:none;" id="f1">
+                        <input type="hidden" name="tcaf-scid" value="@Model.StudentAssignment.SCID" />
+                        <input type="hidden" name="tcaf-assignmentid" value="@Model.StudentAssignment.TrainerBatchId" />
+                        <input type="hidden" name="tcaf-courseid" value="@Model.StudentAssignment.CourseId" />
+                        <input type="hidden" name="tcaf-clientid" value="@Model.StudentAssignment.ClientId" />
+
+                        <button type="submit" class="btn form-control text-white" style="background:#6466f1;width:150px;margin-right:30px;float:right;margin-bottom:10px;">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+}

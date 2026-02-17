@@ -1,0 +1,71 @@
+﻿
+@model List<Koenig.Web.Models.BTBSessionViewModel>
+
+  
+ 
+
+<table id="myTable" class="table table-condensed table-striped table-bordered  dataTable no-footer">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Course Name</th>             
+            <th>
+                Trainer Name
+            </th>
+            <th>
+                Available Date
+            </th>
+            <th>
+                Available Time
+            </th>           
+            <th></th>
+        </tr>
+    </thead>
+    @if (Model != null && Model.Count > 0)
+    {
+        int count = 0;
+        <tbody id="BodyTable">
+            @foreach (var item in Model)
+            {
+                string _time = string.Concat(item.AvailableTime.ToString("hh:mm tt"), " ", item.TimeZoneName);
+
+
+                <tr class="cls">
+                    <td data-title="#">@(++count)</td>
+                    <td data-title="Course Name">@item.CName</td>
+
+                    <td data-title="Trainer Name">
+                        @item.TrainerName
+                    </td>
+                    <td data-title=" Available Date">
+                    @item.AvailableDate.ToString("dd-MMM-yyyy")
+                    </td>
+                    <td data-title="Available Time">
+                        @item.AvailableTime.ToString("hh:mm tt") @item.TimeZoneName
+                    </td>
+                   
+                    <td data-title="&nbsp;">
+                        <a class="btn btn-warning btn-sm" style="font-size: 15px !important" timezone="@item.TimeZoneName" cname="@item.CName" time="@_time" date="@item.AvailableDate.ToString("dd-MMM-yyyy")" onclick="GetBTBEnqueryForm(@item.Id,@item.CId,@item.TrainerId,this)" href="javascript:void(0)">Register Now</a>
+                    </td>
+                     
+
+                </tr>
+
+            }
+
+
+
+        </tbody>
+    }
+    else
+    {
+        <tbody id="BodyTable">
+            <tr><td colspan="8" style="text-align:center">No Record Found </td></tr>
+        </tbody>
+    }
+
+</table>
+ 
+
+
+ 

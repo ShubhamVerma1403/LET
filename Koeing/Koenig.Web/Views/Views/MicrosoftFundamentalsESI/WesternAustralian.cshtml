@@ -1,0 +1,117 @@
+﻿@{
+    Layout = "~/Views/Shared/_ESILayout.cshtml";
+
+    string country = ViewBag.country;
+}
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+<script src="//code.jquery.com/jquery-1.10.2.js"></script>
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+<script src="~/Scripts/App/bootbox.min.js"></script>
+
+<div>
+    @Html.Action("WesternAustralian", "MicrosoftFundamentalsESI", new { country = "australia" })
+</div>
+<div class="modal" id="RegistrationForm">
+
+</div>
+
+<div class="modal" id="OnRequestForm">
+
+</div>
+<script>
+     $(function () {
+        $(".btnRegistered").click(function (e) {
+
+            e.preventDefault();
+            var courseId = $(this).attr("cId");
+            var desc = $(this).attr("cName");
+            var _Id = "rdo_" + courseId;
+
+            if ($("input[name='" + _Id + "']").is(":checked")) {
+                $('#CourseName').val('');
+                $('#CourseName').text(desc);
+                var rowid = $("input[name='" + _Id + "']:checked").attr("rowid");
+                var date = $("input[name='" + _Id + "']:checked").val();
+                var Startdate = "Start Date: " + date.split('-')[0] + "<br /> End Date: " + date.split('-')[1] + "<br /> Time: " + date.split('-')[2];//+"-"+date.split('-')[3];
+
+                $("#OnRequestForm").html("");
+                $.ajax({
+                    url: '@Url.Action("GetEnqueryForm", "MicrosoftFundamentalsESI")',
+                    type: 'POST',
+                    success: function (data) {
+                   
+                        $("#RegistrationForm").html("");
+                        $("#RegistrationForm").html(data);
+                        $('#_CourseName').html(desc);
+                        $('#_Date').html(Startdate);
+                        $('#CourseId').val(courseId);
+                        $('#Currency').val($("#Currency_" + courseId).val());
+                        $('#Amount').val($("#Amount_" + courseId).val());
+                        $('#CourseName').val(desc);
+                        $('#StartDate').val($("#StartDate_" + rowid + courseId).val());
+                        $('#EndDate').val($("#EndDate_" + rowid + courseId).val());
+                        $('#Time').val($("#StartTime_" + rowid + courseId).val());
+
+                    },
+                    error: function (data) {
+
+                        bootbox.alert(data.statusText);
+                    }
+                });
+
+                $("#RegistrationForm").draggable({ handle: ".modal-header" });
+                $("#RegistrationForm").show();
+            }
+            else {
+                bootbox.alert(desc + "<br /><br />Please select date.");
+            }
+        });
+
+         $(".OnRequestForm").click(function (e) {
+             e.preventDefault();
+             var courseId = $(this).attr("cId");
+             var desc = $(this).attr("cName");
+             $("#RegistrationForm").html("");
+              $.ajax({
+                    url: '@Url.Action("GetOnRequestForm", "MicrosoftFundamentalsESI")',
+                    type: 'POST',
+                  success: function (data) {
+                      $("#OnRequestForm").html("");
+                      $("#OnRequestForm").html(data);
+                      $('#CourseName').val(desc);
+                      $('#lblCourseName').html(desc);
+                      $('#CourseId').val(courseId);
+                      $("#OnRequestForm").draggable({ handle: ".modal-header" });
+                        $("#OnRequestForm").show();
+
+                    },
+                    error: function (data) {
+
+                        bootbox.alert(data.statusText);
+                    }
+                });
+
+
+         });
+         
+
+     });
+
+
+    function fnOnreqSuccess(data) {
+        if (data.IsStatus) {
+            bootbox.alert("Thanks for registration");
+            $("#OnRequestForm").html("");
+            $("#btnsubmit1").show();
+            $("#btnspin").hide();
+            $("#OnRequestForm").hide();
+
+        } else {
+            bootbox.alert("Thanks for registration");
+            $("#OnRequestForm").html("");
+            $("#OnRequestForm").hide();
+            $("#btnspin").hide();
+        }
+    }
+
+</script>

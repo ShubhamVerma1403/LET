@@ -1,0 +1,202 @@
+﻿@model List<Koenig.Web.Models.GTRList>
+
+@{
+    var cnt = 1;
+    var isDisplay = 0;
+}
+
+
+@if (Model != null)
+{
+    <div class="col-md-11 mt-1 mb-2">
+        <div class="col-md-12 main-card mb-3">
+            <div class="col-md-12 mb-3">
+                As a valued Koenig Client, you and your team members are entitled to join following Microsoft Office courses with our compliments.
+            </div>
+            <div class="col-md-12">
+                <table class="Koenig-data-table table table-condensed table-striped table-bordered course-and-certifi dataTable no-footer">
+                    <tbody class="text-center">
+                        <tr>
+                            <th>Sr No</th>
+                            <th>Course</th>
+                            <th>Date</th>
+                            <th></th>
+                        </tr>
+                        @if (Model.Count() > 0)
+                        {
+                            isDisplay = 1;
+                            foreach (var vv in Model)
+                            {
+                    <tr>
+                        <td>
+                            <span>@cnt</span>
+                        </td>
+                        <td style="text-align:left;padding-left:20px">
+                            @vv.CName
+                        </td>
+                        <td style="text-align:left;padding-left:20px">
+                            @if (vv.stDate == vv.enDate)
+                            {
+                                @MvcHtmlString.Create(string.Format("{0} {1}", @vv.stDate.GetValueOrDefault().ToString("dd MMM"), "GTR"))
+                                <br />
+                                @MvcHtmlString.Create(string.Format("{0} {1} {2} {3}", Convert.ToDateTime(@vv.stTime).ToString("hh:mm tt"), "-", Convert.ToDateTime(@vv.enTime).ToString("hh:mm tt"), @vv.timezone))
+                                <br />
+                                if (vv.totalHour == "04:00")
+                                {
+                                    <span>
+                                        (4 Hours/Day)
+                                    </span>
+                                }
+                                else if (vv.totalHour == "08:00")
+                                { <span>
+                                        (8 Hours/Day)
+                                    </span>
+                                }
+
+                            }
+                            else
+                            {
+                                @MvcHtmlString.Create(string.Format("{0} {1} {2} {3}", @vv.stDate.GetValueOrDefault().ToString("dd"), " - ", @vv.enDate.GetValueOrDefault().ToString("dd MMM"), "GTR"))
+                                <br />
+                                @MvcHtmlString.Create(string.Format("{0} {1} {2} {3}", Convert.ToDateTime(@vv.stTime).ToString("hh:mm tt"), "-", Convert.ToDateTime(@vv.enTime).ToString("hh:mm tt"), @vv.timezone))
+                                <br />
+                                if (vv.totalHour == "04:00")
+                                {
+                                    <span>
+                                        (4 Hours/Day)
+                                    </span>
+                                }
+                                else if (vv.totalHour == "08:00")
+                                { <span>
+                                        (8 Hours/Day)
+                                    </span>
+
+                                }
+
+                            }
+                        </td>
+                        <td>
+                            @*<button type="button" class="edit btn btn-warning btn-sm" >Register</button>*@
+                            <a class="edit btn btn-warning btn-sm" style="cursor: pointer;text-decoration:none;" data-bs-toggle="modal" data-bs-target="#popSelectRegisterDate" stdate ="@vv.stDate" endate="@vv.enDate" stTime="@vv.stTime" enTime="@vv.enTime" timezone="@vv.timezone" onclick="regCourse('@vv.courseId', '@vv.CName',this)">Register</a>
+                        </td>
+                    </tr>
+                                { cnt = cnt + 1; }
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3">No Record Found.</td>
+                            </tr>
+
+                        }
+                    </tbody>
+                </table>
+                
+        </div>
+    </div>
+        </div>
+
+
+    using (Ajax.BeginForm("RegisterForMsOffice", "StudentDetail",
+          new AjaxOptions
+          {
+              OnSuccess = "OnReqMfstSuccess",
+              OnFailure = "OnReqMfstFailure",
+              HttpMethod = "POST",
+              OnBegin = "ShowLoader",
+              OnComplete = "HideLoader",
+              InsertionMode = InsertionMode.Replace,
+          }))
+    {
+        <div class="modal fade" id="popSelectRegisterDate" data-bs-backdrop="static" data-bs-keyboard="false" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content" style="text-align: left;">
+                    <div class="modal-header d-flex">                        
+                        <h6 class="modal-title"></h6>                       
+                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">×</button>
+                    </div>
+                    <div class="modal-body" style="overflow-x:auto">
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                               Do you want to continue?
+                            </div>
+
+                            <div class="col-md-9">
+
+                            </div>
+                            <div class="col-md-2">
+                                <input type="hidden" value="" name="mft-cid" id="mft-cid" />
+                                <input type="hidden" value="" name="mft-cname" id="mft-cname" />
+                                <input type="hidden" value="" name="mft-cce-email" id="mft-cce-email" />
+                                <input type="hidden" value="" name="mft-cce-name" id="mft-cce-name" />
+                                <input type="hidden" value="" name="mft-scid" id="mft-scid" />
+                                <input type="hidden" value="" name="mft-client-email" id="mft-client-email" />
+                                <input type="hidden" value="0" name="mft-client-id" id="mft-client-id" />
+
+                                <input type="hidden" value="" name="mft-stDate" id="mft-stDate" />
+                                <input type="hidden" value="" name="mft-enDate" id="mft-enDate" />
+                                <input type="hidden" value="" name="mft-stTime" id="mft-stTime" />
+                                <input type="hidden" value="" name="mft-enTime" id="mft-enTime" />
+                                <input type="hidden" value="" name="mft-timezone" id="mft-timezone" />
+
+                                <button type="submit" class="btn btn-primary">Submit</button>
+                            </div>
+                        </div>
+                      
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+}
+
+<script>
+    if (@isDisplay == 1) {
+        $("#dvMftCourse").css("display", "block");
+    }
+
+    function regCourse(courseId, cname,input) {
+
+        var stDate = $(input).attr("stDate");
+        var enDate = $(input).attr("enDate");
+        var stTime = $(input).attr("stTime");
+        var enTime = $(input).attr("enTime");
+        var TimeZoneName = $(input).attr("timezone");
+
+        $('#mft-cid').val(courseId);        
+        $('#mft-cname').val(cname);       
+        $('#mft-cce-email').val($('#hdnCCEEMail').val());        
+        $('#mft-cce-name').val($('#hdnCCEName').val());        
+        $('#mft-scid').val($('#hdnScid').val());        
+        $('#mft-client-email').val($('#hdnClientEmail').val());  
+        $('#mft-client-id').val($('#hdnClientId').val());  
+
+
+        $('#mft-stDate').val(stDate);  
+        $('#mft-enDate').val(enDate);  
+        $('#mft-stTime').val(stTime);  
+        $('#mft-enTime').val(enTime);  
+        $('#mft-timezone').val(TimeZoneName);  
+    }
+
+    var OnReqMfstSuccess = (data) => {
+        $(".close").click();            
+        bootbox.alert(data.message);
+    }
+
+    var OnReqMfstFailure = (data) => {      
+        bootbox.alert(data.message);
+    }
+
+    function OnReqMfstSuccess() {
+
+    }
+
+
+    function OnReqMfstFailure() {
+
+    }
+</script>

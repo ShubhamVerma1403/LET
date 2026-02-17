@@ -1,0 +1,151 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutAWSWeb.cshtml";
+    string country = Convert.ToString(ViewBag.country);
+}
+
+<div class="row">
+
+    <div class="col-sm-12 col-md-12 marbot">
+        <img class="img-responsive MobS1" src="~/assets/img/m-awstxtBan.jpg" alt="microsoft banner">
+        <img class="img-responsive MobS2" src="~/assets/img/Ms_awsmob_banner.jpg" alt="microsoft banner">
+    </div>
+
+    @*<div class="col-lg-12 marbot">
+        <div class="morInfoBox">
+            <div class="row">
+                <div class="infoimg">
+                    <img class="img-responsive" src="~/assets/img/blueinfo.jpg" alt="microsoft banner">
+                </div>
+
+                <div class="infoText">
+                    <p class="fontSet">For more information or registration contact:</p>
+                    <ul>
+                        <li>Kunal / Chris &nbsp;&nbsp;(Flexible dates/hrs. available, please connect with us)</li>
+                        <li><a href="mailto:Kunal.Singh@koenig-solutions.com" target="_top">Kunal.Singh@koenig-solutions.com</a> / <a href="mailto:chris.tzalabiras@koenig-solutions.com" target="_top">chris.tzalabiras@koenig-solutions.com</a></li>
+                        <li><a href="tel:+61 416190484">+61 416190484 </a> / <a href="tel:+61423059782">+61 423059782 </a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2" style="text-align:right">
+
+                </div>
+            </div>
+
+        </div>
+    </div>*@
+
+</div>
+<div class="row">
+    <div class="col-sm-12 col-md-12">
+        <h2 style="font-size: 17px;">Koenig Solutions is pleased to announce the 2023 AWS Acceleration Program. The Acceleration program will be AWS Partner-focused and target three to five-day courses leading to Associate, Professional, or Specialty certification, along with a free exam voucher. We wish to leverage this opportunity to skill & get your resources certified on AWS Cloud.</h2>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-12 col-md-12">
+        <h2 style="font-size: 15px;">AWS Partners may be eligible for 3-days, 4-days or 5-days technical AWS training delivered by Koenig Solutions through the AWS Acceleration Training Program.</h2>
+    </div>
+</div>
+
+@*<div class="row">
+    <div class="col-sm-12 col-md-12">
+        <p>This training is intended to help the onboarding of your technical resources and prepare your team for AWS Certification exams. A voucher for certification will be provided upon training completion. Partners who participate in these trainings are expected to sign up for, and complete, the related AWS Certification exam.</p>
+    </div>
+</div>*@
+<div class="row">
+    <div class="col-sm-12 col-md-12 marbot">
+        <h2 style="font-size: 20px;">Eligible Courses and Certifications</h2>
+        <div class="tableB" id="azure">
+            @Html.Action("GetAwsAccelerationProgram", "MicrosoftWebpage", new { Country = country })
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12 tc mb-3 mt-2">
+        <h5><b><i>Terms & Conditions :</i></b></h5>
+        <h5> <i>- Approved courses must be delivered by 31st Dec, 2023.</i></h5>
+        <h5><i>- AWS reserves the right to adjust the Acceleration Program Terms & Conditions, including reimbursement requirements, with 30 days’ notice.</i></h5>
+        
+    </div>
+
+</div>
+<div class="modal" id="RegistrationForm"></div>
+@*<div class="row">
+    <div class="col-md-12 tc mb-3 mt-2">
+        <h5><b><i>Program Inclusions :</i></b></h5>
+        <h5> <i>- Certification Exam Voucher</i></h5>
+        <h5><i>- Additional Hands-On labs upon course completion</i></h5>
+        <h5><i>- Exam prep Session</i></h5>
+        <h5><i>- 4 or 8-hour delivery options</i></h5>
+        <h5><i>- Can accommodate all time-zones</i></h5>
+        <h5><i>- Guaranteed to run classes</i></h5>
+        <h5><i>- Free revision session (4 hours)</i></h5>
+    </div>
+
+</div>*@
+
+<script>
+    $(function () {
+        $(".btnRegistered").click(function (e) {
+
+            e.preventDefault();
+            $("#btnsubmit1").show();
+
+            var courseId = $(this).attr("cId");
+            var desc = $(this).attr("cName");
+            var _Id = "rdo_" + courseId;
+            var _hdn = "hdn_" + courseId;
+            var _hdnEn = "hdnEn_" + courseId;
+            var _hdnSTn_ = "hdnSTn_" + courseId;
+            var _hdnETn_ = "hdnETn_" + courseId;
+
+            if ($("input[name='" + _Id + "']").is(":checked")) {
+                $('#CourseName').val('');
+                $('#CourseName').text(desc);
+                var rowid = $("input[name='" + _Id + "']:checked").attr("rowid");
+                var date = $("input[name='" + _Id + "']:checked").val();
+                var Startdate = "Start Date: " + date.split('-')[0] + "<br /> End Date: " + date.split('-')[1];
+                //$('#_Date').html(Startdate);
+                //$('#UKEnquiry_CourseId').val(courseId);
+                //$('#UKEnquiry_ReservationDate').val($("input[name='" + _Id + "']:checked").val());
+                //$('#UKEnquiry_Currency').val($("#Currency_" + courseId).val());
+                //$('#UKEnquiry_Amount').val($("#Amount_" + courseId).val());
+                //$('#UKEnquiry_CourseName').val(desc);
+                //$('#UKEnquiry_CityName').val($("#City_" + rowid + courseId).val());
+                //$('#UKEnquiry_StartDate').val($("#StartDate_" + rowid + courseId).val());
+                //$('#UKEnquiry_EndDate').val($("#EndDate_" + rowid + courseId).val());
+
+                $.ajax({
+                    url: '@Url.Action("AwsAccelerationEnquery", "MicrosoftWebpage")',
+                    type: 'Get',
+                    //data: '{Id:"' + courseId + '"}',
+                    //contentType: "application/json;charset=utf-8",
+                    //dataType: "json",
+                    success: function (data) {
+                        $("#RegistrationForm").html(data);
+                        $('#_Date').html(Startdate);
+                        $('#CourseId').val(courseId);
+                        $('#CourseName').val(desc);
+                        $('#lblCourseName').html(desc);
+                        $('#StartDate').val($("#StartDate_" + rowid + courseId).val());
+                        $('#EndDate').val($("#EndDate_" + rowid + courseId).val());
+                        $('#StartTime').val($("#hdnSTn_" + rowid + courseId).val());
+                        $('#EndTime').val($("#hdnETn_" + rowid + courseId).val());
+                        $("#RegistrationForm").draggable({ handle: ".modal-header" });
+                        $("#RegistrationForm").show();
+                    },
+                    error: function (data) {
+
+                        bootbox.alert(data.statusText);
+                    }
+                });
+
+
+            }
+            else {
+                bootbox.alert(desc + "<br /><br />Please select date.");
+            }
+        });
+
+
+
+    });
+</script>

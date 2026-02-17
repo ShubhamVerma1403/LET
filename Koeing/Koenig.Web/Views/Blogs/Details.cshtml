@@ -1,0 +1,1306 @@
+﻿@model Koenig.Web.Models.BlogNewDetailModel
+@using System.Text.RegularExpressions
+@{
+    var title = "";
+    if (!String.IsNullOrEmpty(Model.MetaTitle))
+    {
+        title = Model.MetaTitle + " ";
+    }
+
+    if (String.IsNullOrEmpty(title))
+    {
+        ViewBag.Title = @Model.Heading;
+    }
+    else
+    {
+        ViewBag.Title = title;
+    }
+
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.Keywords;
+
+    Layout = "~/Views/Shared/_blogpagelayout.cshtml";
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item">
+
+        <a href="/blog">Blog</a>
+    </li>
+
+    @if (!String.IsNullOrEmpty(Model.Heading))
+    {
+        <li class="breadcrumb-item">
+
+            <a href="#">@Model.Heading</a>
+        </li>
+    }
+}
+
+@{
+    var imageBaseUrl = "https://rms.koenig-solutions.com/Sync_data/CCE_Logo/";
+    var authorImag = imageBaseUrl + "/" + Model.AuthorId.ToString() + ".jpg";
+
+}
+
+<link rel='stylesheet' href="~/Content/blog/ver10.3.3_d78.css" type='text/css' media='all' />
+<link rel='stylesheet' href="~/Content/blog/td_legacy_main.css" type='text/css' media='all' />
+
+
+<style id='td-theme-inline-css' type='text/css'>
+
+    @@media (max-width: 767px) {
+        .td-header-desktop-wrap {
+            display: none;
+        }
+    }
+
+    @@media (min-width: 767px) {
+        .td-header-mobile-wrap {
+            display: none;
+        }
+    }
+</style>
+
+
+<style>
+    .comment-button {
+        font-family: roboto,sans-serif;
+        font-size: 13px;
+        background-color: #222;
+        border-radius: 0;
+        color: #fff;
+        border: none;
+        padding: 8px 15px;
+        font-weight: 500;
+        -webkit-transition: background-color .4s;
+        transition: background-color .4s;
+    }
+
+    .rdColor {
+        color: red;
+    }
+
+    .hid {
+        display: none;
+    }
+
+    .gnColor {
+        color: green;
+    }
+
+    .ppl-tech-list {
+        margin: 15px 0;
+        border: 1px solid rgba(48, 48, 49, 0.25);
+        padding: 0;
+        border-bottom: none;
+    }
+
+        .ppl-tech-list .modal-header {
+            background-color: #ffc107;
+            color: #303031;
+        }
+
+        .ppl-tech-list ul.courseAlign {
+            margin-bottom: 0;
+        }
+
+            .ppl-tech-list ul.courseAlign li a {
+                background-color: #fff;
+                color: #303031;
+                border-bottom: 1px solid rgba(48, 48, 49, 0.25);
+            }
+</style>
+
+<style>
+    #recent-posts-21 {
+        width:100%;
+    }
+
+        #recent-posts-21 .modal-header {
+            margin: 0px;
+        }
+
+    .td-post-template-11 .td-related-title .td-related-left:hover {
+        color: #4ac5db;
+    }
+
+
+    .td_block_template_4 .td-related-title .td-cur-simple-item:before {
+        border-color: #4ac5db transparent transparent transparent !important;
+    }
+
+    .td_block_template_4 .td-related-title .td-cur-simple-item,
+    .td_block_template_3 .td-related-title .td-cur-simple-item,
+    .td_block_template_9 .td-related-title:after {
+        background-color: #4ac5db;
+    }
+
+    .td_block_template_2 .td-related-title .td-cur-simple-item,
+    .td_block_template_5 .td-related-title .td-cur-simple-item,
+    .td_block_template_6 .td-related-title .td-cur-simple-item,
+    .td_block_template_7 .td-related-title .td-cur-simple-item,
+    .td_block_template_8 .td-related-title .td-cur-simple-item,
+    .td_block_template_9 .td-related-title .td-cur-simple-item,
+    .td_block_template_10 .td-related-title .td-cur-simple-item,
+    .td_block_template_11 .td-related-title .td-cur-simple-item,
+    .td_block_template_12 .td-related-title .td-cur-simple-item,
+    .td_block_template_13 .td-related-title .td-cur-simple-item,
+    .td_block_template_14 .td-related-title .td-cur-simple-item,
+    .td_block_template_15 .td-related-title .td-cur-simple-item,
+    .td_block_template_16 .td-related-title .td-cur-simple-item,
+    .td_block_template_17 .td-related-title .td-cur-simple-item {
+        color: #4ac5db;
+    }
+
+    .td_block_template_1 .td-related-title .td-cur-simple-item {
+        background-color: #4ac5db;
+    }
+
+    .td_block_template_1 .td-related-title {
+        border-color: #4ac5db;
+    }
+
+
+        .td_block_template_1 .td-related-title .td-cur-simple-item {
+            background-color: #222222;
+        }
+
+    .td_block_template_1 .td-related-title {
+        border-color: #222222;
+    }
+
+    .td-theme-wrap .td_block_template_4 .td-related-title .td-cur-simple-item:before {
+        border-color: #222222 transparent transparent transparent !important;
+    }
+
+    .td-post-template-11 .td-related-title .td-related-left:hover,
+    .td-post-template-11 .td-related-title .td-related-right:hover,
+    .td-post-template-11 .td-related-title .td-cur-simple-item {
+        color: #4ac5db;
+    }
+</style>
+
+
+
+<!-- Owl Carousel Assets -->
+
+<link rel='stylesheet' href="~/Content/blog/css1/owl.carousel.css" type='text/css' media='all' />
+
+<link rel='stylesheet' href="~/Content/NewVendorPage.css" type='text/css' media='all' />
+
+
+
+
+<div>
+    <div id="td-outer-wrap" class="td-theme-wrap">
+        <div id="blog-header" class="tdc-header-wrap ">
+        </div>
+
+        @if (!String.IsNullOrEmpty(Model.Url))
+        {
+            <input type="hidden" id="hidBLogId" value="@Model.BlogId" />
+            <input type="hidden" id="hidCategoryId" value="@Model.CategoryId" />
+
+            <div class="td-main-content-wrap td-container-wrap">
+                <div class="td-container td-post-template-2 w-100">
+
+                    <div class="td-pb-row">
+                        <div class="td-pb-span12">
+                            <div class="td-post-header">
+                                <br />
+                                <header class="td-post-title">
+                                    <h1 class="entry-title" meta-title="@Model.MetaTitle">@Model.Heading</h1>
+                                    <div class="td-module-meta-info">
+                                        <div class="td-post-author-name">
+                                            <div class="td-author-by">By</div>
+
+                                            @if (Model.blogAuthorDetialModel != null)
+                                            {
+                                                <a href="#">@Model.blogAuthorDetialModel.TrainerName</a>
+                                            }
+                                            else
+                                            {
+                                                <a href="#">@Model.AuthorName</a>
+                                            }
+
+                                            <div class="td-author-line">  </div>
+                                        </div>
+                                        @if (Model.BlogUpdatedOn != null)
+                                        {
+                                            <span class="td-post-date">
+                                                <time class="entry-date updated td-module-date" datetime="@Model.BlogUpdatedOn">@Model.BlogUpdatedOn.Value.ToString("dd-MMM-yyyy")</time>
+                                            </span>
+                                        }
+                                        @if (Model.BlogViews != 0)
+                                        {
+                                            <div class="td-post-views">
+                                                <i class="fa fa-eye">&#128065;</i>
+                                                <span class="td-nr-views-135">@Model.BlogViews</span>
+                                            </div>
+                                        }
+
+                                        @*<div class="td-post-comments"><a  href="#"><i class="fa fa-comment-o"></i>0</a></div>*@
+                                    </div>
+                                </header>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="td-pb-row">
+                        <div class="td-pb-span8 td-main-content" role="main">
+                            <div class="td-ss-main-content">
+                                <div class="td-post-sharing-top">
+                                    <div id="td_social_sharing_article_top" class="td-post-sharing td-ps-bg td-ps-padding td-post-sharing-style2 ">
+                                        <div class="td-post-sharing-visible">
+                                            <a class="td-social-sharing-button td-social-sharing-button-js td-social-network td-social-facebook" href="#" onclick="ShareViaFacebook()">
+                                                <div class="td-social-but-icon"><i class="fa fa-facebook"></i></div>
+                                                <div class="td-social-but-text">Facebook</div>
+                                            </a><a class="td-social-sharing-button td-social-sharing-button-js td-social-network td-social-twitter" href="#" onclick="ShareViaTwitter()">
+                                                <div class="td-social-but-icon"><i class="fa fa-twitter"></i></div>
+                                                <div class="td-social-but-text">Twitter</div>
+                                            </a><a href="#" class="td-social-sharing-button td-social-sharing-button-js td-social-network td-social-pinterest" onclick="ShareViaLinkedIn()">
+                                                <div class="td-social-but-icon"><i class="fa fa-linkedin"></i></div>
+                                                <div class="td-social-but-text">LinkedIn</div>
+                                            </a>
+                                        </div>
+                                        <div class="td-social-sharing-hidden">
+                                            <ul class="td-pulldown-filter-list"></ul>
+                                            <a class="td-social-sharing-button td-social-handler td-social-expand-tabs" href="#" data-block-uid="td_social_sharing_article_top">
+                                                <div class="td-social-but-icon"><i class="td-icon-plus td-social-expand-tabs-icon"></i></div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="td-post-content tagdiv-type">
+                                    @if (!string.IsNullOrEmpty(Model.ImageLUrl))
+                                    {
+                                        <div class="td-post-featured-image">
+                                            <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model.ImageLUrl" alt="@Model.Heading" title="@Model.MetaTitle" data-type="image_tag" data-img-url="@imageBaseUrl/@Model.ImageLUrl" width="356" height="220">
+                                        </div>
+                                    }
+                                    <div class="col-lg-12 blog-image">
+                                        <div class="row">
+                                            @MvcHtmlString.Create(Model.Body)
+                                        </div>
+                                    </div>
+                                    @*<div class="col-lg-12 blog-image">
+                                        <div class="row">
+                                            <aside id="recent-posts-21" class="td_block_template_1 widget recent-posts-2 widget_recent_entries">
+                                                @Html.Action("GeCoursAsync", "Blogs", new { })
+                                            </aside>
+                                        </div>
+                                    </div>*@
+                                    
+                                    <div class="col-lg-12 blog-image">
+                                        <div class="row">
+                                            @MvcHtmlString.Create(Model.BottomContent)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (Model.blogAssociatedCourse.Count() > 0)
+                                {
+                                    <div id="related-article" class="td_block_wrap td_block_related_posts tdi_13_b33 td_with_ajax_pagination td-pb-border-top td_block_template_1" data-td-block-uid="tdi_13_b33">
+
+                                        <h4 class="td-related-title td-block-title">
+                                            <a id="tdi_14_0b3" class="td-related-left td-cur-simple-item" data-td_filter_value="" data-td_block_id="tdi_13_b33" href="#">ASSOCIATED COURSE</a>
+                                            @*<a id="tdi_15_449" class="td-related-right" data-td_filter_value="td_related_more_from_author" data-td_block_id="tdi_13_b33" href="#">MORE FROM AUTHOR</a>*@
+                                        </h4>
+
+                                        @*<style>
+                                                .containerW50 {
+                                                    width: 93%;
+                                                    float: left;
+                                                    margin: 10px;
+                                                }
+                                            </style>*@
+
+
+                                        <div id=tdi_13_b33 class="td_block_inner">
+
+                                            <div class="row">
+
+                                                <style>
+
+                                                    .jss100 {
+                                                        min-height: 250px;
+                                                    }
+
+                                                    .btn-primary {
+                                                        background-color: #28A745;
+                                                        border-color: #28A745;
+                                                    }
+
+                                                    .containerW50 {
+                                                        width: 100%;
+                                                        float: left;
+                                                        margin: 0px;
+                                                        border-spacing: 10px;
+                                                    }
+
+                                                    .jss119 label {
+                                                        font-size: 1rem;
+                                                    }
+
+                                                    .jss106 .MuiTypography-body1 {
+                                                        display: inline-block;
+                                                        margin-right: 14px;
+                                                    }
+
+                                                    .jss106 {
+                                                        padding-left: 15px;
+                                                        text-align: center;
+                                                    }
+
+                                                    .jss105 {
+                                                        margin-left: 0;
+                                                        text-align: center;
+                                                    }
+
+                                                    .jss100 {
+                                                        border: 1px solid #d8d8d8;
+                                                    }
+
+                                                    .jm15 {
+                                                        margin-top: 10px;
+                                                    }
+
+                                                    @@media only screen and (min-device-width :320px) and (max-device-width :768px) {
+                                                        .containerW50 {
+                                                            width: 90%;
+                                                        }
+
+                                                        .jss113 .MuiPaper-root {
+                                                            margin: 0 auto;
+                                                        }
+                                                    }
+
+                                                    .MuiGrid-container {
+                                                        height: 300px;
+                                                    }
+
+                                                    .owl-prev,
+                                                    .owl-next {
+                                                        position: absolute;
+                                                        top: 90%;
+                                                        transform: translateY(7%);
+                                                    }
+
+                                                    .owl-prev {
+                                                        left: 0.5rem;
+                                                    }
+
+                                                    .owl-next {
+                                                        right: 2.5rem;
+                                                    }
+
+
+                                                    .owl-carousel .owl-item {
+                                                        padding: 10px 10px;
+                                                    }
+
+                                                    .owl-theme .owl-controls {
+                                                        margin-top: 0px;
+                                                        text-align: center !important;
+                                                    }
+
+                                                    .jss104 a {
+                                                        font-size: 13px;
+                                                        font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+                                                    }
+
+                                                    .jss106 p {
+                                                        font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+                                                    }
+
+                                                    .jss106 span {
+                                                        font-size: 13px;
+                                                    }
+
+                                                    .jss112 span {
+                                                        font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+                                                    }
+                                                    /*
+                                                                                                .jss104 a {
+                                                                                                    margin: 0;
+                                                                                                    font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+                                                                                                    font-size: 1rem;
+                                                                                                    font-weight: 400;
+                                                                                                    line-height: 1.5;
+                                                                                                    text-align: left;
+                                                                                                    background-color: #fff;
+                                                                                                    color: #007bff;
+                                                                                                    text-decoration: none;
+                                                                                                    background-color: transparent;
+                                                                                                }
+                                                    */
+
+
+                                                    .mdFixw50 {
+                                                        text-align: center;
+                                                    }
+
+                                                    @@media (max-width: 767px) {
+                                                        .td-header-desktop-wrap {
+                                                            display: none;
+                                                        }
+
+                                                        .owl-prev {
+                                                            left: 0.5rem;
+                                                            top: 85%;
+                                                        }
+
+                                                        .owl-next {
+                                                            right: 2.5rem;
+                                                            top: 85%;
+                                                        }
+                                                    }
+                                                </style>
+
+                                                <div class="col-lg-12">
+
+                                                    <div id="owl-blog2" class="owl-carousel">
+                                                        @foreach (var lst in Model.blogAssociatedCourse)
+                                                        {
+                                                            <div class="containerW50">
+                                                                <div class="MuiGrid-root">
+
+                                                                    <div class="jss100 MuiGrid-container">
+                                                                        <div class="MuiGrid-root  MuiGrid-grid-sm-12" style="max-height:50px;margin-bottom:32px;min-height:50px;">
+                                                                            <label class="jss104"><a href="/@lst.CourseURL">@lst.CName</a></label>
+                                                                        </div>
+
+
+                                                                        <div class="MuiGrid-root jss106 MuiGrid-item MuiGrid-grid-sm-12 mdFixw50" align="left">
+                                                                            <p class="MuiTypography-root MuiTypography-body1">
+                                                                                <b style="font-size:13px">
+                                                                                    <span class="">Duration: </span>@lst.StDurationHour Hrs
+                                                                                </b>
+                                                                            </p>
+
+                                                                            <p class="MuiTypography-root MuiTypography-body1">
+                                                                                <svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true">
+                                                                                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"></path>
+                                                                                </svg>
+                                                                                English
+                                                                            </p>
+                                                                        </div>
+
+
+                                                                        <div class="MuiGrid-root jss112 MuiGrid-item MuiGrid-grid-sm-12 mdFixw50 jm15" align="center" style="margin-top:10px;">
+                                                                            <div>
+
+                                                                                <a class="scroll-link" tabindex="0" role="button" aria-disabled="false" href="/enquiry-form">
+                                                                                    <span class="btn btn-primary">Enquire Now</span><span class="MuiTouchRipple-root"></span>
+                                                                                </a>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+
+                                            <script src="~/Scripts/Blog/jquery-1.9.1.min.js" type="text/javascript"></script>
+                                            <script src="~/Scripts/Blog/owl.carousel.js" type="text/javascript"></script>
+                                            <!-- Demo -->
+
+                                            <script>
+                                                $(document).ready(function () {
+                                                    $("#owl-blog2").owlCarousel({
+                                                        navigation: true,
+                                                        items: 3
+                                                    });
+                                                });
+                                            </script>
+                                        </div>
+
+
+
+
+                                    </div>
+                                }
+
+
+                                @if (Model.blogAuthorDetialModel != null)
+                                {
+                                    if (Model.blogAuthorDetialModel.Path == 1)
+                                    {
+                                        authorImag = "http://rms.koenig-solutions.com/Sync_data/AutoResume/imagePhoto/" + Model.blogAuthorDetialModel.imagepath;
+                                    }
+                                    else if (Model.blogAuthorDetialModel.Path == 2)
+                                    {
+                                        if (!string.IsNullOrEmpty(Model.blogAuthorDetialModel.ProfileImage))
+                                        {
+                                            authorImag = "http://rms.koenig-solutions.com/" + Model.blogAuthorDetialModel.ProfileImage.Replace("~", ""); ;
+                                        }
+                                        else
+                                        {
+                                            authorImag = "";
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        authorImag = "";
+                                    }
+
+
+
+
+                                    <footer>
+                                        <div class="author-box-wrap">
+                                            <a href="#">
+                                                <img src="@authorImag" width="96" height="96" alt="Armin Vans" class="avatar avatar-96 wp-user-avatar wp-user-avatar-96 alignnone photo" />
+                                            </a>
+
+                                            <div class="desc">
+                                                <div class="td-author-name vcard author">
+                                                    <span class="fn"><a href="#">@Model.blogAuthorDetialModel.TrainerName</a></span>
+                                                </div>
+                                                @*<div class="td-author-name vcard author">
+                                                        <span class="fn"><a href="#">@Model.blogAuthorDetialModel.OffEmailId</a></span>
+                                                    </div>*@
+                                                @*<div class="td-author-url"><a href="@Model.AuthorUrl">@Model.AuthorUrl</a></div>*@
+                                                <div class="td-author-description">
+                                                    @Html.Raw(Model.blogAuthorDetialModel.Intro)
+                                                </div>
+
+                                                <div class="clearfix"></div>
+                                            </div>
+                                        </div>
+
+                                    </footer>
+                                }
+                                else
+                                {
+                                    <footer>
+                                        <div class="author-box-wrap">
+                                            <a href="#">
+                                                <img src="@authorImag" width="96" height="96" alt="Armin Vans" class="avatar avatar-96 wp-user-avatar wp-user-avatar-96 alignnone photo" />
+                                            </a>
+
+                                            <div class="desc">
+                                                <div class="td-author-name vcard author">
+                                                    <span class="fn"><a href="#">@Model.AuthorName</a></span>
+                                                </div>
+                                                <div class="td-author-url"><a href="@Model.AuthorUrl">@Model.AuthorUrl</a></div>
+                                                <div class="td-author-description">
+                                                    @Model.AuthorDescription
+                                                </div>
+
+                                                <div class="clearfix"></div>
+                                            </div>
+                                        </div>
+
+                                    </footer>
+                                }
+                                <div id="related-article" class="td_block_wrap td_block_related_posts tdi_13_b33 td_with_ajax_pagination td-pb-border-top td_block_template_1" data-td-block-uid="tdi_13_b33">
+
+                                    <h4 class="td-related-title td-block-title">
+                                        <a id="tdi_14_0b3" class="td-related-left td-cur-simple-item" data-td_filter_value="" data-td_block_id="tdi_13_b33" href="#">RELATED ARTICLES</a>
+                                        @*<a id="tdi_15_449" class="td-related-right" data-td_filter_value="td_related_more_from_author" data-td_block_id="tdi_13_b33" href="#">MORE FROM AUTHOR</a>*@
+                                    </h4>
+
+
+                                    <div id=tdi_13_b33 class="td_block_inner">
+
+                                        @{
+                                            <div class="td-related-row">
+                                                @foreach (var lst in Model.blogRecentArticle)
+                                                {
+                                                    <div class="td-related-span4">
+                                                        <div class="td_module_related_posts td-animation-stack td_mod_related_posts">
+                                                            <div class="td-module-image">
+                                                                <div class="td-module-thumb">
+                                                                    <a href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = lst.Url.Replace(".aspx", "")})" rel="bookmark" class="td-image-wrap " title="@lst.Heading">
+                                                                        <img class="entry-thumb" src="@imageBaseUrl/@lst.ImageMUrl" alt="" title="@lst.CategoryHeading" data-type="image_tag" data-img-url="" width="218" height="150" />
+                                                                    </a>
+                                                                </div>
+                                                                <a href="@Url.Action("CategoryDetails", "Blogs", new { categoryName = lst.CategoryName.Replace(".aspx", "")})" class="td-post-category">@lst.CategoryName</a>
+                                                            </div>
+                                                            <div class="item-details">
+                                                                <h3 class="entry-title td-module-title">
+                                                                    <a href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = lst.Url.Replace(".aspx", "")})" rel="bookmark" title="@lst.Heading">@lst.Heading</a>
+                                                                </h3>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+
+                                </div>
+
+
+                                <div id="commentList">
+                                    <div id="Comment-list" class="comment-respond">
+                                        <h3 id="reply-title" class="comment-reply-title">
+                                            COMMENT
+                                        </h3>
+                                        <div class="clearfix"></div>
+
+                                        @foreach (var ob in Model.blogComment)
+                                        {
+                                            <div class="author-box-wrap">
+                                                <div>
+                                                    <div class="td-author-name vcard author">
+                                                        <span class="fn"><a href="#"></a></span>
+                                                    </div>
+                                                    <div class="td-author-description">
+                                                        @ob.Comment
+                                                    </div>
+
+
+
+
+                                                    @if (!String.IsNullOrEmpty(@ob.Reply))
+                                                    {
+                                                        <div class="td-author-description">
+                                                            <div class="td-author-name vcard author">
+                                                                <label>ADMIN REPLY</label>
+                                                            </div>
+                                                            <div>
+                                                                <label>@ob.Reply</label>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                </div>
+                                <div class="comments" id="comments">
+                                    <div id="respond" class="comment-respond">
+                                        <h3 id="reply-title" class="comment-reply-title">
+                                            LEAVE A REPLY <small>
+                                                <a id="cancel-comment-reply-link" href="/newspaper_tech/td-post-experiencing-the-new-oculus-rift-vr-headset/#respond" style="display:none;">Cancel reply</a>
+                                            </small>
+                                        </h3>
+                                        <div class="clearfix"></div>
+                                        <div class="form-group">
+                                            <textarea placeholder="Comment:" id="comment" name="comment" cols="45" rows="8" aria-required="true" class="form-control"></textarea>
+                                            <div class="rdColor hid" id="commentRequired">Please enter your comment!</div>
+                                        </div>
+                                        <div class="form-group">
+                                            <input id="author" name="author" placeholder="Name:*" type="text" value="" size="30" aria-required='true' class="form-control" />
+                                            <div class="rdColor hid" id="nameRequired">Please enter your name here</div>
+                                        </div>
+                                        <div class="form-group">
+                                            <input id="eemail" name="email" placeholder="Email:*" type="text" value="" size="30" aria-required='true' class="form-control" />
+                                            <div class="rdColor hid" id="validEmail">You have entered an incorrect email address!</div>
+                                            <div class="rdColor hid" id="requiredEmail">Please enter your email address here</div>
+                                        </div>
+                                        <div class="form-group">
+                                            <input class="form-control" id="url" name="url" placeholder="Website:" type="text" value="" size="30" />
+                                        </div>
+                                        @*<p class="comment-form-cookies-consent">
+                                            <input id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes" />
+                                            <label for="wp-comment-cookies-consent">Save my name, email, and website in this browser for the next time I comment.</label>
+                                                </p>*@
+                                        <p class="form-submit">
+                                            <input name="submit" type="submit" id="submitComment" class="comment-button" value="Post Comment" />
+                                            <img id="loader" src="~/img/ajax-loader1.gif" class="hid" alt="Loading..." title="Saving Comment" />
+                                            <div class="gnColor hid" id="commentMessage">Submitted Successfully...</div>
+                                        </p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="td-pb-span4 td-main-sidebar" role="complementary">
+                            <div class="td-ss-main-sidebar">
+
+                                <aside id="bp_core_members_widget-3" class="td_block_template_1 widget bp_core_members_widget-3 widget_bp_core_members_widget buddypress widget">
+                                    <div id="respond1" class="comment-respond">
+
+                                    </div>
+                                </aside>
+
+                                @if (Model.blogTechList != null && Model.blogTechList.Count > 0)
+                                {
+                                    <aside id="recent-posts-2" class="td_block_template_1 widget recent-posts-2 widget_recent_entries ppl-tech-list">
+
+
+                                        <h4 class="modal-header"><span>Popular Technologies</span></h4>
+
+                                        <ul class="courseAlign">
+                                            @foreach (var lst in Model.blogTechList)
+                                            {
+                                                <li>
+                                                    <a href="/@lst.CUrl"> <i class="fa fa-caret-right"></i> @lst.TechName</a>
+                                                </li>
+                                            }
+                                        </ul>
+
+                                    </aside>
+                                }
+                               
+
+
+
+
+                                <aside id="recent-posts-1" class="td_block_template_1 widget recent-posts-2 widget_recent_entries">
+
+                                    @if (Model.blogRecentPost.Count > 0)
+                                    {
+                                        <h4 class="block-title"><span>Recent Posts</span></h4>
+                                    }
+                                    <ul>
+                                        @foreach (var lst in Model.blogRecentPost)
+                                        {
+                                            <li>
+                                                <a href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = lst.Url.Replace(".aspx", "")})">@lst.Heading</a>
+                                            </li>
+                                        }
+                                    </ul>
+
+                                </aside>
+
+
+                                <aside class="td_block_template_1 widget recent-posts-2 widget_recent_entries">
+                                    <div class="modal-header">
+                                        <h3>
+                                            Subscribe Now
+                                        </h3>
+
+                                    </div>
+                                    <div class="modal-body" id="frmEnqven">
+                                        <div class="container">
+                                            <div class="form-group">
+                                                <input id="txtSubscribeName" placeholder="Name:*" type="text" value="" aria-required='true' class="form-control" />
+                                                <div class="rdColor hid" id="subNameRequired">Name Required !!!!</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <input id="txtSubscribeEmail" placeholder="Email:*" type="text" value="" aria-required='true' class="form-control" />
+                                                <div class="rdColor hid" id="subEmailRequired">Email Required !!!!</div>
+                                                <div class="rdColor hid" id="sValidEmailRequired">Invalid Email  !!!!</div>
+                                            </div>
+                                            <div class="form-group">
+                                                <input name="submit" type="submit" id="submitSubsciption" class="comment-button" value="Subscribe" />
+                                                <img id="loaderS" src="~/img/ajax-loader1.gif" class="hid" alt="Loading..." title="Saving Comment" />
+                                                <div class="gnColor hid" id="subscriptionMessage">Subscribed Successfully...</div>
+                                                <div class="rdColor hid" id="esubscriptionMessage">Something went wrong Try Again  !!!!</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </aside>
+                                <aside id="recent-posts-3" class="td_block_template_1 widget recent-posts-2 widget_recent_entries">
+                                    @Html.Action("GeTopVendorAsync", "Blogs", new { })
+                                </aside>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="td-main-content-wrap td-container-wrap">
+                NO RECORD FOUND
+            </div>
+        }
+
+    </div>
+</div>
+
+
+
+
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+<script async src="~/Scripts/Blog/social-media.js" type="text/javascript"></script>
+
+@if (!string.IsNullOrWhiteSpace(Model.ImageSUrl))
+{
+    <script type="application/ld+json">
+                {
+                "@@context": "https://schema.org",
+                "@@type": "Article",
+                "mainEntityOfPage":
+                {
+                "@@type": "WebPage",
+                "@@id": "https://www.koenig-solutions.com/blog/@Model.Url"
+                },
+                "headline":"@Regex.Replace(Model.Heading, "<.*?>|&.*?;", string.Empty)",
+                "description":"@Model.MetaDescription",
+                "image": {
+                "@@type": "ImageObject",
+                "url": "@Model.ImageSUrl",
+                "width": 811,
+                "height": 439
+                },
+
+                "author": {
+                "@@type": "Organization",
+                "name": "Koenig Solutions"
+                },
+                "publisher": {
+                "@@type": "Organization",
+                "name": "Koenig Solutions",
+                "logo": {
+                "@@type": "ImageObject",
+                "url": "https://www.koenig-solutions.com/images/img/logo.png",
+                "width": 150,
+                "height": 50
+                }
+                },
+                "datePublished": "@string.Format("{0:yyyy-MM-dd}", @Model.BlogUpdatedOn)",
+                "dateModified": "@string.Format("{0:yyyy-MM-dd}", @Model.BlogUpdatedOn)"
+                }
+    </script>
+}
+else
+{
+
+    <script type="application/ld+json">
+            {
+            "@@context": "https://schema.org",
+            "@@type": "Article",
+            "mainEntityOfPage":
+            {
+            "@@type": "WebPage",
+            "@@id": "https://www.koenig-solutions.com/blog/@Model.Url"
+            },
+            "headline":"@Regex.Replace(Model.Heading, "<.*?>|&.*?;", string.Empty)",
+            "description":"@Model.MetaDescription",
+            "author": {
+            "@@type": "Organization",
+            "name": "Koenig Solutions"
+            },
+            "publisher": {
+            "@@type": "Organization",
+            "name": "Koenig Solutions",
+            "logo": {
+            "@@type": "ImageObject",
+            "url": "https://www.koenig-solutions.com/images/img/logo.png",
+            "width": 150,
+            "height": 50
+            }
+            },
+            "datePublished": "@string.Format("{0:yyyy-MM-dd}", @Model.BlogUpdatedOn)",
+            "dateModified": "@string.Format("{0:yyyy-MM-dd}", @Model.BlogUpdatedOn)"
+            }
+    </script>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ImageSUrl))
+{
+    <script type="application/ld+json">
+            {
+            "@@context": "https://schema.org",
+            "@@type": "BlogPosting",
+            "mainEntityOfPage":
+            {
+            "@@type": "WebPage",
+            "@@id": "https://www.koenig-solutions.com/blog/@Model.Url"
+            },
+            "headline":"@Regex.Replace(Model.Heading, "<.*?>|&.*?;", string.Empty)",
+            "description":"@Model.MetaDescription",
+            "image": {
+            "@@type": "ImageObject",
+            "url": "@Model.ImageSUrl",
+            "width": 811,
+            "height": 439
+            },
+
+            "author": {
+            "@@type": "Organization",
+            "name": "Koenig Solutions"
+            },
+            "publisher": {
+            "@@type": "Organization",
+            "name": "Koenig Solutions",
+            "logo": {
+            "@@type": "ImageObject",
+            "url": "https://www.koenig-solutions.com/images/img/logo.png",
+            "width": 150,
+            "height": 50
+            }
+            },
+            "datePublished": "@string.Format("{0:yyyy-MM-dd}", @Model.CreatedOn)",
+            "dateModified": "@string.Format("{0:yyyy-MM-dd}", @Model.CreatedOn)"
+            }
+    </script>
+}
+else
+{
+    <script type="application/ld+json">
+            {
+            "@@context": "https://schema.org",
+            "@@type": "BlogPosting",
+            "mainEntityOfPage":
+            {
+            "@@type": "WebPage",
+            "@@id": "https://www.koenig-solutions.com/blog/@Model.Url"
+            },
+            "headline":"@Regex.Replace(Model.Heading, "<.*?>|&.*?;", string.Empty)",
+            "description":"@Model.MetaDescription",
+            "author": {
+            "@@type": "Organization",
+            "name": "Koenig Solutions"
+            },
+            "publisher": {
+            "@@type": "Organization",
+            "name": "Koenig Solutions",
+            "logo": {
+            "@@type": "ImageObject",
+            "url": "https://www.koenig-solutions.com/images/img/logo.png",
+            "width": 150,
+            "height": 50
+            }
+            },
+            "datePublished": "@string.Format("{0:yyyy-MM-dd}", @Model.CreatedOn)",
+            "dateModified": "@string.Format("{0:yyyy-MM-dd}", @Model.CreatedOn)"
+            }
+    </script>
+}
+
+
+
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#commentRequired').hide();
+        $('#nameRequired').hide();
+        $('#requiredEmail').hide();
+        $('#validEmail').hide();
+
+
+
+        //$.ajax({
+        //    async: true,
+        //    url: '/blog/CommentList',
+        //    contentType: 'application/html; charset=utf-8',
+        //    type: 'GET',
+        //    data: {
+        //        id: $('#hidBLogId').val()
+        //    },
+        //    dataType: 'html'
+        //})
+        //    .success(function (result) {
+        //
+        //        $('#commentList').html(result);
+        //    })
+        //    .error(function (xhr, status) {
+        //
+        //        console.log(status);
+        //    });
+
+
+
+        //  $.ajax({
+        //    async: true,
+        //    url: '/blog/GetAll',
+        //    contentType: 'application/html; charset=utf-8',
+        //    type: 'GET',
+        //    data: {
+        //        id: $('#hidBLogId').val()
+        //    },
+        //    dataType: 'html'
+        //})
+        //    .success(function (result) {
+        //
+        //        $('#commentList').html(result);
+        //    })
+        //    .error(function (xhr, status) {
+        //
+        //        console.log(status);
+        //    });
+
+
+
+
+        //$(window).scroll(function () {
+
+        //    var y_scroll_pos = window.pageYOffset;
+
+        //    if (y_scroll_pos > 150) {
+
+        //        if ($('#commentList').text().trim().length < 20) {
+
+        //        //    $.ajax({
+        //        //        async: true,
+        //        //        url: '/blog/CommentList',
+        //        //        contentType: 'application/html; charset=utf-8',
+        //        //        type: 'GET',
+        //        //        data: {
+        //        //            id: $('#hidBLogId').val()
+        //        //        },
+        //        //        dataType: 'json'
+        //        //    })
+        //        //        .success(function (result) {
+        //        //            $('#commentList').html(result);
+        //        //        })
+        //        //        .error(function (xhr, status) {
+        //        //            console.log(status);
+        //        //        })
+        //        //}
+
+        //        //if ($('#related-article').text().trim().length < 20) {
+
+        //        //    $.ajax({
+        //        //        async: true,
+        //        //        url: '/blog/RelatedArticle',
+        //        //        contentType: 'application/html; charset=utf-8',
+        //        //        data: {
+        //        //            cid: $('#hidCategoryId').val()
+        //        //        },
+        //        //        type: 'GET',
+        //        //        dataType: 'html'
+        //        //    })
+        //        //        .success(function (result) {
+
+        //        //            $('#related-article').html(result);
+        //        //        })
+        //        //        .error(function (xhr, status) {
+        //        //            console.log(status);
+        //        //        })
+        //        //}
+
+        //    }
+        //});
+
+        //$(window).bind("load", function () {
+
+        //    //$.ajax({
+        //    //    async: true,
+        //    //    url: '/blog/RecentPost',
+        //    //    contentType: 'application/html; charset=utf-8',
+        //    //    data: {
+        //    //        cid: $('#hidCategoryId').val()
+        //    //    },
+        //    //    type: 'GET',
+        //    //    dataType: 'html'
+        //    //})
+        //    //    .success(function (result) {
+
+        //    //        $('#recent-posts-1').html(result);
+        //    //    })
+        //    //    .error(function (xhr, status) {
+
+        //    //        console.log(status);
+        //    //    })
+
+
+        //});
+
+
+        // id: $('#hidBLogId').val(), cid: $('#hidCategoryId').val()
+        //<input type="hidden" id="hidBLogId"
+        // <input type="hidden" id="hidCategoryId"
+
+        $("#submitComment").click(function () {
+            var flag = true;
+            var c = $('#comment').val();
+            var au = $('#author').val();
+            var em = $('#eemail').val();
+            var we = $('#url').val();
+            var bid = $('#hidBLogId').val();
+
+            $('#commentRequired').hide();
+            $('#nameRequired').hide();
+            $('#requiredEmail').hide();
+            $('#validEmail').hide();
+
+            if (c == '') {
+                $('#commentRequired').show();
+                flag = false;
+            }
+
+            if (au == '') {
+                $('#nameRequired').show();
+                flag = false;
+            }
+
+            if (em == '') {
+                $('#requiredEmail').show();
+                $('#validEmail').hide();
+                flag = false;
+            }
+            else if (!IsEmail(em)) {
+
+                $('#requiredEmail').hide();
+                $('#validEmail').show();
+                flag = false;
+            }
+
+            if (flag) {
+
+                $.ajax({
+                    async: true,
+                    type: 'POST',
+                    url: '/Blog/BlogComment',
+                    data: { comment: c, name: au, emailid: em, website: we, id: bid },
+                    //async: false,
+                    beforeSend: function () {
+
+                        $('#loader').show();
+                        $('#submitComment').hide();
+                        //var img = '<img src="../img/ajax-loader.gif" />';
+                        //$('#frmeeq').html(img);
+                    },
+                    success: function (data) {
+                        $('#loader').hide();
+                        $('#submitComment').show();
+                        if (data.IsStatus) {
+                            $('#commentMessage').show();
+                            $('#comment').val("");
+                            $('#author').val("");
+                            $('#email').val("");
+                            $('#url').val("");
+                        }
+                        else {
+
+                            alert('Something Went Wrong !!!! Try Again');
+                        }
+
+                    }
+                    , error: function (data) {
+                        console.log(data)
+
+                        $('#loader').hide();
+                        $('#submitComment').show();
+                        $('#commentMessage').hide();
+                        alert('Something Went Wrong !!!! Try Again');
+                    }
+                });
+
+            }
+        });
+
+
+        $("#submitSubsciption").click(function () {
+            $('#subscriptionMessage').hide();
+            $('#esubscriptionMessage').hide();
+            $('#loaderS').show();
+            $('#submitSubsciption').hide();
+
+            var flag = true;
+            var sn = $('#txtSubscribeName').val();
+            var se = $('#txtSubscribeEmail').val();
+
+            if (sn == '') {
+                $('#subNameRequired').show();
+                $('#loaderS').hide();
+                $('#submitSubsciption').show();
+                flag = false;
+            }
+            else {
+                $('#subNameRequired').hide();
+            }
+
+            if (se == '') {
+                $('#loaderS').hide();
+                $('#submitSubsciption').show();
+                $('#subEmailRequired').show();
+                $('#sValidEmailRequired').hide();
+                flag = false;
+            }
+            else if (!IsEmail(se)) {
+                $('#subEmailRequired').hide();
+                $('#sValidEmailRequired').show();
+                $('#loaderS').hide();
+                $('#submitSubsciption').show();
+                flag = false;
+            }
+            else {
+                $('#subEmailRequired').hide();
+                $('#sValidEmailRequired').hide();
+            }
+
+            if (flag) {
+
+                $.ajax({
+                    type: "POST",
+                    url: '/blog/Subscribe',
+                    data: { sname: sn, semail: se },
+                    beforeSend: function () {
+
+                    },
+                    success: function (result) {
+
+                        $('#esubscriptionMessage').html('');
+
+                        if (result.IsStatus == "success") {
+                            if (result.Message == "already") {
+                                $('#subscriptionMessage').show();
+                                $('#esubscriptionMessage').hide();
+                                $('#subscriptionMessage').html('Already Registered !!!');
+                            }
+                            else {
+                                $('#subscriptionMessage').show();
+                                $('#esubscriptionMessage').hide();
+                                $('#subscriptionMessage').html('Successfully Registered !!!');
+                            }
+
+                        }
+                        else {
+                            $('#esubscriptionMessage').html('');
+                            $('#esubscriptionMessage').html(result);
+                            $('#esubscriptionMessage').show();
+                            $('#subscriptionMessage').hide();
+                        }
+
+                        $('#loaderS').hide();
+                        $('#submitSubsciption').show();
+
+                    }
+                    , error: function (data) {
+                        console.log(data)
+                        $('#loaderS').hide();
+                        $('#submitSubsciption').show();
+                    }
+                });
+
+            }
+        });
+
+
+
+        function IsEmail(email) {
+            var regex = /^([a-zA-Z0-9_\.\-\+])+\@@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+            if (!regex.test(email)) {
+                return false;
+            } else {
+                return true;
+            }
+        }
+
+
+
+
+    });
+
+    $(window).bind("load", function () {
+
+        $.ajax({
+            async: true,
+            url: '/blog/EnquiryForm',
+            contentType: 'application/html; charset=utf-8',
+            type: 'GET',
+            dataType: 'html'
+        })
+            .success(function (result) {
+                $('#respond1').html(result);
+            })
+            .error(function (xhr, status) {
+                console.log(status);
+            });
+
+    });
+
+
+
+
+</script>
+
+

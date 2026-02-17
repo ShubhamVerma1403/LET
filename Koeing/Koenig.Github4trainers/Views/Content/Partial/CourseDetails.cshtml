@@ -1,0 +1,36 @@
+﻿
+@model List<Koenig.Data.ProcQmsCourseDetailMvc_Result>
+
+    <table class="table table-condensed">
+        <thead>
+            <tr>
+                <th>Course</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <a href="#" id='@item.CourseId' class="lnkCourseDetail"> @item.CourseName</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+ <script type="text/javascript">
+        $(document).ready(function () {
+            $(".lnkCourseDetail").click(function (e) {
+            e.preventDefault();       
+                var Id = $(this).attr("id");
+                var tex = $(this).text();
+            $.get('/Content/DetailByCourseId/', {Id: Id}, function (data) {
+                       $('#partialPlaceHolder').html(data);
+                /* little fade in effect */
+                      $('#lblCourseName').text(tex);
+                       $('#partialPlaceHolder').fadeIn('fast');
+                   });
+
+           });
+        })
+ </script>

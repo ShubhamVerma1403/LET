@@ -1,0 +1,227 @@
+﻿@model Koenig.Web.Models.OneOneTraingModel
+@using reCAPTCHA.MVC
+
+
+@using (Ajax.BeginForm("PostOneOne", "Home", new AjaxOptions() { HttpMethod = "POST", OnSuccess = "OnSCSuccess" }))
+{
+    @Html.AntiForgeryToken()
+
+    <style>
+        .form-group{ margin-bottom:0.5rem;}
+        .midcent {
+            padding-top: 5px;
+        }
+        .mcent {
+            padding-top: 12px;
+        }
+        label {
+            display: inline-block;
+            font-weight: bold;
+            margin-bottom: .5rem;
+            font-size: 12px; color:#ffffff;
+            font-family: arial;
+        }
+
+        #OneOneTraining {
+            border: 1px solid #bae9ef;
+            padding: 15px 5px;
+            background-color: #007bff;
+            box-shadow: 0 0 10px 0px #ccc;
+        }
+    </style>
+    <div class="container">
+
+        <div class="row">
+            <div class="form-group col-lg-3">
+                <label> Step 1</label>
+                @Html.TextBoxFor(m => m.CourseName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Select Course" })
+                @Html.ValidationMessageFor(m => m.CourseName, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-3">
+                <label>Step 2</label>
+                <div class="row">
+                    <div class="col-md-6">
+                        @Html.RadioButtonFor(l => l.TraingType, "4")
+                        <label>4 Hours/Day</label>
+                    </div>
+
+                    <div class="col-md-6">
+                        @Html.RadioButtonFor(l => l.TraingType, "8")
+                        <label>8 Hours/Day</label>
+                    </div>
+                </div>
+         
+                @Html.ValidationMessageFor(m => m.TraingType, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-3">
+                <label> Step 3 Select Time Zone</label>
+                @Html.DropDownListFor(x => x.TimeZone, Model.ddTimeZone, "Time Zone", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.TimeZone, "", new { @class = "text-danger" })
+
+            </div>
+            <div class="form-group col-lg-3">
+                <label>Step 4 Select Start Date</label>
+                @Html.TextBoxFor(m => m.FromDate, new { @class = "form-control", @autocomplete = "off", @placeholder = "Start Date" })
+                @Html.ValidationMessageFor(m => m.FromDate, "", new { @class = "text-danger" })
+                <div class="form-row">
+                    @*<div class="form-group col-lg-6">
+                            @Html.TextBoxFor(m => m.FromDate, new { @class = "form-control", @autocomplete = "off", @placeholder = "From Date" })
+                            @Html.ValidationMessageFor(m => m.FromDate, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group col-lg-6">
+                            @Html.TextBoxFor(m => m.ToDate, new { @class = "form-control", @autocomplete = "off", @placeholder = "To Date" })
+                            @Html.ValidationMessageFor(m => m.ToDate, "", new { @class = "text-danger" })
+                        </div>*@
+                </div>
+            </div>
+        </div>
+        @*<div class="form-row">
+                <div class="form-group col-lg-3"></div>
+                <div class="form-group col-lg-6">
+                    @Html.TextBoxFor(m => m.CourseName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Select Course ▼" })
+                    @Html.TextBoxFor(m => m.CourseName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Select Course" })
+                    @Html.ValidationMessageFor(m => m.CourseName, "", new { @class = "text-danger" })
+                </div>
+            </div>*@
+        <div class="row midcent">
+       
+            <div class="form-group col-lg-3 mcent">
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+
+       
+            <div class="form-group col-lg-3 mcent">
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+   
+     
+            <div class="form-group col-lg-4">
+                @Html.Recaptcha(theme: CaptchaTheme.Light)
+            </div>
+     
+      
+            <div class="form-group col-lg-2 mcent">
+                <button type="submit" class="btn btn-warning btn-block">Get Started</button>
+            </div>
+
+
+        </div>
+    </div>
+
+}
+
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+
+
+
+<script>
+    // extend jquery range validator to work for required checkboxes
+    var defaultRangeValidator = $.validator.methods.range;
+    $.validator.methods.range = function (value, element, param) {
+        if (element.type === 'checkbox') {
+            // if it's a checkbox return true if it is checked
+            return element.checked;
+        } else {
+            // otherwise run the default validation function
+            return defaultRangeValidator.call(this, value, element, param);
+        }
+    }
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val().trim() == "") {
+                    $(this).val("");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+
+
+    });
+</script>
+<script>
+    $(function () {
+
+        var today = new Date();
+        var tomorrow = new Date();
+        tomorrow.setDate(today.getDate() + 1);
+
+        $("#FromDate").datepicker({
+            minDate: tomorrow,
+            autoclose: true,
+            maxDate: new Date(new Date().setMonth(new Date().getMonth() + 2))
+            //onSelect: function (date) {
+            //    var ToDate = $('#ToDate');
+            //    var startDate = $(this).datepicker('getDate');
+            //    var minDate = $(this).datepicker('getDate');
+            //    ToDate.datepicker('setDate', minDate);
+            //    startDate.setDate(startDate.getDate() + 60);
+            //    //sets dt2 maxDate to the last day of 30 days window
+            //    ToDate.datepicker('option', 'maxDate', startDate);
+            //    ToDate.datepicker('option', 'minDate', minDate);
+            //    $(this).datepicker('option', 'minDate', minDate);
+            //}
+        });
+
+
+
+    });
+
+
+    $(document).ready(function () {
+
+
+        $("#CourseName").autocomplete({
+            delay: 0,
+            source: function (request, response) {
+                var _VId = 0;
+                if ($("#VId").val() != "" && $("#txtVendor").val != "") {
+                    _VId = $("#VId").val();
+                }
+                $.ajax({
+                    url: "/home/GetCourse",
+                    type: "POST",
+                    dataType: "json",
+                    data: { prefix: request.term, VID: _VId },
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return { label: item.CName, value: item.CId };
+                        }))
+
+                    }
+                })
+
+
+            },
+            select: function (e, i) {
+                $("#CourseName").val(i.item.label)
+                //$("#CId").val(i.item.value)
+
+                return false;
+            },
+            minLength: 0
+
+
+        }).focus(function () {
+            $(this).data("uiAutocomplete").search($(this).val());
+        });
+    });
+
+</script>
+<style>
+
+
+    /*#CourseName::placeholder {
+        text-align: right;
+    }*/
+
+
+
+</style>

@@ -1,0 +1,50 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@if (Model != null)
+{
+    <h4 class="headline-tc" style="float:left">Qubits Long Answers Test</h4>
+    if (Model.QubitsFAQResult != null && Model.QubitsFAQResult.Count > 0)
+    {
+        <span onclick="exportData('Qubits-FAQ-data')" title="Export to Excel"><i class="fas fa-file-excel" style="font-size:24px;color:green;cursor:pointer;margin-left:10px;"></i></span>
+
+        <table class="table table-stripped table-bordered" id="Qubits-FAQ-data">
+            <thead>
+                <tr>
+                    <th>
+                        Name
+                    </th>
+                    <th>
+                        Percentage
+                    </th>
+
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vv in Model.QubitsFAQResult)
+                {
+                    double correctAnswers = vv.CorrectAnswers;
+                    double totalQuestions = vv.TotalQuestions;
+
+                    double percentage = (correctAnswers / totalQuestions) * 100;
+
+                    string formattedPercentage = Convert.ToInt32(percentage).ToString();
+                    <tr>
+                        <td>
+                            @vv.ClientName
+                        </td>
+                        <td>
+                            @(vv.IsAttempted ? formattedPercentage : vv.AttemptStatus)
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <br />
+        <br />
+        <b> No Records Found !!!!</b>
+    }
+}

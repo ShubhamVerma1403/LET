@@ -1,0 +1,142 @@
+﻿@model List<Koenig.Web.Models.VendorCertCourModel>
+@{
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+}
+@{
+    int i = 0;
+}
+
+
+    <input id="Coursesearch" type="text" class="CoursesearchHideShow" placeholder="Search..">
+    <table class="table table-condensed table-striped table-bordered course-and-certifi" id="tbldata">
+
+        <thead>
+            <tr>
+                <th>#</th>
+                @*<th>Courses/Certifications (sorted by popularity) @MvcHtmlString.Create("&nbsp;")@MvcHtmlString.Create("&nbsp;") <input id="Coursesearch" type="text" placeholder="Search..">   </th>*@
+                <th>Courses/Certifications@MvcHtmlString.Create("&nbsp;")@MvcHtmlString.Create("&nbsp;") <input id="Coursesearch" type="text" placeholder="Search..">   </th>
+                <th>Content</th>
+                <th>Duration</th>
+                @*@if (Model.country.ToLower() == "india")
+        {
+            <th>Fee<sup><span style="color:#e44848">*</span></sup></th>
+        }
+        else
+        {
+            <th>Fee</th>
+        }*@
+                <th>Fee</th>
+                <th>Check Schedule</th>
+            </tr>
+
+        </thead>
+        <tbody id="trow">
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td></td>
+                    <td>
+                        @if (item.cType.ToLower() == "co")
+                        {
+                            <a href='@Url.Action("Details", "Course", new { courseUrl = item.CourseURL.Replace(".aspx", "") })'> @item.CName</a>
+
+                        }
+                        else
+                        {
+                            <a href='@Url.Action("Details", "Course", new { courseUrl = item.CourseURL.Replace(".aspx", "") })'> @item.CName</a>
+                        }
+
+
+
+
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(item.UploadFilePath))
+                        {
+                            <a href='@item.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                               target="_blank">
+
+                                <img src="~/images/download.png" />
+                            </a>
+
+                        }
+                        else
+                        {
+                            <span>On Request</span>
+                        }
+
+                    </td>
+                    <td>
+                        @if (item.Duraion == null)
+                        {
+                            <span>On Request</span>
+                        }
+                        else if (item.Duraion == 1)
+                        {
+                            <span>1 Day</span>
+                        }
+                        else
+                        {
+                            @item.Duraion<span> Days</span>
+                        }
+
+                    </td>
+                    <td>
+
+
+                        @if (@item.Country == "india")
+                        {
+                            if (!string.IsNullOrWhiteSpace(item.PS_Fee.ToString()))
+                            {
+                                @MvcHtmlString.Create(string.Format(Indian, "{0:C0}", @item.PS_Fee))
+                            }
+                            else
+                            {
+                                <span>On Request</span>
+                            }
+                        }
+                        else
+                        {
+                            if (item.London_Fee != null)
+                            {
+
+                                <div>
+                                    Online : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item.ILO_Fee))&nbsp;(1-on-1)<span>†</span>, London : @MvcHtmlString.Create(string.Format(GBP, "{0:C0}", @item.London_Fee))&nbsp;(1-on-1)<span>†</span>, Dubai : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item.Dubai_Fee)), India : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item.India_Fee))
+                                </div>
+                            }
+                            else
+                            {
+                                if (item.India_Fee != null)
+                                {
+                                    <div>
+                                        Online : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item.ILO_Fee))&nbsp;(1-on-1)<span>†</span>, Dubai : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item.Dubai_Fee)), India : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item.India_Fee))
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span>On Request</span>
+                                }
+
+                            }
+                        }
+
+
+                    </td>
+                    <td><button type="button" class="btn btn-warning btn-sm" onclick="openVendorPopupSchdule(@item.courseId,'@item.Country','@item.cType','');">Check schedule</button></td>
+                </tr>
+
+            }
+            </tbody>
+        </table>
+
+
+
+
+
+
+
+
+
+

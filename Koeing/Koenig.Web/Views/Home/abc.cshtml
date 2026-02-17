@@ -1,0 +1,29 @@
+﻿<div>
+    Rajpal
+    <dive id="ss"></dive>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+    fnGetFAQ1();
+})
+    
+function fnGetFAQ1() {
+
+    $.ajax(
+        {
+            type: 'POST',
+            url: '/course/GetVendorFAQ',
+            data: { Id: 1 }, //input parameters to action
+            async: false,
+            success: function (data) {
+                $('#ss').append(data.HTMLString);
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+}
+</script>

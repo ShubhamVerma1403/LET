@@ -1,0 +1,511 @@
+﻿@model List<Koenig.Web.Models.BlogCategoryModel>
+@{
+    ViewBag.Title = "Blog";
+    Layout = "~/Views/Shared/_blogpagelayout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel='stylesheet' href='~/Content/blog/td_standard_pack_main.css' type='text/css' media='all' />
+
+
+
+<link rel='stylesheet' href="~/Content/blog/blog.css" type='text/css' media='all' />
+<!--link rel='stylesheet' href="~/Content/blog/blog2.css" type='text/css' media='all' />
+    <link rel='stylesheet' href="~/Content/blog/style.css" type='text/css' media='all' />
+<link rel='stylesheet' href="~/Content/blog/blog3.css" type='text/css' media='all' /-->
+<!--style>
+    .td-container, .tdc-row, .tdc-row-composer {
+        width: 1068px;
+        margin-right: auto;
+        margin-left: auto;
+    }
+</style/-->
+
+
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Blog</a></li>
+}
+
+@{
+    var imageBaseUrl = "https://rms.koenig-solutions.com/Sync_data/CCE_Logo/";
+}
+<h1></h1>
+<div id="blog-header" class="td-header-wrap td-header-style-2 ">
+
+
+</div>
+
+<br />
+<div class="td-main-content-wrap td-main-page-wrap td-container-wrap">
+
+    <div id="tdi_12_090" class="tdc-row">
+
+        <div class="vc_row tdi_13_955  wpb_row td-pb-row">
+            <style scoped="">
+                /* custom css */
+                .tdi_13_955 {
+                    min-height: 0;
+                }
+            </style>
+            <div class="vc_column tdi_15_559  wpb_column vc_column_container tdc-column td-pb-span12">
+                <style scoped="">
+
+                    /* custom css */
+                    .tdi_15_559 {
+                        vertical-align: baseline;
+                    }
+                </style><div class="wpb_wrapper">
+                    <div class="td_block_wrap td_block_big_grid_8 tdi_17_faf td-grid-style-3 td-hover-1 td-big-grids td-pb-border-top td_block_template_1" data-td-block-uid="tdi_17_faf">
+                        <style>
+                            /* custom css */
+
+
+                            /* phone */
+                            @@media (max-width: 767px) {
+                                body .tdi_17_faf .td_block_inner .td-grid-group-1 .td-big-grid-meta .entry-title {
+                                    @@mx14f_title
+                                }
+
+                                .tdi_17_faf .td-grid-group-1 .td-post-category {
+                                    @@mx14f_cat
+                                }
+
+                                body .tdi_17_faf .td_block_inner .td-big-grid-scroll .td-big-grid-meta .entry-title {
+                                    @@mx12f_title
+                                }
+
+                                .tdi_17_faf .td-big-grid-scroll .td-post-category {
+                                    @@mx12f_cat
+                                }
+                            }
+                        </style>
+                        <div id="tdi_17_faf" class="td_block_inner">
+                            <div class="td-big-grid-wrapper">
+                                <div class="td-grid-columns td-grid-group-1">
+
+                                    <div class="td_module_mx14 td-animation-stack td-big-grid-post-0 td-big-grid-post td-big-thumb">
+                                        @if (Model.Count() > 0)
+                                        {
+                                            <div class="td_module_mx14 td-animation-stack td-big-grid-post-0 td-big-grid-post td-big-thumb">
+                                                <div class="td-module-thumb">
+                                                    <a  href="@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[0].Url.Replace(".aspx", "")})" rel="bookmark" class="td-image-wrap " title="@Model[0].Title">
+                                                        <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[0].ImageLUrl" alt="" title="@Model[0].Title" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[0].ImageLUrl" width="356" height="364">
+                                                    </a>
+                                                </div>
+                                                <div class="td-meta-info-container">
+                                                    <div class="td-meta-align">
+                                                        <div class="td-big-grid-meta">
+                                                            <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName =System.Net.WebUtility.UrlEncode(Model[0].BlogCategoryUrl.Replace(".aspx", ""))})" class="td-post-category">@Model[0].CategoryName</a>
+                                                            <h3 class="entry-title td-module-title">
+                                                                <a  href="@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[0].Url.Replace(".aspx", "")})" rel="bookmark" title="@Model[0].Title">@Model[0].Heading</a>
+                                                            </h3>
+                                                        </div>
+                                                        <div class="td-module-meta-info">
+                                                            <span class="td-post-author-name">
+                                                                <a  href="#">@Model[0].AuthorName</a> <span></span>
+                                                            </span>
+
+                                                            @*<span class="td-post-date">
+                                                                <time class="entry-date updated td-module-date" datetime="2015-05-04T15:30:51+00:00">May 4, 2015</time>
+                                                                </span>*@
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+
+                                    @if (Model.Count() > 1)
+                                    {
+                                        <div class="td_module_mx12 td-animation-stack td-big-grid-post-1 td-big-grid-post td-small-thumb">
+                                            <div class="td-module-thumb">
+                                                <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[1].BlogCategoryUrl.Replace(".aspx", "") })" rel="bookmark" class="td-image-wrap " title="@Model[1].Title">
+                                                    <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[1].ImageLUrl" alt="" title="@Model[1].Title" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[1].ImageLUrl" width="356" height="220">
+                                                </a>
+                                            </div>
+                                            <div class="td-meta-info-container">
+                                                <div class="td-meta-align">
+                                                    <div class="td-big-grid-meta">
+                                                        <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[0].BlogCategoryUrl.Replace(".aspx", "")})" class="td-post-category">@Model[1].CategoryName</a>
+                                                        <h3 class="entry-title td-module-title">
+                                                            <a  href="@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[1].Url.Replace(".aspx", "")})" rel="bookmark" title="@Model[0].Title">@Model[1].Heading</a>
+                                                        </h3>
+                                                    </div>
+                                                    <div class="td-module-meta-info">
+                                                        <span class="td-post-author-name">
+                                                            <a  href="#">@Model[1].AuthorName</a> <span> </span>
+                                                        </span>
+
+                                                        @*<span class="td-post-date">
+                                                            <time class="entry-date updated td-module-date" datetime="2015-05-04T15:10:43+00:00">May 4, 2015</time>
+                                                            </span>*@
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    }
+                                </div>
+
+                                <div class="td-big-grid-scroll">
+                                    <div class="td-grid-columns td-grid-group-2">
+                                        @if (Model.Count() > 2)
+                                        {
+                                            <div class="td_module_mx12 td-animation-stack td-big-grid-post-2 td-big-grid-post td-small-thumb">
+
+                                                <div class="td-module-thumb">
+                                                    <a  href='@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[2].Url.Replace(".aspx", "")})' rel="bookmark" class="td-image-wrap " title="@Model[2].Heading">
+                                                        <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[2].ImageLUrl" alt="" title="@Model[2].Heading" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[2].ImageLUrl" width="356" height="220"> @Model[2].Heading
+                                                    </a>
+                                                </div>
+
+
+                                                <div class="td-meta-info-container">
+                                                    <div class="td-meta-align">
+                                                        <div class="td-big-grid-meta">
+
+                                                            <a  href='@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[2].BlogCategoryUrl.Replace(".aspx", "")})' class="td-post-category">@Model[2].CategoryName</a>
+                                                            <h3 class="entry-title td-module-title">
+                                                                <a  href='@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[2].Url.Replace(".aspx", "")})' rel="bookmark" title="@Model[2].Heading">@Model[2].Heading</a>
+                                                            </h3>
+
+                                                        </div>
+                                                        <div class="td-module-meta-info">
+                                                            <span class="entry-review-stars"><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i><i class="fa fa-star"></i></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        @if (Model.Count() > 3)
+                                        {
+                                            <div class="td_module_mx12 td-animation-stack td-big-grid-post-3 td-big-grid-post td-small-thumb">
+                                                <div class="td-module-thumb">
+                                                    <a  href="@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[3].Url.Replace(".aspx", "")})" rel="bookmark" class="td-image-wrap " title="@Model[3].Title">
+                                                        <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[3].ImageLUrl" alt="" title="@Model[3].Title" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[3].ImageLUrl" width="346" height="220">
+                                                    </a>
+                                                </div>
+                                                <div class="td-meta-info-container">
+                                                    <div class="td-meta-align">
+                                                        <div class="td-big-grid-meta">
+                                                            <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[3].BlogCategoryUrl.Replace(".aspx", "")})" class="td-post-category">@Model[3].CategoryName</a>
+                                                            <h3 class="entry-title td-module-title">
+
+                                                                <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[3].BlogCategoryUrl.Replace(".aspx", "")})" rel="bookmark" title="@Model[3].CategoryHeading">@Model[3].CategoryHeading</a>
+                                                            </h3>
+                                                        </div>
+                                                        <div class="td-module-meta-info">
+                                                            <span class="td-post-author-name">
+                                                                <a  href="#">@Model[3].AuthorName</a> <span></span>
+                                                            </span>
+
+                                                            @*<span class="td-post-date">
+                                                                <time class="entry-date updated td-module-date" datetime="2015-05-04T14:58:02+00:00">May 4, 2015</time>
+                                                                </span>*@
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+
+                                        @if (Model.Count() > 4)
+                                        {
+                                            <div class="td_module_mx12 td-animation-stack td-big-grid-post-4 td-big-grid-post td-small-thumb">
+                                                <div class="td-module-thumb">
+                                                    <a  href="@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[4].Url.Replace(".aspx", "")})" rel="bookmark" class="td-image-wrap " title="@Model[4].Title">
+                                                        <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[4].ImageLUrl" alt="" title="@Model[4].Title" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[4].ImageLUrl" width="356" height="220">
+                                                    </a>
+                                                </div> <div class="td-meta-info-container">
+                                                    <div class="td-meta-align">
+                                                        <div class="td-big-grid-meta">
+                                                            <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[4].BlogCategoryUrl.Replace(".aspx", "")})" class="td-post-category">@Model[4].CategoryName</a>
+                                                            <h3 class="entry-title td-module-title">
+                                                                <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[4].BlogCategoryUrl.Replace(".aspx", "")})" rel="bookmark" title="@Model[4].CategoryHeading">@Model[4].CategoryHeading</a>
+                                                            </h3>
+                                                        </div>
+                                                        <div class="td-module-meta-info">
+                                                            <span class="td-post-author-name">
+                                                                <a  href="#">@Model[4].AuthorName</a> <span></span>
+                                                            </span>
+                                                            @*</span> <span class="td-post-date">
+                                                                    <time class="entry-date updated td-module-date" datetime="2015-05-04T14:57:55+00:00">May 4, 2015</time>
+                                                                </span>*@
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+
+                                    <div class="td-grid-columns td-grid-group-3">
+                                        @if (Model.Count() > 5)
+                                        {
+                                            <div class="td_module_mx12 td-animation-stack td-big-grid-post-5 td-big-grid-post td-small-thumb">
+                                                <div class="td-module-thumb">
+                                                    <a  href="@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[5].Url.Replace(".aspx", "")})" rel="bookmark" class="td-image-wrap " title="@Model[5].Title">
+                                                        <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[5].ImageLUrl" alt="" title="@Model[5].Title" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[5].ImageLUrl" width="356" height="220">
+                                                    </a>
+                                                </div> <div class="td-meta-info-container">
+                                                    <div class="td-meta-align">
+                                                        <div class="td-big-grid-meta">
+                                                            <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[5].BlogCategoryUrl.Replace(".aspx", "")})" class="td-post-category">@Model[5].CategoryName</a>
+                                                            <h3 class="entry-title td-module-title">
+                                                                <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[5].BlogCategoryUrl.Replace(".aspx", "")})" rel="bookmark" title="@Model[5].CategoryHeading">@Model[5].CategoryHeading</a>
+                                                            </h3>
+                                                        </div>
+                                                        <div class="td-module-meta-info">
+                                                            <span class="td-post-author-name">
+                                                                <a  href="#">@Model[5].AuthorName</a>
+                                                                <span>-</span>
+                                                            </span>
+                                                            @*<span class="td-post-date">
+                                                                    <time class="entry-date updated td-module-date" datetime="2015-05-04T14:57:47+00:00">May 19, 2015</time>
+                                                                </span>*@
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        @if (Model.Count() > 6)
+                                        {
+                                            <div class="td_module_mx14 td-animation-stack td-big-grid-post-6 td-big-grid-post td-big-thumb">
+                                                <div class="td-module-thumb">
+                                                    <a  href="@Url.Action("BlogDetails", "blogs", new { courseUrl = Model[6].Url.Replace(".aspx", "")})" rel="bookmark" class="td-image-wrap " title="@Model[6].Title">
+                                                        <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[6].ImageLUrl" alt="" title="@Model[6].Title" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[6].ImageLUrl" width="356" height="364">
+                                                    </a>
+                                                </div>
+                                                <div class="td-meta-info-container">
+                                                    <div class="td-meta-align">
+                                                        <div class="td-big-grid-meta">
+                                                            <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[6].BlogCategoryUrl.Replace(".aspx", "")})" class="td-post-category">@Model[6].CategoryName</a>
+                                                            <h3 class="entry-title td-module-title">
+                                                                <a  href="@Url.Action("CategoryDetails", "blogs", new { categoryName = Model[6].BlogCategoryUrl.Replace(".aspx", "")})" rel="bookmark" title="@Model[6].CategoryHeading">@Model[6].CategoryHeading</a>
+                                                            </h3>
+                                                        </div>
+                                                        <div class="td-module-meta-info">
+                                                            <span class="td-post-author-name">
+                                                                <a  href="#">@Model[6].AuthorName</a> <span></span>
+                                                            </span>
+                                                            @*<span class="td-post-date">
+                                                                    <time class="entry-date updated td-module-date" datetime="2015-05-04T14:57:40+00:00">May 4, 2015</time>
+                                                                </span>*@
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div><div class="clearfix"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br />
+    <div id="tdi_18_205" class="tdc-row">
+
+        <div class="vc_row tdi_19_534  wpb_row td-pb-row">
+            <style scoped>
+
+                /* custom css */
+                .tdi_19_534 {
+                    min-height: 0;
+                }
+            </style>
+            <div id="most-popular" class="vc_column tdi_21_202  wpb_column vc_column_container tdc-column td-pb-span8">
+
+            </div>
+
+
+            <div class="vc_column tdi_36_a03  wpb_column vc_column_container tdc-column td-pb-span4">
+                <style scoped>
+
+                    /* custom css */
+                    .tdi_36_a03 {
+                        vertical-align: baseline;
+                    }
+                </style><div class="wpb_wrapper">
+                    <div class="td_block_wrap td_block_social_counter tdi_37_555 td-pb-border-top td_block_template_1">
+                        <div class="td-block-title-wrap">
+                            <h4 class="block-title td-block-title">
+                                <span class="td-pulldown-size">STAY CONNECTED</span>
+                            </h4>
+                        </div>
+                        <div class="td-social-list">
+                            <div class="td_social_type td-pb-margin-side td_social_facebook">
+                                <div class="td-social-box">
+                                    <div class="td-sp td-sp-facebook">
+                                        <img src="~/img/f.jpg" alt="" />
+                                    </div>
+                                    <span class="td_social_info td_social_info_counter">20,830</span>
+                                    <span class="td_social_info td_social_info_name">Fans</span>
+                                    <span class="td_social_button">
+                                        <a  href="#" onclick="ShareViaFacebook()">Like</a>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="td_social_type td-pb-margin-side td_social_twitter">
+                                <div class="td-social-box">
+                                    <div class="td-sp td-sp-twitter">
+                                        <img src="~/img/t.jpg" alt="" />
+                                    </div>
+                                    <span class="td_social_info td_social_info_counter">2,431</span>
+                                    <span class="td_social_info td_social_info_name">Followers</span>
+                                    <span class="td_social_button">
+                                        <a  href="#" onclick="ShareViaTwitter()">Follow</a>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="td_social_type td-pb-margin-side td_social_youtube">
+                                <div class="td-social-box">
+                                    <div class="td-sp td-sp-youtube">
+                                        <img src="~/img/i.jpg" alt="" />
+                                    </div>
+                                    <span class="td_social_info td_social_info_counter">16,800</span>
+                                    <span class="td_social_info td_social_info_name">Followers</span>
+                                    <span class="td_social_button">
+                                        <a  href="#" onclick="ShareViaLinkedIn()">Follow</a>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div> <div class="td-a-rec td-a-rec-id-sidebar  tdi_38_25f td_block_template_1">
+                        <style>
+                            /* custom css */
+                            .tdi_38_25f.td-a-rec {
+                                text-align: center;
+                            }
+
+                            .tdi_38_25f .td-element-style {
+                                z-index: -1;
+                            }
+
+                            .tdi_38_25f.td-a-rec-img {
+                                text-align: left;
+                            }
+
+                                .tdi_38_25f.td-a-rec-img img {
+                                    margin: 0 auto 0 0;
+                                }
+
+                            @@media (max-width: 767px) {
+                                .tdi_38_25f.td-a-rec-img {
+                                    text-align: center;
+                                }
+                            }
+                        </style>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="td-container td-pb-article-list ">
+            <div class="td-pb-row">
+                <div id="latest-article" class="td-pb-span8 td-main-content" role="main">
+
+                </div>
+
+                <div class="td-pb-span4 td-main-sidebar" role="complementary">
+                    <div id="category-list" class="td-ss-main-sidebar">
+
+
+
+
+
+
+
+
+
+
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <br />
+</div>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $.ajax({
+            url: '/blog/MostPopular',
+            contentType: 'application/html; charset=utf-8',
+            type: 'GET',
+            dataType: 'html'
+        })
+            .success(function (result) {
+                $('#most-popular').html(result);
+            })
+            .error(function (xhr, status) {
+                console.log(status);
+            })
+
+        $.ajax({
+            url: '/blog/LatestArticle',
+            contentType: 'application/html; charset=utf-8',
+            type: 'GET',
+            dataType: 'html'
+        })
+            .success(function (result) {
+
+                $('#latest-article').html(result);
+            })
+            .error(function (xhr, status) {
+                console.log(status);
+
+            })
+
+
+        $.ajax({
+            url: '/blog/CategoryList',
+            contentType: 'application/html; charset=utf-8',
+            type: 'GET',
+            dataType: 'html'
+        })
+            .success(function (result) {
+
+                $('#category-list').html(result);
+            })
+            .error(function (xhr, status) {
+                console.log(status);
+            })
+
+        //$.ajax({
+        //    url: '/blog/BlogHeader',
+        //    contentType: 'application/html; charset=utf-8',
+        //    type: 'GET',
+        //    dataType: 'html'
+        //})
+        //    .success(function (result) {
+        //        $('#blog-header').html(result);
+        //    })
+        //    .error(function (xhr, status) {
+        //        console.log(status);
+        //    })
+
+    });
+
+</script>
+
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+<script async src="~/Scripts/Blog/social-media.js" type="text/javascript"></script>
+
+
+

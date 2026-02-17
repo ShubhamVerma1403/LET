@@ -1,0 +1,46 @@
+﻿@model List<Koenig.Web.Models.FeedbackModel>
+@if (Model != null && Model.Count > 0)
+{
+    if (Model.Select(x => x.QId).FirstOrDefault() == 100)
+    {
+
+
+        foreach (var item1 in Model)
+        {
+            <tr>
+                <td>@item1.StudentName</td>
+                <td>@item1.CName</td>
+                <td>@item1.CountryName</td>
+                <td>@MvcHtmlString.Create(item1.TextAnswer)</td>
+            </tr>
+        }
+    }
+    else
+    {
+
+        foreach (var item1 in Model)
+        {
+            <div class="containerAditya">
+                <div class="oneAditya slideAditya">
+
+                    <p class="h1aditya">
+                        <div class="row">
+                            <div class="col-lg-3">@item1.StudentName</div>
+                            @*<div class="col-lg-7">@item1.CName &nbsp;&nbsp;&nbsp;@item1.CountryName </div>*@
+                            <div class="col-lg-7">@item1.CName</div>
+                            <div class="col-lg-2" style="text-align:right">@item1.CreatedOn.GetValueOrDefault().ToString("dd-MMM-yyyy") </div>
+                        </div>
+
+                    </p>
+                    <blockquote>
+                        @MvcHtmlString.Create(item1.TextAnswer)
+                    </blockquote>
+
+                    @*<p class="h1aditya">@item1.StudentName  </p><div style="float:right;margin: 0px 0 5px;">  @item1.CreatedOn.GetValueOrDefault().ToString("dd-MMM-yyyy") </div>*@
+
+                </div>
+            </div>
+        }
+
+    }
+}

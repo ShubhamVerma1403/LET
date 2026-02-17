@@ -1,0 +1,92 @@
+﻿
+@model List<Koenig.Web.Models.BlogCategoryModel>
+<style scoped>
+
+    /* custom css */
+    .tdi_21_202 {
+        vertical-align: baseline;
+    }
+</style>
+
+
+@{
+    var imageBaseUrl = "https://rms.koenig-solutions.com/Sync_data/CCE_Logo/";
+}
+
+<div class="wpb_wrapper">
+    <div class="td_block_wrap td_block_1 tdi_22_1f5 td_with_ajax_pagination td-pb-border-top td_block_template_1 td-column-2" data-td-block-uid="tdi_22_1f5">   
+
+        <div class="td-block-title-wrap">
+            <h4 class="block-title td-block-title">
+                <span class="td-pulldown-size" style="margin-right: 0px;">MOST POPULAR</span>
+            </h4>
+        </div>
+        <div id="tdi_22_1f5" class="td_block_inner">
+            <div class="td-block-row">
+                @if (Model.Count() > 0)
+                {
+                    <div class="td-block-span6">
+                        <div class="td_module_4 td_module_wrap td-animation-stack">
+                            <div class="td-module-image">
+                                <!--<div class="td-module-thumb">
+                                    <a href="@Url.Action("CategoryDetails", "Blogs", new { categoryName = Model[0].CategoryName.Replace(".aspx", "")})" class="td-post-category">-->
+                                        @*@Model[0].Heading*@
+                                        @*<img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[0].ImageLUrl" alt="" title="@Model[0].Title" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[0].ImageLUrl" width="324" height="235">*@
+                                    <!--</a>
+                                </div>-->
+                                <h3 class="entry-title td-module-title">
+                                    <a  href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = @Model[0].Url.Replace(".aspx", "")})">
+
+                                        <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@Model[0].ImageLUrl" alt="" title="@Model[0].Title" data-type="image_tag" data-img-url="@imageBaseUrl/@Model[0].ImageLUrl" width="324" height="235">
+                                        @Model[0].Heading
+                                    </a>
+                                </h3>
+                                <div class="td-module-meta-info">
+                                    <span class="entry-review-stars">
+                                        <!--img src="img/imgStar.jpg" alt="" /-->
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star"></i>
+                                        <i class="fa fa-star-o"></i>
+                                    </span>
+                                </div>
+                                <div class="td-excerpt">
+                                    @Model[0].MetaDescription
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="td-block-span6">
+                    @foreach (var lst in Model)
+                    {
+                        <div class="td_module_6 td_module_wrap td-animation-stack">
+                            <div class="td-module-thumb">
+                                <a  href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = lst.Url.Replace(".aspx", "")})" rel="bookmark" class="td-image-wrap " title="@lst.Title">
+                                    <img class="entry-thumb td-animation-stack-type0-2" src="@imageBaseUrl/@lst.ImageLUrl" alt="" title="@lst.Title" data-type="image_tag" data-img-url="@imageBaseUrl/@lst.ImageSUrl" width="100" height="70">
+                                </a>
+                            </div>
+                            <div class="item-details">
+                                <h3 class="entry-title td-module-title">
+                                    <a  href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = lst.Url.Replace(".aspx", "")})" rel="bookmark" title="@lst.Heading">@lst.Heading</a>
+                                </h3> <div class="td-module-meta-info">
+                                    <span class="td-post-date"><time class="entry-date updated td-module-date" datetime="@lst.CreatedOn">@lst.CreatedOn</time></span>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+
+                </div>
+            </div>
+            <div class="td-next-prev-wrap"><a  href="#" class="td-ajax-prev-page ajax-page-disabled" id="prev-page-tdi_22_1f5" data-td_block_id="tdi_22_1f5"><i class="td-icon-font td-icon-menu-left"></i></a><a href="#" class="td-ajax-next-page" id="next-page-tdi_22_1f5" data-td_block_id="tdi_22_1f5"><i class="td-icon-font td-icon-menu-right"></i></a></div>
+
+
+        </div>
+
+
+
+    </div>
+</div>

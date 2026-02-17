@@ -1,0 +1,362 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+  For more information on how to configure your ASP.NET application, please visit
+  https://go.microsoft.com/fwlink/?LinkId=301880
+  -->
+<configuration>
+  <configSections>
+    <section name="configBuilders" type="System.Configuration.ConfigurationBuildersSection, System.Configuration, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" restartOnExternalChanges="false" requirePermission="false" />
+    <!-- For more information on Entity Framework configuration, visit http://go.microsoft.com/fwlink/?LinkID=237468 -->
+    <section name="entityFramework" type="System.Data.Entity.Internal.ConfigFile.EntityFrameworkSection, EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" requirePermission="false" />
+  </configSections>
+  <configBuilders>
+    <builders>
+      <add name="Secrets" userSecretsId="2abcf008-999d-4426-953c-f16f60ece7bc" type="Microsoft.Configuration.ConfigurationBuilders.UserSecretsConfigBuilder, Microsoft.Configuration.ConfigurationBuilders.UserSecrets, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" />
+    </builders>
+  </configBuilders>
+  <system.webServer>
+    <!--<httpErrors errorMode="Custom" defaultResponseMode="ExecuteURL">
+      <remove statusCode="410" subStatusCode="-1" />
+      <error statusCode="410" path="/Error410.html" responseMode="ExecuteURL" />     
+      <remove statusCode="404"/>
+      <error statusCode="404" path="/Error404.html" responseMode="ExecuteURL"/>
+    </httpErrors>-->
+
+    <httpCompression directory="%SystemDrive%\websites\_compressed" minFileSizeForComp="1024">
+      <scheme dll="%Windir%\system32\inetsrv\gzip.dll" name="gzip" />
+      <dynamicTypes>
+        <add enabled="true" mimeType="text/*" />
+        <add enabled="true" mimeType="message/*" />
+        <add enabled="true" mimeType="application/javascript" />
+        <add enabled="true" mimeType="application/json" />
+        <add enabled="true" mimeType="application/json; charset=utf-8" />
+        <add enabled="false" mimeType="*/*" />
+      </dynamicTypes>
+      <staticTypes>
+        <add enabled="true" mimeType="text/*" />
+        <add enabled="true" mimeType="message/*" />
+        <add enabled="true" mimeType="application/javascript" />
+        <add enabled="true" mimeType="application/json" />
+        <add enabled="true" mimeType="application/json; charset=utf-8" />
+        <add enabled="false" mimeType="*/*" />
+      </staticTypes>
+    </httpCompression>
+
+    <urlCompression doDynamicCompression="true" doStaticCompression="true" dynamicCompressionBeforeCache="true" />
+    <staticContent>
+      <mimeMap fileExtension="." mimeType="application/octet-stream" />
+    </staticContent>
+    <modules runAllManagedModulesForAllRequests="true">
+      <add name="ETagUtils" type="Koenig.Web.Utility.ETagUtils" />
+      <!--<add name="RedirectModule" type="Koenig.Web.Utility.RedirectModule" />-->
+      <!--<remove name="ApplicationInsightsWebTracking"/>
+      <add name="ApplicationInsightsWebTracking" type="Microsoft.ApplicationInsights.Web.ApplicationInsightsHttpModule, Microsoft.AI.Web" preCondition="managedHandler"/>-->
+    </modules>
+  </system.webServer>
+  <location path="images">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <remove fileExtension=".gif" />
+        <mimeMap fileExtension=".jpg" mimeType="image/jpg" />
+        <mimeMap fileExtension=".png" mimeType="image/jpg" />
+        <mimeMap fileExtension=".gif" mimeType="image/gif" />
+        <mimeMap fileExtension=".css" mimeType="text/css" />
+        <mimeMap fileExtension=".js" mimeType="text/javascript" />
+        <mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
+        <mimeMap fileExtension=".otf" mimeType="font/otf" />
+        <mimeMap fileExtension=".woff" mimeType="font/x-woff" />
+        <mimeMap fileExtension=".eot" mimeType="application/vnd.ms-fontobject" />
+        <mimeMap fileExtension=".ttf" mimeType="application/octet-stream" />
+        <mimeMap fileExtension=".woff2" mimeType="application/font-woff2" />
+        <remove fileExtension=".pdf" />
+        <mimeMap fileExtension=".pdf" mimeType="application/octet-stream" />
+        <!-- 1 year -->
+      </staticContent>
+      <validation validateIntegratedModeConfiguration="false" />
+      <modules>
+        <remove name="ApplicationInsightsWebTracking" />
+        <add name="ApplicationInsightsWebTracking" type="Microsoft.ApplicationInsights.Web.ApplicationInsightsHttpModule, Microsoft.AI.Web" preCondition="managedHandler" />
+      </modules>
+    </system.webServer>
+  </location>
+  <location path="fonts">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
+        <mimeMap fileExtension=".otf" mimeType="font/otf" />
+        <mimeMap fileExtension=".woff" mimeType="font/x-woff" />
+        <mimeMap fileExtension=".eot" mimeType="application/vnd.ms-fontobject" />
+        <mimeMap fileExtension=".ttf" mimeType="application/octet-stream" />
+        <mimeMap fileExtension=".woff2" mimeType="application/font-woff2" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <location path="webimage">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".jpg" mimeType="image/jpg" />
+        <mimeMap fileExtension=".png" mimeType="image/jpg" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <location path="Content/images">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".jpg" mimeType="image/jpg" />
+        <mimeMap fileExtension=".png" mimeType="image/png" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <location path="certification">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".jpg" mimeType="image/jpg" />
+        <mimeMap fileExtension=".png" mimeType="image/jpg" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <location path="vendor_logo">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".jpg" mimeType="image/jpg" />
+        <mimeMap fileExtension=".png" mimeType="image/jpg" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <location path="OtherScript">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".js" mimeType="text/javascript" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <location path="Content">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".css" mimeType="text/css; charset=UTF-8" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <location path="Scripts">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".js" mimeType="text/javascript" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <location path="img">
+    <system.webServer>
+      <staticContent>
+        <clear />
+        <clientCache cacheControlCustom="public" cacheControlMode="UseMaxAge" cacheControlMaxAge="365.00:00:00" />
+        <mimeMap fileExtension=".jpg" mimeType="image/jpg" />
+        <mimeMap fileExtension=".png" mimeType="image/jpg" />
+        <mimeMap fileExtension=".gif" mimeType="image/gif" />
+        <mimeMap fileExtension=".svg" mimeType="image/svg+xml" />
+        <mimeMap fileExtension=".otf" mimeType="font/otf" />
+        <mimeMap fileExtension=".woff" mimeType="font/x-woff" />
+        <mimeMap fileExtension=".eot" mimeType="application/vnd.ms-fontobject" />
+        <mimeMap fileExtension=".ttf" mimeType="application/octet-stream" />
+        <mimeMap fileExtension=".woff2" mimeType="application/font-woff2" />
+        <!-- 1 year -->
+      </staticContent>
+    </system.webServer>
+  </location>
+  <connectionStrings configBuilders="Secrets">
+   
+    <!--<add name="KoeingEntities" connectionString="metadata=res://*/KoenigDBModel.csdl|res://*/KoenigDBModel.ssdl|res://*/KoenigDBModel.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=172.22.50.1;initial catalog=SMSKOENIGDBV2;persist security info=True;user id=sa;password=K0enig@$Pa$$w.rd@#$;MultipleActiveResultSets=True;App=EntityFramework&quot;" providerName="System.Data.EntityClient" />
+    <add name="CourseMasterDBEntities" connectionString="metadata=res://*/CourseMasterDB.csdl|res://*/CourseMasterDB.ssdl|res://*/CourseMasterDB.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=172.22.50.1;initial catalog=CourseMasterDB;user id=sa;password=K0enig@$Pa$$w.rd@#$;MultipleActiveResultSets=True;App=EntityFramework&quot;" providerName="System.Data.EntityClient" />
+    <add name="AdminConStr2" connectionString="Server=172.22.50.1;Database=SMSKOENIGDBV2;uid=sa;pwd=K0enig@$Pa$$w.rd@#$;connect timeout=900;" />
+    <add name="AdminConStr" connectionString="Server=172.22.50.1;Database=SMSKOENIGDBV2;uid=sa;pwd=K0enig@$Pa$$w.rd@#$;connect timeout=900;" />-->
+
+
+    <!--<add name="KoeingEntities" connectionString="metadata=res://*/KoenigDBModel.csdl|res://*/KoenigDBModel.ssdl|res://*/KoenigDBModel.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=20.64.226.152,1433;initial catalog=SMSKOENIGDBV2;persist security info=True;user id=sa;password=K0enig@$Pa$$w.rd@#$;MultipleActiveResultSets=True;App=EntityFramework&quot;" providerName="System.Data.EntityClient" />
+    <add name="AdminConStr" connectionString="Server=203.115.110.205,1433;Database=SMSKOENIGDBV2;uid=sa;pwd=K0enig@$Pa$$w.rd@#$;connect timeout=900;" />
+    <add name="AdminConStr2" connectionString="Server=20.64.226.152,1433;Database=SMSKOENIGDBV2;uid=sa;pwd=K0enig@$Pa$$w.rd@#$;connect timeout=900;" />
+    <add name="CourseMasterDBEntities" connectionString="metadata=res://*/CourseMasterDB.csdl|res://*/CourseMasterDB.ssdl|res://*/CourseMasterDB.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=20.64.226.152,1433;initial catalog=CourseMasterDB;user id=sa;password=K0enig@$Pa$$w.rd@#$;MultipleActiveResultSets=True;App=EntityFramework&quot;" providerName="System.Data.EntityClient" />-->
+
+<!-- LIVE -->
+	  <add name="KoeingEntities" connectionString="metadata=res://*/KoenigDBModel.csdl|res://*/KoenigDBModel.ssdl|res://*/KoenigDBModel.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=20.64.226.152,1433;initial catalog=SMSKOENIGDBV2;persist security info=True;user id=sa;password=K0enig@$Pa$$w.rd@#$;MultipleActiveResultSets=True;App=EntityFramework&quot;" providerName="System.Data.EntityClient" />
+	  <add name="AdminConStr" connectionString="Server=172.22.50.1;Database=SMSKOENIGDBV2;uid=sa;pwd=K0enig@$Pa$$w.rd@#$;connect timeout=900;" />
+	  <add name="AdminConStr2" connectionString="Server=20.64.226.152,1433;Database=SMSKOENIGDBV2;uid=sa;pwd=K0enig@$Pa$$w.rd@#$;connect timeout=900;" />
+	  <add name="CourseMasterDBEntities" connectionString="metadata=res://*/CourseMasterDB.csdl|res://*/CourseMasterDB.ssdl|res://*/CourseMasterDB.msl;provider=System.Data.SqlClient;provider connection string=&quot;data source=20.64.226.152,1433;initial catalog=CourseMasterDB;user id=sa;password=K0enig@$Pa$$w.rd@#$;MultipleActiveResultSets=True;App=EntityFramework&quot;" providerName="System.Data.EntityClient" />
+
+  </connectionStrings>
+  <appSettings>
+    <add key="EnableZendeskIntegration" value="true" />
+    <add key="webpages:Version" value="3.0.0.0" />
+    <add key="webpages:Enabled" value="false" />
+    <add key="ClientValidationEnabled" value="true" />
+    <add key="UnobtrusiveJavaScriptEnabled" value="true" />
+    <add key="PageSize" value="10" />
+    <add key="subdomaiName" value="koenig-solutions.com/home/emea" />
+    <add key="rootUrl" value="http://localhost:50407/" />
+    <add key="apirootUrl" value="http://localhost:50407" />
+    <add key="Token" value="koenig-solutions.com" />
+    <add key="reCaptchaPublicKey" value="6LfDFqcZAAAAALF9_lQKn_reV9ZkxnC-Tr4mpMrA" />
+    <add key="reCaptchaPrivateKey" value="6LfDFqcZAAAAAEk2EY2gGWYysYKW8g3Ffmnv8yon" />
+    <add key="UserEmail" value="enquiry@koenig-solutions.com" />
+    <!--<add key="Password" value="Vor02417" />-->
+    <add key="Password" value="Huz79333" />
+    <add key="TestStu" value="1" />
+    <add key="flexirazorepayUserName" value="rzp_live_kCLzn7RMcYoZ1W" />
+    <add key="flexirazorepayPass" value="VcD8butcHzp2U0tUFuBPYTMq" />
+  </appSettings>
+  <system.web>
+    <!--<customErrors mode="On" defaultRedirect="~/CustomError">
+      <error statusCode="404" redirect="~/CustomError/NotFound" />
+    </customErrors>-->
+    <customErrors mode="Off" defaultRedirect="~/CustomError">
+      <error statusCode="404" redirect="~/Error" />
+    </customErrors>
+    <compilation debug="true" targetFramework="4.7.2" />
+    <httpRuntime targetFramework="4.7.2" maxRequestLength="1048576" />
+    <httpHandlers>
+      <add verb="*" path="routes.axd" type="AttributeRouting.Web.Logging.LogRoutesHandler, AttributeRouting.Web" />
+    </httpHandlers>
+    <httpModules>
+      <add name="ApplicationInsightsWebTracking" type="Microsoft.ApplicationInsights.Web.ApplicationInsightsHttpModule, Microsoft.AI.Web" />
+    </httpModules>
+  </system.web>
+  <runtime>
+    <assemblyBinding xmlns="urn:schemas-microsoft-com:asm.v1">
+      <dependentAssembly>
+        <assemblyIdentity name="System.Web.Helpers" publicKeyToken="31bf3856ad364e35" />
+        <bindingRedirect oldVersion="1.0.0.0-3.0.0.0" newVersion="3.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Web.WebPages" publicKeyToken="31bf3856ad364e35" />
+        <bindingRedirect oldVersion="0.0.0.0-3.0.0.0" newVersion="3.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Web.Mvc" publicKeyToken="31bf3856ad364e35" />
+        <bindingRedirect oldVersion="0.0.0.0-5.2.7.0" newVersion="5.2.7.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="Newtonsoft.Json" publicKeyToken="30ad4fe6b2a6aeed" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-10.0.0.0" newVersion="10.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="WebGrease" publicKeyToken="31bf3856ad364e35" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-1.5.2.14234" newVersion="1.5.2.14234" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="AttributeRouting" publicKeyToken="c10f85d521a011a9" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-3.4.2.0" newVersion="3.4.2.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="AttributeRouting.Web" publicKeyToken="c10f85d521a011a9" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-3.4.2.0" newVersion="3.4.2.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="AttributeRouting.Web.Http" publicKeyToken="c10f85d521a011a9" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-3.4.2.0" newVersion="3.4.2.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.IdentityModel.Tokens.Jwt" publicKeyToken="31bf3856ad364e35" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.6.0.0" newVersion="5.6.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="Microsoft.IdentityModel.Tokens" publicKeyToken="31bf3856ad364e35" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.6.0.0" newVersion="5.6.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Web.Http" publicKeyToken="31bf3856ad364e35" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.2.7.0" newVersion="5.2.7.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Diagnostics.DiagnosticSource" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.0.0.0" newVersion="5.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Runtime.CompilerServices.Unsafe" publicKeyToken="b03f5f7f11d50a3a" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.0.0.0" newVersion="5.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Net.Http.Formatting" publicKeyToken="31bf3856ad364e35" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.2.7.0" newVersion="5.2.7.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Web.Razor" publicKeyToken="31bf3856ad364e35" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-3.0.0.0" newVersion="3.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Web.WebPages.Razor" publicKeyToken="31bf3856ad364e35" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-3.0.0.0" newVersion="3.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.ValueTuple" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-4.0.3.0" newVersion="4.0.3.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="Microsoft.Bcl.AsyncInterfaces" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.0.0.0" newVersion="5.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Threading.Tasks.Extensions" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-4.2.0.1" newVersion="4.2.0.1" />
+      </dependentAssembly>
+    </assemblyBinding>
+  </runtime>
+  <system.codedom>
+    <compilers>
+      <compiler language="c#;cs;csharp" extension=".cs" type="Microsoft.CodeDom.Providers.DotNetCompilerPlatform.CSharpCodeProvider, Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" warningLevel="4" compilerOptions="/langversion:default /nowarn:1659;1699;1701" />
+      <compiler language="vb;vbs;visualbasic;vbscript" extension=".vb" type="Microsoft.CodeDom.Providers.DotNetCompilerPlatform.VBCodeProvider, Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" warningLevel="4" compilerOptions="/langversion:default /nowarn:41008 /define:_MYTYPE=\&quot;Web\&quot; /optionInfer+" />
+    </compilers>
+  </system.codedom>
+  <entityFramework>
+    <defaultConnectionFactory type="System.Data.Entity.Infrastructure.LocalDbConnectionFactory, EntityFramework">
+      <parameters>
+        <parameter value="mssqllocaldb" />
+      </parameters>
+    </defaultConnectionFactory>
+    <providers>
+      <provider invariantName="System.Data.SqlClient" type="System.Data.Entity.SqlServer.SqlProviderServices, EntityFramework.SqlServer" />
+    </providers>
+  </entityFramework>
+  <system.webServer>
+    <security>
+      <requestFiltering>
+        <requestLimits maxQueryString="1024" maxUrl="2048" maxAllowedContentLength="52428800">
+          <headerLimits>
+            <add header="Content-type" sizeLimit="52428800" />
+          </headerLimits>
+        </requestLimits>
+      </requestFiltering>
+    </security>
+    <validation validateIntegratedModeConfiguration="false" />
+    <handlers>
+      <add name="AttributeRouting" path="routes.axd" verb="*" type="AttributeRouting.Web.Logging.LogRoutesHandler, AttributeRouting.Web" />
+      <remove name="ExtensionlessUrlHandler-Integrated-4.0" />
+      <remove name="OPTIONSVerbHandler" />
+      <remove name="TRACEVerbHandler" />
+      <add name="ExtensionlessUrlHandler-Integrated-4.0" path="*." verb="*" type="System.Web.Handlers.TransferRequestHandler" preCondition="integratedMode,runtimeVersionv4.0" />
+    </handlers>
+  </system.webServer>
+</configuration>

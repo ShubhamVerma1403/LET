@@ -1,0 +1,125 @@
+﻿@model IEnumerable<Koenig.Data.ProcJobsOnline_Result>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@*@section BreadCrumb
+    {
+        <li><a class='fa fa-building' href='/Eeds'> EEDS</a></li>
+        <li class="active">List</li>
+    }*@
+
+@section CSSSection
+{
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.12/css/dataTables.bootstrap.min.css">
+    @*<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.2.3/css/responsive.dataTables.min.css" />*@
+    <link href="~/assets/css/custom-data-table.css" rel="stylesheet" />
+    <style>
+        #jobsList thead input {
+            width: 100%;
+            padding: 3px;
+            box-sizing: border-box;
+        }
+        /*.dataTables_scroll{
+            overflow-y:auto;
+              height: 400px;
+              margin: 0 auto;
+              overflow-x:auto;
+              height:450px;
+        }*/ 
+        .dataTables_scrollBody {
+        height: 400px;
+        margin: 0 auto;
+    }
+    </style>
+}
+
+@section customscript
+    {
+    <script>
+        $(document).ready(function () {
+            $('#jobsList').dataTable({
+              //  stateSave: true,
+                responsive: true,
+                iDisplayLength: 50,
+                "lengthMenu": [[25, 50, -1], [25, 50, "All"]],
+                //"scrollY":        "200px",
+                //"scrollCollapse": true,
+                paging: true,
+               
+                "order": [[0, "desc"]],
+                "columns": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ]
+            });
+            $("#jobsList").parent().attr('style', 'overflow-x:auto');            
+        });
+    </script>
+}
+@section scriptslinks
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.12/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables/1.10.12/js/dataTables.bootstrap.min.js"></script>
+}
+<div class="row">
+    <div class="col-lg-12">&nbsp;</div>
+</div>
+<div class="row">
+    <div class="col-lg-12">&nbsp;</div>
+</div>
+<div class="row">
+        <div class="col-lg-1">&nbsp;</div>
+        <div class="col-lg-10">
+            <div id="collapse4" class="body">
+                <table id="jobsList" class="table table-bordered table-condensed table-hover table-striped table-responsive">
+                    <thead>
+                        <tr>
+                            <th style="display:none">Id</th>
+                            <th>Date</th>
+                            <th>Skills Required</th>
+                            <th>City</th>
+                            <th>Contact Name</th>
+                            <th>Company Name</th>
+                            <th>Phone Number</th>
+                            <th>Email Address</th>
+                            @*<th>Edit | Activate | Delete</th>*@
+                        </tr>
+                    </thead>
+                    <tbody class="tbl-body" id="tablejobs">
+                        @if (Model != null)
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td style="display:none">@item.Id</td>
+                                    <td>@item.JobPostDate</td>
+                                    <td>
+                                        @*<a href="https://www.koenig-solutions.com/@item.PageUrl" data-toggle="tooltip" title="" target="_blank">*@
+                                        <a href="/Eeds/Details/@item.Id" target="_blank">
+                                            @*<i class="fa fa-percent"></i>*@
+                                            @item.Course_Name
+                                        </a>
+                                    </td>
+                                    <td>@item.CityName</td>
+                                    <td>@item.Contact_Name</td>
+                                    <td>@item.Company_Name</td>
+                                    <td>@item.Phone_Number</td>
+                                    <td>@item.Email_Address</td>
+                                    @*<td>@item.Dates</td>*@
+                                </tr>
+                            }
+
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-1">&nbsp;</div>
+</div>

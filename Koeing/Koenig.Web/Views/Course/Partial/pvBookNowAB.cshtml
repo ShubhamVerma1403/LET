@@ -1,0 +1,688 @@
+﻿
+@model Koenig.Web.Models.BookNowModel
+@using reCAPTCHA.MVC
+@{
+    var cityName = Koenig.Web.Helpers.SelectHelper.GetCityName();
+
+    var CityId = SelectHelper.ListCity().Where(x => x.Text == cityName).Select(x => x.Value).FirstOrDefault();
+    Model.CityId = string.IsNullOrEmpty(CityId) == true ? 0 : Convert.ToInt32(CityId);
+    Model.City = cityName;
+
+    string CountryName = Model.ddlCountry.Where(x => x.Value == Model.CountryId.ToString()).Select(x => x.Text).FirstOrDefault();
+    if (Session["Name"] != null)
+    {
+        Model.Name = Convert.ToString(Session["Name"]);
+    }
+    if (Session["Name"] != null)
+    {
+        Model.Email = Convert.ToString(Session["Email"]);
+    }
+
+}
+
+@using (Ajax.BeginForm("NewBookNowAB", "Course",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "_OnSuccess",
+                       OnBegin = "validateForm($(this))"
+
+                   }, new { id = "form" }))
+{
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">*@
+
+<div class="container">
+
+
+    @Html.AntiForgeryToken()
+
+    @Html.HiddenFor(m => m.Amount, new { Value = Model.Amount })
+    @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+    @Html.HiddenFor(m => m.TrainingType, new { Value = "ILO" })
+    @Html.HiddenFor(m => m.Type, new { Value = Model.Type })
+    @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+    @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCitySchedule" })
+    @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountrySchedule" })
+    @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })
+    @Html.HiddenFor(x => x.TrainingSheduleDate)
+    @Html.HiddenFor(m => m.IsChangeCurency, new { Value = Model.IsChangeCurency })
+    @Html.HiddenFor(m => m.ChangeCurency, new { Value = Model.ChangeCurency })
+    @Html.HiddenFor(m => m.Duration, new { Value = Model.Duration })
+    @Html.HiddenFor(m => m.FormId, new { Value = 18 })
+    @Html.HiddenFor(m => m.DateRange)
+    @Html.HiddenFor(m => m.TrainingWeekDateType)
+    @Html.HiddenFor(m => m.PaymentType1)
+    @Html.HiddenFor(m => m.DateType)
+    @Html.HiddenFor(x => x.Time)
+    @Html.HiddenFor(m => m.DateType)
+    @Html.HiddenFor(m => m.ISPublicPrivate)
+    @Html.HiddenFor(m => m.VendorName)
+    @Html.HiddenFor(m => m.StudentDetail)
+    @Html.HiddenFor(m => m.IsSurcharge, new { Value = Model.IsSurcharge })
+    @Html.HiddenFor(m => m.EmpPrticipant)
+
+    <div class="form-group mb-2">
+        <a href='@Url.Action("Details", "Course", new { courseUrl = @Model.CourseURL })' target="_blank" style="text-decoration:underline;color:blue;"> @Model.CourseName</a>
+    </div>
+    <div class="form-group">
+        <label id="lblGTDateRange">
+
+        </label>
+    </div>
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+        @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+        @Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, "--Select Country--", new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+    </div>
+
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone", @maxlength = 15 })
+        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.TextBoxFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Remarks" })
+        @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+    </div>
+    <div class="form-group" id="CaptchaTheme">
+        @Html.Recaptcha(theme: CaptchaTheme.Light)
+
+    </div>
+
+    @*@if (Model.VendorId == 1 || Model.VendorId == 2)
+        {
+
+
+            <div class="form-group">
+                <div id="DivQubits41">
+
+                    <hr>
+                    <div class="bs-example">
+                        <div class="accordion" id="accordionExample">
+                            @if (Model.VendorId == 1)
+                            {
+                                @Html.HiddenFor(m => m.PaymentType, new { Value = "SATV" })
+
+                                <div class="card">
+                                    <div class="card-header" id="headingOne4852">
+                                        <h2 class="mb-0">
+                                            <button type="button" class="btn btn-link collapsed" data-toggle="collapse" data-target="#collapse4852">
+                                                <i class="fa fa-plus"></i>
+                                            </button>
+                                            <a href="/training-vouchers-credits" target="_blank" style="font-size:14px;"> Software Assurance Training Vouchers - SATV ( optional)</a>
+                                        </h2>
+                                    </div>
+                                    <div id="collapse4852" class="q1 collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                        <div class="card-body">
+                                            @Html.TextAreaFor(x => x.CLCDetail, new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+
+                            }
+                            @if (Model.VendorId == 2)
+                            {
+                                @Html.HiddenFor(m => m.PaymentType, new { Value = "CLC" })
+
+                                <div class="card">
+                                    <div class="card-header" id="headingOne4853">
+                                        <h2 class="mb-0">
+                                            <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse4853">
+                                                <i class="fa fa-plus"></i>
+                                                Cisco Learning Credit -CLC (optional)
+                                            </button>
+                                        </h2>
+                                    </div>
+                                    <div id="collapse4853" class="q1 collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                        <div class="card-body">
+                                            @Html.TextAreaFor(x => x.CLCDetail, new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+                    <div class="w-100">&nbsp;</div>
+
+                </div>
+            </div>
+        }
+        @if (Model.VendorId == 1)
+        {
+            <div class="form-row">
+                <button type="submit" id="btnBuyNow" style="display:none" class="btn btn-primary btn-block">Buy Now</button>
+                <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-lg-4">
+                    <button type="button" id="btnBuyNow" onclick="AddValue('Credit Card')" class="btn btn-primary btn-block">Buy Now Using Credit Card</button>
+                </div>
+                <div class="form-group col-lg-4">
+                    <button type="button" id="btnBuyNow" onclick="AddValue('SATV')" class="btn btn-primary btn-block">Using SATV</button>
+                </div>
+
+                <div class="form-group col-lg-4">
+                    <button type="button" id="btnBillMyEmployer" data-toggle="modal" data-target="#BillEmployerModal" class="btn btn-primary btn-block">Bill My Employer</button>
+                </div>
+
+            </div>
+        }
+        @if (Model.VendorId == 2)
+        {
+            <div class="form-row">
+                <button type="submit" id="btnBuyNow" style="display:none" class="btn btn-primary btn-block">Buy Now</button>
+                <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-lg-6">
+                    <button type="button" id="btnBuyNow1" onclick="AddValue('Credit Card')" class="btn btn-primary btn-block">Buy Now Using Credit Card</button>
+
+
+                </div>
+                <div class="form-group col-lg-6">
+                    <button type="button" id="btnBuyNow2" onclick="AddValue('CLC')" class="btn btn-primary btn-block">Buy Now Using CLC</button>
+                </div>
+
+            </div>
+        }
+        @if (Model.VendorId != 1 && Model.VendorId != 2)
+        {*@
+
+    @*<div class="form-row">
+            <div class="form-group col-lg-3 mx-auto">
+                <button type="submit" id="btnBuyNow" class="btn btn-primary btn-block">Buy Now</button>
+                <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+            </div>
+        </div>*@
+
+    @*}*@
+
+    <div class="form-row">
+        <div class="form-group col-lg-4">
+            <button type="submit" id="btnBuyNow" class="btn btn-primary btn-block">Buy Now</button>
+            <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+        </div>
+        <div class="form-group col-lg-4">
+            <button type="button" onclick="AddParticipant()" id="btnParticipant" data-toggle="modal" data-target="#PrticipantModal" class="btn btn-primary btn-block">Add Participant</button>
+
+
+        </div>
+        <div class="form-group col-lg-4">
+            <button type="button" onclick="AddBillEmployer()" id="btnBillMyEmployer" data-toggle="modal" data-target="#BillEmployerModal" class="btn btn-primary btn-block">Bill My Employer</button>
+        </div>
+
+    </div>
+
+
+</div>
+    <input type="hidden" id="_DateRange" />
+
+
+    <div id="PrticipantModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>
+                        Add Participant Details
+                    </h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="tblcloseH">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="form-row" id="frmParticipant">
+
+                        </div>
+                    </div>
+                    <div class="container">
+                        <div class="form-row">
+                            <div class="form-group col-lg-6">
+                                <button type="button" onclick="AddParticipantDetail()" class="btn btn-primary btn-block"> Add anther Participant</button>
+
+                            </div>
+                            <div class="form-group col-lg-6">
+                                <button type="submit" class="btn btn-primary btn-block">Confirm</button>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="BillEmployerModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>
+                        My Employer
+                    </h3>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="tblcloseH">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="form-row">
+                            <div class="form-group col-lg-12">
+                                @Html.TextBoxFor(m => m.EmployerName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Organization Name" })
+                                @Html.ValidationMessageFor(m => m.EmployerName, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group col-lg-12">
+                                @Html.TextBoxFor(m => m.EmployerEmail, new { @class = "form-control", @autocomplete = "off", @placeholder = "Organization Email" })
+                                @Html.ValidationMessageFor(m => m.EmployerEmail, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group col-lg-12">
+                                @Html.TextBoxFor(m => m.EmployerAddress, new { @class = "form-control", @autocomplete = "off", @placeholder = "Organization Address" })
+                                @Html.ValidationMessageFor(m => m.EmployerAddress, "", new { @class = "text-danger" })
+                            </div>
+                            
+                        </div>
+                        <div class="form-row" id="frmBillEmployer">
+
+                        </div>
+                    </div>
+                    <div class="container">
+                        <div class="form-row">
+                            <div class="form-group col-lg-6">
+                                <button type="button" class="btn btn-primary btn-block" onclick="AddEMPParticipantDetail()"> Add another Participant</button>
+
+                            </div>
+                            <div class="form-group col-lg-6">
+                                <button type="submit" class="btn btn-primary btn-block">Confirm</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<div id="divStrip">
+
+</div>
+
+
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+    .bootbox-close-button {
+        display: none !important;
+    }
+
+    #myBtn {
+        background: none !important;
+        border: none;
+        padding: 0 !important;
+        font-family: arial, sans-serif;
+        color: #069;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .modal-backdrop.show {
+        z-index: 100;
+    }
+</style>
+
+<style>
+
+
+    .stripe-button-el {
+        display: none !important;
+    }
+</style>
+
+
+<script type="text/javascript">
+    var StudentValue = new Array();
+    function _BillEmployer() {
+        if ($("#EmployerName").val() == "") {
+            bootbox.alert("Please enter employer name");
+            return false;
+        }
+        if ($("#EmployerEmail").val() == "") {
+            bootbox.alert("Please enter employer email");
+            return false;
+        }
+        $("#btnBuyNow2").click();
+
+    }
+    function _OnSuccess(response) {
+        if (response.IsVerified) {
+            if (response.IsStatus) {
+
+                if (@Model.VendorId == 4 && ("@Model.Country.ToLower()" == "australia" || "@Model.Country.ToLower()" == "canada" || "@Model.Country.ToLower()" == "united kingdom".ToLower() || "@Model.Country.ToLower()" == "united states" || "@Model.Country.ToLower()" == "australia".ToLower() || "@Model.Country.ToLower()" == "united arab emirates")) {
+                     window.location.href = '@Url.Action("Thankyou", "Home")';
+                } else {
+
+                    if (response.PaymentType == "Rozor") {
+                        $('#dialog-edit-vender').dialog("close")
+                        razorpay(response);
+                    } else if (response.PaymentType == "Strip") {
+                        //window.location.href = response.Paymenturl;
+                        $("#divStrip").html(response.StripHTMLString)
+                        setTimeout(
+                            function () {
+                                $('#dialog-edit-vender').dialog("close")
+                                $(".stripe-button-el").click();
+                            }, 5000);
+                    }
+                }
+
+            }
+            else {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+
+
+            }
+        }
+        else {
+            if (response.IsVerified == false && response.Type == 1) {
+                bootbox.alert("Error: captcha is not valid.")
+                $("#btnBuyNow").show();
+                $("#_btnBuyNow").hide();
+            } else {
+                $('#dialog-edit-vender').dialog("close")
+                bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+            }
+        }
+
+    }
+    function validateForm(input) {
+        $.validator.unobtrusive.parse('form');
+        if ($("#DateRange").val() == "") {
+            return false;
+        }
+   else {
+            $("#btnBuyNow").hide();
+            $("#_btnBuyNow").show();
+            return true;
+        }
+
+
+    }
+    function AddParticipantDetail() {
+        var isnew = true;
+
+        if ($("#StudentName").val() == "") {
+            bootbox.alert("Student name is required")
+            return false;
+        }
+        if ($("#StudentCountry").val() == "") {
+            bootbox.alert("Please select country name")
+            return false;
+        }
+        if ($("#StudentEmail").val() == "") {
+            bootbox.alert("Student email is required")
+            return false;
+        }
+        if (!isValidEmailAddress($("#StudentEmail").val() )) {
+            bootbox.alert("The Email is not a valid e-mail address.");
+
+            return false;
+        }
+        StudentValue.forEach(function (e) {
+            if ($("#StudentEmail").val() == e.StudentEmail) {
+                bootbox.alert("Student Detail Alreday added.");
+                isnew = false;
+                return false;
+            }
+        });
+
+        if (isnew) {
+            var c = "";
+            if ($("#StudentCity").length > 0) {
+                c= $("#StudentCity").val()
+            }
+
+            var Studentdetail = {
+                "StudentName": $("#StudentName").val(),
+                "StudentCountry": $("#StudentCountry").val(),
+                "StudentEmail": $("#StudentEmail").val(),
+                "StudentCity": c,
+                "StudentPhone": $("#StudentPhone").val()
+            }
+
+
+            StudentValue.push(Studentdetail);
+            $("#StudentDetail").val(JSON.stringify(StudentValue));
+            AddParticipant();
+        }
+    }
+    function AddEMPParticipantDetail() {
+        var isnew = true;
+
+        if ($("#StudentName").val() == "") {
+            bootbox.alert("Student name is required")
+            return false;
+        }
+        if ($("#StudentCountry").val() == "") {
+            bootbox.alert("Please select country name")
+            return false;
+        }
+        if ($("#StudentEmail").val() == "") {
+            bootbox.alert("Student email is required")
+            return false;
+        }
+        if (!isValidEmailAddress($("#StudentEmail").val())) {
+            bootbox.alert("The Email is not a valid e-mail address.");
+
+            return false;
+        }
+        StudentValue.forEach(function (e) {
+            if ($("#StudentEmail").val() == e.StudentEmail) {
+                bootbox.alert("Student Detail Alreday added.");
+                isnew = false;
+                return false;
+            }
+        });
+
+        if (isnew) {
+            var c = "";
+            if ($("#StudentCity").length > 0) {
+                c = $("#StudentCity").val()
+            }
+            var Studentdetail = {
+                "StudentName": $("#StudentName").val(),
+                "StudentCountry": $("#StudentCountry").val(),
+                "StudentEmail": $("#StudentEmail").val(),
+                "StudentCity": c,
+                "StudentPhone": $("#StudentPhone").val()
+            }
+
+
+            StudentValue.push(Studentdetail);
+            $("#StudentDetail").val(JSON.stringify(StudentValue));
+            AddBillEmployer();
+        }
+    }
+
+    function isValidEmailAddress(emailAddress) {
+    var pattern = new RegExp(/^(("[\w-\s]+")|([\w-]+(?:\.[\w-]+)*)|("[\w-\s]+")([\w-]+(?:\.[\w-]+)*))(@@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$)|(@@\[?((25[0-5]\.|2[0-4][0-9]\.|1[0-9]{2}\.|[0-9]{1,2}\.))((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\.){2}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[0-9]{1,2})\]?$)/i);
+    return pattern.test(emailAddress);
+}
+</script>
+
+<script>
+
+    function AddParticipant() {
+        $('#frmBillEmployer').empty();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/AddParticipant',
+                data: { Country: $("#CountryId option:selected").text() }, //input parameters to action
+                async: false,
+                beforeSend: function () {
+
+                    var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                    $('#frmParticipant').html(img);
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#frmParticipant').empty();
+                    $('#frmParticipant').html(data);
+
+                }
+            });
+        $("#EmpPrticipant").val(1);
+    }
+    function AddBillEmployer() {
+        $('#frmParticipant').empty();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/AddParticipant',
+                data: { Country: $("#CountryId option:selected").text() }, //input parameters to action
+                async: false,
+                beforeSend: function () {
+
+                    var img = '<img width="24" height="24" src="../img/ajax-loader.gif" />';
+                    $('#frmBillEmployer').html(img);
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#frmBillEmployer').empty();
+                    $('#frmBillEmployer').html(data);
+
+                }
+            });
+
+        $("#EmpPrticipant").val(2);
+    }
+    $(document).ready(function () {
+
+        $(".ui-dialog-titlebar-close").click(function () {
+            if ($("#Name").val() != "" && $("#Email").val() != "") {
+
+                var StringFystring = JSON.stringify({CourseId:$("#CourseId").val(), Name: $("#Name").val(), Email: $("#Email").val(), TimeZone: $("#TimeZone").val(), Country: $("#hfCountrySchedule").val(), City: $("#hfCitySchedule").val(), CourseName: $("#CourseName").val() });
+                 $.ajax({
+                     type: "POST",
+                     async: false,
+                    contentType: "application/json; charset=utf-8",
+                    data: StringFystring,
+                    url: "@Url.Action("CloseBuyNow", "Close")",
+                    dataType: "json",
+                    success: function (data) {
+
+                    }
+                })
+            }
+        });
+
+
+        $(".ui-dialog-title").html("");
+        $(".ui-dialog-title").append("Buy Now");
+        if ('@Model.CountryId' == '93') {
+
+            $('#CityId').show();
+        }
+        else {
+            $('#CityId').hide();
+        }
+        $('#CountryId').change(function () {
+
+            var value = $(this).val();
+            $("#hfCountrySchedule").val($("#CountryId option:selected").text());
+            if (value == '93') {
+
+                $('#CityId option:eq(0)').attr('selected', 'selected');
+
+                 $('#CityId').show();
+                $('#ValCityEnquiry').show();
+                $("#CityEnquirySchedule-error").show();
+            } else if (value != '93') {
+
+                $('#CityId').hide();
+                $('#ValCityEnquiry').hide();
+                $("#CityEnquirySchedule-error").hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityId').change(function () {
+            $("#hfCitySchedule").val($("#CityId option:selected").text());
+
+        });
+
+    });
+</script>
+
+<script>
+    function razorpay(Payment) {
+        // like key "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+        // Test Key : rzp_test_1LVkYlVdJrSlcG
+        // "callback_url": "http://localhost:50407/Home/Paymentsuccess",
+
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "callback_url": "https://www.koenig-solutions.com/Home/Paymentsuccess",
+            "prefill": {
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": Payment.phone
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+
+
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+
+<script>
+    function AddValue(TypeVal) {
+
+        $("#PaymentType1").val(TypeVal);
+        $("#btnBuyNow").click();
+    }
+    $(document).ready(function () {
+        // Add minus icon for collapse element which is open by default
+        $(".q2.show").each(function () {
+            $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+        });
+
+        // Toggle plus minus icon on show hide of collapse element
+        $(".q2").on('show.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+        }).on('hide.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+        });
+
+        $("#BillEmployerModal").parents(".ui-dialog").addClass('training-modal'); // add class in parent ui-dialog
+    });
+</script>

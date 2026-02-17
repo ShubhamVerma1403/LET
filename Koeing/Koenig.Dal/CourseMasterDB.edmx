@@ -1,0 +1,1431 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="CourseMasterDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="LNK_COURSE_CERTIFICATION">
+          <Key>
+            <PropertyRef Name="CourseCertificationId" />
+          </Key>
+          <Property Name="CourseCertificationId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CertificationId" Type="int" Nullable="false" />
+          <Property Name="CourseId" Type="int" Nullable="false" />
+          <Property Name="CourseOrder" Type="int" />
+          <Property Name="CreatedBy" Type="nvarchar" MaxLength="50" />
+          <Property Name="CratedOn" Type="datetime" />
+          <Property Name="ModifiedBy" Type="nvarchar" MaxLength="50" />
+          <Property Name="ModifiedOn" Type="datetime" />
+          <Property Name="IsActive" Type="bit" />
+        </EntityType>
+        <EntityType Name="LNK_COURSE_EXAM">
+          <Key>
+            <PropertyRef Name="CourseExamId" />
+          </Key>
+          <Property Name="CourseExamId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="courseid" Type="int" />
+          <Property Name="examid" Type="int" />
+          <Property Name="CType" Type="int" />
+        </EntityType>
+        <EntityType Name="MST_CATEGOTY_LIST">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="TechId" Type="int" />
+          <Property Name="VendorId" Type="int" />
+          <Property Name="Headline" Type="nvarchar(max)" />
+          <Property Name="TopText" Type="nvarchar(max)" />
+          <Property Name="MetaTitle" Type="nvarchar(max)" />
+          <Property Name="MetaKeywords" Type="nvarchar(max)" />
+          <Property Name="MetaDescription" Type="nvarchar(max)" />
+          <Property Name="CUrl" Type="nvarchar(max)" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="CreatedBy" Type="int" />
+          <Property Name="CreatedOn" Type="datetime" />
+          <Property Name="ModifiedBy" Type="int" />
+          <Property Name="ModifiedOn" Type="datetime" />
+          <Property Name="NoIndex" Type="bit" />
+          <Property Name="BottomText" Type="nvarchar(max)" />
+          <Property Name="LastCltCreationDt" Type="datetime" />
+          <Property Name="IsTopic" Type="int" />
+          <Property Name="IsKeywordupdate" Type="int" />
+          <Property Name="isCitation" Type="bit" />
+        </EntityType>
+        <EntityType Name="MST_CERTIFICATION_COMBO">
+          <Key>
+            <PropertyRef Name="CertifID" />
+          </Key>
+          <Property Name="CertifID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="NAME" Type="nvarchar" MaxLength="200" />
+          <Property Name="Summary" Type="nvarchar(max)" />
+          <Property Name="Prerequisites" Type="nvarchar(max)" />
+          <Property Name="CType" Type="bit" />
+          <Property Name="TECHID" Type="int" />
+          <Property Name="ISACTIVE" Type="bit" />
+          <Property Name="ParentId" Type="int" />
+          <Property Name="OldCId" Type="int" />
+          <Property Name="CREATEDON" Type="datetime" />
+          <Property Name="CREATEDBY" Type="int" />
+          <Property Name="MODIFIEDON" Type="datetime" />
+          <Property Name="MODIFIEDBY" Type="int" />
+          <Property Name="OldTechId" Type="int" />
+          <Property Name="CourseOverview" Type="text" />
+          <Property Name="CourseExam" Type="text" />
+          <Property Name="CourseURL" Type="varchar" MaxLength="500" />
+          <Property Name="CoursePrerequisites" Type="varchar(max)" />
+          <Property Name="OldStatus" Type="bit" />
+          <Property Name="MetaTitle" Type="varchar(max)" />
+          <Property Name="MetaKeyword" Type="varchar(max)" />
+          <Property Name="MetaDescription" Type="varchar(max)" />
+          <Property Name="CourseDescription" Type="text" />
+          <Property Name="Final" Type="int" />
+          <Property Name="careerEnable" Type="bit" />
+          <Property Name="OldCertificationOrder" Type="int" />
+          <Property Name="Title" Type="varchar" MaxLength="2000" />
+          <Property Name="StdDuration" Type="int" />
+          <Property Name="Duration1" Type="int" />
+          <Property Name="Duration2" Type="int" />
+          <Property Name="CORDER" Type="int" />
+          <Property Name="ReCertRequirement" Type="nvarchar" MaxLength="200" />
+          <Property Name="JobProfile" Type="nvarchar" MaxLength="100" />
+          <Property Name="CouseAudience" Type="nvarchar(max)" />
+          <Property Name="NoIndex" Type="bit" />
+          <Property Name="Frequency" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="LastCltCreationDt" Type="datetime" />
+          <Property Name="Heading" Type="nvarchar(max)" />
+          <Property Name="isCitation" Type="bit" />
+          <Property Name="IsAllowAutoDates" Type="bit" />
+        </EntityType>
+        <EntityType Name="MST_Course">
+          <Key>
+            <PropertyRef Name="CId" />
+          </Key>
+          <Property Name="CId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CName" Type="nvarchar" MaxLength="1500" Nullable="false" />
+          <Property Name="Heading" Type="varchar" MaxLength="1500" />
+          <Property Name="CCode" Type="varchar" MaxLength="150" />
+          <Property Name="MenuName" Type="varchar" MaxLength="500" />
+          <Property Name="PSName" Type="varchar" MaxLength="500" />
+          <Property Name="Summary" Type="varchar" MaxLength="4000" />
+          <Property Name="PreCourse_O" Type="int" />
+          <Property Name="PostCourse_O" Type="int" />
+          <Property Name="LabReqOnsite_O" Type="nvarchar" MaxLength="50" />
+          <Property Name="LabReqLocal_O" Type="nvarchar" MaxLength="50" />
+          <Property Name="BookCost" Type="numeric" Precision="10" Scale="2" />
+          <Property Name="CorderNew" Type="int" />
+          <Property Name="OldCId" Type="int" />
+          <Property Name="TechId" Type="int" />
+          <Property Name="StDuration" Type="int" />
+          <Property Name="Duration1" Type="int" />
+          <Property Name="Duration2" Type="int" />
+          <Property Name="OldRT" Type="int" />
+          <Property Name="OldFT" Type="int" />
+          <Property Name="OldSFT" Type="int" />
+          <Property Name="TotalStDuration" Type="int" />
+          <Property Name="TotalDuration1" Type="int" />
+          <Property Name="TotalDuration2" Type="int" />
+          <Property Name="TotalOldRT" Type="int" />
+          <Property Name="TotalOldFT" Type="int" />
+          <Property Name="TotalOldSFT" Type="int" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="CreatedBy" Type="int" />
+          <Property Name="CreatedOn" Type="datetime" />
+          <Property Name="ModifiedBy" Type="int" />
+          <Property Name="ModifiedOn" Type="nvarchar" MaxLength="50" />
+          <Property Name="OldCourseId" Type="int" />
+          <Property Name="OldParentId" Type="int" />
+          <Property Name="OldCourseLogo" Type="varchar" MaxLength="500" />
+          <Property Name="OldOverview" Type="nvarchar(max)" />
+          <Property Name="OldExam" Type="nvarchar(max)" />
+          <Property Name="CourseURL" Type="varchar" MaxLength="500" />
+          <Property Name="OldPrerequisites" Type="varchar(max)" />
+          <Property Name="Status" Type="bit" />
+          <Property Name="MetaTitle" Type="nvarchar" MaxLength="1000" />
+          <Property Name="MetaKeyword" Type="nvarchar(max)" />
+          <Property Name="MetaDescription" Type="nvarchar(max)" />
+          <Property Name="Type" Type="varchar" MaxLength="5" />
+          <Property Name="OldDescription" Type="nvarchar(max)" />
+          <Property Name="Final" Type="int" />
+          <Property Name="careerEnable" Type="bit" />
+          <Property Name="CourseOrder" Type="int" />
+          <Property Name="Cost1" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="Cost2" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="Cost3" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="MiscCost" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="IntDCCost" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="ExtDCCost" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="FCRCost" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="FCRDOMCost" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="TODCostIndia" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="TODCostEMEA" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="PSPrice" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="PSExam" Type="bit" />
+          <Property Name="AddPDTrnCostGT" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="AddPDTrnCostST" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="DubaiCost" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="PSDeduction" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="UploadFileDesc" Type="varchar(max)" />
+          <Property Name="UploadFilePath" Type="varchar(max)" />
+          <Property Name="CourseStatus" Type="nvarchar" MaxLength="20" />
+          <Property Name="Frequency" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="KoenigTrainers" Type="int" />
+          <Property Name="Courseware_Type1" Type="smallint" />
+          <Property Name="Courseware_Type2" Type="smallint" />
+          <Property Name="Courseware_Type3" Type="smallint" />
+          <Property Name="DC_Cost1" Type="int" />
+          <Property Name="DC_Cost2" Type="int" />
+          <Property Name="DC_Cost3" Type="int" />
+          <Property Name="DC_Type1" Type="smallint" />
+          <Property Name="DC_Type2" Type="smallint" />
+          <Property Name="DC_Type3" Type="smallint" />
+          <Property Name="MachineConfigId" Type="smallint" />
+          <Property Name="VMachineConfigId" Type="smallint" />
+          <Property Name="CourseIntro" Type="nvarchar(max)" />
+          <Property Name="CouseAudience" Type="nvarchar(max)" />
+          <Property Name="CourseContent" Type="nvarchar(max)" />
+          <Property Name="CoursePreRequisites" Type="nvarchar(max)" />
+          <Property Name="IsFreelancer" Type="bit" />
+          <Property Name="NoIndex" Type="bit" />
+          <Property Name="VendorId" Type="int" />
+          <Property Name="Priority" Type="tinyint" />
+          <Property Name="CLevel" Type="decimal" Precision="18" Scale="1" />
+          <Property Name="RAM" Type="int" />
+          <Property Name="TotHardDiskMemory" Type="int" />
+          <Property Name="IsDuplicate" Type="bit" />
+          <Property Name="IsDiscontinued" Type="bit" />
+          <Property Name="BlogURL" Type="int" />
+          <Property Name="edxURL" Type="nvarchar" MaxLength="100" />
+          <Property Name="DurInHrs" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="FileUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="pptUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="VideoUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="FileupdationDate" Type="datetime" />
+          <Property Name="Fileupdationby" Type="int" />
+          <Property Name="ExamId" Type="int" />
+          <Property Name="courseid_d" Type="int" />
+          <Property Name="ServiceTemplate" Type="varchar" MaxLength="100" />
+          <Property Name="IsServiceTemplate" Type="bit" />
+          <Property Name="IsAutoDateUpdatable" Type="bit" />
+          <Property Name="IsAutoFeeUpdatable" Type="bit" />
+          <Property Name="AvailabilityFrom" Type="datetime" />
+          <Property Name="TemplateType" Type="smallint" />
+          <Property Name="IsDC" Type="bit" />
+          <Property Name="LastCltCreationDt" Type="datetime" />
+          <Property Name="EvangelistName" Type="nvarchar" MaxLength="100" />
+          <Property Name="CourseLaunchedbyEmpID" Type="int" />
+          <Property Name="Keyword_td" Type="varchar" MaxLength="3000" />
+          <Property Name="UpdateFscipt" Type="int" />
+          <Property Name="OrderNo" Type="int" />
+          <Property Name="mk" Type="nvarchar(max)" />
+          <Property Name="IsWithoutExam" Type="bit" />
+          <Property Name="YC_TemplateID" Type="varchar" MaxLength="500" />
+          <Property Name="isCitation" Type="bit" />
+          <Property Name="IsChangedFromCustomToStandard" Type="bit" />
+          <Property Name="BaseCourseId" Type="int" />
+          <Property Name="Is_Auto_Fee_For_PS_fee" Type="bit" />
+          <Property Name="IsAutoFeeFor1on1India" Type="bit" />
+          <Property Name="Is_Auto_Fee_For_GT_fee_International" Type="bit" />
+          <Property Name="IsAutoFeeFor1on1_International_Fee" Type="bit" />
+          <Property Name="IsAllowAutoDates" Type="bit" />
+          <Property Name="AdditionalTopic" Type="nvarchar(max)" />
+          <Property Name="ExpiryDate" Type="datetime" />
+          <Property Name="DeveloperRemarks" Type="nvarchar" MaxLength="100" />
+          <Property Name="og_image_path" Type="varchar" MaxLength="300" />
+          <Property Name="ServiceTemplate_expirydate" Type="nvarchar" MaxLength="100" />
+          <Property Name="Assignment_ID_For_Video" Type="int" />
+          <Property Name="EditorName" Type="nvarchar" MaxLength="30" />
+          <Property Name="IsShowFree" Type="bit" />
+          <Property Name="TypeOfCourse" Type="int" />
+          <Property Name="CreatorOfKoenigCraftedCourseEmpID" Type="int" />
+          <Property Name="IsILORecording" Type="bit" />
+          <Property Name="EditStartDate" Type="datetime" />
+          <Property Name="EditEndDate" Type="datetime" />
+          <Property Name="Hours" Type="varchar" MaxLength="100" />
+          <Property Name="Minutes" Type="varchar" MaxLength="100" />
+          <Property Name="IsFourHoursshow" Type="bit" />
+          <Property Name="QubitsPaperSet" Type="int" />
+          <Property Name="Assignment_Video_Duration" Type="varchar" MaxLength="100" />
+          <Property Name="IsQubitsCertified" Type="bit" />
+          <Property Name="flexi_sample_url" Type="varchar" MaxLength="700" />
+          <Property Name="Duration_of_edited_Video" Type="varchar" MaxLength="100" />
+          <Property Name="Duration_of_original_video" Type="varchar" MaxLength="100" />
+          <Property Name="IsComboType" Type="bit" />
+          <Property Name="IsFreelancerShowFee" Type="bit" />
+          <Property Name="UpgradeTrainerRatio" Type="decimal" Precision="18" Scale="1" />
+          <Property Name="IsCloudWeek" Type="int" />
+          <Property Name="is_flexi_Avail_upcomming" Type="bit" />
+          <Property Name="Future_assignment_LastDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="MST_EXAM">
+          <Key>
+            <PropertyRef Name="ExamId" />
+          </Key>
+          <Property Name="ExamId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="EName" Type="nvarchar" MaxLength="300" />
+          <Property Name="Code" Type="nvarchar" MaxLength="300" />
+          <Property Name="DubaiCost" Type="numeric" Precision="10" Scale="2" />
+          <Property Name="IndiaCost" Type="numeric" Precision="10" Scale="2" />
+          <Property Name="OtherWorldCost" Type="numeric" Precision="10" Scale="2" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="VendorId" Type="int" />
+          <Property Name="CreatedBy" Type="nvarchar" MaxLength="50" />
+          <Property Name="CreatedOn" Type="datetime" />
+          <Property Name="ModifiedBy" Type="nvarchar" MaxLength="50" />
+          <Property Name="ModifiedOn" Type="datetime" />
+          <Property Name="DeliverVendor" Type="nvarchar" MaxLength="200" />
+          <Property Name="Expdate" Type="datetime" />
+          <Property Name="IsDuplicate" Type="bit" />
+          <Property Name="GroupId" Type="int" />
+          <Property Name="DPartner" Type="int" />
+          <Property Name="courseid" Type="int" />
+          <Property Name="Duration" Type="int" />
+          <Property Name="Voucher_Series" Type="varchar" MaxLength="100" />
+        </EntityType>
+        <EntityType Name="MST_ObjQuestionMaster">
+          <Key>
+            <PropertyRef Name="QuesId" />
+          </Key>
+          <Property Name="QuesId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="QuesCourseId" Type="int" />
+          <Property Name="Question" Type="nvarchar(max)" />
+          <Property Name="Ans1" Type="varchar" MaxLength="1000" />
+          <Property Name="Tag1" Type="int" />
+          <Property Name="Ans2" Type="varchar" MaxLength="1000" />
+          <Property Name="Tag2" Type="int" />
+          <Property Name="Ans3" Type="varchar" MaxLength="1000" />
+          <Property Name="Tag3" Type="int" />
+          <Property Name="Ans4" Type="varchar" MaxLength="1000" />
+          <Property Name="Tag4" Type="int" />
+          <Property Name="Ans5" Type="varchar" MaxLength="1000" />
+          <Property Name="Tag5" Type="int" />
+          <Property Name="IsActive" Type="int" />
+          <Property Name="CreatedBy" Type="int" />
+          <Property Name="CreatedOn" Type="datetime" />
+          <Property Name="ModifiedBy" Type="int" />
+          <Property Name="ModifiedOn" Type="datetime" />
+          <Property Name="Image" Type="nvarchar(max)" />
+          <Property Name="ScenarioId" Type="int" />
+          <Property Name="Incorrect" Type="bit" />
+          <Property Name="Checked" Type="bit" />
+          <Property Name="EmailId" Type="nvarchar" MaxLength="100" />
+          <Property Name="DifficultyLevel" Type="int" />
+          <Property Name="Hidden" Type="bit" Nullable="false" />
+          <Property Name="ChapterID" Type="bigint" Nullable="false" />
+          <Property Name="Explanation" Type="nvarchar(max)" />
+          <Property Name="Duplicate" Type="int" />
+          <Property Name="domain" Type="int" />
+          <Property Name="entitled as per incentive policy" Type="int" />
+          <Property Name="UploadedByTrainerEmpId" Type="int" />
+          <Property Name="EditedTrainerEmpId" Type="int" />
+          <Property Name="EditedByTrainerDate" Type="datetime" />
+          <Property Name="EditorID" Type="int" />
+          <Property Name="EditerCheckedDate" Type="datetime" />
+          <Property Name="OptionOneFilepath" Type="nvarchar" MaxLength="2500" />
+          <Property Name="OptionTwoFilepath" Type="nvarchar" MaxLength="2500" />
+          <Property Name="OptionThreeFilepath" Type="nvarchar" MaxLength="2500" />
+          <Property Name="OptionFourFilepath" Type="nvarchar" MaxLength="2500" />
+          <Property Name="NoOfLikes" Type="int" />
+          <Property Name="NoOfShare" Type="int" />
+          <Property Name="NoOfDisLikes" Type="int" />
+          <Property Name="IsManualUpdate" Type="int" />
+          <Property Name="IsWordleQuestion" Type="int" />
+          <Property Name="Rating" Type="int" />
+        </EntityType>
+        <EntityType Name="MST_SubQuestionMaster">
+          <Key>
+            <PropertyRef Name="QuesId" />
+          </Key>
+          <Property Name="QuesCourseId" Type="int" Nullable="false" />
+          <Property Name="Question" Type="nvarchar" MaxLength="1000" />
+          <Property Name="Answer" Type="varchar(max)" />
+          <Property Name="IsActive" Type="int" />
+          <Property Name="CreatedBy" Type="int" />
+          <Property Name="CreatedOn" Type="datetime" />
+          <Property Name="ModifiedBy" Type="int" />
+          <Property Name="ModifiedOn" Type="datetime" />
+          <Property Name="QuesId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="clientId" Type="int" />
+          <Property Name="IsSubmittedByClient" Type="bit" />
+          <Property Name="NoOfLikes" Type="int" />
+          <Property Name="NoOfDisLikes" Type="int" />
+          <Property Name="NoOfShare" Type="int" />
+        </EntityType>
+        <EntityType Name="MST_TECHNOLOGY">
+          <Key>
+            <PropertyRef Name="TECHID" />
+          </Key>
+          <Property Name="TECHID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="TECHNAME" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="TechParentId" Type="int" />
+          <Property Name="VendorId" Type="int" />
+          <Property Name="BasePrice" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="ONEON1" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="FMATTechSurCharge" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="FMATDomSurcharge" Type="numeric" Precision="18" Scale="2" />
+          <Property Name="MachineId" Type="int" />
+          <Property Name="CREATEDBY" Type="int" />
+          <Property Name="CREATEDON" Type="datetime" />
+          <Property Name="MODIFIEDON" Type="datetime" />
+          <Property Name="MODIFIEDBY" Type="int" />
+          <Property Name="ISACTIVE" Type="bit" />
+          <Property Name="TLogoPath" Type="nvarchar" MaxLength="2000" />
+          <Property Name="DomainID" Type="int" />
+          <Property Name="vmMachineId" Type="int" />
+          <Property Name="HRDomainID" Type="int" />
+          <Property Name="MergeId" Type="int" />
+          <Property Name="Frequency" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="FileUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="pptUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="VideoUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="FileupdationDate" Type="datetime" />
+          <Property Name="Fileupdationby" Type="datetime" />
+          <Property Name="Topic" Type="bit" Nullable="false" />
+          <Property Name="LabRequired" Type="bit" Nullable="false" />
+          <Property Name="duration" Type="int" Nullable="false" />
+          <Property Name="IsAuthorized_Australia" Type="bit" />
+          <Property Name="IsAuthorized_London" Type="bit" />
+        </EntityType>
+        <EntityType Name="MST_VENDOR">
+          <Key>
+            <PropertyRef Name="VId" />
+          </Key>
+          <Property Name="VId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="VName" Type="nvarchar" MaxLength="150" />
+          <Property Name="VLogoPath" Type="nvarchar" MaxLength="2000" />
+          <Property Name="Cost1" Type="nvarchar" MaxLength="50" />
+          <Property Name="Cost2" Type="nvarchar" MaxLength="50" />
+          <Property Name="Cost3" Type="nvarchar" MaxLength="50" />
+          <Property Name="CREATEDBY" Type="int" />
+          <Property Name="CREATEDDATE" Type="datetime" />
+          <Property Name="UPDATEDBY" Type="int" />
+          <Property Name="UPDATEDDATE" Type="datetime" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="DESCRIPTION" Type="nvarchar" MaxLength="1000" />
+          <Property Name="VSignature" Type="nvarchar" MaxLength="200" />
+          <Property Name="AuthorizedForDubai" Type="nvarchar" MaxLength="10" />
+          <Property Name="India" Type="bit" />
+          <Property Name="Dubai" Type="bit" />
+          <Property Name="International" Type="bit" />
+          <Property Name="FileUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="pptUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="VideoUrl" Type="nvarchar" MaxLength="200" />
+          <Property Name="FileupdationDate" Type="datetime" />
+          <Property Name="Fileupdationby" Type="int" />
+          <Property Name="IsAuthorised" Type="int" />
+          <Property Name="frequency" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="ClientID" Type="varchar" MaxLength="100" />
+          <Property Name="Url" Type="nvarchar" MaxLength="200" />
+          <Property Name="WebinarClientID" Type="varchar" MaxLength="100" />
+          <Property Name="DPartner" Type="int" />
+          <Property Name="#1Partner" Type="bit" Nullable="false" />
+          <Property Name="NotPublish" Type="bit" Nullable="false" />
+          <Property Name="OrderNo" Type="int" />
+          <Property Name="CertificateLink" Type="nvarchar" MaxLength="500" />
+          <Property Name="CertificateLogo" Type="nvarchar" MaxLength="500" />
+          <Property Name="KnowledgeBaseUrl" Type="nvarchar" MaxLength="200" />
+        </EntityType>
+        <EntityType Name="PCTable">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ParentTechID" Type="int" />
+          <Property Name="ChildTechID" Type="int" />
+          <Property Name="EntryDate" Type="datetime" />
+          <Property Name="IsActive" Type="int" />
+          <Property Name="CreatedBy" Type="int" />
+          <Property Name="ModifiedBy" Type="int" />
+          <Property Name="PCID" Type="int" />
+          <Property Name="Type" Type="varchar" MaxLength="20" />
+          <Property Name="TypeC" Type="varchar" MaxLength="20" />
+        </EntityType>
+        <EntityType Name="tblCourseUrl301">
+          <Key>
+            <PropertyRef Name="Cid" />
+          </Key>
+          <Property Name="Cid" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CName" Type="varchar" MaxLength="500" />
+          <Property Name="CurrentURL" Type="varchar" MaxLength="500" />
+          <Property Name="NewURL" Type="varchar" MaxLength="500" />
+          <Property Name="UpdatedNewURL" Type="varchar" MaxLength="500" />
+          <Property Name="IsActive" Type="bit" />
+          <Property Name="CreatedOn" Type="datetime" />
+          <Property Name="ModifiedOn" Type="date" />
+          <Property Name="e_type" Type="int" />
+        </EntityType>
+        <EntityContainer Name="CourseMasterDBModelStoreContainer">
+          <EntitySet Name="LNK_COURSE_CERTIFICATION" EntityType="Self.LNK_COURSE_CERTIFICATION" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="LNK_COURSE_EXAM" EntityType="Self.LNK_COURSE_EXAM" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MST_CATEGOTY_LIST" EntityType="Self.MST_CATEGOTY_LIST" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MST_CERTIFICATION_COMBO" EntityType="Self.MST_CERTIFICATION_COMBO" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MST_Course" EntityType="Self.MST_Course" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MST_EXAM" EntityType="Self.MST_EXAM" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MST_ObjQuestionMaster" EntityType="Self.MST_ObjQuestionMaster" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MST_SubQuestionMaster" EntityType="Self.MST_SubQuestionMaster" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MST_TECHNOLOGY" EntityType="Self.MST_TECHNOLOGY" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="MST_VENDOR" EntityType="Self.MST_VENDOR" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="PCTable" EntityType="Self.PCTable" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tblCourseUrl301" EntityType="Self.tblCourseUrl301" Schema="dbo" store:Type="Tables" />
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="CourseMasterDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityContainer Name="CourseMasterDBEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="MST_TECHNOLOGY" EntityType="CourseMasterDBModel.MST_TECHNOLOGY" />
+          <EntitySet Name="MST_CATEGOTY_LIST" EntityType="CourseMasterDBModel.MST_CATEGOTY_LIST" />
+          <EntitySet Name="MST_VENDOR" EntityType="CourseMasterDBModel.MST_VENDOR" />
+          <EntitySet Name="MST_CERTIFICATION_COMBO" EntityType="CourseMasterDBModel.MST_CERTIFICATION_COMBO" />
+          <EntitySet Name="LNK_COURSE_CERTIFICATION" EntityType="CourseMasterDBModel.LNK_COURSE_CERTIFICATION" />
+          <EntitySet Name="tblCourseUrl301" EntityType="CourseMasterDBModel.tblCourseUrl301" />
+          <EntitySet Name="MST_SubQuestionMaster" EntityType="CourseMasterDBModel.MST_SubQuestionMaster" />
+          <EntitySet Name="MST_EXAM" EntityType="CourseMasterDBModel.MST_EXAM" />
+          <EntitySet Name="LNK_COURSE_EXAM" EntityType="CourseMasterDBModel.LNK_COURSE_EXAM" />
+          <EntitySet Name="PCTables" EntityType="CourseMasterDBModel.PCTable" />
+          <EntitySet Name="MST_ObjQuestionMaster" EntityType="CourseMasterDBModel.MST_ObjQuestionMaster" />
+          <EntitySet Name="MST_Course" EntityType="CourseMasterDBModel.MST_Course" />
+        </EntityContainer>
+        <EntityType Name="MST_TECHNOLOGY">
+          <Key>
+            <PropertyRef Name="TECHID" />
+          </Key>
+          <Property Name="TECHID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="TECHNAME" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="TechParentId" Type="Int32" />
+          <Property Name="VendorId" Type="Int32" />
+          <Property Name="BasePrice" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="ONEON1" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="FMATTechSurCharge" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="FMATDomSurcharge" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="MachineId" Type="Int32" />
+          <Property Name="CREATEDBY" Type="Int32" />
+          <Property Name="CREATEDON" Type="DateTime" Precision="3" />
+          <Property Name="MODIFIEDON" Type="DateTime" Precision="3" />
+          <Property Name="MODIFIEDBY" Type="Int32" />
+          <Property Name="ISACTIVE" Type="Boolean" />
+          <Property Name="TLogoPath" Type="String" MaxLength="2000" FixedLength="false" Unicode="true" />
+          <Property Name="DomainID" Type="Int32" />
+          <Property Name="vmMachineId" Type="Int32" />
+          <Property Name="HRDomainID" Type="Int32" />
+          <Property Name="MergeId" Type="Int32" />
+          <Property Name="Frequency" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="FileUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="pptUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="VideoUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="FileupdationDate" Type="DateTime" Precision="3" />
+          <Property Name="Fileupdationby" Type="DateTime" Precision="3" />
+          <Property Name="Topic" Type="Boolean" Nullable="false" />
+          <Property Name="LabRequired" Type="Boolean" Nullable="false" />
+          <Property Name="duration" Type="Int32" Nullable="false" />
+          <Property Name="IsAuthorized_Australia" Type="Boolean" />
+          <Property Name="IsAuthorized_London" Type="Boolean" />
+        </EntityType>
+        <EntityType Name="MST_CATEGOTY_LIST">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="TechId" Type="Int32" />
+          <Property Name="VendorId" Type="Int32" />
+          <Property Name="Headline" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="TopText" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="MetaTitle" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="MetaKeywords" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="MetaDescription" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="CreatedBy" Type="Int32" />
+          <Property Name="CreatedOn" Type="DateTime" Precision="3" />
+          <Property Name="ModifiedBy" Type="Int32" />
+          <Property Name="ModifiedOn" Type="DateTime" Precision="3" />
+          <Property Name="NoIndex" Type="Boolean" />
+          <Property Name="BottomText" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="LastCltCreationDt" Type="DateTime" Precision="3" />
+          <Property Name="IsTopic" Type="Int32" />
+          <Property Name="IsKeywordupdate" Type="Int32" />
+          <Property Name="isCitation" Type="Boolean" />
+        </EntityType>
+        <EntityType Name="MST_VENDOR">
+          <Key>
+            <PropertyRef Name="VId" />
+          </Key>
+          <Property Name="VId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="VName" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="VLogoPath" Type="String" MaxLength="2000" FixedLength="false" Unicode="true" />
+          <Property Name="Cost1" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Cost2" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Cost3" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="CREATEDBY" Type="Int32" />
+          <Property Name="CREATEDDATE" Type="DateTime" Precision="3" />
+          <Property Name="UPDATEDBY" Type="Int32" />
+          <Property Name="UPDATEDDATE" Type="DateTime" Precision="3" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="DESCRIPTION" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="VSignature" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="AuthorizedForDubai" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="India" Type="Boolean" />
+          <Property Name="Dubai" Type="Boolean" />
+          <Property Name="International" Type="Boolean" />
+          <Property Name="FileUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="pptUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="VideoUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="FileupdationDate" Type="DateTime" Precision="3" />
+          <Property Name="Fileupdationby" Type="Int32" />
+          <Property Name="IsAuthorised" Type="Int32" />
+          <Property Name="frequency" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="ClientID" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Url" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="WebinarClientID" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="DPartner" Type="Int32" />
+          <Property Name="C_1Partner" Type="Boolean" Nullable="false" />
+          <Property Name="NotPublish" Type="Boolean" Nullable="false" />
+          <Property Name="OrderNo" Type="Int32" />
+          <Property Name="CertificateLink" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="CertificateLogo" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="KnowledgeBaseUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="MST_CERTIFICATION_COMBO">
+          <Key>
+            <PropertyRef Name="CertifID" />
+          </Key>
+          <Property Name="CertifID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="NAME" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Summary" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Prerequisites" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CType" Type="Boolean" />
+          <Property Name="TECHID" Type="Int32" />
+          <Property Name="ISACTIVE" Type="Boolean" />
+          <Property Name="ParentId" Type="Int32" />
+          <Property Name="OldCId" Type="Int32" />
+          <Property Name="CREATEDON" Type="DateTime" Precision="3" />
+          <Property Name="CREATEDBY" Type="Int32" />
+          <Property Name="MODIFIEDON" Type="DateTime" Precision="3" />
+          <Property Name="MODIFIEDBY" Type="Int32" />
+          <Property Name="OldTechId" Type="Int32" />
+          <Property Name="CourseOverview" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="CourseExam" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="CourseURL" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="CoursePrerequisites" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="OldStatus" Type="Boolean" />
+          <Property Name="MetaTitle" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="MetaKeyword" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="MetaDescription" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="CourseDescription" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="Final" Type="Int32" />
+          <Property Name="careerEnable" Type="Boolean" />
+          <Property Name="OldCertificationOrder" Type="Int32" />
+          <Property Name="Title" Type="String" MaxLength="2000" FixedLength="false" Unicode="false" />
+          <Property Name="StdDuration" Type="Int32" />
+          <Property Name="Duration1" Type="Int32" />
+          <Property Name="Duration2" Type="Int32" />
+          <Property Name="CORDER" Type="Int32" />
+          <Property Name="ReCertRequirement" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="JobProfile" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="CouseAudience" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="NoIndex" Type="Boolean" />
+          <Property Name="Frequency" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="LastCltCreationDt" Type="DateTime" Precision="3" />
+          <Property Name="Heading" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="isCitation" Type="Boolean" />
+          <Property Name="IsAllowAutoDates" Type="Boolean" />
+        </EntityType>
+        <EntityType Name="LNK_COURSE_CERTIFICATION">
+          <Key>
+            <PropertyRef Name="CourseCertificationId" />
+          </Key>
+          <Property Name="CourseCertificationId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CertificationId" Type="Int32" Nullable="false" />
+          <Property Name="CourseId" Type="Int32" Nullable="false" />
+          <Property Name="CourseOrder" Type="Int32" />
+          <Property Name="CreatedBy" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="CratedOn" Type="DateTime" Precision="3" />
+          <Property Name="ModifiedBy" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="ModifiedOn" Type="DateTime" Precision="3" />
+          <Property Name="IsActive" Type="Boolean" />
+        </EntityType>
+        <EntityType Name="tblCourseUrl301">
+          <Key>
+            <PropertyRef Name="Cid" />
+          </Key>
+          <Property Name="Cid" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CName" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="CurrentURL" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="NewURL" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="UpdatedNewURL" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="CreatedOn" Type="DateTime" Precision="3" />
+          <Property Name="ModifiedOn" Type="DateTime" Precision="0" />
+          <Property Name="e_type" Type="Int32" />
+        </EntityType>
+        <EntityType Name="MST_SubQuestionMaster">
+          <Key>
+            <PropertyRef Name="QuesId" />
+          </Key>
+          <Property Name="QuesCourseId" Type="Int32" Nullable="false" />
+          <Property Name="Question" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="Answer" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="IsActive" Type="Int32" />
+          <Property Name="CreatedBy" Type="Int32" />
+          <Property Name="CreatedOn" Type="DateTime" Precision="3" />
+          <Property Name="ModifiedBy" Type="Int32" />
+          <Property Name="ModifiedOn" Type="DateTime" Precision="3" />
+          <Property Name="QuesId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="clientId" Type="Int32" />
+          <Property Name="IsSubmittedByClient" Type="Boolean" />
+          <Property Name="NoOfLikes" Type="Int32" />
+          <Property Name="NoOfDisLikes" Type="Int32" />
+          <Property Name="NoOfShare" Type="Int32" />
+        </EntityType>
+        <EntityType Name="MST_EXAM">
+          <Key>
+            <PropertyRef Name="ExamId" />
+          </Key>
+          <Property Name="ExamId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="EName" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="Code" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <Property Name="DubaiCost" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="IndiaCost" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="OtherWorldCost" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="VendorId" Type="Int32" />
+          <Property Name="CreatedBy" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedOn" Type="DateTime" Precision="3" />
+          <Property Name="ModifiedBy" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="ModifiedOn" Type="DateTime" Precision="3" />
+          <Property Name="DeliverVendor" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Expdate" Type="DateTime" Precision="3" />
+          <Property Name="IsDuplicate" Type="Boolean" />
+          <Property Name="GroupId" Type="Int32" />
+          <Property Name="DPartner" Type="Int32" />
+          <Property Name="courseid" Type="Int32" />
+          <Property Name="Duration" Type="Int32" />
+          <Property Name="Voucher_Series" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="LNK_COURSE_EXAM">
+          <Key>
+            <PropertyRef Name="CourseExamId" />
+          </Key>
+          <Property Name="CourseExamId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="courseid" Type="Int32" />
+          <Property Name="examid" Type="Int32" />
+          <Property Name="CType" Type="Int32" />
+        </EntityType>
+        <EntityType Name="PCTable">
+          <Key>
+            <PropertyRef Name="id" />
+          </Key>
+          <Property Name="id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ParentTechID" Type="Int32" />
+          <Property Name="ChildTechID" Type="Int32" />
+          <Property Name="EntryDate" Type="DateTime" Precision="3" />
+          <Property Name="IsActive" Type="Int32" />
+          <Property Name="CreatedBy" Type="Int32" />
+          <Property Name="ModifiedBy" Type="Int32" />
+          <Property Name="PCID" Type="Int32" />
+          <Property Name="Type" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="TypeC" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+        </EntityType>
+        <EntityType Name="MST_ObjQuestionMaster">
+          <Key>
+            <PropertyRef Name="QuesId" />
+          </Key>
+          <Property Name="QuesId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="QuesCourseId" Type="Int32" />
+          <Property Name="Question" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Ans1" Type="String" MaxLength="1000" FixedLength="false" Unicode="false" />
+          <Property Name="Tag1" Type="Int32" />
+          <Property Name="Ans2" Type="String" MaxLength="1000" FixedLength="false" Unicode="false" />
+          <Property Name="Tag2" Type="Int32" />
+          <Property Name="Ans3" Type="String" MaxLength="1000" FixedLength="false" Unicode="false" />
+          <Property Name="Tag3" Type="Int32" />
+          <Property Name="Ans4" Type="String" MaxLength="1000" FixedLength="false" Unicode="false" />
+          <Property Name="Tag4" Type="Int32" />
+          <Property Name="Ans5" Type="String" MaxLength="1000" FixedLength="false" Unicode="false" />
+          <Property Name="Tag5" Type="Int32" />
+          <Property Name="IsActive" Type="Int32" />
+          <Property Name="CreatedBy" Type="Int32" />
+          <Property Name="CreatedOn" Type="DateTime" Precision="3" />
+          <Property Name="ModifiedBy" Type="Int32" />
+          <Property Name="ModifiedOn" Type="DateTime" Precision="3" />
+          <Property Name="Image" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ScenarioId" Type="Int32" />
+          <Property Name="Incorrect" Type="Boolean" />
+          <Property Name="Checked" Type="Boolean" />
+          <Property Name="EmailId" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DifficultyLevel" Type="Int32" />
+          <Property Name="Hidden" Type="Boolean" Nullable="false" />
+          <Property Name="ChapterID" Type="Int64" Nullable="false" />
+          <Property Name="Explanation" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Duplicate" Type="Int32" />
+          <Property Name="domain" Type="Int32" />
+          <Property Name="entitled_as_per_incentive_policy" Type="Int32" />
+          <Property Name="UploadedByTrainerEmpId" Type="Int32" />
+          <Property Name="EditedTrainerEmpId" Type="Int32" />
+          <Property Name="EditedByTrainerDate" Type="DateTime" Precision="3" />
+          <Property Name="EditorID" Type="Int32" />
+          <Property Name="EditerCheckedDate" Type="DateTime" Precision="3" />
+          <Property Name="OptionOneFilepath" Type="String" MaxLength="2500" FixedLength="false" Unicode="true" />
+          <Property Name="OptionTwoFilepath" Type="String" MaxLength="2500" FixedLength="false" Unicode="true" />
+          <Property Name="OptionThreeFilepath" Type="String" MaxLength="2500" FixedLength="false" Unicode="true" />
+          <Property Name="OptionFourFilepath" Type="String" MaxLength="2500" FixedLength="false" Unicode="true" />
+          <Property Name="NoOfLikes" Type="Int32" />
+          <Property Name="NoOfShare" Type="Int32" />
+          <Property Name="NoOfDisLikes" Type="Int32" />
+          <Property Name="IsManualUpdate" Type="Int32" />
+          <Property Name="IsWordleQuestion" Type="Int32" />
+          <Property Name="Rating" Type="Int32" />
+        </EntityType>
+        <EntityType Name="MST_Course">
+          <Key>
+            <PropertyRef Name="CId" />
+          </Key>
+          <Property Name="CId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CName" Type="String" Nullable="false" MaxLength="1500" FixedLength="false" Unicode="true" />
+          <Property Name="Heading" Type="String" MaxLength="1500" FixedLength="false" Unicode="false" />
+          <Property Name="CCode" Type="String" MaxLength="150" FixedLength="false" Unicode="false" />
+          <Property Name="MenuName" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="PSName" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="Summary" Type="String" MaxLength="4000" FixedLength="false" Unicode="false" />
+          <Property Name="PreCourse_O" Type="Int32" />
+          <Property Name="PostCourse_O" Type="Int32" />
+          <Property Name="LabReqOnsite_O" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="LabReqLocal_O" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="BookCost" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="CorderNew" Type="Int32" />
+          <Property Name="OldCId" Type="Int32" />
+          <Property Name="TechId" Type="Int32" />
+          <Property Name="StDuration" Type="Int32" />
+          <Property Name="Duration1" Type="Int32" />
+          <Property Name="Duration2" Type="Int32" />
+          <Property Name="OldRT" Type="Int32" />
+          <Property Name="OldFT" Type="Int32" />
+          <Property Name="OldSFT" Type="Int32" />
+          <Property Name="TotalStDuration" Type="Int32" />
+          <Property Name="TotalDuration1" Type="Int32" />
+          <Property Name="TotalDuration2" Type="Int32" />
+          <Property Name="TotalOldRT" Type="Int32" />
+          <Property Name="TotalOldFT" Type="Int32" />
+          <Property Name="TotalOldSFT" Type="Int32" />
+          <Property Name="IsActive" Type="Boolean" />
+          <Property Name="CreatedBy" Type="Int32" />
+          <Property Name="CreatedOn" Type="DateTime" Precision="3" />
+          <Property Name="ModifiedBy" Type="Int32" />
+          <Property Name="ModifiedOn" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="OldCourseId" Type="Int32" />
+          <Property Name="OldParentId" Type="Int32" />
+          <Property Name="OldCourseLogo" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="OldOverview" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="OldExam" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CourseURL" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="OldPrerequisites" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="Status" Type="Boolean" />
+          <Property Name="MetaTitle" Type="String" MaxLength="1000" FixedLength="false" Unicode="true" />
+          <Property Name="MetaKeyword" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="MetaDescription" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Type" Type="String" MaxLength="5" FixedLength="false" Unicode="false" />
+          <Property Name="OldDescription" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Final" Type="Int32" />
+          <Property Name="careerEnable" Type="Boolean" />
+          <Property Name="CourseOrder" Type="Int32" />
+          <Property Name="Cost1" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Cost2" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="Cost3" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="MiscCost" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="IntDCCost" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="ExtDCCost" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="FCRCost" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="FCRDOMCost" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="TODCostIndia" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="TODCostEMEA" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="PSPrice" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="PSExam" Type="Boolean" />
+          <Property Name="AddPDTrnCostGT" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="AddPDTrnCostST" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="DubaiCost" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="PSDeduction" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="UploadFileDesc" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="UploadFilePath" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="CourseStatus" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Frequency" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="KoenigTrainers" Type="Int32" />
+          <Property Name="Courseware_Type1" Type="Int16" />
+          <Property Name="Courseware_Type2" Type="Int16" />
+          <Property Name="Courseware_Type3" Type="Int16" />
+          <Property Name="DC_Cost1" Type="Int32" />
+          <Property Name="DC_Cost2" Type="Int32" />
+          <Property Name="DC_Cost3" Type="Int32" />
+          <Property Name="DC_Type1" Type="Int16" />
+          <Property Name="DC_Type2" Type="Int16" />
+          <Property Name="DC_Type3" Type="Int16" />
+          <Property Name="MachineConfigId" Type="Int16" />
+          <Property Name="VMachineConfigId" Type="Int16" />
+          <Property Name="CourseIntro" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CouseAudience" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CourseContent" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CoursePreRequisites" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsFreelancer" Type="Boolean" />
+          <Property Name="NoIndex" Type="Boolean" />
+          <Property Name="VendorId" Type="Int32" />
+          <Property Name="Priority" Type="Byte" />
+          <Property Name="CLevel" Type="Decimal" Precision="18" Scale="1" />
+          <Property Name="RAM" Type="Int32" />
+          <Property Name="TotHardDiskMemory" Type="Int32" />
+          <Property Name="IsDuplicate" Type="Boolean" />
+          <Property Name="IsDiscontinued" Type="Boolean" />
+          <Property Name="BlogURL" Type="Int32" />
+          <Property Name="edxURL" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="DurInHrs" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="FileUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="pptUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="VideoUrl" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="FileupdationDate" Type="DateTime" Precision="3" />
+          <Property Name="Fileupdationby" Type="Int32" />
+          <Property Name="ExamId" Type="Int32" />
+          <Property Name="courseid_d" Type="Int32" />
+          <Property Name="ServiceTemplate" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="IsServiceTemplate" Type="Boolean" />
+          <Property Name="IsAutoDateUpdatable" Type="Boolean" />
+          <Property Name="IsAutoFeeUpdatable" Type="Boolean" />
+          <Property Name="AvailabilityFrom" Type="DateTime" Precision="3" />
+          <Property Name="TemplateType" Type="Int16" />
+          <Property Name="IsDC" Type="Boolean" />
+          <Property Name="LastCltCreationDt" Type="DateTime" Precision="3" />
+          <Property Name="EvangelistName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="CourseLaunchedbyEmpID" Type="Int32" />
+          <Property Name="Keyword_td" Type="String" MaxLength="3000" FixedLength="false" Unicode="false" />
+          <Property Name="UpdateFscipt" Type="Int32" />
+          <Property Name="OrderNo" Type="Int32" />
+          <Property Name="mk" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsWithoutExam" Type="Boolean" />
+          <Property Name="YC_TemplateID" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="isCitation" Type="Boolean" />
+          <Property Name="IsChangedFromCustomToStandard" Type="Boolean" />
+          <Property Name="BaseCourseId" Type="Int32" />
+          <Property Name="Is_Auto_Fee_For_PS_fee" Type="Boolean" />
+          <Property Name="IsAutoFeeFor1on1India" Type="Boolean" />
+          <Property Name="Is_Auto_Fee_For_GT_fee_International" Type="Boolean" />
+          <Property Name="IsAutoFeeFor1on1_International_Fee" Type="Boolean" />
+          <Property Name="IsAllowAutoDates" Type="Boolean" />
+          <Property Name="AdditionalTopic" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ExpiryDate" Type="DateTime" Precision="3" />
+          <Property Name="DeveloperRemarks" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="og_image_path" Type="String" MaxLength="300" FixedLength="false" Unicode="false" />
+          <Property Name="ServiceTemplate_expirydate" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="Assignment_ID_For_Video" Type="Int32" />
+          <Property Name="EditorName" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="IsShowFree" Type="Boolean" />
+          <Property Name="TypeOfCourse" Type="Int32" />
+          <Property Name="CreatorOfKoenigCraftedCourseEmpID" Type="Int32" />
+          <Property Name="IsILORecording" Type="Boolean" />
+          <Property Name="EditStartDate" Type="DateTime" Precision="3" />
+          <Property Name="EditEndDate" Type="DateTime" Precision="3" />
+          <Property Name="Hours" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Minutes" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="IsFourHoursshow" Type="Boolean" />
+          <Property Name="QubitsPaperSet" Type="Int32" />
+          <Property Name="Assignment_Video_Duration" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="IsQubitsCertified" Type="Boolean" />
+          <Property Name="flexi_sample_url" Type="String" MaxLength="700" FixedLength="false" Unicode="false" />
+          <Property Name="Duration_of_edited_Video" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Duration_of_original_video" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="IsComboType" Type="Boolean" />
+          <Property Name="IsFreelancerShowFee" Type="Boolean" />
+          <Property Name="UpgradeTrainerRatio" Type="Decimal" Precision="18" Scale="1" />
+          <Property Name="IsCloudWeek" Type="Int32" />
+          <Property Name="is_flexi_Avail_upcomming" Type="Boolean" />
+          <Property Name="Future_assignment_LastDate" Type="DateTime" Precision="3" />
+        </EntityType>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="CourseMasterDBModelStoreContainer" CdmEntityContainer="CourseMasterDBEntities">
+          <EntitySetMapping Name="MST_TECHNOLOGY">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.MST_TECHNOLOGY">
+              <MappingFragment StoreEntitySet="MST_TECHNOLOGY">
+                <ScalarProperty Name="IsAuthorized_London" ColumnName="IsAuthorized_London" />
+                <ScalarProperty Name="IsAuthorized_Australia" ColumnName="IsAuthorized_Australia" />
+                <ScalarProperty Name="duration" ColumnName="duration" />
+                <ScalarProperty Name="LabRequired" ColumnName="LabRequired" />
+                <ScalarProperty Name="Topic" ColumnName="Topic" />
+                <ScalarProperty Name="Fileupdationby" ColumnName="Fileupdationby" />
+                <ScalarProperty Name="FileupdationDate" ColumnName="FileupdationDate" />
+                <ScalarProperty Name="VideoUrl" ColumnName="VideoUrl" />
+                <ScalarProperty Name="pptUrl" ColumnName="pptUrl" />
+                <ScalarProperty Name="FileUrl" ColumnName="FileUrl" />
+                <ScalarProperty Name="Frequency" ColumnName="Frequency" />
+                <ScalarProperty Name="MergeId" ColumnName="MergeId" />
+                <ScalarProperty Name="HRDomainID" ColumnName="HRDomainID" />
+                <ScalarProperty Name="vmMachineId" ColumnName="vmMachineId" />
+                <ScalarProperty Name="DomainID" ColumnName="DomainID" />
+                <ScalarProperty Name="TLogoPath" ColumnName="TLogoPath" />
+                <ScalarProperty Name="ISACTIVE" ColumnName="ISACTIVE" />
+                <ScalarProperty Name="MODIFIEDBY" ColumnName="MODIFIEDBY" />
+                <ScalarProperty Name="MODIFIEDON" ColumnName="MODIFIEDON" />
+                <ScalarProperty Name="CREATEDON" ColumnName="CREATEDON" />
+                <ScalarProperty Name="CREATEDBY" ColumnName="CREATEDBY" />
+                <ScalarProperty Name="MachineId" ColumnName="MachineId" />
+                <ScalarProperty Name="FMATDomSurcharge" ColumnName="FMATDomSurcharge" />
+                <ScalarProperty Name="FMATTechSurCharge" ColumnName="FMATTechSurCharge" />
+                <ScalarProperty Name="ONEON1" ColumnName="ONEON1" />
+                <ScalarProperty Name="BasePrice" ColumnName="BasePrice" />
+                <ScalarProperty Name="VendorId" ColumnName="VendorId" />
+                <ScalarProperty Name="TechParentId" ColumnName="TechParentId" />
+                <ScalarProperty Name="TECHNAME" ColumnName="TECHNAME" />
+                <ScalarProperty Name="TECHID" ColumnName="TECHID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MST_CATEGOTY_LIST">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.MST_CATEGOTY_LIST">
+              <MappingFragment StoreEntitySet="MST_CATEGOTY_LIST">
+                <ScalarProperty Name="isCitation" ColumnName="isCitation" />
+                <ScalarProperty Name="IsKeywordupdate" ColumnName="IsKeywordupdate" />
+                <ScalarProperty Name="IsTopic" ColumnName="IsTopic" />
+                <ScalarProperty Name="LastCltCreationDt" ColumnName="LastCltCreationDt" />
+                <ScalarProperty Name="BottomText" ColumnName="BottomText" />
+                <ScalarProperty Name="NoIndex" ColumnName="NoIndex" />
+                <ScalarProperty Name="ModifiedOn" ColumnName="ModifiedOn" />
+                <ScalarProperty Name="ModifiedBy" ColumnName="ModifiedBy" />
+                <ScalarProperty Name="CreatedOn" ColumnName="CreatedOn" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CUrl" ColumnName="CUrl" />
+                <ScalarProperty Name="MetaDescription" ColumnName="MetaDescription" />
+                <ScalarProperty Name="MetaKeywords" ColumnName="MetaKeywords" />
+                <ScalarProperty Name="MetaTitle" ColumnName="MetaTitle" />
+                <ScalarProperty Name="TopText" ColumnName="TopText" />
+                <ScalarProperty Name="Headline" ColumnName="Headline" />
+                <ScalarProperty Name="VendorId" ColumnName="VendorId" />
+                <ScalarProperty Name="TechId" ColumnName="TechId" />
+                <ScalarProperty Name="Id" ColumnName="Id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MST_VENDOR">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.MST_VENDOR">
+              <MappingFragment StoreEntitySet="MST_VENDOR">
+                <ScalarProperty Name="KnowledgeBaseUrl" ColumnName="KnowledgeBaseUrl" />
+                <ScalarProperty Name="CertificateLogo" ColumnName="CertificateLogo" />
+                <ScalarProperty Name="CertificateLink" ColumnName="CertificateLink" />
+                <ScalarProperty Name="OrderNo" ColumnName="OrderNo" />
+                <ScalarProperty Name="NotPublish" ColumnName="NotPublish" />
+                <ScalarProperty Name="C_1Partner" ColumnName="#1Partner" />
+                <ScalarProperty Name="DPartner" ColumnName="DPartner" />
+                <ScalarProperty Name="WebinarClientID" ColumnName="WebinarClientID" />
+                <ScalarProperty Name="Url" ColumnName="Url" />
+                <ScalarProperty Name="ClientID" ColumnName="ClientID" />
+                <ScalarProperty Name="frequency" ColumnName="frequency" />
+                <ScalarProperty Name="IsAuthorised" ColumnName="IsAuthorised" />
+                <ScalarProperty Name="Fileupdationby" ColumnName="Fileupdationby" />
+                <ScalarProperty Name="FileupdationDate" ColumnName="FileupdationDate" />
+                <ScalarProperty Name="VideoUrl" ColumnName="VideoUrl" />
+                <ScalarProperty Name="pptUrl" ColumnName="pptUrl" />
+                <ScalarProperty Name="FileUrl" ColumnName="FileUrl" />
+                <ScalarProperty Name="International" ColumnName="International" />
+                <ScalarProperty Name="Dubai" ColumnName="Dubai" />
+                <ScalarProperty Name="India" ColumnName="India" />
+                <ScalarProperty Name="AuthorizedForDubai" ColumnName="AuthorizedForDubai" />
+                <ScalarProperty Name="VSignature" ColumnName="VSignature" />
+                <ScalarProperty Name="DESCRIPTION" ColumnName="DESCRIPTION" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="UPDATEDDATE" ColumnName="UPDATEDDATE" />
+                <ScalarProperty Name="UPDATEDBY" ColumnName="UPDATEDBY" />
+                <ScalarProperty Name="CREATEDDATE" ColumnName="CREATEDDATE" />
+                <ScalarProperty Name="CREATEDBY" ColumnName="CREATEDBY" />
+                <ScalarProperty Name="Cost3" ColumnName="Cost3" />
+                <ScalarProperty Name="Cost2" ColumnName="Cost2" />
+                <ScalarProperty Name="Cost1" ColumnName="Cost1" />
+                <ScalarProperty Name="VLogoPath" ColumnName="VLogoPath" />
+                <ScalarProperty Name="VName" ColumnName="VName" />
+                <ScalarProperty Name="VId" ColumnName="VId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MST_CERTIFICATION_COMBO">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.MST_CERTIFICATION_COMBO">
+              <MappingFragment StoreEntitySet="MST_CERTIFICATION_COMBO">
+                <ScalarProperty Name="IsAllowAutoDates" ColumnName="IsAllowAutoDates" />
+                <ScalarProperty Name="isCitation" ColumnName="isCitation" />
+                <ScalarProperty Name="Heading" ColumnName="Heading" />
+                <ScalarProperty Name="LastCltCreationDt" ColumnName="LastCltCreationDt" />
+                <ScalarProperty Name="Frequency" ColumnName="Frequency" />
+                <ScalarProperty Name="NoIndex" ColumnName="NoIndex" />
+                <ScalarProperty Name="CouseAudience" ColumnName="CouseAudience" />
+                <ScalarProperty Name="JobProfile" ColumnName="JobProfile" />
+                <ScalarProperty Name="ReCertRequirement" ColumnName="ReCertRequirement" />
+                <ScalarProperty Name="CORDER" ColumnName="CORDER" />
+                <ScalarProperty Name="Duration2" ColumnName="Duration2" />
+                <ScalarProperty Name="Duration1" ColumnName="Duration1" />
+                <ScalarProperty Name="StdDuration" ColumnName="StdDuration" />
+                <ScalarProperty Name="Title" ColumnName="Title" />
+                <ScalarProperty Name="OldCertificationOrder" ColumnName="OldCertificationOrder" />
+                <ScalarProperty Name="careerEnable" ColumnName="careerEnable" />
+                <ScalarProperty Name="Final" ColumnName="Final" />
+                <ScalarProperty Name="CourseDescription" ColumnName="CourseDescription" />
+                <ScalarProperty Name="MetaDescription" ColumnName="MetaDescription" />
+                <ScalarProperty Name="MetaKeyword" ColumnName="MetaKeyword" />
+                <ScalarProperty Name="MetaTitle" ColumnName="MetaTitle" />
+                <ScalarProperty Name="OldStatus" ColumnName="OldStatus" />
+                <ScalarProperty Name="CoursePrerequisites" ColumnName="CoursePrerequisites" />
+                <ScalarProperty Name="CourseURL" ColumnName="CourseURL" />
+                <ScalarProperty Name="CourseExam" ColumnName="CourseExam" />
+                <ScalarProperty Name="CourseOverview" ColumnName="CourseOverview" />
+                <ScalarProperty Name="OldTechId" ColumnName="OldTechId" />
+                <ScalarProperty Name="MODIFIEDBY" ColumnName="MODIFIEDBY" />
+                <ScalarProperty Name="MODIFIEDON" ColumnName="MODIFIEDON" />
+                <ScalarProperty Name="CREATEDBY" ColumnName="CREATEDBY" />
+                <ScalarProperty Name="CREATEDON" ColumnName="CREATEDON" />
+                <ScalarProperty Name="OldCId" ColumnName="OldCId" />
+                <ScalarProperty Name="ParentId" ColumnName="ParentId" />
+                <ScalarProperty Name="ISACTIVE" ColumnName="ISACTIVE" />
+                <ScalarProperty Name="TECHID" ColumnName="TECHID" />
+                <ScalarProperty Name="CType" ColumnName="CType" />
+                <ScalarProperty Name="Prerequisites" ColumnName="Prerequisites" />
+                <ScalarProperty Name="Summary" ColumnName="Summary" />
+                <ScalarProperty Name="NAME" ColumnName="NAME" />
+                <ScalarProperty Name="CertifID" ColumnName="CertifID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LNK_COURSE_CERTIFICATION">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.LNK_COURSE_CERTIFICATION">
+              <MappingFragment StoreEntitySet="LNK_COURSE_CERTIFICATION">
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="ModifiedOn" ColumnName="ModifiedOn" />
+                <ScalarProperty Name="ModifiedBy" ColumnName="ModifiedBy" />
+                <ScalarProperty Name="CratedOn" ColumnName="CratedOn" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="CourseOrder" ColumnName="CourseOrder" />
+                <ScalarProperty Name="CourseId" ColumnName="CourseId" />
+                <ScalarProperty Name="CertificationId" ColumnName="CertificationId" />
+                <ScalarProperty Name="CourseCertificationId" ColumnName="CourseCertificationId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tblCourseUrl301">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.tblCourseUrl301">
+              <MappingFragment StoreEntitySet="tblCourseUrl301">
+                <ScalarProperty Name="e_type" ColumnName="e_type" />
+                <ScalarProperty Name="ModifiedOn" ColumnName="ModifiedOn" />
+                <ScalarProperty Name="CreatedOn" ColumnName="CreatedOn" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="UpdatedNewURL" ColumnName="UpdatedNewURL" />
+                <ScalarProperty Name="NewURL" ColumnName="NewURL" />
+                <ScalarProperty Name="CurrentURL" ColumnName="CurrentURL" />
+                <ScalarProperty Name="CName" ColumnName="CName" />
+                <ScalarProperty Name="Cid" ColumnName="Cid" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MST_SubQuestionMaster">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.MST_SubQuestionMaster">
+              <MappingFragment StoreEntitySet="MST_SubQuestionMaster">
+                <ScalarProperty Name="NoOfShare" ColumnName="NoOfShare" />
+                <ScalarProperty Name="NoOfDisLikes" ColumnName="NoOfDisLikes" />
+                <ScalarProperty Name="NoOfLikes" ColumnName="NoOfLikes" />
+                <ScalarProperty Name="IsSubmittedByClient" ColumnName="IsSubmittedByClient" />
+                <ScalarProperty Name="clientId" ColumnName="clientId" />
+                <ScalarProperty Name="QuesId" ColumnName="QuesId" />
+                <ScalarProperty Name="ModifiedOn" ColumnName="ModifiedOn" />
+                <ScalarProperty Name="ModifiedBy" ColumnName="ModifiedBy" />
+                <ScalarProperty Name="CreatedOn" ColumnName="CreatedOn" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="Answer" ColumnName="Answer" />
+                <ScalarProperty Name="Question" ColumnName="Question" />
+                <ScalarProperty Name="QuesCourseId" ColumnName="QuesCourseId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MST_EXAM">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.MST_EXAM">
+              <MappingFragment StoreEntitySet="MST_EXAM">
+                <ScalarProperty Name="Voucher_Series" ColumnName="Voucher_Series" />
+                <ScalarProperty Name="Duration" ColumnName="Duration" />
+                <ScalarProperty Name="courseid" ColumnName="courseid" />
+                <ScalarProperty Name="DPartner" ColumnName="DPartner" />
+                <ScalarProperty Name="GroupId" ColumnName="GroupId" />
+                <ScalarProperty Name="IsDuplicate" ColumnName="IsDuplicate" />
+                <ScalarProperty Name="Expdate" ColumnName="Expdate" />
+                <ScalarProperty Name="DeliverVendor" ColumnName="DeliverVendor" />
+                <ScalarProperty Name="ModifiedOn" ColumnName="ModifiedOn" />
+                <ScalarProperty Name="ModifiedBy" ColumnName="ModifiedBy" />
+                <ScalarProperty Name="CreatedOn" ColumnName="CreatedOn" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="VendorId" ColumnName="VendorId" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="OtherWorldCost" ColumnName="OtherWorldCost" />
+                <ScalarProperty Name="IndiaCost" ColumnName="IndiaCost" />
+                <ScalarProperty Name="DubaiCost" ColumnName="DubaiCost" />
+                <ScalarProperty Name="Code" ColumnName="Code" />
+                <ScalarProperty Name="EName" ColumnName="EName" />
+                <ScalarProperty Name="ExamId" ColumnName="ExamId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="LNK_COURSE_EXAM">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.LNK_COURSE_EXAM">
+              <MappingFragment StoreEntitySet="LNK_COURSE_EXAM">
+                <ScalarProperty Name="CType" ColumnName="CType" />
+                <ScalarProperty Name="examid" ColumnName="examid" />
+                <ScalarProperty Name="courseid" ColumnName="courseid" />
+                <ScalarProperty Name="CourseExamId" ColumnName="CourseExamId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="PCTables">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.PCTable">
+              <MappingFragment StoreEntitySet="PCTable">
+                <ScalarProperty Name="TypeC" ColumnName="TypeC" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="PCID" ColumnName="PCID" />
+                <ScalarProperty Name="ModifiedBy" ColumnName="ModifiedBy" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="EntryDate" ColumnName="EntryDate" />
+                <ScalarProperty Name="ChildTechID" ColumnName="ChildTechID" />
+                <ScalarProperty Name="ParentTechID" ColumnName="ParentTechID" />
+                <ScalarProperty Name="id" ColumnName="id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MST_ObjQuestionMaster">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.MST_ObjQuestionMaster">
+              <MappingFragment StoreEntitySet="MST_ObjQuestionMaster">
+                <ScalarProperty Name="Rating" ColumnName="Rating" />
+                <ScalarProperty Name="IsWordleQuestion" ColumnName="IsWordleQuestion" />
+                <ScalarProperty Name="IsManualUpdate" ColumnName="IsManualUpdate" />
+                <ScalarProperty Name="NoOfDisLikes" ColumnName="NoOfDisLikes" />
+                <ScalarProperty Name="NoOfShare" ColumnName="NoOfShare" />
+                <ScalarProperty Name="NoOfLikes" ColumnName="NoOfLikes" />
+                <ScalarProperty Name="OptionFourFilepath" ColumnName="OptionFourFilepath" />
+                <ScalarProperty Name="OptionThreeFilepath" ColumnName="OptionThreeFilepath" />
+                <ScalarProperty Name="OptionTwoFilepath" ColumnName="OptionTwoFilepath" />
+                <ScalarProperty Name="OptionOneFilepath" ColumnName="OptionOneFilepath" />
+                <ScalarProperty Name="EditerCheckedDate" ColumnName="EditerCheckedDate" />
+                <ScalarProperty Name="EditorID" ColumnName="EditorID" />
+                <ScalarProperty Name="EditedByTrainerDate" ColumnName="EditedByTrainerDate" />
+                <ScalarProperty Name="EditedTrainerEmpId" ColumnName="EditedTrainerEmpId" />
+                <ScalarProperty Name="UploadedByTrainerEmpId" ColumnName="UploadedByTrainerEmpId" />
+                <ScalarProperty Name="entitled_as_per_incentive_policy" ColumnName="entitled as per incentive policy" />
+                <ScalarProperty Name="domain" ColumnName="domain" />
+                <ScalarProperty Name="Duplicate" ColumnName="Duplicate" />
+                <ScalarProperty Name="Explanation" ColumnName="Explanation" />
+                <ScalarProperty Name="ChapterID" ColumnName="ChapterID" />
+                <ScalarProperty Name="Hidden" ColumnName="Hidden" />
+                <ScalarProperty Name="DifficultyLevel" ColumnName="DifficultyLevel" />
+                <ScalarProperty Name="EmailId" ColumnName="EmailId" />
+                <ScalarProperty Name="Checked" ColumnName="Checked" />
+                <ScalarProperty Name="Incorrect" ColumnName="Incorrect" />
+                <ScalarProperty Name="ScenarioId" ColumnName="ScenarioId" />
+                <ScalarProperty Name="Image" ColumnName="Image" />
+                <ScalarProperty Name="ModifiedOn" ColumnName="ModifiedOn" />
+                <ScalarProperty Name="ModifiedBy" ColumnName="ModifiedBy" />
+                <ScalarProperty Name="CreatedOn" ColumnName="CreatedOn" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="Tag5" ColumnName="Tag5" />
+                <ScalarProperty Name="Ans5" ColumnName="Ans5" />
+                <ScalarProperty Name="Tag4" ColumnName="Tag4" />
+                <ScalarProperty Name="Ans4" ColumnName="Ans4" />
+                <ScalarProperty Name="Tag3" ColumnName="Tag3" />
+                <ScalarProperty Name="Ans3" ColumnName="Ans3" />
+                <ScalarProperty Name="Tag2" ColumnName="Tag2" />
+                <ScalarProperty Name="Ans2" ColumnName="Ans2" />
+                <ScalarProperty Name="Tag1" ColumnName="Tag1" />
+                <ScalarProperty Name="Ans1" ColumnName="Ans1" />
+                <ScalarProperty Name="Question" ColumnName="Question" />
+                <ScalarProperty Name="QuesCourseId" ColumnName="QuesCourseId" />
+                <ScalarProperty Name="QuesId" ColumnName="QuesId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="MST_Course">
+            <EntityTypeMapping TypeName="CourseMasterDBModel.MST_Course">
+              <MappingFragment StoreEntitySet="MST_Course">
+                <ScalarProperty Name="Future_assignment_LastDate" ColumnName="Future_assignment_LastDate" />
+                <ScalarProperty Name="is_flexi_Avail_upcomming" ColumnName="is_flexi_Avail_upcomming" />
+                <ScalarProperty Name="IsCloudWeek" ColumnName="IsCloudWeek" />
+                <ScalarProperty Name="UpgradeTrainerRatio" ColumnName="UpgradeTrainerRatio" />
+                <ScalarProperty Name="IsFreelancerShowFee" ColumnName="IsFreelancerShowFee" />
+                <ScalarProperty Name="IsComboType" ColumnName="IsComboType" />
+                <ScalarProperty Name="Duration_of_original_video" ColumnName="Duration_of_original_video" />
+                <ScalarProperty Name="Duration_of_edited_Video" ColumnName="Duration_of_edited_Video" />
+                <ScalarProperty Name="flexi_sample_url" ColumnName="flexi_sample_url" />
+                <ScalarProperty Name="IsQubitsCertified" ColumnName="IsQubitsCertified" />
+                <ScalarProperty Name="Assignment_Video_Duration" ColumnName="Assignment_Video_Duration" />
+                <ScalarProperty Name="QubitsPaperSet" ColumnName="QubitsPaperSet" />
+                <ScalarProperty Name="IsFourHoursshow" ColumnName="IsFourHoursshow" />
+                <ScalarProperty Name="Minutes" ColumnName="Minutes" />
+                <ScalarProperty Name="Hours" ColumnName="Hours" />
+                <ScalarProperty Name="EditEndDate" ColumnName="EditEndDate" />
+                <ScalarProperty Name="EditStartDate" ColumnName="EditStartDate" />
+                <ScalarProperty Name="IsILORecording" ColumnName="IsILORecording" />
+                <ScalarProperty Name="CreatorOfKoenigCraftedCourseEmpID" ColumnName="CreatorOfKoenigCraftedCourseEmpID" />
+                <ScalarProperty Name="TypeOfCourse" ColumnName="TypeOfCourse" />
+                <ScalarProperty Name="IsShowFree" ColumnName="IsShowFree" />
+                <ScalarProperty Name="EditorName" ColumnName="EditorName" />
+                <ScalarProperty Name="Assignment_ID_For_Video" ColumnName="Assignment_ID_For_Video" />
+                <ScalarProperty Name="ServiceTemplate_expirydate" ColumnName="ServiceTemplate_expirydate" />
+                <ScalarProperty Name="og_image_path" ColumnName="og_image_path" />
+                <ScalarProperty Name="DeveloperRemarks" ColumnName="DeveloperRemarks" />
+                <ScalarProperty Name="ExpiryDate" ColumnName="ExpiryDate" />
+                <ScalarProperty Name="AdditionalTopic" ColumnName="AdditionalTopic" />
+                <ScalarProperty Name="IsAllowAutoDates" ColumnName="IsAllowAutoDates" />
+                <ScalarProperty Name="IsAutoFeeFor1on1_International_Fee" ColumnName="IsAutoFeeFor1on1_International_Fee" />
+                <ScalarProperty Name="Is_Auto_Fee_For_GT_fee_International" ColumnName="Is_Auto_Fee_For_GT_fee_International" />
+                <ScalarProperty Name="IsAutoFeeFor1on1India" ColumnName="IsAutoFeeFor1on1India" />
+                <ScalarProperty Name="Is_Auto_Fee_For_PS_fee" ColumnName="Is_Auto_Fee_For_PS_fee" />
+                <ScalarProperty Name="BaseCourseId" ColumnName="BaseCourseId" />
+                <ScalarProperty Name="IsChangedFromCustomToStandard" ColumnName="IsChangedFromCustomToStandard" />
+                <ScalarProperty Name="isCitation" ColumnName="isCitation" />
+                <ScalarProperty Name="YC_TemplateID" ColumnName="YC_TemplateID" />
+                <ScalarProperty Name="IsWithoutExam" ColumnName="IsWithoutExam" />
+                <ScalarProperty Name="mk" ColumnName="mk" />
+                <ScalarProperty Name="OrderNo" ColumnName="OrderNo" />
+                <ScalarProperty Name="UpdateFscipt" ColumnName="UpdateFscipt" />
+                <ScalarProperty Name="Keyword_td" ColumnName="Keyword_td" />
+                <ScalarProperty Name="CourseLaunchedbyEmpID" ColumnName="CourseLaunchedbyEmpID" />
+                <ScalarProperty Name="EvangelistName" ColumnName="EvangelistName" />
+                <ScalarProperty Name="LastCltCreationDt" ColumnName="LastCltCreationDt" />
+                <ScalarProperty Name="IsDC" ColumnName="IsDC" />
+                <ScalarProperty Name="TemplateType" ColumnName="TemplateType" />
+                <ScalarProperty Name="AvailabilityFrom" ColumnName="AvailabilityFrom" />
+                <ScalarProperty Name="IsAutoFeeUpdatable" ColumnName="IsAutoFeeUpdatable" />
+                <ScalarProperty Name="IsAutoDateUpdatable" ColumnName="IsAutoDateUpdatable" />
+                <ScalarProperty Name="IsServiceTemplate" ColumnName="IsServiceTemplate" />
+                <ScalarProperty Name="ServiceTemplate" ColumnName="ServiceTemplate" />
+                <ScalarProperty Name="courseid_d" ColumnName="courseid_d" />
+                <ScalarProperty Name="ExamId" ColumnName="ExamId" />
+                <ScalarProperty Name="Fileupdationby" ColumnName="Fileupdationby" />
+                <ScalarProperty Name="FileupdationDate" ColumnName="FileupdationDate" />
+                <ScalarProperty Name="VideoUrl" ColumnName="VideoUrl" />
+                <ScalarProperty Name="pptUrl" ColumnName="pptUrl" />
+                <ScalarProperty Name="FileUrl" ColumnName="FileUrl" />
+                <ScalarProperty Name="DurInHrs" ColumnName="DurInHrs" />
+                <ScalarProperty Name="edxURL" ColumnName="edxURL" />
+                <ScalarProperty Name="BlogURL" ColumnName="BlogURL" />
+                <ScalarProperty Name="IsDiscontinued" ColumnName="IsDiscontinued" />
+                <ScalarProperty Name="IsDuplicate" ColumnName="IsDuplicate" />
+                <ScalarProperty Name="TotHardDiskMemory" ColumnName="TotHardDiskMemory" />
+                <ScalarProperty Name="RAM" ColumnName="RAM" />
+                <ScalarProperty Name="CLevel" ColumnName="CLevel" />
+                <ScalarProperty Name="Priority" ColumnName="Priority" />
+                <ScalarProperty Name="VendorId" ColumnName="VendorId" />
+                <ScalarProperty Name="NoIndex" ColumnName="NoIndex" />
+                <ScalarProperty Name="IsFreelancer" ColumnName="IsFreelancer" />
+                <ScalarProperty Name="CoursePreRequisites" ColumnName="CoursePreRequisites" />
+                <ScalarProperty Name="CourseContent" ColumnName="CourseContent" />
+                <ScalarProperty Name="CouseAudience" ColumnName="CouseAudience" />
+                <ScalarProperty Name="CourseIntro" ColumnName="CourseIntro" />
+                <ScalarProperty Name="VMachineConfigId" ColumnName="VMachineConfigId" />
+                <ScalarProperty Name="MachineConfigId" ColumnName="MachineConfigId" />
+                <ScalarProperty Name="DC_Type3" ColumnName="DC_Type3" />
+                <ScalarProperty Name="DC_Type2" ColumnName="DC_Type2" />
+                <ScalarProperty Name="DC_Type1" ColumnName="DC_Type1" />
+                <ScalarProperty Name="DC_Cost3" ColumnName="DC_Cost3" />
+                <ScalarProperty Name="DC_Cost2" ColumnName="DC_Cost2" />
+                <ScalarProperty Name="DC_Cost1" ColumnName="DC_Cost1" />
+                <ScalarProperty Name="Courseware_Type3" ColumnName="Courseware_Type3" />
+                <ScalarProperty Name="Courseware_Type2" ColumnName="Courseware_Type2" />
+                <ScalarProperty Name="Courseware_Type1" ColumnName="Courseware_Type1" />
+                <ScalarProperty Name="KoenigTrainers" ColumnName="KoenigTrainers" />
+                <ScalarProperty Name="Frequency" ColumnName="Frequency" />
+                <ScalarProperty Name="CourseStatus" ColumnName="CourseStatus" />
+                <ScalarProperty Name="UploadFilePath" ColumnName="UploadFilePath" />
+                <ScalarProperty Name="UploadFileDesc" ColumnName="UploadFileDesc" />
+                <ScalarProperty Name="PSDeduction" ColumnName="PSDeduction" />
+                <ScalarProperty Name="DubaiCost" ColumnName="DubaiCost" />
+                <ScalarProperty Name="AddPDTrnCostST" ColumnName="AddPDTrnCostST" />
+                <ScalarProperty Name="AddPDTrnCostGT" ColumnName="AddPDTrnCostGT" />
+                <ScalarProperty Name="PSExam" ColumnName="PSExam" />
+                <ScalarProperty Name="PSPrice" ColumnName="PSPrice" />
+                <ScalarProperty Name="TODCostEMEA" ColumnName="TODCostEMEA" />
+                <ScalarProperty Name="TODCostIndia" ColumnName="TODCostIndia" />
+                <ScalarProperty Name="FCRDOMCost" ColumnName="FCRDOMCost" />
+                <ScalarProperty Name="FCRCost" ColumnName="FCRCost" />
+                <ScalarProperty Name="ExtDCCost" ColumnName="ExtDCCost" />
+                <ScalarProperty Name="IntDCCost" ColumnName="IntDCCost" />
+                <ScalarProperty Name="MiscCost" ColumnName="MiscCost" />
+                <ScalarProperty Name="Cost3" ColumnName="Cost3" />
+                <ScalarProperty Name="Cost2" ColumnName="Cost2" />
+                <ScalarProperty Name="Cost1" ColumnName="Cost1" />
+                <ScalarProperty Name="CourseOrder" ColumnName="CourseOrder" />
+                <ScalarProperty Name="careerEnable" ColumnName="careerEnable" />
+                <ScalarProperty Name="Final" ColumnName="Final" />
+                <ScalarProperty Name="OldDescription" ColumnName="OldDescription" />
+                <ScalarProperty Name="Type" ColumnName="Type" />
+                <ScalarProperty Name="MetaDescription" ColumnName="MetaDescription" />
+                <ScalarProperty Name="MetaKeyword" ColumnName="MetaKeyword" />
+                <ScalarProperty Name="MetaTitle" ColumnName="MetaTitle" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="OldPrerequisites" ColumnName="OldPrerequisites" />
+                <ScalarProperty Name="CourseURL" ColumnName="CourseURL" />
+                <ScalarProperty Name="OldExam" ColumnName="OldExam" />
+                <ScalarProperty Name="OldOverview" ColumnName="OldOverview" />
+                <ScalarProperty Name="OldCourseLogo" ColumnName="OldCourseLogo" />
+                <ScalarProperty Name="OldParentId" ColumnName="OldParentId" />
+                <ScalarProperty Name="OldCourseId" ColumnName="OldCourseId" />
+                <ScalarProperty Name="ModifiedOn" ColumnName="ModifiedOn" />
+                <ScalarProperty Name="ModifiedBy" ColumnName="ModifiedBy" />
+                <ScalarProperty Name="CreatedOn" ColumnName="CreatedOn" />
+                <ScalarProperty Name="CreatedBy" ColumnName="CreatedBy" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="TotalOldSFT" ColumnName="TotalOldSFT" />
+                <ScalarProperty Name="TotalOldFT" ColumnName="TotalOldFT" />
+                <ScalarProperty Name="TotalOldRT" ColumnName="TotalOldRT" />
+                <ScalarProperty Name="TotalDuration2" ColumnName="TotalDuration2" />
+                <ScalarProperty Name="TotalDuration1" ColumnName="TotalDuration1" />
+                <ScalarProperty Name="TotalStDuration" ColumnName="TotalStDuration" />
+                <ScalarProperty Name="OldSFT" ColumnName="OldSFT" />
+                <ScalarProperty Name="OldFT" ColumnName="OldFT" />
+                <ScalarProperty Name="OldRT" ColumnName="OldRT" />
+                <ScalarProperty Name="Duration2" ColumnName="Duration2" />
+                <ScalarProperty Name="Duration1" ColumnName="Duration1" />
+                <ScalarProperty Name="StDuration" ColumnName="StDuration" />
+                <ScalarProperty Name="TechId" ColumnName="TechId" />
+                <ScalarProperty Name="OldCId" ColumnName="OldCId" />
+                <ScalarProperty Name="CorderNew" ColumnName="CorderNew" />
+                <ScalarProperty Name="BookCost" ColumnName="BookCost" />
+                <ScalarProperty Name="LabReqLocal_O" ColumnName="LabReqLocal_O" />
+                <ScalarProperty Name="LabReqOnsite_O" ColumnName="LabReqOnsite_O" />
+                <ScalarProperty Name="PostCourse_O" ColumnName="PostCourse_O" />
+                <ScalarProperty Name="PreCourse_O" ColumnName="PreCourse_O" />
+                <ScalarProperty Name="Summary" ColumnName="Summary" />
+                <ScalarProperty Name="PSName" ColumnName="PSName" />
+                <ScalarProperty Name="MenuName" ColumnName="MenuName" />
+                <ScalarProperty Name="CCode" ColumnName="CCode" />
+                <ScalarProperty Name="Heading" ColumnName="Heading" />
+                <ScalarProperty Name="CName" ColumnName="CName" />
+                <ScalarProperty Name="CId" ColumnName="CId" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

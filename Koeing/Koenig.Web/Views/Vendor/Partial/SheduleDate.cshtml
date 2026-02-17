@@ -1,0 +1,49 @@
+﻿@model List<Koenig.Web.Models.CourseSsTable1>
+
+@if (Model != null && Model.Count > 0)
+{
+    var _Month1 = Model.GroupBy(g => new { g.Month }).Select(x => x.FirstOrDefault()).FirstOrDefault().Month;
+    var Date = Model.GroupBy(g => new { g.Month }).Select(x => x.FirstOrDefault()).FirstOrDefault().StartDate;
+    var Sedule = Model.Where(x => x.Month == _Month1).ToList();
+    var Cuntry = Convert.ToString(ViewBag.Cuntry);
+    var SDate = Model.Select(x => new { x.StartDate, x.EndDate }).Distinct().ToList();
+    var Zone = SessionHelper.GetZoneByIdbyCountryName(Cuntry);
+    foreach (var item1 in Sedule)
+    {
+        if (item1.StartDate.ToString("ddMMyyyy") == item1.EndDate.ToString("ddMMyyyy"))
+        {
+            <a class="jss121 jss119" href="javascript:void(0);" onclick="DateBookNow(@ViewBag.CourseId,'@ViewBag.Currency',@ViewBag.Duration,'@ViewBag.Amount','@item1.StartDate.ToString("dd") @item1.StartDate.ToString("MMM")','@item1.StartTime.ToString("hh:mm") - @item1.EndTime.ToString("hh:mm") (@Zone.Item2)')">
+
+                <label class="MuiTypography-body1">@item1.StartDate.ToString("dd")</label>
+                <span class="MuiTypography-caption">@item1.StartDate.ToString("MMM")</span>
+                <span class="MuiTypography-caption">@item1.StartTime.ToString("hh:mm tt") - @item1.EndTime.ToString("hh:mm tt") (@Zone.Item2)</span>
+
+            </a>
+        }
+        else
+        {
+            if (item1.StartDate.ToString("MMM") == item1.EndDate.ToString("MMM"))
+            {
+                <a class="jss121 jss119" href="javascript:void(0);" onclick="DateBookNow(@ViewBag.CourseId,'@ViewBag.Currency',@ViewBag.Duration,'@ViewBag.Amount','@item1.StartDate.ToString("dd")-@item1.EndDate.ToString("dd") @item1.StartDate.ToString("MMM")','@item1.StartTime.ToString("hh:mm") - @item1.EndTime.ToString("hh:mm") (@Zone.Item2)')">
+
+                    <label class="MuiTypography-body1">@item1.StartDate.ToString("dd")-@item1.EndDate.ToString("dd")</label>
+                    <span class="MuiTypography-caption">@item1.StartDate.ToString("MMM")</span>
+                    <span class="MuiTypography-caption">@item1.StartTime.ToString("hh:mm tt") - @item1.EndTime.ToString("hh:mm tt") (@Zone.Item2)</span>
+
+                </a>
+            }
+            else
+            {
+                <a class="jss121 jss119" href="javascript:void(0);" onclick="DateBookNow(@ViewBag.CourseId,'@ViewBag.Currency',@ViewBag.Duration,'@ViewBag.Amount','@item1.StartDate.ToString("dd MMM")-@item1.EndDate.ToString("dd MMM")','@item1.StartTime.ToString("hh:mm") - @item1.EndTime.ToString("hh:mm") (@Zone.Item2)')">
+
+                    <label class="MuiTypography-body1">@item1.StartDate.ToString("dd MMM")-@item1.EndDate.ToString("dd MMM")</label>
+                    @*<span class="MuiTypography-caption">@item1.StartDate.ToString("MMM")</span>*@
+                    <span class="MuiTypography-caption">@item1.StartTime.ToString("hh:mm tt") - @item1.EndTime.ToString("hh:mm tt") (@Zone.Item2)</span>
+
+                </a>
+            }
+        }
+
+
+    }
+}

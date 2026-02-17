@@ -1,0 +1,225 @@
+﻿@{
+    ViewBag.Title = "Topic Based Training - Koenig Solutions";
+    ViewBag.MetaDescription = "Topic Based Training - Koenig Solutions";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+        string country = ViewBag.country;
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Knowledge On Call</a></li>
+}
+
+<!--==========================
+  About Us Section
+============================-->
+
+<style>
+        #updatearea > .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 + .col-md-6 {
+            display: block;
+        } 
+        .tbt-search {
+            margin-top: 30px;
+        }
+        .tbt-search .btn-search {
+            color: #fff;
+            background-color: #007bff !important;
+            border-color: #007bff;
+            height: 38px;
+        }
+        .fa-search:before {
+            font-size: 18px;
+        }
+        .banner {
+            position: relative;
+        }
+        .banner-content {     
+            position: absolute;
+            left: 15px;
+            top: 0;
+            width: 50%;
+            bottom: 0;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .banner-content h3 {
+            font-size: 22px !important;
+            margin-bottom: 10px;
+            margin-top: 0;
+            display: flex;
+            color: #13365b;
+            font-weight: bold;
+        }
+        .banner-content h3 span {
+            margin-right: 10px;
+        }
+        .banner-content h1 {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0052b7;
+        }
+        .search-heading {
+            font-size: 20px !important;
+            text-align: center;
+            color: #008dd1 !important;
+            margin-bottom: 15px;
+        }
+        .title-search {
+            display: inline-block;
+            max-width: 300px;
+            width: 100%;
+        }
+        @@media (max-width: 767px) {
+            .banner-content h3 {
+                margin-bottom: 2px;
+                font-size: 1rem !important;
+            }
+            .banner-content h1 {
+                font-size: 1.1rem;
+            }
+        }
+        @@media (max-width: 550px) {
+            .banner-content h3 {
+                font-size: 0.7rem !important;
+            }
+            .banner-content h1 {
+                font-size: 0.9rem;
+            }
+        }
+        @@media (max-width: 350px) {
+            .banner-content h3 {
+                font-size: 0.5rem !important;
+            }
+            .banner-content h1 {
+                font-size: 0.7rem;
+            }
+        }
+</style>
+<section id="contact" class="main-section">
+
+    <div class="container">
+
+        <div class="main-heading">
+            <h3>Knowledge On Call</h3>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+
+            <div class="banner">
+                <img src="@Url.Content("~/images/tbt-ban-2.jpg")" alt="Koenig History" class="img-fluid mx-auto d-block w-100">
+                <div class="banner-content">
+                    <h3>Do you desperately need an expert to give you insights into a technology?</h3>
+                    <h3>If your answer is yes, Koenig's Knowledge-on-Call can be your saviour.</h3>
+                </div>
+            </div>
+
+            
+
+                @* <div class="row justify-content-center tbt-search">
+                    <div id="search-bar" class="col-md-5 mb-2">
+                        
+                        <form class="navbar-form" role="search" action="/search" id="refresh">
+                            <div class="input-group">
+                                <input class="form-control search-input" placeholder="Search for topics" id="tbtseacrh" minlength="2" name="tbt-seacrh" required="required" type="text" value="">
+                                @*<div class="input-group-btn">
+                                    <button class="btn btn-default btn-search fa fa-search" type="button"></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div> *@
+                
+                <div class="row">
+                    <div class="col-md-12 mt-4 mb-3">
+
+                        <div class="careerform">
+                            <div class="applynowForm" style=" margin-top: 0px;">
+
+                                <div class="titleBar" style="margin-top:0px">
+                                    I need a KOC on<span id="spntopicText"></span>
+                                    <form class="navbar-form title-search" role="search" action="/search" id="refresh">
+                                        <div class="input-group">
+                                            <input class="form-control search-input" placeholder="Search for topics" id="tbtseacrh" minlength="2" name="tbt-seacrh" required="required" type="text" value="">
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <div class="col-md-12" id="frmeeq">
+                                    @Html.Partial(@"~\Views\Widget\TBTBottomEnquiry.cshtml", new Koenig.Web.Models.TBTEnquireModel() { Country=country})
+                                    <div>
+                                    </div>
+                                </div>
+
+                                <div id="ctl00_ContentPlaceHolder1_progressBar" style="display:none;" role="status" aria-hidden="true">
+
+                                    <div class="pleaseWait">
+                                        <img src="Training-Calendar/images/loader.gif" alt="Loading" class="bind">
+                                    </div>
+                                    <div class="bgBox"></div>
+                                </div>
+                                <div class="overlay1">
+                                </div>
+                            </div>
+
+                            <div class="overlay1">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- #about -->
+ 
+<script>
+    var country = "@country";
+
+    $(document).ready(function () {
+        
+
+        $("#tbtseacrh").autocomplete({
+            delay: 0,
+            source: function (request, response) {
+                $.ajax({
+                    url: "/Comman/GetSearchTBTCourseModule",
+                    type: "POST",
+                    dataType: "json",
+                    data: { prefix: request.term },
+                    success: function (data) {
+                        if (data != null) {
+                            response($.map(data, function (item) {
+                                var Name = item.CourseName + ", " + item.ChapterName.split(':')[1];
+                                return { label: Name, value: item.CourseId, ChapterName: item.ChapterName };
+                            }))
+                        }
+
+                    }
+                })
+
+            },
+            select: function (e, i) {
+              
+                $("#spntopicText").html("for "+i.item.label);
+                $("#Topic").val(i.item.label);
+                $("#tbtseacrh").val(i.item.label); 
+                return false;
+            },
+            minLength: 0,
+            autoSelect: true,
+            autoFocus: true,
+        }).focus(function () {
+            $(this).data("uiAutocomplete").search($(this).val());
+        });
+
+    });
+ 
+
+
+</script>

@@ -1,0 +1,51 @@
+﻿@model Koenig.Web.Models.NewsletterModel
+<div class="container mt-5">
+    <div class="bg-secondary rounded-3 py-5 px-3 px-sm-4 px-lg-5 px-xl-0">
+        <div class="row align-items-center py-lg-4">
+            <div class="col-xl-5 col-md-6 offset-xl-1 mb-4 mb-md-0">
+                <div class="susb-box">
+                    <img src="~/assets/media/index/alert.svg" width="64" class="mr-3" alt="news icon">
+                    <div class="ps-3 ms-sm-3">
+                        <h2 class="h4 mb-0 headline_subscribe">Subscribe to our Newsletter</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-5 col-md-6">
+                <div class="ps-lg-5 ms-xl-2">
+
+        
+                    @*@using (Ajax.BeginForm("NewsLetter", "Comman",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "_OnNewsLetterSuccess" 
+
+                   }, new { id = "NewsletterUpdateForm", @class = "input-group input-group-lg needs-validation mt-2" }))
+                    {
+
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control rounded-start ps-5 susb-input", @autocomplete = "off", @placeholder = "Enter Email" })
+
+                        <button type="submit" class="btn btn-primary px-sm-4">Subscribe</button>
+                        <br />
+
+                    }*@
+                    <form action="/Comman/NewsLetter?Length=6" class="input-group input-group-lg needs-validation mt-2" data-ajax="true" data-ajax-success="_OnNewsLetterSuccess" id="NewsletterUpdateForm" method="post" novalidate="novalidate">
+                        <input autocomplete="off" class="form-control rounded-start ps-5 susb-input" data-val="true" data-val-regex="Please Enter Correct Email Address" data-val-regex-pattern="^([a-zA-Z0-9_\.\-])+\@@(([a-zA-Z0-9\-])+\.)+([a-zA-Z0-9]{2,4})+$" data-val-required="The Email is required." id="Email" name="Email" placeholder="Email" type="text" value="">                        <button type="submit" class="btn btn-primary px-sm-4">Subscribe</button>
+                        <br>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    function _OnNewsLetterSuccess(response) {
+        $(".susb-input").val("");
+         if (response) {
+             bootbox.alert("You have subscribed newsletter successfully!! .")
+        } else {
+             bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        }
+    }
+</script>

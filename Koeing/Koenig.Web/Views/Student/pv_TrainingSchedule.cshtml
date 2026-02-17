@@ -1,0 +1,201 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@{
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var timeZoneAbbreviation = "";
+    var TimeZone = "India Standard Time";
+    var totalDuration = 0.0;
+    //var isFreelancerDisplay = false;
+    var dates = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Date, s.StHour, s.StMinute, s.EndHour, s.EndMinute, s.Duration, s.LeaveForDay, s.Reason }).AsQueryable().Distinct().OrderBy(o => o.Date).ToList();
+
+    var lastDateRec = dates.OrderBy(Dt => Dt.Date).ToList().Last();
+    //var firstDateRec = dates.OrderBy(Dt => Dt.Date).ToList().First();
+
+    //if(firstDateRec != null && lastDateRec != null)
+    //{
+    //    isFreelancerDisplay = (firstDateRec.Date) >= DateTime.Now.Date && (lastDateRec.Date) <= DateTime.Now.Date;
+    //}
+    foreach (var s in dates)
+    {
+        try
+        {
+            totalDuration = totalDuration + Convert.ToDouble(s.Duration);
+        }
+        catch
+        {
+        }
+    }
+}
+
+
+@if (Model != null)
+{
+
+    <style>
+        .tooltip_c {
+            position: relative;
+            display: inline-block;
+        }
+
+            .tooltip_c .tooltiptext {
+                visibility: hidden;
+                width: 120px;
+                background-color: #555;
+                color: #fff;
+                text-align: center;
+                border-radius: 6px;
+                padding: 5px 0;
+                position: absolute;
+                z-index: 1;
+                bottom: 125%;
+                left: 50%;
+                margin-left: -60px;
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+
+                .tooltip_c .tooltiptext::after {
+                    content: "";
+                    position: absolute;
+                    top: 100%;
+                    left: 50%;
+                    margin-left: -5px;
+                    border-width: 5px;
+                    border-style: solid;
+                    border-color: #555 transparent transparent transparent;
+                }
+
+            .tooltip_c:hover .tooltiptext {
+                visibility: visible;
+                opacity: 1;
+            }
+
+        .dayWise {
+            padding-left: 0%;
+        }
+
+
+        .popCss {
+            margin-left: 7px;
+            width: 6%;
+        }
+    </style>
+
+    using (Ajax.BeginForm("TrainerSchedule", "StudentDetail",
+                                new AjaxOptions
+                                {
+                                    OnSuccess = "ScheduleSuccess",
+                                    OnFailure = "ScheduleFailure",
+                                    HttpMethod = "POST",
+                                    InsertionMode = InsertionMode.Replace,
+                                    OnBegin = "ShowLoader",
+                                    OnComplete = "HideLoader"
+                                }))
+    {
+        <div class="modal fade" id="ModalSchedule" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalSchedule" aria-bs-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+
+                        <h5 class="modal-title" id="exampleModalSchedule">Move Next Date</h5>
+                        <button type="button" onclick="clearModal()" id="btnclose" class="close" data-bs-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        @foreach (SelectListItem i in ViewBag.CurrentDate)
+                        {
+                            if (Convert.ToDateTime(i.Text).Date > DateTime.Now.Date)
+                            {
+                                @Html.CheckBox("CurrentDate", true, new { value = i.Value, @class = "popCss" })
+
+                                @i.Text
+                            }
+
+                        }
+
+                        @foreach (SelectListItem i in ViewBag.DateListItem)
+                        {
+                            @Html.CheckBox("DateListItem", false, new { value = i.Value, @class = "popCss2" })
+                            @Html.Label(i.Text)
+                        }
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit"  onclick="commonLOG('Schedule change by Student','Schedule change by Student','Schedule change by Student via LET')" class="primary-theme-button">Update</button>
+                        <input type="hidden" value="@Model.StudentAssignment.TrainerBatchId" name="hdnAssignmentId" id="hdnAssignmentId" />
+                        <input type="hidden" value="@Model.StudentAssignment.ClientId" name="hdn-Pref-clientid" id="hdn-Pref-clientid" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+
+    <div class="dayWise">
+        @if (Model.paxCount == 1 && ViewBag.Count > 0 && lastDateRec.Date > DateTime.Now.Date && Model.StudentAssignment.TrainerEmail.Contains("koenig-solution"))
+        {
+            <a class="anchor-pass" data-bs-toggle="modal" data-bs-target="#ModalSchedule" data-bs-backdrop="static" data-bs-keyboard="false" 
+               onclick="commonLOG('Schedule change only view by Student','Schedule change only view by Student','Schedule change only view by Student via LET')">Click here to change your Training Schedule.</a>
+        }
+    </div>
+
+}
+
+<script>
+    function ScheduleSuccess(response) {
+        if (response.Status == "Success") {
+            $(".close").click();
+            bootbox.alert(response.Message);
+            location.reload();
+        }
+        else {
+            $(".close").click();
+            bootbox.alert(response.Message);
+        }
+    }
+
+    function ScheduleFailure(response) {
+        $(".close").click();
+        bootbox.alert(response.Message);
+    }
+
+    function clearModal() {
+        var checkboxes = document.querySelectorAll("#ModalSchedule .popCss");
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = true;
+        });
+
+        var checkboxes2 = document.querySelectorAll("#ModalSchedule .popCss2");
+        checkboxes2.forEach(function (checkbox) {
+            checkbox.checked = false;
+        });
+    }
+</script>
+<script>
+    $(document).ready(function () {
+        var popCssCheckedCount = $(".popCss:checked").length;;
+        var popCss2CheckedCount = 0;
+
+        $(".popCss").on("click", function () {
+            popCssCheckedCount = $(".popCss:checked").length;
+            var combinedCount = popCssCheckedCount + popCss2CheckedCount;
+            checkCombinedCount(combinedCount);
+        });
+
+        $(".popCss2").on("click", function () {
+            popCss2CheckedCount = $(".popCss2:checked").length;
+            var combinedCount = popCssCheckedCount + popCss2CheckedCount;
+            checkCombinedCount(combinedCount);
+        });
+
+        function checkCombinedCount(combinedCount) {
+            if (combinedCount > @ViewBag.CurrentDate.Count) {
+                bootbox.alert("Please uncheck the date to change the future dates.");
+                $("#ModalSchedule").modal('hide');
+                clearModal();
+            }
+        }
+    });
+</script>
+
+
+

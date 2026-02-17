@@ -1,0 +1,128 @@
+﻿@model Koenig.Web.Models.BTBSessionEnquireModel
+@using reCAPTCHA.MVC
+@{
+
+    var countyName = Koenig.Web.Helpers.SelectHelper.ListCountry().Select(x => new SelectListItem { Value = x.Text, Text = x.Text }).ToList();
+}
+
+@using (Ajax.BeginForm("PostBTBSessionEnquery", "BTBSession", new AjaxOptions { HttpMethod = "POST", OnBegin = "fnOnBeginReq", OnSuccess = "fnBTBSuccess(data);", OnFailure = "Errmsg(data);" }, new { id = "RgForm" }))
+{
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h4 class="modal-title InB">Registration Form</h4> <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(x => x.CourseId)
+                @Html.HiddenFor(x => x.Id)
+                @Html.HiddenFor(x => x.CourseName)
+                @Html.HiddenFor(x => x.Date)
+                @Html.HiddenFor(x => x.Time)
+                @Html.HiddenFor(x => x.TimeZoneName)
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Name, new { @class = "form-control", placeholder = "Name*" })
+                            @Html.ValidationMessageFor(x => x.Name, "", new { @class = "text-danger" })
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Email, new { @class = "form-control", placeholder = "Email*" })
+                            @Html.ValidationMessageFor(x => x.Email, "", new { @class = "text-danger" })
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Phone, new { @class = "form-control", placeholder = "Phone*" })
+                            @Html.ValidationMessageFor(x => x.Phone, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.DropDownListFor(x => x.Country, countyName, "--Select Country--", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Country, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextAreaFor(x => x.Query, new { @class = "form-control", placeholder = "Submit Query" })
+                            @Html.ValidationMessageFor(x => x.Query)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.Recaptcha(theme: CaptchaTheme.Light)
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <a href="javascript:void()" class="btn btn-primary" id="btnspin" style="display:none">
+                    <i class="fa fa-spinner fa-spin"></i> Submit
+                </a>
+                <input type="submit" id="btnsubmit1" value="Submit" class="btn btn-primary" name="Submit" />
+                <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPopupClose">Exit</button>
+            </div>
+
+        </div>
+    </div>
+}
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $(".close").click(function () {
+            $("#RegistrationForm").hide();
+            //  FormClear();
+        });
+        $("#btnPopupClose").click(function () {
+            $("#RegistrationForm").hide();
+            // FormClear();
+        });
+    })
+
+    function fnBTBSuccess(data) {
+
+        if (data.IsStatus) {
+            bootbox.alert("Thank you for sharing your details. We have captured your interest for this program and will be sharing the joining details with you shortly.");
+            $("#RegistrationForm").hide();
+            $("#btnsubmit1").show();
+            $("#btnspin").hide();
+
+        } else {
+            bootbox.alert(data.Message);
+            $("#RegistrationForm").hide();
+            //  FormClear();
+            $("#btnspin").hide();
+        }
+    }
+
+    function fnOnBeginReq() {
+        $("#btnsubmit1").hide();
+        $("#btnspin").show();
+        return true;
+    }
+</script>

@@ -1,0 +1,153 @@
+﻿
+@model Koenig.Web.Models.AwsAccelerationEnquiry
+
+@*@using (Html.BeginForm("PostAwsAccelerationEnquery", "MicrosoftWebpage", FormMethod.Post, new { id = "feeUpdateForm", @style = "margin-top: 20px;", @class = "row" }))
+    {*@
+@using (Ajax.BeginForm("PostAwsAccelerationEnquery", "MicrosoftWebpage",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "_OnSuccess"
+                       // OnBegin = "validateForm($(this))"
+                   }, new { id = "form" }))
+{
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h4 class="modal-title InB">Registration Form</h4>   <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(x => x.CourseId)
+                @Html.HiddenFor(x => x.CourseName)
+                @Html.HiddenFor(x => x.CountryName)
+                @Html.HiddenFor(x => x.StartDate)
+                @Html.HiddenFor(x => x.EndDate)
+                @Html.HiddenFor(x => x.StartTime)
+                @Html.HiddenFor(x => x.EndTime)
+                <div class="row">
+                    <div class="col-lg-12">
+                        <label id="lblCourseName" class=""></label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <label id="_Date" class="">Date: </label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Name, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Name) })
+                            @Html.ValidationMessageFor(x => x.Name)
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Email, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Email) })
+                            @Html.ValidationMessageFor(x => x.Email)
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Phone, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Phone) })
+                            @Html.ValidationMessageFor(x => x.Phone)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.CompanyName, new { @class = "form-control", placeholder = "Company Name" })
+                            @Html.ValidationMessageFor(x => x.CompanyName)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextAreaFor(x => x.Remark, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.Remark) })
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <input type="submit" id="btnsubmit1" value="Submit" class="btn btn-primary" name="Submit" />
+                <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPopupClose">Close</button>
+            </div>
+
+        </div>
+    </div>
+
+
+
+
+
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        //$("#feeUpdateForm").submit(function (e) {
+        //    var form = $("#feeUpdateForm");
+        //    form.validate();
+        //    if (form.valid()) {
+        //        $("#btnfeeformsubmit").hide();
+        //        $("#btnfeesubmitloder").show();
+        //    }
+
+        //});
+        $(".close").click(function () {
+            $("#RegistrationForm").hide();
+
+        });
+        $("#btnPopupClose").click(function () {
+            $("#RegistrationForm").hide();
+
+        });
+       
+    });
+    function _OnSuccess(data) {
+        if (data.IsVerified) {
+            bootbox.alert(data.Message);
+            $("#RegistrationForm").hide();
+        } else {
+            bootbox.alert("Some thing wrorng");
+            $("#RegistrationForm").hide();
+        }
+    }
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+</script>
+
+
+
+

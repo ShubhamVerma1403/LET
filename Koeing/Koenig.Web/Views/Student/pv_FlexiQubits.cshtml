@@ -1,0 +1,2088 @@
+﻿@using System.Text.RegularExpressions
+@model Koenig.Web.Models.StudentModel
+@{
+    var vvList = ViewBag.ListQubits;
+    var cnt = vvList.Count;
+
+    var totalQuestions = 0;
+    var totalCorrect = 0;
+    var totalInCorrect = 0;
+    var totalAttempted = 0;
+    var percentage = 0;
+    var quizAttempted = 0;
+    var display = 0;
+    var lbl = 0;
+
+    var tst = 1;
+    var un = "_";
+    var fm = "Cust";
+    var chkk = "chkk";
+
+    var Taq = "TAQ";
+    var COR = "COR";
+    var InCOR = "ICOR";
+    var NATTM = "NAATEM";
+
+    var RST = "RST";
+    var ATMPT = "ATMPT";
+    var showChooseNoOfQuestionColumn = false;
+
+    Model.qubitPrePostTest = Model != null && Model.qubitPrePostTest != null && Model.qubitPrePostTest.Count > 0
+                            && DateTime.Now.Date > Convert.ToDateTime(Model.StudentAssignment.StartDate).Date ? Model.qubitPrePostTest.Where(x => x.PaperType.ToLower() != "pre").ToList()
+                            : Model.qubitPrePostTest;
+
+    Model.qubitPrePostTest = Model != null && Model.qubitPrePostTest != null && Model.qubitPrePostTest.Count > 0
+                        && DateTime.Now.Date < Convert.ToDateTime(Model.StudentAssignment.EndDate).Date ? Model.qubitPrePostTest.Where(x => x.PaperType.ToLower() != "post").ToList()
+                        : Model.qubitPrePostTest;
+
+}
+
+
+
+<style>
+    .progess-group {
+        background-color: #535c68;
+        width: 300px;
+        padding: 50px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        border-radius: 5px;
+        box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;
+    }
+
+    .circular-progress {
+        height: 108px;
+        width: 108px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        transition: 0.5s;
+        text-align: center;
+        flex-direction: column;
+        background-color: #E8F7FF
+    }
+
+        .circular-progress span {
+            display: block;
+            line-height: 30px
+        }
+
+        .circular-progress::before {
+            content: "";
+            position: absolute;
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            background-color: #fff;
+        }
+
+    .course-value {
+        position: relative;
+        color: #eb4d4b;
+        font-size: 25px;
+        font-weight: 600;
+    }
+
+    .text {
+        margin-top: 18px;
+        font-size: 25px;
+        font-weight: 500;
+        letter-spacing: 1px;
+        color: white;
+    }
+
+    .moduleLabel {
+        font-size: 18px;
+        font-weight: 700;
+    }
+</style>
+<style>
+    :root {
+        --qb-primary: #09A0D0;
+        --qb-primary-dark: #0B7FA6;
+        --qb-text: #17313a;
+        --qb-muted: #5a6b73;
+        --qb-radius-pill: 50px;
+        --qb-radius-sm: 50px;
+        --qb-font: "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* ---------- Layout ---------- */
+    .qb-row {
+        display: flex;
+        align-items: start;
+        gap: 35px;
+        padding: 28px 5px;
+        font-family: var(--qb-font);
+        color: var(--qb-text);
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .qb-orange {
+        color: #FF7A00 !important
+    }
+
+    .qb-moduleinput input {
+        border: 1px solid #0694D1 !important;
+        border-radius: 2px !important;
+        -webkit-appearance: none !important;
+        cursor: pointer;
+        position: relative;
+    }
+
+        .qb-moduleinput input[type="checkbox"]:checked::after {
+            content: "✓";
+            color: white;
+            font-size: 16px;
+            position: absolute;
+            top: 0px;
+            left: 0px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #0694D1;
+            height: 23px;
+            width: 23px;
+        }
+    /* Left column (stacked controls) */
+    .qb-left {
+        flex: 0 0 28%;
+        display: flex;
+        align-items: flex-start;
+    }
+
+    button {
+        font-family: none;
+    }
+
+    .qb-left-inner {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .qb-ttlq {
+        border-left: 1px solid #B3E7FF !important;
+    }
+
+    .qb-nmbrQuestionIncDec {
+        width: 92px !important;
+    }
+
+    .qb-dashboardInnerDiv {
+        width: 245px;
+    }
+
+    .qb-dashbordHeading {
+        padding: 30px 0px 10px 0px !important;
+    }
+
+    .qb-progress-ring {
+        --percent: 68; /* change this value */
+        width: 107px;
+        height: 107px;
+        border-radius: 50%;
+        background: conic-gradient( #4cd137 calc(var(--percent) * 3.6deg), #e8f6ff 0 );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: auto;
+    }
+
+    .qb-progress-inner {
+        width: 90px;
+        height: 90px;
+        background: #fff;
+        border-radius: 50%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .qb-percent {
+        font-size: 28px;
+        font-weight: 700;
+        color: #4cd137;
+    }
+
+    .qb-label {
+        font-size: 14px;
+        color: #6c7a89;
+        line-height: 1.2;
+    }
+
+    .qb-nmbrQuestionIncDec input {
+        width: 50% !important;
+    }
+
+    .qb-incDecBtnDiv {
+        width: 50% !important;
+        gap: 5px !important;
+        padding: 4px 0px;
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    .qb-incdec {
+        line-height: 0px !important;
+    }
+
+    .resetAttmtNow a {
+        padding: 5px 20px;
+        min-width: 79%;
+        margin-top: 0px !important;
+    }
+    /* Center column (big pill) */
+    .qb-center {
+        /*        flex: 1;*/
+        display: flex;
+        justify-content: center;
+        align-items: start;
+        margin-top: 27px;
+    }
+
+    .qb-acclaim-btn {
+        background: #0694D1 !important;
+    }
+    /* Right column (small control) */
+    .qb-right {
+        display: flex;
+        align-items: start;
+        flex: 1;
+        /*        margin-top: 17px;*/
+    }
+
+    .qb-right-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+    }
+
+    /* ---------- Labels ---------- */
+    .qb-left-label,
+    .qb-right-label {
+        font-size: 14px;
+        color: var(--qb-muted);
+        font-weight: 600;
+    }
+
+    /* ---------- Buttons: base ---------- */
+    .qb-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 20px;
+        border-radius: 28px;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+        box-sizing: border-box;
+        white-space: nowrap;
+        min-width: 270px;
+    }
+
+
+    .qb-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+
+    .qb-btn-outline {
+        background: transparent;
+        color: var(--qb-primary);
+        border: 1px solid rgba(9, 160, 208, 0.95);
+        box-shadow: 0 6px 18px rgba(9, 160, 208, 0.06);
+        border-radius: var(--qb-radius-sm);
+        min-width: 270px;
+        justify-content: center;
+    }
+
+
+    /* Filled style (right button) */
+    .qb-btn-filled {
+        background: linear-gradient(180deg, var(--qb-primary), var(--qb-primary-dark));
+        color: #fff;
+        box-shadow: 0 10px 28px rgba(9,160,208,0.18);
+        border: none;
+        border-radius: 36px;
+        /*  padding: 12px 26px;
+    min-width: 260px;*/
+    }
+    /*.qb-btn-filled:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(9,160,208,0.22); }*/
+
+    .qb-ChooseQs {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        width: 100%;
+        padding: 15px 10px;
+        border-bottom: 1px solid #D1EEFB;
+    }
+
+    .QbtsModuleCard {
+        border: 1px solid #D1F1FF !important;
+    }
+    /* ---------- Center pill (large) ---------- */
+    .qb-btn-pill {
+        padding: 16px 64px;
+        border-radius: 50px;
+        font-size: 20px;
+        color: #fff;
+        font-weight: 500;
+        background-color: rgba(6, 148, 209, 1);
+        border: none;
+        background-image: url(/assets/img/arrow-icon.svg);
+    }
+
+    .moduleTitle {
+        font-size: 18px !important;
+        font-weight: 500 !important;
+        line-height: 100%;
+        text-align: center;
+        padding-top: 8px;
+        margin-bottom: 0px !important;
+    }
+
+    .moduleCardheader {
+        min-height: 102px !important;
+        height: auto !important;
+        margin: 0px !important;
+        margin-top: 5px !important;
+    }
+
+    .qb-QubitsTestName {
+        height: auto !important;
+    }
+    /*    .resetAttmtNow a:first-child{
+        margin-top: 10px !important;
+    }*/
+    .resetAttmtNow {
+        padding: 10px 10px !important;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .resetAttmtNow a:last-child {
+            margin-top: 0px !important;
+        }
+
+    .moduleCardfooter {
+        margin-top: 5px !important;
+    }
+
+    .qb-cutomModulePadding {
+        min-height: 355px !important;
+    }
+
+    .qb-caret {
+        margin-left: 10px;
+        font-size: 14px;
+        opacity: 0.9;
+    }
+
+
+    /* ---------- Accessibility focus states ---------- */
+    .qb-btn:focus {
+        outline: 3px solid rgba(9,160,208,0.14);
+        outline-offset: 2px;
+    }
+
+    .qb-Selectedlft {
+        width: auto !important;
+    }
+
+    .qb-SelectedQtsMain {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 70px;
+        margin-bottom: 32px;
+    }
+
+    .qb-SelectedRt {
+        display: flex;
+        align-items: center;
+    }
+
+    .resetBtn, .startTestBtn {
+        width: 130px !important;
+        height: 38px !important;
+        padding: 0px !important;
+    }
+
+    /* ---------- Responsive ---------- */
+    @@media (max-width: 980px) {
+        .qb-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 16px;
+            padding: 18px;
+        }
+
+        .qb-left, .qb-center, .qb-right {
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+
+        .qb-right-inner {
+            align-items: center;
+        }
+
+        .qb-btn-outline, .qb-btn-filled {
+            min-width: 100%;
+            width: 100%;
+        }
+
+        .MCQBtn.qb-btn-pill {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 18px;
+        }
+
+        .selectAllCheckBoxes {
+            min-width: unset;
+        }
+    }
+</style>
+
+@*@if (Model.StudentAssignment.Mode == "23")
+    {
+    <div>
+        <select id="ddlQubits"
+                class=""
+                style="font-size:18px;background-color:#e9e9e9;width:300px!important;"
+                onchange="GetFlexiRecordingForAnnualPlan1(this.value)">
+        </select>
+    </div>
+    }*@
+
+@if (Model != null && Model.IsQubitsAvailable == true && Model.qubitPrePostTest.Count > 0)
+{
+
+
+    <div class="row">
+        @*<div class="col-md-12">
+                <div class="appPOpUpMain">
+                    <p>The Qubits mobile app is now available for convenient test-taking.
+                <span onclick="commonLOG('Qubits QR scan Via LET Student', 'Qubits QR scan Via LET Student', 'LET STUDENT'), openAppPopup();">Download it now</span> </p>
+                </div>
+            </div>*@
+    </div><div class="appDownloadPopupbg" id="appDownloadPopupbg">
+        <div class="appDownloadPopup">
+            <div class="appDownloadPopupHeading">
+                <h2>Get the Qubits app on your phone-scan the QR code now!</h2>
+                <button onclick="closeAppPopup();" type="button"
+                        class="btn-close btn-close-custom"
+                        aria-label="Close"></button>
+            </div>
+            <div class="appDownloadPopupBody">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="qrDiv">
+                            <p>For iPhone users:</p>
+                            <img src="~/assets/newimages/Qr_iOS.png" alt="iOS Qr" />
+                            <a href="https://apps.apple.com/in/app/koenig/id6737761955">
+                                <img src="~/assets/newimages/AppStore.svg" alt="AppStore" />
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-6 brdr">
+                        <div class="qrDiv">
+                            <p>For Android users:</p>
+                            <img src="~/assets/newimages/Qr_Android.png" alt="Qr_Android" />
+                            <a href="https://play.google.com/store/apps/details?id=com.koenig.solutions&hl=en_US">
+                                <img src="~/assets/newimages/GooglePlayStore.svg" alt="GooglePlayStore" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function openAppPopup() {
+            document.getElementById('appDownloadPopupbg').style.display = "block";
+        }
+        function closeAppPopup() {
+            document.getElementById('appDownloadPopupbg').style.display = "none";
+        }
+    </script>
+
+
+    <div class="qb-row" id="smgrid">
+        <div class="qb-left">
+            <div class="qb-left-inner">
+                <div class="qb-left-label">Reset all the questions to improve your score:</div>
+
+                <div class="qb-reset-wrap">
+                    <button class="qb-btn qb-btn-outline" onclick="OpenModalReset();">
+                        <img src="~/assets/img/reset-icon.svg" class="qb-icon" />
+                        Reset
+                    </button>
+                </div>
+
+                <div class="qb-left-label" style="margin-top:18px;">Select all modules to begin your learning:</div>
+
+                <div class="qb-selectall-wrap " id="classListChange">
+                    <button class="qb-btn qb-btn-outline" id="textChange" onclick="toggleCheckboxes();">
+                        <img src="~/assets/img/selectall-icon.svg" class="qb-icon" />
+
+                        <span id="qb-btnTextselect">Select All</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="qb-center">
+            <button class="qb-btn-pill qb-btn-filled" id="QbtsMCQBtn" onclick="viewMcqComponent();">
+                Multiple Choice Questions
+            </button>
+        </div>
+
+        @if ((Model.StudentAssignment.SCID == 376293 && Model.QubitScore >= 67.5m) || (Model.StudentAssignment.SCID != 376293))
+        {
+            <div class="qb-right">
+                <div class="qb-right-inner">
+                    <div class="qb-right-label">Share your achievement:</div>
+                    <button class="qubitBtnRYA qb-btn qb-btn-filled qb-acclaim-btn" onclick="YC_Certificate()">
+                        <img src="~/assets/img/acclaim-icon.svg" />
+                        Request for Your Acclaim
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-9">
+        <div class="d-flex align-items-center">
+            <div id="selectAllCheckBoxesContract" style="display:none; width: 90% !important">
+                <div class="qb-SelectedQtsMain">
+                    <div class="Selectedlft qb-Selectedlft">
+                        <p>No. of Questions Selected:</p>
+                        <input type="text" id="totalSelectedQtns" disabled />
+                        <button class="editeBtn" onclick="OpenModalEditQuestion()">Edit</button>
+                    </div>
+                    <div class="qb-SelectedRt">
+                        <button class="resetBtn" onclick="OpenModalReset();"> Reset All </button>
+                        <button class="startTestBtn" onclick="CreateQubitsTest();"> Start Test </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    if (Model.qubitPrePostTest.Count > 0 && Model.IsQubitsAvailable == true)
+    {
+        <div id="mcqMain" style="display:block">
+
+
+
+
+            <div class="moduleDashBrdMain">
+                <div class="ModulesMain">
+
+                    @foreach (var qId in Model.qubitPrePostTest)
+                    {
+                        var TestName = qId.PaperType.ToLower() == "post" || qId.PaperType.ToLower() == "pre"
+                            ? qId.PaperType + " Course Test"
+                            : qId.Chapter_Name;
+
+                        var isPrePostTest = qId.PaperType.ToLower() == "post" || qId.PaperType.ToLower() == "pre";
+                        quizAttempted = quizAttempted + (qId.TotalAttemptedQuestion > 0 ? 1 : 0);
+                        tst = tst + 1;
+                        var testName = TestName ?? "";
+                        var moduleLabel = "";
+                        var moduleTitle = testName;
+
+                        // Try to match "Module <number>" at start and split remaining text as title
+                        var match = Regex.Match(testName, @"^(Module\s+\d+)\s*[:\-]?\s*(.+)$", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+                        if (match.Success)
+                        {
+                            // group1 includes "Module 1" optionally + ":" or "-" -> normalize by trimming ":" or "-"
+                            moduleLabel = match.Groups[1].Value.TrimEnd(':', '-').Trim();
+                            moduleTitle = string.IsNullOrWhiteSpace(match.Groups[2].Value) ? "" : match.Groups[2].Value.Trim();
+                        }
+                        else
+                        {
+                            moduleTitle = testName;
+                        }
+
+                        <div class="moduleCard QbtsModuleCard" data-module-id="@qId.Chapter_Name">
+                            <div class="qb-cutomModulePadding">
+                                @if (!isPrePostTest)
+                                {
+                                    <div class="moduleInput qb-moduleinput">
+                                        <input type="checkbox" class="moduleCheckbox" data-testname="@TestName" onclick="showSelectedCourseData(this.getAttribute('data-testname'))" id="showSelectedCrs" />
+                                    </div>
+                                }
+                                <div class="moduleCardheader">
+                                    @if (!string.IsNullOrEmpty(moduleLabel))
+                                    {
+                                        <div class="moduleLabel">@moduleLabel</div>
+                                    }
+                                    <p class="moduleTitle">@Html.Raw(System.Net.WebUtility.HtmlEncode(moduleTitle).Replace("\n", "<br/>"))</p>
+
+                                </div>
+                                <div class="moduleCardfooter">
+                                    @*<button class="moduleCardmore" id="Qubitsbnt_@TestName.Replace(" ", "_").Replace("\r", "").Replace("\n", "")"
+                                                onclick="QubitShowMoreLess(this, '@TestName.Replace("'", "\\'").Replace(" ", "_").Replace("\r", "").Replace("\n", "")')">
+                                            Show More <i class="fa-solid fa-circle-arrow-down"></i>
+                                        </button>*@
+                                    <div class="QubitsTestName qb-QubitsTestName" id="QubitsNew_@TestName.Replace(" ", "_").Replace("\r", "").Replace("\n", "")">
+                                        <div class="TtlQTA">
+                                            <div class="TtlQTALeft">
+                                                <div class="ttlQ qb-ttlq">
+                                                    <p>Total Questions </p>
+                                                    <p>
+                                                        @qId.TotalNoOfActiveQuestion
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="TtlQTARight">
+                                                <div class="qb-ttlq">
+                                                    <p class="qb-orange">Unattempted</p>
+                                                    <p class="qb-orange" data-title="Unused" id="@NATTM@un@qId.paper_set">@qId.notattempted</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="crrctAnswer">
+                                            <p>Correct Answer:</p>
+                                            <p data-title="per" id="@COR@un@qId.paper_set">@qId.correct <span style="font-size: 16px !important; font-weight: 500; line-height: 18.32px; text-align: left; ">(@qId.per%)</span> </p>
+                                        </div>
+
+                                        <div class="qb-ChooseQs">
+                                            @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                            {
+                                                <span>Qubits not available for this module.</span>
+                                            }
+                                            else if ((qId.notattempted > 0 || qId.correct > 0 || qId.incorrect > 0) && !isPrePostTest)
+                                            {
+                                                <div class="ttlQAtmptdQs">
+                                                    <p>
+                                                        Choose No. of <br />
+                                                        Questions to Attempt
+                                                    </p>
+                                                </div>
+
+
+                                                <div class="nmbrQuestionIncDec qb-nmbrQuestionIncDec">
+                                                    <input type="text" id="@fm@un@tst" value="@qId.leftQuestion" class="CustomeQuestionQbts" name="CustomeQuestion" min="0" max="@qId.leftQuestion" oninput="validateInputValue(this)">
+                                                    <div class="incDecBtnDiv qb-incDecBtnDiv">
+                                                        <div class="qb-incdec" onclick="ChangeNumber(true, this, 0)">
+                                                            <img src="~/assets/img/decrement-icon.svg" alt="Decrement" />
+                                                        </div>
+                                                        <div class="qb-incdec" onclick="ChangeNumber(false, this, 0)">
+                                                            <img src="~/assets/img/increment-icon.svg" alt="Increment" />
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                            }
+
+                                        </div>
+
+
+
+                                        <div class="resetAttmtNow">
+
+                                            @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                            {
+
+                                            }
+                                            else
+                                            {
+                                                if (isPrePostTest)
+                                                {
+
+                                                    if (qId.IsTestGenerated > 0)
+                                                    {
+                                                        if (qId.notattempted == 0)
+                                                        {
+                                                            <a class="primary-theme-button" id="@RST@un@qId.paper_set" onclick="ResetPaperSet('@qId.t4h_client_id','@qId.paper_set', event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset to Improve Your Score</a>
+
+                                                            <a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set">View Result</a>
+                                                            <a class="primary-theme-button" id="@ATMPT@un@qId.paper_set" style="display:none;" onclick="CreatePaperSet1(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId,'@Model.StudentAssignment.Mode',@qId.Chapter_Id,'Daily Test', event,'@fm@un@tst','@chkk@un@tst')"><img src="~/assets/img/start-test-icon.svg " /> <span>Start Test</span></a>
+
+                                                        }
+                                                        else
+                                                        {
+                                                            <a class="primary-theme-button" onclick="ResetPaperSet('@qId.t4h_client_id','@qId.paper_set', event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset to Improve Your Score</a>
+
+                                                            if (qId.correct > 0 && qId.incorrect > 0 && qId.notattempted > 0)
+                                                            {
+                                                                <a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set">Resume</a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set"><img src="~/assets/img/start-test-icon.svg " /> <span>Start Test</span></a>
+                                                            }
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <a class="primary-theme-button" onclick="CreatePaperSet('@Model.StudentAssignment.TrainerBatchId', '@qId.t4h_client_id','@qId.CId', '@Model.StudentAssignment.Mode','@qId.Chapter_Id', '@qId.Chapter_Name.Trim().Replace(' ', '_')', event)"><img src="~/assets/img/start-test-icon.svg " /> <span>Start Test</span></a>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    if (qId.leftQuestion == 0)
+                                                    {
+                                                        @*<a class="primary-theme-button" id="@RST@un@qId.paper_set" style="margin-left:7px;" onclick="ResetPaperSet_V1('@qId.t4h_client_id','@qId.Chapter_Id','@Model.StudentAssignment.CourseId','@Model.StudentAssignment.TrainerBatchId', event, 'Reset Qubits Button Student', 'Reset Module Button Clicked', 'Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset to Improve Your Score</a>*@
+
+                                                        <a class="primary-theme-button" id="@qId.paper_set"
+                                                           href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set"> View Result </a>
+
+                                                        <a class="primary-theme-button" id="@ATMPT@un@qId.paper_set" style="display:none;"
+                                                           onclick="CreatePaperSet1(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId,'@Model.StudentAssignment.Mode',@qId.Chapter_Id,'Daily Test', event,'@fm@un@tst','@chkk@un@tst')"><img src="~/assets/img/start-test-icon.svg " /> <span>Start Test</span></a>
+
+
+                                                    }
+                                                    else
+                                                    {
+                                                        <a class="primary-theme-button" onclick="CreatePaperSet1(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId,'@Model.StudentAssignment.Mode',@qId.Chapter_Id,'Daily Test', event,'@fm@un@tst','@chkk@un@tst')"><img src="~/assets/img/start-test-icon.svg " /> <span>Start Test</span></a>
+                                                    }
+                                                }
+                                            }
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input type="hidden" class="QbtsTotal" data-title="ActiveQuestion" value="@qId.TotalNoOfActiveQuestion" />
+                            <input type="hidden" class="QbtsCorrect" value="@qId.correct" />
+                            <input type="hidden" class="QbtsIncorrect" value="@qId.incorrect" />
+                            <input type="hidden" class="QbtsAttempted" value="@qId.TotalAttemptedQuestion" />
+                            <input type="hidden" class="QbtsNotAttempted" value="@qId.notattempted" />
+                            <input type="hidden" class="QbtsLeft" value="@qId.leftQuestion" />
+                            <input type="hidden" class="QbtsModuleName" value="@TestName" />
+                            <input type="hidden" class="QbtsModuleId" value="@qId.Chapter_Id" />
+                            <input type="hidden" class="QbtsPer" value="@qId.per" />
+                            <input type="hidden" id="@chkk@un@tst" value="@qId.leftQuestion" />
+                            @{
+                                totalAttempted = totalAttempted + qId.TotalAttemptedQuestion;
+                                totalCorrect = totalCorrect + qId.correct;
+                                totalQuestions = totalQuestions + qId.TotalNoOfActiveQuestion;
+                                totalInCorrect = totalInCorrect + qId.incorrect;
+                            }
+
+
+
+                        </div>
+                    }
+
+                    @if (totalQuestions > 0)
+                    {
+                        percentage = (int)Math.Round((double)totalCorrect * 100 / totalQuestions);
+                    }
+                    else
+                    {
+                        percentage = 0;
+                    }
+
+                </div>
+                <div class="dashboardQubits">
+                    <div class="dashbordHeading qb-dashbordHeading">
+                        <p>Dashboard</p>
+                    </div>
+                    <div class="dashboardInnerDivMain">
+                        @*<div class="dashboardInnerDiv">
+                                <img src="~/assets/newimages/QubitsQuiz.png" width="31" height="29" />
+                                <p>@quizAttempted</p>
+                                <p>
+                                    Quizzes Completed
+                                </p>
+                            </div>*@
+                        <div class="dashboardInnerDiv">
+                            <img src="~/assets/img/quizzes-icon.svg" width="31" height="31" />
+                            <p class="dash-total">@quizAttempted</p>
+                            <p>
+                                Quizzes Completed
+                            </p>
+                        </div>
+                        <div class="dashboardInnerDiv">
+                            <img src="~/assets/img/dashboard-ques-icon.svg" width="31" height="31" />
+                            <p class="dash-correct">@totalAttempted</p>
+                            <p>
+                                Question Attempted
+                            </p>
+                        </div>
+                        <div class="dashboardInnerDiv qb-dashboardInnerDiv">
+                            @*<img src="~/assets/newimages/incorrectAnswer.png" width="31" height="31" />
+                                <p class="dash-incorrect">@totalInCorrect</p>
+                                <p>
+                                    Incorrect Answer
+                                </p>*@
+                            <div class="qb-progress-ring" style="--percent:@percentage;">
+                                <div class="qb-progress-inner">
+                                    <div class="qb-percent">@percentage%</div>
+                                    <div class="qb-label">Your<br>Score</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-12 p-3" id=qubitsExp>
+            <div class="round-boxQubits">
+
+                <span>Your Experience with Qubits.</span>
+
+                <a href="" data-bs-toggle="modal" style="text-decoration:underline;" data-bs-target="#mdlFeedbackQubits1" data-bs-backdrop="static" data-bs-keyboard="false">Qubits met expectations.</a>
+
+                <a href="" data-bs-toggle="modal" style="text-decoration:underline;" data-bs-target="#mdlFeedbackQubits" data-bs-backdrop="static" data-bs-keyboard="false">Did not live up to my Expectations.</a>
+
+
+
+            </div>
+        </div>
+
+
+        <!-- Modal -->
+        using (Ajax.BeginForm("RequestQFeedback", "StudentDetail",
+        new AjaxOptions
+        {
+            OnSuccess = "UpdatePopup3",
+            OnFailure = "UpdatePopup3",
+            HttpMethod = "Post",
+            OnBegin = "ShowLoader",
+            OnComplete = "HideLoader",
+            InsertionMode = InsertionMode.Replace,
+        }
+        )
+        )
+        {
+            <div class="modal fade" id="mdlFeedbackQubits" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <label class="qubitLabel"> We value your experience with Qubits and would love your feedback on @Model.StudentAssignment.CName Your insights are important to us.</label>
+                            <button type="button" class="btn-close qbts-feedback-close" data-bs-dismiss="modal" style="background-color: transparent"></button>
+                        </div>
+                        @Html.AntiForgeryToken()
+                        <div class="modal-body" style="max-height:100%; padding: 15px 20px; padding-bottom: 0px;">
+                            <div class="col-md-12">
+
+                                <textarea name="_qfbq_pv_q" class="form-control" placeholder="Type here.." rows="8"></textarea>
+                            </div>
+
+                            <div class="col-md-12 form-group text-center" style="padding: 15px">
+                                <input type="hidden" name="_fbQ_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+                                <input type="hidden" name="_fbQ_clid" value="@Model.StudentAssignment.ClientId" />
+                                <input type="hidden" name="_fbQ_cid" value="@Model.StudentAssignment.CourseId" />
+                                <input type="hidden" name="_fbQ_cemailid" value="@Model.StudentAssignment.StdEmail" />
+                                <input type="hidden" name="_fbQ_Scid" value="@Model.StudentAssignment.SCID" />
+                                <input type="hidden" name="_fbQ_IsQubits" value="1" />
+                                <input type="submit" class="moduleCardmore" style="background-color: #0694D1; color: #fff; text-align:center" value="Submit" />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+
+        using (Ajax.BeginForm("RequestQFeedback", "StudentDetail",
+        new AjaxOptions
+        {
+            OnSuccess = "UpdatePopup3",
+            OnFailure = "UpdatePopup3",
+            HttpMethod = "Post",
+            OnBegin = "ShowLoader",
+            OnComplete = "HideLoader",
+            InsertionMode = InsertionMode.Replace,
+        }
+        )
+        )
+        {
+            <div class="modal fade" id="mdlFeedbackQubits1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content qubitsfdbck">
+                        <div class="modal-header" style="height: 60px">
+                            <label> Do you want to continue?</label>
+                            <button type="button" class="btn-close qbts-feedback-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        @Html.AntiForgeryToken()
+                        <div class="modal-body" style="max-height:100%;  margin-bottom:5px;">
+                            <div class="col-md-12 form-group text-center">
+                                <input type="hidden" name="_fbQ_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+                                <input type="hidden" name="_fbQ_clid" value="@Model.StudentAssignment.ClientId" />
+                                <input type="hidden" name="_fbQ_cid" value="@Model.StudentAssignment.CourseId" />
+                                <input type="hidden" name="_fbQ_cemailid" value="@Model.StudentAssignment.StdEmail" />
+                                <input type="hidden" name="_fbQ_Scid" value="@Model.StudentAssignment.SCID" />
+                                <input type="hidden" name="_fbQ_fb" value="1" />
+                                <input class="moduleCardmore close" style="background-color: #FF0000; text-align:center; border:none; outline: none; color: #fff" value="No" type="button" data-bs-dismiss="modal" />
+
+                                <input type="submit" style="text-align: center; border: none; background-color: #0694D1; outline: none; color: #fff;" class="moduleCardmore" value="Yes" />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+    }
+}
+else
+{
+    <div class="row">
+        <div class="col-md-3">
+
+        </div>
+        <div class="col-md-6">
+
+        </div>
+        @if (cnt > 2)
+        {
+            @*<div class="col-md-3">
+                    <div class="SelectCourseMain">
+                        <button class="SelectCourse" onclick="ShowCourseDrop();">
+                            <span id="selectedCourse">Change Course</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <ul class="CoursesDrop" id="courseDropDown" style="display: none;">
+                            @foreach (var item in vvList)
+                            {
+                                if (item.Text != "Change Course")
+                                {
+                                    <li onclick="getSelectedQubits('@item.Value','@item.Text')">
+                                        @item.Text
+                                    </li>
+                                }
+                            }
+
+                        </ul>
+
+                    </div>
+                </div>*@
+        }
+    </div>
+    <div class="row">
+        <div class="col" style="display:flex; justify-content:center">
+            <div class="qubitBtn">
+                <button class="CMBtn" style="display: flex; width: max-content;">Qubits not available for this course</button>
+            </div>
+        </div>
+    </div>
+}
+
+
+<div id="LongAnswerMain">
+
+</div>
+
+<div class="modalStartTestBg" id="modalStartTestBg">
+    <div class="modalStartTest">
+        <div class="StartTestCrossIcon">
+            <i class="fa-solid fa-x" onclick="CloeModalStartTest();"></i>
+        </div>
+        <div class="StartTestInstList">
+            <h2>
+                Instructions
+            </h2>
+            <ol>
+                <li> 1. Use the pause and play options to complete the test at your convenience.</li>
+                <li>2. After submitting your answers, detailed explanations will be provided for each question.</li>
+                <li>
+                    3. The Qubits question bank is curated from diverse, reliable sources to ensure accuracy. If you notice any errors or have suggestions, share your feedback in the comments to help us improve your experience and keep Qubits at its best.
+                </li>
+            </ol>
+        </div>
+        <div class="TtlQsDurationMain">
+            <div class="TtlQsEditMain" id="TtlQsEditMain">
+                <div class="TtlQsDuration">
+                    <i class="fa-regular fa-circle-question"></i>
+                    <p> Total Questions : </p>
+                    <p style="color: #22262A" id="TotalQtnsTestStart"></p>
+                    <button class="TtlQsBtn" id="editBtn" onclick="ShowTtlQsRndmQsMain();">Edit</button>
+                    <button class="TtlQsBtn" id="SaveBtn" onclick="SaveTtlQsRndmQs();">Save</button>
+                </div>
+                <div class="TtlQsRndmQsMain" id="TtlQsRndmQsMain">
+
+                </div>
+
+
+            </div>
+            <div class="TtlQsEditMain">
+                <div class="TtlQsDuration">
+                    <i class="fa-solid fa-clock"></i>
+                    <p> Duration : </p>
+                    <p style="color: #22262A" id="durationText">
+
+                    </p>
+                    <div class="nmbrQuestionIncDec" id="durationEdit">
+                        <input type="text" id="durationInput" oninput="validateDurationInputValue()">
+                        <div class="incDecBtnDiv">
+                            <i class="fa-solid fa-caret-up" onclick="incrementDurationValue()"></i>
+                            <i class="fa-solid fa-caret-down" onclick="decrementDurationValue()"></i>
+                        </div>
+                    </div>
+                    <p id="mintText" style="color: #22262A">
+                        Minutes
+                    </p>
+
+
+                    <button class="TtlQsBtn" id="editDurationBtn" onclick="EditDuration();">Edit</button>
+                    <button class="TtlQsBtn" id="SaveDurationBtn" onclick="SaveDuration();">Save</button>
+                </div>
+            </div>
+
+            <div style="padding-top: 19px; text-align:center; width: 100%;">
+                <button class="startTestBtn" style="text-align:center" onclick="CreateQubitsTest()">Start Test</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modalStartTestBg" id="modalEditQuestion">
+
+    <div class="modalStartTestedit">
+        <div class="StartTestCrossIcon">
+            <i class="fa-solid fa-x" onclick="CloeModalEditQuestion();"></i>
+        </div>
+        <div class="TtlQsnumberOfQuestions">
+            <i class="fa-regular fa-circle-question"></i>
+            <p> Total Questions : </p> <p style="color: #22262A; margin-left: 10px;" id="editQtnsTotal"></p>
+        </div>
+        <div class="TtlQsEditMain" id="TtlQsEditMain">
+
+            <div class="TtlQsRndmQsMain" id="TtlQsRndmQsMain1" style="background-color: #fff;">
+                @*<div class="TtlQsRndmQs">
+                        <p>
+                            Pre Course Test: <b>Random Questions (10)</b>
+                        </p>
+                        <div class="nmbrQuestionIncDec">
+                            <input type="text">
+                            <div class="incDecBtnDiv">
+                                <i class="fa-solid fa-caret-up"></i>
+                                <i class="fa-solid fa-caret-down"></i>
+                            </div>
+                        </div>
+                    </div>*@
+            </div>
+        </div>
+        <div style="padding-top: 19px; text-align:center; width: 100%;">
+            <button class="moduleCardmore" onclick="updateCardFromModal()" style="text-align:center">Save</button>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="modalStartTestBg" id="modalResetBg">
+    <div class="modalStartTest" id="modalReset">
+        <div class="StartTestCrossIcon">
+            <i class="fa-solid fa-x" onclick="CloseModalReset();"></i>
+        </div>
+        <div class="resetModeelBody">
+            <h2>Are you sure ?</h2>
+            <p>
+                Are you sure you want to reset all modules? <br />
+                Your progress will be lost.
+            </p>
+            <div class="resetModeelBodyBtnRow">
+                <button onclick="CloseModalReset();">Cancel</button>
+                <button onclick="ResetAllPaperset()">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="popupSubjectiveAnswerQubit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Answer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 10px;margin-top: -5px;background-color:transparent">
+                    @*<span aria-hidden="true">&times;</span>*@
+                </button>
+            </div>
+            <div class="modal-footer">
+                <div>
+                    <div class="col-md-12 form-group" style="text-align:left;">
+                        <label><span id="qSubjectiveAnswerSelected"></span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(function () {
+
+    const isQubitsAvailable = @Model.IsQubitsAvailable.ToString().ToLower();
+    const scoreRounded = @percentage;
+
+    if (isQubitsAvailable) {
+        if (scoreRounded > 40) {
+            $("#kcdownloadcertificatedv").show();
+            $("#kcflexicertificate").hide();
+        } else {
+            $("#kcdownloadcertificatedv").hide();
+            $("#kcflexicertificate").show();
+        }
+    } else {
+        $("#kcdownloadcertificatedv").hide();
+        $("#kcflexicertificate").hide();
+    }
+});
+</script>
+
+@*<script>
+        function GetFlexiRecordingForAnnualPlan1(data) {
+
+            var scid = $('#hdnScid').val();
+            // , 'courseId': '" + $('#CourseId').val() + "', 'scid': '" + $('#hdnScid').val() + "'
+            $('#flexi-video-section').html('');
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/GetFlexiRecordingForAnnualPlan1',
+                    data: { scid: scid, courseid: data }, //input parameters to action
+                    beforeSend: function () {
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                    },
+                    success: function (data) {
+
+                        $('#flexi-video-section').html(data);
+                    },
+                    error: function (xhr, status, error) {
+
+                        //Handle failure here
+
+                    }
+                });
+
+            if (data != null && data.length > 0 && data.includes('|')) {
+                var QCId = data.split('|')[1] > 0 ? data.split('|')[1] : $('#CourseId').val();
+                var val = QCId + '|' + $('#hdnTrainerBatchId').val() + '|' + $('#hdnClientId').val() + '|' + $("#hdnMode").val();
+                console.log(val);
+                getSelectedQubits(val);
+            }
+
+        }
+        function bindQubitDropdown() {
+            var ddl = $('#ddlQubits');
+            ddl.empty();
+
+            ddl.append('<option value="">-- Select Qubit --</option>');
+
+            if (window.qubitList && window.qubitList.length > 0) {
+                $.each(window.qubitList, function (i, item) {
+                    ddl.append(
+                        $('<option>', {
+                            value: item.Value,
+                            text: item.Text
+                        })
+                    );
+                });
+            }
+        }
+        $(document).ready(function () {
+            bindQubitDropdown();
+        });
+
+    </script>*@
+
+<script>
+try{
+const container = document.querySelector(".percentage");
+
+
+    const totalCorrect = @totalCorrect;
+    const totalQuestions = @totalQuestions;
+    const percentage = @(Math.Round(((double)totalCorrect / totalQuestions) * 100));
+    const courses = [
+        {
+            percent: percentage,
+            color: "#f9ca24"
+        },
+    ];
+    courses.forEach((course) => {
+        container.innerHTML += `
+            <div class="progress-group">
+                <div class="circular-progress">
+                    <span class="course-value" style="color:#43D111">0%</span>
+                    <span class="course-value" style="color:#7A8C96;
+font-size: 16px;
+font-weight: 400;
+line-height: 18.32px;
+text-align: center;
+">Average<br/>Score</span>
+
+                </div>
+            </div>
+        `;
+    });
+
+    const progressGroups = document.querySelectorAll(".progress-group");
+    progressGroups.forEach((progress, index) => {
+        let progressStartValue = 0;
+        let progressStartEnd = courses[index].percent;
+        let speed = 50;
+        let progressTimer = setInterval(() => {
+            if (progressStartValue < progressStartEnd) {
+                progressStartValue++;
+                progress.querySelector(".circular-progress").style.background = `
+                    conic-gradient( #43D111 ${3.6 * progressStartValue}deg,  #E8F7FF 0deg)
+                `;
+                progress.querySelector(".course-value").innerHTML = progressStartValue + "% ";
+            } else {
+                clearInterval(progressTimer);
+            }
+        }, speed);
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+    // Replace this with the actual percentage calculation
+    const totalCorrect = @totalCorrect; // Server-side value
+    const totalQuestions = @totalQuestions; // Server-side value
+    const percentage = Math.round((totalCorrect / totalQuestions) * 100);
+
+    const frontCircle = document.querySelector('.front-circle');
+    const radius = frontCircle.r.baseVal.value;
+    const circumference = 2 * Math.PI * radius;
+
+    frontCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+    frontCircle.style.strokeDashoffset = `${circumference - (percentage / 100) * circumference}`;
+});
+ }catch { }
+
+</script>
+
+<script>
+
+    function QubitShowMoreLess(button, TestName) {
+        const formattedTestName = TestName.replace(/\s+/g, '_');
+        const QubitsDiv = document.getElementById('QubitsNew_' + formattedTestName);
+
+        //console.log('TestName:', TestName); // Debug: Check the raw TestName
+        //console.log('Formatted ID:', 'QubitsNew_' + formattedTestName); // Debug: Check the ID being used
+        //console.log('QubitsDiv:', QubitsDiv); // Debug: Ensure the element is found
+
+        if (!QubitsDiv) {
+            console.error('No element found with ID: QubitsNew_' + formattedTestName);
+            return;
+        }
+
+        const currentHeight = window.getComputedStyle(QubitsDiv).height;
+
+        // Toggle the height of the div
+        if (currentHeight === "380px") {
+            QubitsDiv.style.height = "0px";
+            button.innerHTML = 'Show More <i class="fa-solid fa-circle-arrow-down"></i>';
+        } else {
+            QubitsDiv.style.height = "380px";
+            button.innerHTML = 'Show Less <i class="fa-solid fa-circle-arrow-up"></i>';
+        }
+
+        const x = window.matchMedia("(max-width: 700px)")
+        if (x.matches) { // If media query matches
+            if (currentHeight === "400px") {
+                QubitsDiv.style.height = "0px";
+                button.innerHTML = 'Show More <i class="fa-solid fa-circle-arrow-down"></i>';
+            } else {
+                QubitsDiv.style.height = "400px";
+                button.innerHTML = 'Show Less <i class="fa-solid fa-circle-arrow-up"></i>';
+            }
+        }
+
+        commonLOG('Qubits show more/Less clicked', 'Qubits show more/Less clicked', 'Qubits show more/Less clicked');
+
+
+    }
+
+
+
+
+    if ($('#hdnIsQubitsAvailable').val() == "True" && $('#hdnYC_TemplateId').val() != "" && $('#hdnYC_TemplateId').val() != undefined && $('#hdnYC_TemplateId').val() != null) {
+        $('#yourAcclaimRequest').show();
+    }
+    else {
+        $('#yourAcclaimRequest').hide();
+    }
+
+    function GetQubitsLongAnswer() {
+        $.ajax({
+            url: '/StudentDetail/GetQubitsFAQDetail/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid': '" + $('#hdnScid').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','TEmail': '" + $('#hdnTrainerEmailId').val() + "','TEmpId': '" + $('#hdnTrainerEmpId').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                if (data.length > 0) {
+                    $('#LongAnswerMain').html('');
+                    $('#LongAnswerMain').html(data);
+                    if ($.trim(data).length > 0) {
+                        $("#LongAnswerBtn").show();
+                    }
+                }
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+    }
+    function YC_Certificate() {
+        ShowLoader();
+        $.ajax({
+            url: '/StudentDetail/YC_Cert/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': '" + $('#hdnPrePostTest').val() + "','TemplateId':'" + $('#hdnYC_TemplateId').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                HideLoader();
+                // alert(data.message);
+                if (data.imageUrl != null && data.imageUrl != "" && data.imageUrl != undefined) {
+                    bootbox.alert({
+                        message: '<p style=" margin-top: 5%" ">' + data.message + '</p>' +
+                            '<a id="share"  onclick="ShareViaLinkedIn(\'' + data.imageUrl + '\')">Share on LinkedIn</a>',
+                        backdrop: true
+                    });
+                    $('.bootbox-close-button').hide();
+                    $(".bootbox-body").css("text-align", "center");
+                }
+                else {
+                    bootbox.alert(data.message);
+                }
+
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+        commonLOG('Qubits YourAcclaim Clicked Via LET Student', 'Qubits YourAcclaim Clicked Via LET Student', 'LET STUDENT');
+    }
+
+
+    function DashboardValues() {
+        try {
+            const moduleCards = document.querySelectorAll('.moduleCard');
+            var ttlAt = 0;
+            var totalCorrect = 0;
+            var totalIncorrect = 0;
+            moduleCards.forEach((card, index) => {
+                console.log(card);
+                var incrt = card.querySelector('.QbtsIncorrect').value;
+                var attemptedQuestions = card.querySelector('.QbtsAttempted').value;
+                var crt = card.querySelector('.QbtsCorrect').value;
+
+                ttlAt = attemptedQuestions > 0 ? (parseInt(ttlAt) + parseInt(attemptedQuestions)) : ttlAt;
+                totalCorrect = crt > 0 ? (parseInt(totalCorrect) + parseInt(crt)) : totalCorrect;
+                totalIncorrect = incrt > 0 ? (parseInt(totalIncorrect) + parseInt(incrt)) : totalIncorrect;
+
+            });
+
+            $(".dash-total").text(ttlAt);
+            $(".dash-correct").text(totalCorrect);
+            $(".dash-incorrect").text(totalIncorrect);
+        } catch { }
+    }
+
+
+
+    function populateModalFromCard(isTestStart = false) {
+        const moduleCards = document.querySelectorAll('.moduleCard');
+        var modalContent = '';
+        if (isTestStart) {
+            modalContent = document.getElementById('TtlQsRndmQsMain');
+        }
+        else {
+            modalContent = document.getElementById('TtlQsRndmQsMain1');
+        }
+
+
+
+        modalContent.innerHTML = '';
+
+        moduleCards.forEach((card, index) => {
+            const checkbox = card.querySelector('.moduleCheckbox');
+            if (checkbox && checkbox.checked) {
+                var totalQuestions = card.querySelector('.QbtsTotal').value;
+                var attemptedQuestions = card.querySelector('.QbtsAttempted').value;
+                var leftQtns = card.querySelector('.QbtsLeft').value;
+                var QbtsModuleName = card.querySelector('.QbtsModuleName').value;
+                var CustomeQuestionQbts = 0;
+                if (card.querySelector('.CustomeQuestionQbts') != null && card.querySelector('.CustomeQuestionQbts') != undefined) {
+                    CustomeQuestionQbts = card.querySelector('.CustomeQuestionQbts').value;
+                }
+                var moduleId = card.getAttribute('data-module-id');
+
+                const moduleDiv = document.createElement('div');
+                moduleDiv.className = 'TtlQsRndmQs';
+                moduleDiv.innerHTML = `
+            <p>${QbtsModuleName} (${totalQuestions})</p>
+            <div class="nmbrQuestionIncDec">
+                <input type="number" value="${CustomeQuestionQbts}" name="StartTestId"  min="0" max="${leftQtns}" data-module-id="${moduleId}" readonly>
+                <div class="incDecBtnDiv">
+                    <i class="fa-solid fa-caret-up" onclick="incrementQuestionCount(this,${leftQtns},'${QbtsModuleName}')"></i>
+                    <i class="fa-solid fa-caret-down" onclick="decrementQuestionCount(this,${leftQtns},'${QbtsModuleName}')"></i>
+                </div>
+            </div>
+        `;
+                modalContent.appendChild(moduleDiv);
+            }
+        });
+    }
+
+    function updateCardFromModal() {
+
+        // var newQuestionValue = inputElement.value;
+        var moduleQuestionCounts = [];
+        var count = 0;
+        $(".TtlQsEditMain input[type='number']").each(function () {
+
+            let currentCount = $(this).val();
+            let moduleName = $(this).data("module-id");
+            count = count + currentCount;
+            moduleQuestionCounts.push({
+                module: moduleName,
+                count: parseInt(currentCount) // Convert the value to an integer
+            });
+        });
+
+        commonLOG('Qubits Edit question modal save button clicked', 'Qubits Edit question modal save button clicked','LET STUDENT')
+
+        if (count == 0) {
+            bootbox.alert("Please select at least one question.")
+        }
+        else {
+            var moduleCards = document.querySelectorAll('.moduleCard');
+
+
+            moduleCards.forEach(function (card) {
+
+                var moduleCardName = card.querySelector('.QbtsModuleName').value;
+
+
+                moduleQuestionCounts.forEach(function (moduleQuestion) {
+                    if (moduleCardName === moduleQuestion.module) {
+
+                        var customQuestionInput = card.querySelector('.CustomeQuestionQbts');
+                        if (customQuestionInput != null && customQuestionInput != undefined) {
+                            customQuestionInput.value = moduleQuestion.count;
+                        }
+
+                    }
+                });
+            });
+
+            CloeModalEditQuestion();
+            showSelectedCourseData();
+        }
+        //var moduleCards = document.querySelectorAll('.moduleCard');
+
+        //moduleCards.forEach(function (card) {
+        //    var moduleCardName = card.querySelector('.QbtsModuleName').value;
+
+        //    if (moduleCardName === moduleName) {
+
+        //        var customQuestionInput = card.querySelector('.CustomeQuestionQbts');
+        //        customQuestionInput.value = newQuestionValue;
+        //    }
+        //});
+    }
+
+    function validateInputValue(input, id) {
+        let value = parseInt(input.value);
+        const min = parseInt(input.min);
+        const max = parseInt(input.max);
+
+        if (value < min || isNaN(value)) {
+            input.value = min;
+        } else if (value > max) {
+            input.value = max;
+        }
+
+        ChangeNumber(false, input,1, id)
+    }
+
+    function ResetAllPaperset() {
+        ShowLoader();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/ResetAllPaperSet',
+                data: { clientid: $("#hdnClientId").val(), CourseId: $("#CourseId").val(), TrainerBatchId: $('#hdnTrainerBatchId').val() }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    GetQubitsData();
+                    CloseModalReset();
+
+                }
+            });
+
+        commonLOG('Reset all Modules', 'Reset all Modules', 'Reset all Modules');
+    }
+
+
+
+
+    function incrementQuestionCount(element, leftQtns, moduleName) {
+        const inputField = element.parentNode.previousElementSibling;
+        var totalQtns = parseInt($("#editQtnsTotal").text())
+        if (parseInt(inputField.value) < leftQtns) {
+            inputField.value = parseInt(inputField.value) + 1;
+            $("#editQtnsTotal").text(totalQtns + 1);
+            $("#TotalQtnsTestStart").text(totalQtns + 1);
+            //updateCardFromModal(element, moduleName);
+        }
+
+    }
+
+    function decrementQuestionCount(element, leftQtns, moduleName) {
+        const inputField = element.parentNode.previousElementSibling;
+        var totalQtns = parseInt($("#editQtnsTotal").text())
+        if (parseInt(inputField.value) > 0) {
+            inputField.value = parseInt(inputField.value) - 1;
+            $("#editQtnsTotal").text(totalQtns - 1);
+            $("#TotalQtnsTestStart").text(totalQtns - 1);
+        }
+    }
+    function CreateQubitsTest() {
+        var noneChecked = true;
+        var modules = "";
+        var noOfQtsmw = "";
+
+
+        var totalQQuestions = 0;
+        var totalQCorrect = 0;
+        var totalQAttempted = 0;
+        var totalQUnattempted = 0;
+        var Qincorrect = 0;
+
+        var moduleCards = document.querySelectorAll('.moduleCard');
+        moduleCards.forEach((card, index) => {
+            const checkbox = card.querySelector('.moduleCheckbox');
+            if (checkbox && checkbox.checked) {
+                noneChecked = false;
+                var totalQuestions = parseInt(card.querySelector('.QbtsTotal').value);
+                var attemptedQuestions = parseInt(card.querySelector('.QbtsAttempted').value);
+                var correct = parseInt(card.querySelector('.QbtsCorrect').value);
+                var QbtsModuleName = card.querySelector('.QbtsModuleName').value;
+
+                var CustomeQuestionQbts = 0;
+                if (card.querySelector('.CustomeQuestionQbts') != null && card.querySelector('.CustomeQuestionQbts') != undefined) {
+                    CustomeQuestionQbts = card.querySelector('.CustomeQuestionQbts').value;
+                }
+
+                //var CustomeQuestionQbts = card.querySelector('.CustomeQuestionQbts').value;
+                var moduleId = card.getAttribute('data-module-id');
+
+                modules = modules + ',' + card.querySelector('.QbtsModuleId').value;
+                noOfQtsmw = noOfQtsmw + ',' + CustomeQuestionQbts.toString();
+                totalQQuestions += totalQuestions;
+                totalQCorrect += correct;
+                totalQAttempted += attemptedQuestions;
+                totalUnattempted = totalQQuestions - totalQAttempted;
+                incorrect = totalQAttempted - totalQCorrect;
+            }
+        });
+
+        //$('input[name="moduleCheckbox"]:checked').each(function () {
+        //    noneChecked = false;
+        //    var correct = parseInt($(this).attr('correct'));
+        //    var totalQuestionsModule = parseInt($(this).attr('total'));
+        //    var attempted = parseInt($(this).attr('attempted'));
+        //    modules = modules + "," + $(this).attr('ky');
+        //    totalQuestions += totalQuestionsModule;
+        //    totalCorrect += correct;
+        //    totalAttempted += attempted;
+        //    totalUnattempted += totalQuestions - attempted;
+        //    incorrect += attempted - correct;
+        //});
+        commonLOG('Qubits Start Test clicked', 'Qubits Start Test clicked', 'LET STUDENT');
+        if (noneChecked) {
+            bootbox.alert('Please select atleast one module to start test');
+            return;
+        }
+
+
+        if ($("#totalSelectedQtns").val() > 0) {
+            CreatePaperset_V2(modules, noOfQtsmw);
+        }
+        else {
+            bootbox.alert("Atleast one question is required to start the test.")
+        }
+
+    }
+
+
+
+
+    function validateDurationInputValue(input) {
+        let value = parseInt(input.value);
+
+
+        if (value < 0) {
+            input.value = 0;
+        }
+    }
+
+    function incrementDurationValue() {
+        let input = document.getElementById('durationInput');
+        let value = parseInt(input.value, 10);
+        if (!isNaN(value)) {
+            input.value = value + 1;
+        } else {
+            input.value = 0;
+        }
+    }
+
+    function decrementDurationValue() {
+        let input = document.getElementById('durationInput');
+        let value = parseInt(input.value, 10);
+        if (!isNaN(value) && value > 0) {
+            input.value = value - 1;
+        } else {
+            input.value = 0;
+        }
+    }
+
+    function GetSubjectiveAnswer(SCID, TrainerBatchId, CourseId, ClientId, QuesId, Faq_QuesId) {
+
+        $('#qSubjectiveAnswerSelected').html('');
+
+        $.ajax({
+            url: '/StudentDetail/getQubitSubjectiveAnswer',
+            type: 'POST',
+            data: "{'assignmentId': '" + TrainerBatchId + "','scid': '" + SCID + "','courseId': '" + CourseId + "', 'quesId' :'" + QuesId + "', 'Faq_QuesId' :'" + Faq_QuesId + "'} ",
+            contentType: 'application/json; charset=utf-8',
+            success: function (data) {
+                $('#qSubjectiveAnswerSelected').html(data);
+
+                commonLOG('Qubits Long Answer View Correct Answer', 'Qubits Long Answer View Correct Answer Clicked', 'Qubits Long Answer View Correct Answer Clicked');
+
+            },
+            error: function () {
+                alert("Something goes wrong, please try again later");
+            }
+        });
+    }
+
+    function CreatePaperset_V2(modules, noOfQtsmw) {
+        var selectedQuestionType = 3;
+        var assignmentid = $('#hdnTrainerBatchId').val();
+        var clientid = $('#hdnClientId').val();
+        var val = $("#ListQubits").val();
+        var courseId = $("#CourseId").val();
+
+        var duration = $("#durationText").text();
+        var noOfQuestions = $("#totalSelectedQtns").val();
+        var mode = $('#hdnMode').val();
+        $.ajax({
+            url: '/StudentDetail/CreatePaperset_V2/',
+            data:
+            {
+                selectedQuestionType: selectedQuestionType,
+                assignmentid: assignmentid,
+                clientid: clientid,
+                courseId: courseId,
+                duration: duration,
+                noOfQuestions: noOfQuestions,
+                mode: mode,
+                modules: modules,
+                noOfQuestionsmw: noOfQtsmw
+            },
+            type: "POST",
+            success: function (data) {
+                if (data.CourseId === undefined || !data.CourseId || data.paper_set === undefined || !data.paper_set) {
+                    var loginUrl = "/Account/Login";
+                    window.location.href = loginUrl;
+                }
+                else {
+                    var url = 'https://www.qubits42.com/My_tes?id=' + data.CourseId + '&trainerid=0&clientid=' + clientid + '&paperset=' + data.paper_set;
+                    window.location.href = url;
+                }
+            }
+        });
+    }
+
+
+    function ChangeNumber(isIncrement, element, number, id) {
+        const container = element.closest('.nmbrQuestionIncDec');
+        var inputField = container.querySelector('input[name="CustomeQuestion"]');
+        if (id == undefined) {
+            inputField = container.querySelector('input[name="CustomeQuestion"]');
+        }
+        else {
+            inputField = container.querySelector('input[name=' + id + ']');
+        }
+
+        let currentValue = parseInt(inputField.value, 10);
+        const min = parseInt(inputField.min, 10);
+        const max = parseInt(inputField.max, 10);
+
+        if (number == 0) {
+            if (isIncrement && currentValue < max) {
+                currentValue += 1;
+            } else if (!isIncrement && currentValue > min) {
+                currentValue -= 1;
+            }
+        }
+
+        inputField.value = currentValue;
+
+        //$("#editQtnsTotal").text(currentValue);
+        //$("#TotalQtnsTestStart").text(currentValue);
+
+        const qbtsTestNames = document.querySelectorAll('.QubitsTestName');
+        const originalHeights = [];
+        qbtsTestNames.forEach((el) => {
+            originalHeights.push(el.style.height);
+        });
+        showSelectedCourseData();
+        qbtsTestNames.forEach((el, index) => {
+            el.style.height = originalHeights[index];
+        });
+    }
+
+
+
+    //if (typeof toggleAllHeights === 'undefined') {
+    //    const toggleAllHeights = (() => {
+    //        let isExpanded = false;
+
+    //        return {
+    //            toggle: function () {
+    //                document.querySelectorAll('.moduleCard .QubitsTestName').forEach(element => {
+    //                    element.style.height = isExpanded ? '0px' : '380px';
+    //                });
+    //                isExpanded = !isExpanded;
+    //            },
+    //            isExpanded: function () {
+    //                return isExpanded;
+    //            }
+    //        };
+    //    })();
+
+        function toggleCheckboxes() {
+
+            commonLOG('Select all modules checkbox clicked', 'Select all modules checkbox clicked', 'LET Student');
+
+            let selectAllCheckBoxesContract = document.getElementById('selectAllCheckBoxesContract');
+            //let classListChange = document.getElementById('classListChange');
+            let checkboxes = document.querySelectorAll('.moduleCheckbox');
+            let textChange = document.getElementById('qb-btnTextselect');
+            let allChecked = Array.from(checkboxes).every(checkbox => checkbox.checked);
+
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = !allChecked;
+            });
+            textChange.innerHTML = allChecked ? "Select All" : "Deselect All";
+
+            if (selectAllCheckBoxesContract.style.display === "block" || selectAllCheckBoxesContract.style.display === "") {
+                selectAllCheckBoxesContract.style.display = "none";
+            } else {
+                selectAllCheckBoxesContract.style.display = "block";
+            }
+
+
+            //if (selectAllCheckBoxesContract.style.display === "block" || selectAllCheckBoxesContract.style.display === "") {
+            //    selectAllCheckBoxesContract.style.display = "none";
+            //    selectAllCheckBoxesContract.style.width = "100%";
+            //    classListChange.classList.replace('col-md-4', 'col-md-12');
+            //    textChange.innerHTML = "Click Here to Select All Modules";
+            //} else {
+            //    selectAllCheckBoxesContract.style.display = "block";
+            //    selectAllCheckBoxesContract.style.width = "65%";
+            //    classListChange.classList.replace('col-md-12', 'col-md-4');
+            //    textChange.innerHTML = "Click Here to Deselect All Modules";
+            //}
+            //toggleAllHeights.toggle();
+            //document.querySelectorAll('.moduleCard .moduleCardmore').forEach(element => {
+            //    element.innerHTML = toggleAllHeights.isExpanded()
+            //        ? 'Show Less <i class="fa-solid fa-circle-arrow-up"></i>'
+            //        : 'Show More <i class="fa-solid fa-circle-arrow-down"></i>';
+            //});
+            showSelectedCourseData();
+        }
+    //}
+
+
+    function viewLongAnswerComponent() {
+        document.getElementById('mcqMain').style.display = 'none';
+        document.getElementById('LongAnswerMain').style.display = 'block';
+        document.getElementById('qubitsExp').style.display = 'none';
+        SHowBtnActive(false);
+        const questionElements = document.querySelectorAll('[id^="lngQst_"]');
+        questionElements.forEach(function (element) {
+            const fullText = element.getAttribute('data-full-text').trim();
+            const button = element.parentNode.nextElementSibling;
+            if (fullText.length > 85) {
+                element.textContent = fullText.slice(0, 70) + '...';
+                button.style.visibility = 'visible';
+                element.dataset.truncated = "true";
+            } else {
+                element.textContent = fullText;
+                button.style.visibility = 'hidden';
+                element.dataset.truncated = "false";
+            }
+        });
+
+        commonLOG('Qubits Long Answer Button Click', 'Qubits Long Answer Button Click', 'LET STUDENT');
+    }
+
+
+    function viewMcqComponent() {
+        document.getElementById('mcqMain').style.display = 'block';
+        document.getElementById('LongAnswerMain').style.display = 'none';
+        document.getElementById('qubitsExp').style.display = 'block';
+        SHowBtnActive(true);
+
+        commonLOG('Qubits MCQ Button Click', 'Qubits MCQ Button Click', 'LET STUDENT');
+    }
+
+    function SHowBtnActive(isMCQ) {
+        var longAnswerBtn = $('#LongAnswerBtn');
+        var mcqBtn = $('#QbtsMCQBtn');
+
+        if (isMCQ) {
+
+            mcqBtn.css({
+                'background-color': '#0694D1',
+                'color': 'white',
+                'border': '1px solid #0694D1'
+            });
+
+            longAnswerBtn.css({
+                'background-color': 'white',
+                'color': '#0694D1'
+            });
+        }
+        else {
+            longAnswerBtn.css({
+                'background-color': '#0694D1',
+                'color': 'white'
+            });
+
+            mcqBtn.css({
+                'background-color': 'white',
+                'color': '#0694D1',
+                'border': '1px solid #0694D1'
+            });
+        }
+
+        //  if (!isMCQ && longAnswerBtn.hasClass('LongAnswerBtn') && mcqBtn.hasClass('MCQBtn')) {
+        //     longAnswerBtn.removeClass('LongAnswerBtn').addClass('MCQBtn');
+        //     mcqBtn.removeClass('MCQBtn').addClass('LongAnswerBtn');
+        // } else {
+        //     longAnswerBtn.removeClass('MCQBtn').addClass('LongAnswerBtn');
+        //     mcqBtn.removeClass('LongAnswerBtn').addClass('MCQBtn');
+        // }
+    }
+
+
+    function showSelectedCourseData(testname = '') {
+
+        try {
+            if ((testname.length) > 0) {
+                commonLOG('Module Checkbox clicked', 'Module Checkbox clicked', 'LET Student');
+            }
+        } catch { }
+        let showSelectedCrs = document.getElementById('showSelectedCrs');
+        let selectAllCheckBoxesContract = document.getElementById('selectAllCheckBoxesContract');
+        let totalCustomeQuestion = 0;
+        let totalQbtsNotAttempted = 0;
+        let isChecked = false;
+        const moduleCards = document.querySelectorAll('.moduleCard');
+
+        moduleCards.forEach(function (card) {
+            const checkbox = card.querySelector('.moduleCheckbox');
+            const qbtsTestName = card.querySelector('.QubitsTestName');
+            //const qbtsTestBtn = card.querySelector('.moduleCardmore');
+
+            if (checkbox) {
+                if (checkbox.checked) {
+                    isChecked = true;
+                    if (qbtsTestName) {
+                        //qbtsTestName.style.height = '380px';
+                        //qbtsTestBtn.innerHTML = 'Show Less <i class="fa-solid fa-circle-arrow-up"></i>';
+                    }
+                    const customeQuestionInput = card.querySelector('input[name="CustomeQuestion"]');
+                    if (customeQuestionInput) {
+                        totalCustomeQuestion += parseInt(customeQuestionInput.value || 0, 10);
+                    }
+                    const qbtsNotAttemptedInput = card.querySelector('.QbtsNotAttempted');
+                    if (qbtsNotAttemptedInput) {
+                        totalQbtsNotAttempted += parseInt(qbtsNotAttemptedInput.value || 0, 10);
+                    }
+                } else {
+                    if (qbtsTestName) {
+                        //qbtsTestName.style.height = '0px';
+                        //qbtsTestBtn.innerHTML = 'Show More <i class="fa-solid fa-circle-arrow-down"></i>';
+                    }
+                }
+            }
+        });
+        $("#totalSelectedQtns").val(totalCustomeQuestion);
+        $("#editQtnsTotal").text(totalCustomeQuestion);
+        $("#TotalQtnsTestStart").text(totalCustomeQuestion);
+        $("#durationText").text(Math.floor(totalCustomeQuestion * 3));
+
+        console.log('Total CustomeQuestion:', totalCustomeQuestion);
+        console.log('Total QbtsNotAttempted:', totalQbtsNotAttempted);
+
+        selectAllCheckBoxesContract.style.display = isChecked ? "block" : "none";
+    }
+
+
+    function handleShowMoreLess() {
+        const infoDivs = document.querySelectorAll('.AddintionalInfoInnerDiv');
+
+        commonLOG('Qubits Modules Show More/Less Button clicked', 'Qubits Modules Show More/Less Button clicked', 'LET STUDENT');
+        infoDivs.forEach(function (div) {
+            const titleSpan = div.querySelector('.AddintionalInfoTitle h2 span');
+            const showMoreLess = div.querySelector('.showMoreLess');
+
+            if (titleSpan) {
+                const fullText = titleSpan.textContent.trim();
+
+
+                if (fullText.length > 40) {
+                    showMoreLess.style.visibility = 'visible';
+
+
+                    if (!titleSpan.dataset.fullText) {
+                        titleSpan.dataset.fullText = fullText;
+                    }
+
+
+                    titleSpan.textContent = fullText.substring(0, 40) + '...';
+                } else {
+                    showMoreLess.style.visibility = 'hidden';
+                }
+            }
+        });
+    }
+
+    function delayedHandleShowMoreLess() {
+        setTimeout(handleShowMoreLess, 5000);
+    }
+
+    function OpenModalReset() {
+        commonLOG('Qubits Reset all option clicked', 'Qubits Reset all option clicked', 'LET STUDENT');
+        document.getElementById('modalResetBg').style.display = "block";
+    }
+    function CloseModalReset() {
+        commonLOG('Qubits Reset all modal close clicked', 'Qubits Reset all modal close clicked', 'LET STUDENT');
+        document.getElementById('modalResetBg').style.display = "none";
+    }
+    function OpenModalStartTest() {
+        commonLOG('Qubits Start Test clicked', 'Qubits Start Test clicked', 'LET STUDENT');
+        document.getElementById('modalStartTestBg').style.display = "block";
+    }
+    function CloeModalStartTest() {
+        document.getElementById('modalStartTestBg').style.display = "none";
+        showSelectedCourseData();
+    }
+    function OpenModalEditQuestion() {
+        commonLOG('Qubits Edit Questions option clicked', 'Qubits Edit Questions option clicked', 'LET STUDENT');
+        populateModalFromCard();
+        document.getElementById('modalEditQuestion').style.display = "block";
+    }
+    function CloeModalEditQuestion() {
+        $("#TtlQsRndmQsMain1").html("");
+        document.getElementById('modalEditQuestion').style.display = "none";
+        showSelectedCourseData();
+    }
+
+    function EditDuration() {
+        $("#durationInput").val($("#durationText").text());
+        document.getElementById('durationText').style.display = "none";
+        document.getElementById('editDurationBtn').style.display = "none";
+        document.getElementById('SaveDurationBtn').style.display = "block";
+        document.getElementById('mintText').style.display = "block";
+        document.getElementById('durationEdit').style.display = "flex";
+    }
+    function SaveDuration() {
+        document.getElementById('durationText').style.display = "block";
+        document.getElementById('durationEdit').style.display = "none";
+        document.getElementById('SaveDurationBtn').style.display = "none";
+        /*  document.getElementById('mintText').style.display = "none";*/
+        document.getElementById('editDurationBtn').style.display = "block";
+        $("#durationText").text($("#durationInput").val());
+    }
+
+    function ShowTtlQsRndmQsMain() {
+        populateModalFromCard(true);
+        document.getElementById('TtlQsRndmQsMain').style.display = "block";
+        document.getElementById('SaveBtn').style.display = "block";
+        document.getElementById('editBtn').style.display = "none";
+        document.getElementById('TtlQsEditMain').style.height = "auto";
+    }
+    function SaveTtlQsRndmQs() {
+        updateCardFromModal()
+        document.getElementById('TtlQsRndmQsMain').style.display = "none";
+        document.getElementById('TtlQsEditMain').style.height = "68px";
+        document.getElementById('editBtn').style.display = "block";
+        document.getElementById('SaveBtn').style.display = "none";
+    }
+
+
+    function CloseattempAnsModal() {
+        document.getElementById('attempAnsModalBg').style.display = "none";
+    }
+
+     @*document.getElementById("downloadCertificate").addEventListener("click", function () {
+    var qubitsScore = @Model.QubitScore;
+    if (qubitsScore >= 40) {
+
+        window.open("https://rms.koenig-solutions.com/Trainer/exportPdfQubits.aspx?cltid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId&crseid=@Model.StudentAssignment.CourseId", '_blank');
+        commonLOG('Qubits certificate download', 'Qubits certificate download', 'Qubits certificate download')
+
+    } else {
+
+        alert("Minimum 40% score is required to download Qubits certificate.");
+        commonLOG('Qubits certificate download clicked for less than 40%', 'Qubits certificate download', 'Qubits certificate download')
+
+    }
+});*@
+
+</script>

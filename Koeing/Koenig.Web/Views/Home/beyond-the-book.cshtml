@@ -1,0 +1,120 @@
+﻿
+@{
+    ViewBag.Title = "Beyond the Book - Koenig Solutions";
+   Layout = "~/Views/Shared/_Layoutcommon.cshtml";
+    
+    int bid = Convert.ToInt32(ViewBag.btbid);
+    string country = Convert.ToString(ViewBag.country);
+
+}
+
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Beyond the Book</a></li>
+}
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+    body {
+        font-family: 'Montserrat', sans-serif !important;
+    }
+
+    .breadcrumb {
+        margin: 0px;
+    }
+</style>
+
+<div class="container pt-5 pb-5">
+    <div class="row">
+        <div class="col-md-12">
+            <img src="~/assets/media/img/btb/byeond-the-book-v.jpg" style="border-radius: 20px;" />
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12 p-3" style="overflow:auto">
+            <h5 class="mb-0" style=" line-height: 32px; font-weight: 600;">
+                Upcoming BTB sessions:
+            </h5>
+            @Html.Action("GetBTBSession", "BTBSession", new { Country = "" })
+        </div>
+    </div>
+</div>
+<div class="modal" id="RegistrationForm">
+
+</div>
+
+@if (bid > 0)
+{
+<script>
+
+    $(document).ready(function () {
+        GetBTBRegistrationForm();
+    });
+
+    function GetBTBRegistrationForm() {
+
+       
+        $.ajax({
+                url: '@Url.Action("GetBTBRegistration", "BTBSession")',
+            type: 'POST',
+            data: { Country: '@country', id: '@bid' },
+            async:false,
+            success: function (data) {
+
+                $("#RegistrationForm").html("");
+                $("#RegistrationForm").html(data);
+                $("#RegistrationForm").draggable({ handle: ".modal-header" });
+                $("#RegistrationForm").show();
+               
+            },
+            error: function (data) {
+               
+
+            //        bootbox.alert(data.statusText);
+                }
+            });
+
+           
+    }
+
+</script>
+}
+<script>
+
+    function GetBTBEnqueryForm(id, cid, tid, input) {
+      
+        var desc = $(input).attr("cName");
+        var time = $(input).attr("time");
+        var date = $(input).attr("date");
+        var TimeZoneName = $(input).attr("timezone");
+        $.ajax({
+                url: '@Url.Action("GetBTBSessionEnquery", "BTBSession")',
+            type: 'POST',
+            data: { Country: '@country' },
+            async: true,
+            success: function (data) {
+               
+                $("#RegistrationForm").html("");
+                $("#RegistrationForm").html(data);
+                $("#CourseId").val(cid);
+                $("#Id  ").val(id);
+                $("#CourseName").val(desc);
+                $("#Date").val(date);
+                $("#Time").val(time);
+                $("#TimeZoneName").val(TimeZoneName);
+            },
+                error: function (data) {
+
+            //        bootbox.alert(data.statusText);
+                }
+            });
+
+            $("#RegistrationForm").draggable({ handle: ".modal-header" });
+            $("#RegistrationForm").show();
+    }
+
+</script>
+
+

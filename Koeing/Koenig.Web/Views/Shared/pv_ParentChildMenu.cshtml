@@ -1,0 +1,36 @@
+﻿@model List<Koenig.Web.Models.ChieldTopMenu>
+
+
+<div class='wrapper'>
+    <ul class='second-sub'>
+        @foreach (var item in Model)
+        {
+            <li class='hasChildnew hasChildnew_2' techid="@item.Id">
+                <a href="/@item.Url"> @item.Name</a>
+            </li>
+        }       
+    </ul>
+</div>
+
+
+<script>
+   $(function () {
+       $(".hasChildnew_2").mouseenter(function () {
+            
+             var hoverElem = this;
+            var _Id = $(this).attr("techid");
+            $.ajax({
+                type: "POST",
+                url: '/Home/ChildMenu',
+                data: {Id:_Id},
+                success: function (data) {
+                    $(hoverElem).append(data);
+                },
+                error: function (data) {
+                    console.log(data);
+                }
+            });
+        });
+    })
+
+</script>

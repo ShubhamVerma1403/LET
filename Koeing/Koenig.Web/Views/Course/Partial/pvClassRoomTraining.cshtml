@@ -1,0 +1,320 @@
+﻿@model Koenig.Web.Models.ReserveSetModel
+@{
+
+    var ddlCountryList = SelectHelper.ListCountry();
+    var CountryId = ddlCountryList.Where(x => x.Text.ToLower() == Model.Country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    if (!string.IsNullOrEmpty(CountryId))
+    {
+        Model.CountryId = Convert.ToInt32(CountryId);
+
+    }
+    var TiemZone = SessionHelper.GetZoneByIdbyCountryName(Model.Country).StandardName;
+}
+
+@using (Ajax.BeginForm("ScheduleBookYourSet", "Course",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "OncheduleSuccess",
+                       OnBegin = "validateForm",
+                       OnFailure = "OnFailureScheduleBook",
+                       HttpMethod = "POST",
+
+                       //InsertionMode = InsertionMode.Replace,
+                       //UpdateTargetId = "dialog-edit-vender"
+
+                   },new {id="frm1" }))
+{
+    <div class="container">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.IsChangeCurency, new { Value = Model.IsChangeCurency })
+        @Html.HiddenFor(m => m.Amount, new { Value = Model.Amount })
+        @Html.HiddenFor(m => m.ChangeCurency, new { Value = Model.ChangeCurency })
+        @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+        @Html.HiddenFor(m => m.TrainingType, new { Value = Model.TrainingType })
+        @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+        @Html.HiddenFor(m => m.Type, new { Value = Model.Type })
+        @Html.HiddenFor(m => m.PageName, new { Value = Model.PageName })
+        @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCitySchedule" })
+        @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountrySchedule" })
+        @Html.HiddenFor(m => m.ActuallCountry, new { Value = Model.ActuallCountry })
+        @Html.HiddenFor(m => m.FormId, new { Value = 4 })
+        @Html.HiddenFor(m => m.DurationPerDay)
+        @Html.HiddenFor(m => m.ILTTVTFee)
+        @Html.HiddenFor(m => m.ILTTVTFeeCountry)
+        @Html.HiddenFor(m => m.ILTTVTFeeType)
+        @Html.HiddenFor(m => m.DateRange)
+        @Html.HiddenFor(m => m.TimeZone, new { Value = Model.ddlTimeZone.Where(x => x.Value == Model.ZoneId.ToString()).Select(x => x.Text).FirstOrDefault() })
+        <div class="form-group mb-2">
+            <a href='@Url.Action("Details", "Course", new { courseUrl = @Model.CourseURL })' target="_blank" style="text-decoration:underline;color:blue;"> @Model.CourseName</a>
+            @if (!string.IsNullOrWhiteSpace(@Model.UploadFilePath))
+            {
+                <a href='@Model.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                   target="_blank" style="text-decoration:none;">
+                    Course Content <img src="~/images/download.png" />
+                </a>
+
+            }
+        </div>
+        <div class="form-group">
+            @Html.ValidationMessageFor(m => m.DateRange, "", new { @class = "text-danger" })
+            <br />
+            <div id="more1">
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @*@Html.TextBoxFor(m => m.Country, new { @class = "form-control", @placeholder = "Country" })*@
+            @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "--Select Country--", new { @class = "form-control", @id = "CountryEnquirySchedule" })
+            @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "City", new { @class = "form-control", @id = "CityEnquirySchedule" })
+            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+
+        <div class="form-group">
+            @Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Time Zone", new { @class = "form-control", @id = "CityEnquirySchedule" })
+            @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone", @maxlength = 15 })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+        <button type="submit" id="_SSubmit" class="btn btn-primary btn-block">Reserve Your Seat Now</button>
+        <a href="javascript:void()" id="_btnBuyNow" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing Please Wait.........<i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+    </div>
+}
+<div id="divStrip">
+
+</div>
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<style>
+    #myBtn {
+        background: none !important;
+        border: none;
+        padding: 0 !important;
+        /*optional*/
+        font-family: arial, sans-serif;
+        /*input has OS specific font-family*/
+        color: #069;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .stripe-button-el {
+        display: none !important;
+    }
+</style>
+<script type="text/javascript">
+    function OnFailureScheduleBook(err) {
+        $('#dialog-edit-vender').dialog("close");
+        console.log(err);
+        window.location.href = '@Url.Action("Thankyou", "Home")';
+    }
+    function OncheduleSuccess(response) {
+        if (response.IsVerified) {
+            if (response.IsStatus) {
+                if (response.PaymentType == "Rozor") {
+                    $('#dialog-edit-vender').dialog("close")
+                    razorpay(response);
+                } else if (response.PaymentType == "Strip") {
+                    $("#divStrip").html(response.StripHTMLString)
+                    setTimeout(
+                        function () {
+                            $('#dialog-edit-vender').dialog("close")
+                            $(".stripe-button-el").click();
+                        }, 5000);
+                }
+
+            } else {
+                window.location.href = '@Url.Action("Thankyou", "Home")';
+            }
+        } else {
+            $('#dialog-edit-vender').dialog("close")
+             bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+        }
+    }
+    function validateForm() {
+        $.validator.unobtrusive.parse('form');
+        $("#_SSubmit").hide();
+        $("#_btnBuyNow").show();
+    }
+</script>
+
+<script type="text/javascript">
+  
+    $().ready(function () {
+        $("#frm1").validate({
+            rules: {
+                DateRange: {
+                    required: true
+                },             
+            },
+            messages: {
+                DateRange: {
+                    required: "The Date Range is required"
+                },
+               
+            }
+        });
+    });
+    // ]]>
+</script>
+
+<script>
+    $(document).ready(function () {
+        GetILTFee("#more1");
+        hideOnLoad(); // add this line
+    if ('@CountryId' == '93') {
+            $('#CityEnquirySchedule').show();
+        }
+        else {
+            $('#CityEnquirySchedule').hide();
+        }
+        //$('#CityEnquirySchedule').hide();
+
+        $('#CountryEnquirySchedule').change(function () {
+            //alert('Hi');
+            var value = $(this).val();
+            $("#hfCountrySchedule").val($("#CountryEnquirySchedule option:selected").text());
+            if (value == '93') {
+                //alert('Aditya');
+                $('#CityEnquirySchedule option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquirySchedule').show();
+                $('#ValCityEnquiry').show();
+            } else if (value != '93') {
+                $('#CityEnquirySchedule').hide();
+                $('#ValCityEnquiry').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquirySchedule').change(function () {
+            $("#hfCitySchedule").val($("#CityEnquirySchedule option:selected").text());
+
+        });
+
+         $('#ZoneId').change(function () {
+            $("#TimeZone").val($("#ZoneId option:selected").text());
+        });
+    });
+
+    function alertPopup() {
+        bootbox.alert("As per various studies, spaced learning is said to be  more effective. Forgetting and re-learning aids memorization.");
+    }
+
+    function hideOnLoad() {
+        $('#CityEnquirySchedule').hide();
+        $('#ValCityEnquiry').hide();
+        if ($('#CountryEnquirySchedule').val() == '93') {
+            $('#CityEnquirySchedule').show();
+            $('#ValCityEnquiry').show();
+        }
+        else {
+            $('#CityEnquirySchedule').val('1');
+            $('#ValCityEnquiry').hide();
+        }
+
+    }
+
+
+</script>
+<script>
+
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val().trim() == "") {
+                    $(this).val("");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+
+
+    });
+</script>
+
+<script>
+    function ILTFeeVal(input1, input2, input3) {
+        $("#ILTTVTFee").val(input1);
+        $("#ILTTVTFeeCountry").val(input2);
+        $("#ILTTVTFeeType").val(input3);
+        $("#DurationPerDay").val("");
+    }
+    function AddDurationperday(input) {
+        $("#DurationPerDay").val(input);
+        $("#ILTTVTFee").val("");
+        $("#ILTTVTFeeCountry").val("");
+        $("#ILTTVTFeeType").val("");
+    }
+
+</script>
+<script>
+    function razorpay(Payment) {
+
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr", // Enter the Key ID generated from the Dashboard
+            "amount": Payment.amount, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": Payment.id, //This is a sample Order ID. Pass the `id` obtained in the response of Step 1
+            "callback_url": "https://www.koenig-solutions.com/Home/Paymentsuccess",
+            "prefill": {
+                "name": Payment.name,
+                "email": Payment.email
+                //"contact": Payment.phone
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            }
+        };
+         
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+
+    }
+
+
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+<script>
+    function ILTFeeVal(input1, input2, input3) {
+        $("#ILTTVTFee").val(input1);
+        $("#ILTTVTFeeCountry").val(input2);
+        $("#ILTTVTFeeType").val(input3);
+        $("#DurationPerDay").val("");
+    }
+    function AddDurationperday(input) {
+        $("#DurationPerDay").val(input);
+        $("#ILTTVTFee").val("");
+        $("#ILTTVTFeeCountry").val("");
+        $("#ILTTVTFeeType").val("");
+    }
+
+</script>

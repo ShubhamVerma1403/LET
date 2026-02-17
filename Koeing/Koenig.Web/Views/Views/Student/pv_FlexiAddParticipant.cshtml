@@ -1,0 +1,406 @@
+﻿@model Koenig.Web.Models.FlexiStudents
+@{
+    var currencysymbol = Model.Country.ToLower() == "india" ? "INR" : "$";
+}
+<input type="hidden" id="hdnTotalFeeWhiteout" value="@Model.TotalFee" />
+<input type="hidden" id="hdnFeePerPax" value="@Model.FlexiCost" />
+<input type="hidden" id="hdnAssignmentId" value="@Model.AssignmentId" />
+<input type="hidden" id="hdnQuotationId" value="@Model.QuotationId" />
+<input type="hidden" id="hdnSCID" value="@Model.SCID" />
+<input type="hidden" id="hdnCName" value="@Model.CName" />
+<input type="hidden" id="hdnCWAmount" value="" />
+<input type="hidden" id="hdnDCAmount" value="" />
+<input type="hidden" id="currencysymbol" value="@currencysymbol" />
+<input type="hidden" id="tcName" value="@Model.TCname" />
+@*<input type="hidden" id="gt" value="" />*@
+<style>
+    .scrollable-table {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+</style>
+
+<div class="col-md-11 main-card mb-3">
+    <div class="row">
+        <div>
+            @if (Model.Country.ToLower() == "india")
+            {
+                <div style="text-align: right; margin-right: 20px">
+                    <b>Total Budget:</b> @currencysymbol @string.Format("{0:N}", decimal.Parse(@Model.TotalFee))
+                </div>
+            }
+            else
+            {
+        <div style="text-align: right; margin-right: 20px">
+            <b>Total Budget:</b> @currencysymbol @string.Format("{0:N}", decimal.Parse(@Model.TotalFee))
+        </div>
+            }
+
+            <div style="text-align:right;margin-right:20px">
+                <b>Balance:</b> <label id="rem"></label>
+            </div>
+
+        </div>
+        <div class="row justify-content-end">
+            <div class="col-md-2 col-sm-6 col-6 p-2">
+                <input type="text" class="form-control" placeholder="Enter Name" id="txtStudentName" />
+            </div>
+            <div class="col-md-2 col-sm-6 col-6 p-2">
+                <input type="text" class="form-control" placeholder="Enter Email" id="txtStudentEmail" />
+            </div>
+            <div class="col-md-2 col-sm-6 col-6 p-2">
+                <input type="text" disabled class="form-control" placeholder="Enter Course" id="txtStudentCourse" value="@Model.CName.ToString()" />
+            </div>
+            <div class="col-md-2 col-sm-6 col-6 p-2">
+                <select class="form-control" name="Add Courseware" id="addCW">
+                    <option value="Without CW">Without CW</option>
+                </select>
+            </div>
+            <div class="col-md-2 col-sm-6 col-6 p-2">
+                <select class="form-control" name="Add DC" id="addDC">
+                    <option value="Without DC">Without DC</option>
+                </select>
+            </div>
+            <div class="col-md-2 col-sm-6 col-6 p-2">
+                <input type="text" disabled class="form-control" placeholder="Total Amount" id="txtTotalAmount" value="@currencysymbol @string.Format("{0:N}",decimal.Parse(@Model.FlexiCost))" />
+            </div>
+            <div class="col-md-2 col-sm-6 col-12 p-2">
+                <input type="button" id="btnAddStudent" class="btn btn-primary para" onclick="commonLOG('AddStudent clicked - LET TC','AddStudent clicked - LET TC','AddStudent clicked - LET TC')" style="float:right" value="Add Student" />
+            </div>
+        </div>
+        <div class="row pt-3">
+            <div class="table-responsive scrollable-table">
+                <table id="tblData" class="table table-bordered table-hover table-striped ">
+                    <thead>
+                        <tr>
+                            <th>#Sno</th>
+                            <th>Student Name</th>
+                            <th>Student Email</th>
+                            <th>Student Course</th>
+                            <th>Courseware Type</th>
+                            <th>DC Type</th>
+                            <th>Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tb1">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!--<div class="float-right">-->
+        @*Grand Total: <label id="gt"></label><br />*@
+        <label id="gt" hidden></label><br />
+        @*Balance: <label id="rem"></label>*@
+        <!--</div>-->
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        var quid = $('#hdnQuotationId').val();
+        var assignmentid = $('#hdnAssignmentId').val();
+        var scid = $('#hdnSCID').val();
+        $.ajax({
+            url: "/StudentDetail/GetStudentDetails2",
+            type: "POST",
+            contentType: "application/json;charset=utf-8",
+            data: "{'quid': '" + quid + "', 'assignmentid': '" + assignmentid + "', 'scid': '" + scid + "'}",
+            success: function (result) {
+                var total = $('#hdnTotalFeeWhiteout').val();
+                var consumed = 0.00;
+                if (result) {
+                    var html = '';
+                    var c = 1;
+                    //debugger;
+                    $.each(result, function (key, item) {
+                        consumed = consumed + parseFloat(item.TotalCost);
+                        html += '<tr>';
+                        html += '<td>' + c++ + '</td>'
+                        html += '<td>' + item.ClientName + '</td>'
+                        html += '<td>' + item.ClientEmail + '</td>'
+                        html += '<td>' + item.Course + '</td>'
+                        html += '<td>' + item.Courseware + '</td>'
+                        html += '<td>' + item.DC + '</td>'
+                        html += '<td>' + '@currencysymbol ' + item.TotalCost.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + '</td>'
+                        html += '</tr>';
+                    });
+                    //debugger;
+                    var rem = parseFloat(total) - consumed;
+                    $('#rem').text('@currencysymbol ' + rem.toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+                    $('#gt').text('@currencysymbol ' + consumed.toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+                    html += '<tr><td colspan="7" style="text-align:right">' + '<b>Grand Total:</b> ' + '@currencysymbol ' + consumed.toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + '</td></tr>';
+
+                    $('#tb1').html(html);
+                }
+            },
+            error: function (errormessage) {
+                alert(errormessage.responseText);
+            }
+        });
+    })
+</script>
+<script>
+    function isEmail(email) {
+        var regex = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+        return regex.test(email);
+    }
+    var emptyRow = "<tr><td colspan='7' class='text-center'> No Records Available</td></tr>";
+    $(document).ready(function () {
+        var clientTotal = $("#txtTotalAmount").val().trim();
+        $("#tblData tbody").append(emptyRow);
+        $("#btnAddStudent").click(function () {
+            var clientTotal = parseFloat($("#txtTotalAmount").val().trim().replace(/,/g, '').split(" ")[1]);
+            //debugger;
+            var remaindcheck = parseFloat($('#rem').text().trim().replace(/,/g, '').split(" ")[1]);
+            if (remaindcheck < clientTotal) {
+                alert("Don't have enough balance to add participants");
+                return;
+            }
+            var studentName = $("#txtStudentName").val().trim();
+            var studentEmail = $("#txtStudentEmail").val().trim();
+            if (!isEmail(studentEmail) || studentEmail == "") {
+                alert("Please enter valid email.");
+                return;
+            }
+            var studentCourse = $("#txtStudentCourse").val().trim();
+            var clientCourseWareType = $("#addCW").val();
+            var clientDCType = $("#addDC").val();
+            var tcName = $("#tcName").val();
+            var check =  @Model.QuotationId.ToString();
+
+
+            //debugger;
+            if (studentName != "" && studentEmail != "" && studentCourse != "") {
+                if ($("#tblData tbody").children().children().length == 1) {
+                    $("#tblData tbody").html("");
+                }
+                var srNo = $("#tblData tbody").children().length + 1;
+                $.ajax({
+                    type: "POST",
+                    url: "/StudentDetail/AddClientDetails",
+                    contentType: "application/json; charset=utf-8",
+                    data: "{'ClientName': '" + studentName + "'," + "'ClientEmail': '" + studentEmail + "', 'Course': '" + studentCourse + "', 'Courseware': '" + clientCourseWareType + "', 'DC': '" + clientDCType + "', 'TotalCost': '" + clientTotal + "', 'quid': '" + @Model.QuotationId.ToString() + "', 'assignmentid': '" + @Model.AssignmentId.ToString() + "', 'scid': '" + @Model.SCID.ToString()+ "', 'tcName': '" + tcName.toString() + "'}",
+                    success: function (data) {
+                        var dynamicTr = "<tr><td>" + srNo + "</td><td>" + studentName + "</td><td>" + studentEmail + "</td><td>" + studentCourse + "</td><td>" + clientCourseWareType + "</td><td>" + clientDCType + "</td><td>" + "@currencysymbol " + clientTotal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "</td></tr>";
+                        //debugger;
+                        //$("#tblData tbody").append(dynamicTr);
+                        $("#txtStudentName").val("");
+                        $("#txtStudentEmail").val("");
+                        $("#addCW").val("Without CW");
+                        $("#addDC").val("Without DC");
+                        $("#txtTotalAmount").val('@currencysymbol '+'@string.Format("{0:N}",decimal.Parse(@Model.FlexiCost))');
+                        var remaind = parseFloat($('#rem').text().trim().replace(/,/g, '').split(" ")[1]);
+                        var gt = parseFloat($('#gt').text().trim().replace(/,/g, '').split(" ")[1]);
+                        var added = parseFloat(clientTotal.toString().replace(/,/g, ''));
+                        $('#rem').text('@currencysymbol ' + (remaind - added).toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+                        $('#gt').text('@currencysymbol ' + (gt + added).toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+                        var table = document.getElementById("tblData");
+                        var rowCount = table.rows.length;
+                        if (rowCount > 1) { // Check if there's at least one row (excluding header)
+                            table.deleteRow(rowCount - 1); // Delete the last row
+                        }
+                        //debugger;
+                        dynamicTr += '<tr><td colspan="7" style="text-align:right">' + '<b>Grand Total:</b> ' + '@currencysymbol ' + (gt + added).toFixed(2).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + '</td></tr>';
+                        $("#tblData tbody").append(dynamicTr);
+                        //debugger;
+                    },
+                    error: function (response) {
+                    },
+                    failure: function (response) {
+                    }
+                });
+
+            }
+            else {
+                alert("Please enter Student Name.");
+            }
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        function populateDC(data) {
+            var dropdown = $('#addDC');
+            dropdown.empty();
+            var optionhtml;
+            $.each(data, function (i) {
+                optionhtml = '<option value="' +
+                    data[i] + '">' + data[i] + '</option>';
+                $("#addDC").append(optionhtml);
+            });
+            $("#addDC").prepend('<option value="' + 'Without DC' + '">' + "Without DC" + '</option>');
+            $("#addDC").val("Without DC");
+        }
+
+        function populateCW(data) {
+            var dropdown = $('#addCW');
+            dropdown.empty();
+
+            var optionhtml;
+
+            $.each(data, function (i) {
+
+                optionhtml = '<option value="' +
+                    data[i] + '">' + data[i] + '</option>';
+                $("#addCW").append(optionhtml);
+            });
+            $("#addCW").prepend('<option value="' + 'Without CW' + '">' + "Without CW" + '</option>')
+            $("#addCW").val("Without CW");
+        }
+
+        //$('#addDC').on('focus', function () {
+        $(document).ready(function () {
+            //var enteredId = $(this).val();
+            var enteredId = $("#txtStudentCourse").val().trim();
+             $.ajax({
+            url: '@Url.Action("GetDC", "StudentDetail")',
+            type: 'GET',
+                 dataType: 'json',
+                 data: { term: enteredId },
+                 success: function (data) {
+
+                     populateDC(data);
+            }
+        });
+        });
+
+
+
+
+        //$('#addCW').on('focus', function () {
+        $(document).ready(function () {
+
+            //var enteredId = $(this).val();
+            var enteredId = $("#txtStudentCourse").val().trim();
+             $.ajax({
+            url: '@Url.Action("GetCW", "StudentDetail")', // Replace with your controller and action names
+            type: 'GET',
+                 dataType: 'json',
+                 data: { term: enteredId },
+                 success: function (data) {
+                     populateCW(data);
+            }
+        });
+        });
+    });
+</script>
+
+@*<script>
+        $(document).ready(function () {
+            $('#txtStudentCourse').autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        url: '@Url.Action("GetSuggestions", "StudentDetail")', // Replace with your controller and action names
+                        type: 'GET',
+                        dataType: 'json',
+                        data: { term: request.term },
+                        success: function (data) {
+                            response(data);
+                        }
+                    });
+                },
+                minLength: 1
+            });
+        });
+    </script>*@
+<script>
+    $(document).ready(function () {
+        $("#addDC").change(function () {
+            var selectedValue = $(this).val();
+            var cname = $("#txtStudentCourse").val();
+            var scid = $('#hdnSCID').val();
+            //debugger;
+            @*if (selectedValue == 'Without DC')
+            {
+                            if ($.trim($('#hdnCWAmount').val()).length > 0)
+                            {
+                                tamount = parseFloat($('#hdnCWAmount').val()) + parseFloat(@Model.FlexiCost);
+                            }
+                            else
+                            {
+                                tamount = parseFloat(@Model.FlexiCost);
+                            }
+                $('#txtTotalAmount').val(tamount.toString());
+                return;
+            }*@
+            $.ajax({
+                url: '@Url.Action("GetDCCost", "StudentDetail")',
+                data: "{'cname': '" + cname + "'," + "'dctype': '" + selectedValue + "', 'scid': '" + scid + "'}",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    var tamount = 0.00;
+                    var test = parseFloat(data);
+                    tamount = 0.00;
+                     if ($.trim($('#hdnCWAmount').val()).length > 0) {
+                         tamount = parseFloat($('#hdnCWAmount').val()) + parseFloat(data) + parseFloat(@Model.FlexiCost);
+                        }
+                     else {
+                         tamount = parseFloat(data) + parseFloat(@Model.FlexiCost);
+                        }
+                    $('#txtTotalAmount').val('@currencysymbol ' + tamount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+                    $('#hdnDCAmount').val(data.toString());
+                    //debugger;
+                },
+                error: function (response) {
+                },
+                failure: function (response) {
+                }
+            });
+        });
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        $("#addCW").change(function () {
+            var selectedValue = $(this).val();
+            var cname = $("#txtStudentCourse").val();
+            var scid = $('#hdnSCID').val();
+            //debugger;
+                       @*if (selectedValue == 'Without CW')
+                        {
+                            if ($.trim($('#hdnDCAmount').val()).length > 0)
+                            {
+                                tamount = parseFloat($('#hdnDCAmount').val()) + parseFloat(@Model.FlexiCost);
+                            }
+                            else
+                            {
+                                tamount = parseFloat(@Model.FlexiCost);
+                           }
+                           $('#txtTotalAmount').val(tamount.toString());
+                           return;
+                        }*@
+            $.ajax({
+                url: '@Url.Action("GetCWCost", "StudentDetail")',
+                data: "{'cname': '" + cname + "'," + "'cwtype': '" + selectedValue + "', 'scid': '" + scid + "'}",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    var tamount = 0.00;
+                    tamount = 0.00;
+                    //tamount = parseFloat($('#txtTotalAmount').val());
+                    //tamount = tamount + parseFloat(data);
+                    //debugger;
+                    if ($.trim($('#hdnDCAmount').val()).length > 0) {
+                        tamount = parseFloat($('#hdnDCAmount').val()) + parseFloat(data) + parseFloat(@Model.FlexiCost);
+                    }
+                    else {
+                        tamount = parseFloat(data) + parseFloat(@Model.FlexiCost);
+                    }
+                    $('#txtTotalAmount').val('@currencysymbol ' + tamount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","));
+                    $('#hdnCWAmount').val(data.toString());
+                },
+                error: function (response) {
+                },
+                failure: function (response) {
+                }
+            });
+        });
+    });
+</script>
+<script>
+
+</script>
+
+

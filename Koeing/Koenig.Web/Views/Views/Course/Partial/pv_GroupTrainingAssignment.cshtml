@@ -1,0 +1,1904 @@
+﻿@model  List<Koenig.Web.Models.GroupTrainingAssignmentModel>
+@{
+    int Id = Convert.ToInt16(ViewBag.CourseId);
+    int Duration = Convert.ToInt16(ViewBag.stDuration);
+    var Re = Convert.ToString(Request.Browser.IsMobileDevice);
+    //------------------------
+    bool FlagFeeFromSS3 = Convert.ToBoolean(ViewBag.FlagFeeFromSS3);
+    string Online_GT_fee = Convert.ToString(ViewBag.Online_GT_fee);
+    string Online_1_On_1_fee = Convert.ToString(ViewBag.Online_1_On_1_fee);
+    string _PSFeeAsPerFormula = Convert.ToString(ViewBag.PSFeeAsPerFormula);
+    int PSFeeAsPerFormula = 0;
+    if (!string.IsNullOrEmpty(_PSFeeAsPerFormula))
+    {
+        int.TryParse(_PSFeeAsPerFormula.Replace(",", "").Trim(), out PSFeeAsPerFormula);
+    }
+    int _Online_1_On_1_fee = 0;
+    int.TryParse(Online_1_On_1_fee, out _Online_1_On_1_fee);
+    int _Online_GT_fee = 0;
+    int.TryParse(Online_GT_fee, out _Online_GT_fee);
+
+    string BaseOnline_GT_fee = Convert.ToString(ViewBag.BaseOnline_GT_fee);
+    string BseOnline_1_On_1_fee = Convert.ToString(ViewBag.BaseILO_Fee_1On1);
+
+    int _BaseOnline_GT_fee = 0;
+    int.TryParse(BaseOnline_GT_fee, out _BaseOnline_GT_fee);
+    int _BseOnline_1_On_1_fee = 0;
+    int.TryParse(BseOnline_1_On_1_fee, out _BseOnline_1_On_1_fee);
+
+
+    string oldOnline_fee = Convert.ToString(ViewBag.Online_fee);
+    int _oldOnline_fee = 0;
+
+    int.TryParse(oldOnline_fee.Replace(",", ""), out _oldOnline_fee);
+
+}
+@if (FlagFeeFromSS3 == true)
+{
+
+
+    if (_Online_1_On_1_fee == _Online_GT_fee)
+    {
+
+
+
+        @*<tr style="background-color:#39494d;color:#fff;font-size:14px">*@
+        <tr style="background-color:#fff;font-size:14px">
+            @*<td style="text-align:right;border: 0px solid #dee2e6">
+                    Instructor - Led Online Training
+                </td>*@
+            <td colspan="2" style="text-align:center;border: 0px solid #dee2e6;font-size:16px">
+                Instructor - Led Online Training  <b>
+                    Fee For Both  Group Training & <a href="/one-on-one-training">1-on-1 Training</a> <span class="spn1">
+                        <span class="spnGCurrencyId" style="display:none"></span>
+                        @if (_Online_1_On_1_fee > 0)
+                        {
+                            @Html.DropDownList("GCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice_New(this)" })
+                            <span id="spngtPrice">@_Online_GT_fee</span>
+                        }
+                        else
+                        {
+                            <span>On Request</span>
+                        }
+                    </span>
+                </b>
+
+                <input type="hidden" id="hdGNAmount" value="@_BaseOnline_GT_fee" />
+                <input type="hidden" id="hdnNAmount" value="@_BseOnline_1_On_1_fee" />
+                <span style="display:none" id="spnAmount">@_Online_1_On_1_fee</span>
+
+            </td>
+        </tr>
+        <tr class="tr1">
+            <td style="vertical-align: top!important;border-bottom: unset;">
+                <div class="div_1 course-class" style="border-bottom: unset!important;">
+
+                    <div class="row">
+
+                        @if (Model != null && Model.Count > 0)
+                        {
+
+                            var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").ToList();
+                            var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+                            var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+                            List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+                            List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+                            List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+                            string Month2 = "";
+
+                            <div class="col-sm-12 col-md-12">
+                                <b>
+                                    Group Training
+                                </b>
+                                <br />
+                                <br />
+                                @if (NotTentative != null && NotTentative.Count() > 0)
+                                {
+
+
+
+                                    foreach (var item1 in NotTentative)
+                                    {
+                                        GroupTrainingList.AddRange(item1.GroupTrainingList);
+                                        string Time = "";
+                                        int Count = 0;
+                                        List<string> arr = new List<string>();
+                                        List<string> arr2 = new List<string>();
+                                        var _Month = item1.GroupTrainingList.Select(x => x.Month).Distinct();
+                                        foreach (var item2 in _Month)
+                                        {
+                                            int Count2 = 0;
+                                            var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                                            foreach (var item in Sedule)
+                                            {
+                                                Count2++;
+                                                if (item2 == item.Month)
+                                                {
+                                                    if (Count2 == Sedule.Count)
+                                                    {
+                                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                        Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    }
+                                                    else
+                                                    {
+                                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    }
+
+                                                    if (Count == 0)
+                                                    {
+                                                        DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                                        DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                                        Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                                    }
+                                                    Count++;
+                                                }
+                                            }
+
+
+                                        }
+                                        string joined = string.Empty;
+                                        if (Request.Browser.IsMobileDevice)
+                                        {
+                                            if (arr.Count > 6)
+                                            {
+                                                var lst = arr.Take(6);
+                                                var lst1 = arr.Skip(6);
+
+                                                joined = string.Join(",", lst);
+                                                joined = joined + " " + string.Join(",", lst1);
+                                            }
+                                            else
+                                            {
+                                                joined = string.Join(",", arr);
+                                            }
+
+
+                                        }
+                                        else
+                                        {
+                                            joined = string.Join(",", arr);
+                                        }
+
+                                        string rdo = string.Join(",", arr2) + "_" + Time;
+                                        Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                        {
+                                            DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Green1'><b>GTR</b></span></span><br />" + Time,
+                                            Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                            MonthDate = Convert.ToDateTime(Month2),
+                                            Date = rdo
+                                        };
+                                        SortGroupTrainingList.Add(obj);
+
+
+                                    }
+                                }
+                                @if (Tentative != null && Tentative.Count() > 0)
+                                {
+
+                                    foreach (var item1 in Tentative)
+                                    {
+                                        var _GroupTrainingList = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+                                        string Time = "";
+                                        int Count = 0;
+                                        List<string> arr = new List<string>();
+                                        List<string> arr2 = new List<string>();
+                                        var Mo = GroupTrainingList.Select(x => x.Month).Distinct().ToList();
+                                        var _Month = item1.GroupTrainingList.Where(x => !Mo.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+                                        GroupTrainingList.AddRange(item1.GroupTrainingList);
+
+                                        foreach (var item2 in _Month)
+                                        {
+                                            int Count2 = 0;
+                                            var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                                            foreach (var item in Sedule)
+                                            {
+                                                Count2++;
+                                                if (item2 == item.Month)
+                                                {
+                                                    if (Count2 == Sedule.Count)
+                                                    {
+                                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                        Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    }
+                                                    else
+                                                    {
+                                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    }
+
+                                                    if (Count == 0)
+                                                    {
+                                                        DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                                        DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                                        Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                                    }
+                                                    Count++;
+
+
+                                                }
+                                            }
+
+
+                                        }
+                                        if (arr.Count > 0)
+                                        {
+                                            string joined = string.Join(",", arr);
+                                            string rdo = string.Join(",", arr2) + "_" + Time;
+                                            Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                            {
+                                                //DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Purple1'><b>Non GTR</b></span></span><br />" + Time,
+
+                                                DateRange = "<b>" + joined + "</b><br />" + Time,
+                                                Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                                MonthDate = Convert.ToDateTime(Month2),
+                                                Date = rdo
+                                            };
+                                            SortGroupTrainingList.Add(obj);
+                                        }
+
+                                    }
+                                }
+                                @if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                                {
+                                    foreach (var item1 in ScheduleDate)
+                                    {
+
+                                        var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+                                        string Time = "";
+                                        var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct();
+
+
+                                        foreach (var item2 in _Month)
+                                        {
+                                            int Count2 = 0;
+
+                                            var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+
+                                            foreach (var item in Sedule)
+                                            {
+                                                List<string> arr = new List<string>();
+                                                List<string> arr2 = new List<string>();
+                                                Time = "09:00 AM - 05:00 PM " + Sedule.Select(x => x.TimeZone).FirstOrDefault();
+                                                Count2++;
+                                                //arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + item.StartDate.GetValueOrDefault().ToString("MMM"));
+
+                                                if (item.StartDate.GetValueOrDefault().DayOfWeek == DayOfWeek.Sunday)
+                                                {
+                                                    continue;
+                                                }
+
+                                                TimeSpan ts = item.EndDate.GetValueOrDefault() - item.StartDate.GetValueOrDefault();
+                                                var Day = ts.TotalDays;
+                                                if (Duration > 1)
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                    var Month1 = item.StartDate.GetValueOrDefault().ToString("MMM");
+                                                    arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    if (Day == (Duration - 1))
+                                                    {
+                                                        int j = 0;
+                                                        for (int i = 1; i <= Day; i++)
+                                                        {
+                                                            if (i == Day)
+                                                            {
+                                                                var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                                arr.Add(Endadte.ToString("dd") + " " + "<span class='blue1'>" + Endadte.ToString("MMM") + "</span>");
+                                                                Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                                arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                            }
+                                                            else
+                                                            {
+                                                                var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                                var Endadte1 = item.StartDate.GetValueOrDefault().AddDays((i + 1));
+                                                                if (Month1 == Endadte1.ToString("MMM"))
+                                                                {
+                                                                    if (j == 8)
+                                                                    {
+                                                                        arr.Add(" " + Endadte.ToString("dd"));
+                                                                        arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                        j = 0;
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        if (Endadte.ToString("dd") == "01")
+                                                                        {
+                                                                            arr.Add(" " + Endadte.ToString("dd"));
+                                                                            arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            arr.Add(Endadte.ToString("dd"));
+                                                                            arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                        }
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    arr.Add(" " + Endadte.ToString("dd") + " <span class='blue1'>" + Month1 + "</span>");
+                                                                    Month1 = Endadte1.ToString("MMM");
+                                                                    arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                }
+                                                            }
+
+                                                            j++;
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                    Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                    arr2.Add(Month2);
+
+                                                }
+
+                                                if (arr.Count > 0)
+                                                {
+                                                    string joined = string.Join(",", arr);
+                                                    string rdo = string.Join(",", arr2) + "_" + Time;
+
+                                                    Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                                    {
+
+                                                        DateRange = "<b>" + joined + "</b><br />" + Time,
+                                                        //Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                                        //MonthDate = Convert.ToDateTime(Month2),
+                                                        Date = rdo
+                                                    };
+                                                    SortGroupTrainingList.Add(obj);
+                                                }
+
+                                            }
+
+
+
+                                        }
+
+                                    }
+                                }
+                                @foreach (var item in SortGroupTrainingList.OrderBy(x => x.MonthDate).ToList().Distinct().ToList())
+                                {
+
+                                    var DateList = item.Date.Split('_').FirstOrDefault();
+                                    var time = item.Date.Split('_').LastOrDefault();
+                                    string strTime = "";
+                                    string endTime = "";
+                                    if (time != null)
+                                    {
+                                        strTime = time.Split('-').FirstOrDefault();
+                                        endTime = time.Split('-').LastOrDefault();
+                                        if (endTime != null)
+                                        {
+                                            endTime = endTime.Split('M').FirstOrDefault() + "M";
+                                        }
+
+                                    }
+
+                                    if (!string.IsNullOrEmpty(DateList))
+                                    {
+                                        var startDate = Convert.ToDateTime(DateList.Split(',').FirstOrDefault());
+                                        var EndDate = Convert.ToDateTime(DateList.Split(',').LastOrDefault());
+                                        Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = startDate, EndDate = EndDate };
+                                        DateSheduleList.Add(obj);
+                                    }
+
+                                    <div class="row" style="text-align: left;margin-left:1%;">
+                                        <div class="col-12">
+                                            <input type="radio" name="rdoGroupTraining" value="@item.Date" onchange="clrDate3();" />
+                                            @Html.Raw(item.DateRange)
+                                        </div>
+                                    </div>
+                                    if (!string.IsNullOrEmpty(strTime) && !string.IsNullOrEmpty(endTime))
+                                    {
+                                        if (Convert.ToDateTime(strTime) >= Convert.ToDateTime("08:30 AM") && Convert.ToDateTime("08:30 PM") >= Convert.ToDateTime(endTime))
+                                        {
+                                            <div class="row" style="text-align: left;margin-left:1%;">
+                                                <div class="col-12">
+
+                                                    @if (Convert.ToDateTime(endTime).Hour - Convert.ToDateTime(strTime).Hour <= 4)
+                                                    {
+                                                        <span>
+                                                            (4 Hours/Day)
+                                                        </span>
+                                                    }
+                                                    else
+                                                    { <span>
+                                                            (8 Hours/Day)
+                                                        </span>
+
+                                                    }
+                                                    @*(4 Hours/Day Or 8 Hours/Day)*@
+                                                </div>
+                                            </div>}
+                                    }
+                                    /**/
+                                    <hr />
+                                }
+                                <div class="col-12">
+                                    <span><b>GTR=Guaranteed to Run</b></span>
+                                </div>
+                            </div>
+                            TempData["CourseShedule"] = DateSheduleList;
+                        }
+
+                    </div>
+
+                </div>
+
+            </td>
+            <td style="border-bottom: unset!important;vertical-align: top!important;">
+                <div class="div_1 course-class" style="border-bottom: unset!important;">
+
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+
+                            <b>
+                                <a href="/one-on-one-training">1-on-1 Training (GTR)</a>
+                            </b>
+                            <div class="form-group">
+                                <div class="row" style="flex-wrap: unset!important;">
+                                    <div class="col-6">
+                                        @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate2();clrDate()" })
+                                        <b>4 Hours</b>
+                                    </div>
+                                    <div class="col-6">
+                                        @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate2();clrDate()" })
+                                        <b>8 Hours</b>
+                                    </div>
+                                </div>
+                                <div class="row" style="flex-wrap: unset!important;">
+                                    <div class="col-6">
+                                        @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDatenew2()" })
+                                        <b>Week Days</b>
+                                    </div>
+                                    <div class="col-6">
+                                        @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "fnOnchnage(this)" })
+                                        <b>Week End</b>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <br />
+                            <div id="datepicker_t"></div>
+                            <br />
+                            <div class="row" style="padding-left: 6%;">
+                                <div class="col-6">
+                                    <div class="row">
+                                        <div id="rectangleGreen"></div><div style="margin-top: -6px;padding-left: 5px;">Available</div>
+                                    </div>
+                                    <br />
+                                    <div class="row"><div id="rectangleRed"></div><div style="margin-top: -6px;padding-left: 5px;">Not Available</div></div>
+                                    <br />
+                                    <div class="row">
+                                        <div id="rectangleBook"></div><div style="margin-top: -6px;padding-left: 5px;">Booked By You</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    @*@if (PSFeeAsPerFormula > _Online_1_On_1_fee)
+                        {
+                            <div class="row" style="margin-top:5%">
+                                <div class="col-sm-12 col-md-12">
+                                    <b><span style="color:#e44848">*</span>Fee hiked from 31 March 2021</b>
+                                </div>
+                            </div>
+                        }*@
+                </div>
+            </td>
+
+
+        </tr>
+    }
+    else
+    {
+        <thead>
+            <tr style="background-color:#39494d;color:#fff;font-size:14px">
+                <th colspan="2" style="text-align:center">For Instructor - Led Online Training</th>
+
+            </tr>
+        </thead>
+        <tr class="tr1">
+            <td style="vertical-align: top!important;border-bottom: unset;">
+                <div class="div_1 course-class" style="border-bottom: unset!important;">
+
+                    <div class="row">
+                        @if (Model != null && Model.Count > 0)
+                        {
+
+                            var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").ToList();
+                            var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+                            var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+                            List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+                            List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+                            List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+                            string Month2 = "";
+
+                            <div class="col-sm-12 col-md-12">
+                                <b>
+                                    Group Training <span class="spn1">
+                                        <span class="spnGCurrencyId" style="display:none"></span>
+                                        @if (_Online_GT_fee > 0)
+                                        {
+                                            @Html.DropDownList("GCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice(this)" })
+                                            <span id="spngtPrice">@_Online_GT_fee</span> @ViewBag.IncludesExam1
+                                        }
+                                        else
+                                        {
+                                            <span id="spngtPrice">On Request</span>
+                                        }
+                                    </span>
+                                </b>
+
+                                <input type="hidden" id="hdGNAmount" value="@_Online_GT_fee" />
+                                <br />
+                                <br />
+                                @if (NotTentative != null && NotTentative.Count() > 0)
+                                {
+
+
+
+                                    foreach (var item1 in NotTentative)
+                                    {
+                                        GroupTrainingList.AddRange(item1.GroupTrainingList);
+                                        string Time = "";
+                                        int Count = 0;
+                                        List<string> arr = new List<string>();
+                                        List<string> arr2 = new List<string>();
+                                        var _Month = item1.GroupTrainingList.Select(x => x.Month).Distinct();
+                                        foreach (var item2 in _Month)
+                                        {
+                                            int Count2 = 0;
+                                            var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                                            foreach (var item in Sedule)
+                                            {
+                                                Count2++;
+                                                if (item2 == item.Month)
+                                                {
+                                                    if (Count2 == Sedule.Count)
+                                                    {
+                                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                        Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    }
+                                                    else
+                                                    {
+                                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    }
+
+                                                    if (Count == 0)
+                                                    {
+                                                        DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                                        DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                                        Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                                    }
+                                                    Count++;
+                                                }
+                                            }
+
+
+                                        }
+                                        string joined = string.Empty;
+                                        if (Request.Browser.IsMobileDevice)
+                                        {
+                                            if (arr.Count > 6)
+                                            {
+                                                var lst = arr.Take(6);
+                                                var lst1 = arr.Skip(6);
+
+                                                joined = string.Join(",", lst);
+                                                joined = joined + " " + string.Join(",", lst1);
+                                            }
+                                            else
+                                            {
+                                                joined = string.Join(",", arr);
+                                            }
+
+
+                                        }
+                                        else
+                                        {
+                                            joined = string.Join(",", arr);
+                                        }
+
+                                        string rdo = string.Join(",", arr2) + "_" + Time;
+                                        Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                        {
+                                            DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Green1'><b>GTR</b></span></span><br />" + Time,
+                                            Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                            MonthDate = Convert.ToDateTime(Month2),
+                                            Date = rdo
+                                        };
+                                        SortGroupTrainingList.Add(obj);
+
+                                        @*<div class="row" style="text-align: center;">
+                                                <div class="col-12">
+                                                    <input type="radio" name="rdoGroupTraining" value="@Html.Raw(rdo)" />
+                                                    <b>@Html.Raw(joined)</b><span>&nbsp;<span class="Green1"><b>GTR</b></span></span>
+                                                    <br />
+                                                    @Time
+                                                </div>
+                                            </div>
+                                            <hr />*@
+                                        @*</div>
+                                            </div>*@
+                                    }
+                                }
+                                @if (Tentative != null && Tentative.Count() > 0)
+                                {
+
+                                    foreach (var item1 in Tentative)
+                                    {
+                                        var _GroupTrainingList = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+                                        string Time = "";
+                                        int Count = 0;
+                                        List<string> arr = new List<string>();
+                                        List<string> arr2 = new List<string>();
+                                        var Mo = GroupTrainingList.Select(x => x.Month).Distinct().ToList();
+                                        var _Month = item1.GroupTrainingList.Where(x => !Mo.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+                                        GroupTrainingList.AddRange(item1.GroupTrainingList);
+                                        @*<div class="row">
+                                            <div class="col-12">*@
+                                        foreach (var item2 in _Month)
+                                        {
+                                            int Count2 = 0;
+                                            var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                                            foreach (var item in Sedule)
+                                            {
+                                                Count2++;
+                                                if (item2 == item.Month)
+                                                {
+                                                    if (Count2 == Sedule.Count)
+                                                    {
+                                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                        Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    }
+                                                    else
+                                                    {
+                                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    }
+
+                                                    if (Count == 0)
+                                                    {
+                                                        DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                                        DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                                        Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                                    }
+                                                    Count++;
+
+
+                                                }
+                                            }
+
+
+                                        }
+                                        if (arr.Count > 0)
+                                        {
+                                            string joined = string.Join(",", arr);
+                                            string rdo = string.Join(",", arr2) + "_" + Time;
+                                            Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                            {
+                                                //DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Purple1'><b>Non GTR</b></span></span><br />" + Time,
+
+                                                DateRange = "<b>" + joined + "</b><br />" + Time,
+                                                Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                                MonthDate = Convert.ToDateTime(Month2),
+                                                Date = rdo
+                                            };
+                                            SortGroupTrainingList.Add(obj);
+                                        }
+
+                                    }
+                                }
+                                @if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                                {
+                                    foreach (var item1 in ScheduleDate)
+                                    {
+
+                                        var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+                                        string Time = "";
+                                        var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct();
+
+
+                                        @*<div class="row">
+                                            <div class="col-12">*@
+
+                                        @*@foreach (var item3 in item1.GroupTrainingList.Where(y => !_GroupTrainingList.Contains(y.StartDate) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                                            {*@
+
+                                        foreach (var item2 in _Month)
+                                        {
+                                            int Count2 = 0;
+
+                                            var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+
+                                            foreach (var item in Sedule)
+                                            {
+                                                List<string> arr = new List<string>();
+                                                List<string> arr2 = new List<string>();
+                                                Time = "09:00 AM - 05:00 PM " + Sedule.Select(x => x.TimeZone).FirstOrDefault();
+                                                Count2++;
+                                                //arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + item.StartDate.GetValueOrDefault().ToString("MMM"));
+
+                                                if (item.StartDate.GetValueOrDefault().DayOfWeek == DayOfWeek.Sunday)
+                                                {
+                                                    continue;
+                                                }
+
+                                                TimeSpan ts = item.EndDate.GetValueOrDefault() - item.StartDate.GetValueOrDefault();
+                                                var Day = ts.TotalDays;
+                                                if (Duration > 1)
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                    var Month1 = item.StartDate.GetValueOrDefault().ToString("MMM");
+                                                    arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                    if (Day == (Duration - 1))
+                                                    {
+                                                        int j = 0;
+                                                        for (int i = 1; i <= Day; i++)
+                                                        {
+                                                            if (i == Day)
+                                                            {
+                                                                var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                                arr.Add(Endadte.ToString("dd") + " " + "<span class='blue1'>" + Endadte.ToString("MMM") + "</span>");
+                                                                Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                                arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                            }
+                                                            else
+                                                            {
+                                                                var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                                var Endadte1 = item.StartDate.GetValueOrDefault().AddDays((i + 1));
+                                                                if (Month1 == Endadte1.ToString("MMM"))
+                                                                {
+                                                                    if (j == 8)
+                                                                    {
+                                                                        arr.Add(" " + Endadte.ToString("dd"));
+                                                                        arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                        j = 0;
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        if (Endadte.ToString("dd") == "01")
+                                                                        {
+                                                                            arr.Add(" " + Endadte.ToString("dd"));
+                                                                            arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            arr.Add(Endadte.ToString("dd"));
+                                                                            arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                        }
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    arr.Add(" " + Endadte.ToString("dd") + " <span class='blue1'>" + Month1 + "</span>");
+                                                                    Month1 = Endadte1.ToString("MMM");
+                                                                    arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                }
+                                                            }
+
+                                                            j++;
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                    Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                    arr2.Add(Month2);
+
+                                                }
+
+                                                if (arr.Count > 0)
+                                                {
+                                                    string joined = string.Join(",", arr);
+                                                    string rdo = string.Join(",", arr2) + "_" + Time;
+
+                                                    Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                                    {
+                                                        //DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Purple1'><b>Non GTR</b></span></span><br />" + Time,
+                                                        DateRange = "<b>" + joined + "</b><br />" + Time,
+                                                        Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                                        MonthDate = Convert.ToDateTime(Month2),
+                                                        Date = rdo
+                                                    };
+                                                    SortGroupTrainingList.Add(obj);
+                                                }
+                                                @*<div class="row" style="text-align: center;">
+                                                        <div class="col-12">
+                                                            <input type="radio" name="rdoGroupTraining" value="@Html.Raw(rdo)" />
+                                                            <b>@Html.Raw(joined)</b><span>&nbsp;<span class="Purple1"><b>Non GTR</b></span></span>
+                                                            <br />
+                                                            @Time
+                                                        </div>
+
+                                                    </div>
+                                                    <hr />*@
+                                            }
+
+
+
+                                        }
+
+
+
+                                        @*</div>
+                                            </div>*@
+                                    }
+                                }
+                                @foreach (var item in SortGroupTrainingList.OrderBy(x => x.MonthDate).ToList().Distinct().ToList())
+                                {
+
+                                    var DateList = item.Date.Split('_').FirstOrDefault();
+                                    var time = item.Date.Split('_').LastOrDefault();
+                                    string strTime = "";
+                                    string endTime = "";
+                                    if (time != null)
+                                    {
+                                        strTime = time.Split('-').FirstOrDefault();
+                                        endTime = time.Split('-').LastOrDefault();
+                                        if (endTime != null)
+                                        {
+                                            endTime = endTime.Split('M').FirstOrDefault() + "M";
+                                        }
+
+                                    }
+
+                                    if (!string.IsNullOrEmpty(DateList))
+                                    {
+                                        var startDate = Convert.ToDateTime(DateList.Split(',').FirstOrDefault());
+                                        var EndDate = Convert.ToDateTime(DateList.Split(',').LastOrDefault());
+                                        Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = startDate, EndDate = EndDate };
+                                        DateSheduleList.Add(obj);
+                                    }
+
+                                    <div class="row" style="text-align: left;margin-left:1%;">
+                                        <div class="col-12">
+                                            <input type="radio" name="rdoGroupTraining" value="@item.Date" onchange="clrDate3();" />
+                                            @Html.Raw(item.DateRange)
+                                        </div>
+                                    </div>
+                                    if (!string.IsNullOrEmpty(strTime) && !string.IsNullOrEmpty(endTime))
+                                    {
+                                        if (Convert.ToDateTime(strTime) >= Convert.ToDateTime("08:30 AM") && Convert.ToDateTime("08:30 PM") >= Convert.ToDateTime(endTime))
+                                        {
+                                            <div class="row" style="text-align: left;margin-left:1%;">
+                                                <div class="col-12">
+
+                                                    @if (Convert.ToDateTime(endTime).Hour - Convert.ToDateTime(strTime).Hour <= 4)
+                                                    {
+                                                        <span>
+                                                            (4 Hours/Day)
+                                                        </span>
+                                                    }
+                                                    else
+                                                    { <span>
+                                                            (8 Hours/Day)
+                                                        </span>
+
+                                                    }
+                                                    @*(4 Hours/Day Or 8 Hours/Day)*@
+                                                </div>
+                                            </div>}
+                                    }
+                                    /**/
+                                    <hr />
+                                }
+                                <div class="col-12">
+                                    <span><b>GTR=Guaranteed to Run</b></span>
+                                </div>
+                            </div>
+                            TempData["CourseShedule"] = DateSheduleList;
+                        }
+                    </div>
+
+                </div>
+
+            </td>
+            <td style="border-bottom: unset!important;vertical-align: top!important;">
+                <div class="div_1 course-class" style="border-bottom: unset!important;">
+
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <b>
+                                <a href="/one-on-one-training">1-on-1 Training (GTR)</a><span class="spn1">
+                                    <span class="spnGCurrencyId" style="display:none"></span>
+                                    @Html.DropDownList("OneCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetNConvertedPrice(this)" })
+                                    @if (PSFeeAsPerFormula > _Online_1_On_1_fee)
+                                    {
+                                        <s id="s1">@PSFeeAsPerFormula.ToString("N2").Split('.').FirstOrDefault()</s>
+                                        <span id="spnAmount">@_Online_1_On_1_fee</span><span style="color:#e44848">*</span>@ViewBag.IncludesExam1
+                                        <input type="hidden" id="hdnNAmount" value="@_Online_1_On_1_fee" />
+
+                                    }
+                                    else
+                                    {
+                                        <span id="spnAmount">@_Online_1_On_1_fee</span> @ViewBag.IncludesExam1
+                                        <input type="hidden" id="hdnNAmount" value="@_Online_1_On_1_fee" />
+
+                                    }
+                                </span>
+                            </b>
+                            @*@if (ViewBag.IncludesExam != null)
+                                {
+                                    <button type="button" class="btn btn-warning btn-sm" id="btnaddexamcostN" onclick="one_on_1TrainingAddRemoveExamCost(this)">Add Exam</button>
+                                }*@
+
+                            <div class="form-group">
+                                <div class="row" style="flex-wrap: unset!important;">
+                                    <div class="col-6">
+                                        @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate2();clrDate()" })
+                                        <b>4 Hours</b>
+                                    </div>
+                                    <div class="col-6">
+                                        @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate2();clrDate()" })
+                                        <b>8 Hours</b>
+                                    </div>
+                                </div>
+                                <div class="row" style="flex-wrap: unset!important;">
+                                    <div class="col-6">
+                                        @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDatenew2()" })
+                                        <b>Week Days</b>
+                                    </div>
+                                    <div class="col-6">
+                                        @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "fnOnchnage(this)" })
+                                        <b>Week End</b>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <br />
+                            <div id="datepicker_t"></div>
+                            <br />
+                            <div class="row" style="padding-left: 6%;">
+                                <div class="col-6">
+                                    <div class="row">
+                                        <div id="rectangleGreen"></div><div style="margin-top: -6px;padding-left: 5px;">Available</div>
+                                    </div>
+                                    <br />
+                                    <div class="row"><div id="rectangleRed"></div><div style="margin-top: -6px;padding-left: 5px;">Not Available</div></div>
+                                    <br />
+                                    <div class="row">
+                                        <div id="rectangleBook"></div><div style="margin-top: -6px;padding-left: 5px;">Booked By You</div>
+                                    </div>
+                                </div>
+                            </div>
+                            @*@if (PSFeeAsPerFormula < _Online_1_On_1_fee)
+                                {
+                                    <div class="row" style="margin-top:20%">
+                                        <div class="col-sm-12 col-md-12">
+                                            <b><span style="color:#e44848">*</span>Fee hiked from 31 March 2021</b>
+                                        </div>
+                                    </div>
+                                }*@
+
+                        </div>
+                    </div>
+
+                </div>
+            </td>
+
+
+        </tr>
+    }
+}
+else
+{
+    <tr class="tr1">
+        <td style="vertical-align: top!important;border-bottom: unset;">
+            <div class="div_1 course-class" style="border-bottom: unset!important;">
+
+                <div class="row">
+                    @if (Model != null && Model.Count > 0)
+                    {
+
+                        var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").ToList();
+                        var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+                        var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+                        List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+                        List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+                        List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+                        string Month2 = "";
+
+                        <div class="col-sm-12 col-md-12">
+                            <b>
+                                Group Training <span class="spn1">
+                                    <span class="spnGCurrencyId" style="display:none"></span>
+                                    @Html.DropDownList("GCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice(this)" })
+                                    <span id="spngtPrice">@ViewBag.Online_fee</span> @ViewBag.IncludesExam1
+                                </span>
+                            </b>
+                            @*@if (ViewBag.IncludesExam != null)
+                                {
+                                    <button type="button" class="btn btn-warning btn-sm" id="btnaddexamcostG" onclick="GroupTrainingAddRemoveExamCost(this)">Add Exam</button>
+                                }*@
+                            <input type="hidden" id="hdGNAmount" value="@_BaseOnline_GT_fee" />
+                            <br />
+                            <br />
+                            @if (NotTentative != null && NotTentative.Count() > 0)
+                            {
+
+
+
+                                foreach (var item1 in NotTentative)
+                                {
+                                    GroupTrainingList.AddRange(item1.GroupTrainingList);
+                                    string Time = "";
+                                    int Count = 0;
+                                    List<string> arr = new List<string>();
+                                    List<string> arr2 = new List<string>();
+                                    var _Month = item1.GroupTrainingList.Select(x => x.Month).Distinct();
+                                    foreach (var item2 in _Month)
+                                    {
+                                        int Count2 = 0;
+                                        var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                                        foreach (var item in Sedule)
+                                        {
+                                            Count2++;
+                                            if (item2 == item.Month)
+                                            {
+                                                if (Count2 == Sedule.Count)
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                    Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                    arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                }
+                                                else
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                    arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                }
+
+                                                if (Count == 0)
+                                                {
+                                                    DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                                    DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                                    Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                                }
+                                                Count++;
+                                            }
+                                        }
+
+
+                                    }
+                                    string joined = string.Empty;
+                                    if (Request.Browser.IsMobileDevice)
+                                    {
+                                        if (arr.Count > 6)
+                                        {
+                                            var lst = arr.Take(6);
+                                            var lst1 = arr.Skip(6);
+
+                                            joined = string.Join(",", lst);
+                                            joined = joined + " " + string.Join(",", lst1);
+                                        }
+                                        else
+                                        {
+                                            joined = string.Join(",", arr);
+                                        }
+
+
+                                    }
+                                    else
+                                    {
+                                        joined = string.Join(",", arr);
+                                    }
+
+                                    string rdo = string.Join(",", arr2) + "_" + Time;
+                                    Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                    {
+                                        DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Green1'><b>GTR</b></span></span><br />" + Time,
+                                        Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                        MonthDate = Convert.ToDateTime(Month2),
+                                        Date = rdo
+                                    };
+                                    SortGroupTrainingList.Add(obj);
+
+                                    @*<div class="row" style="text-align: center;">
+                                            <div class="col-12">
+                                                <input type="radio" name="rdoGroupTraining" value="@Html.Raw(rdo)" />
+                                                <b>@Html.Raw(joined)</b><span>&nbsp;<span class="Green1"><b>GTR</b></span></span>
+                                                <br />
+                                                @Time
+                                            </div>
+                                        </div>
+                                        <hr />*@
+                                    @*</div>
+                                        </div>*@
+                                }
+                            }
+                            @if (Tentative != null && Tentative.Count() > 0)
+                            {
+
+                                foreach (var item1 in Tentative)
+                                {
+                                    var _GroupTrainingList = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+                                    string Time = "";
+                                    int Count = 0;
+                                    List<string> arr = new List<string>();
+                                    List<string> arr2 = new List<string>();
+                                    var Mo = GroupTrainingList.Select(x => x.Month).Distinct().ToList();
+                                    var _Month = item1.GroupTrainingList.Where(x => !Mo.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+                                    GroupTrainingList.AddRange(item1.GroupTrainingList);
+                                    @*<div class="row">
+                                        <div class="col-12">*@
+                                    foreach (var item2 in _Month)
+                                    {
+                                        int Count2 = 0;
+                                        var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                                        foreach (var item in Sedule)
+                                        {
+                                            Count2++;
+                                            if (item2 == item.Month)
+                                            {
+                                                if (Count2 == Sedule.Count)
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                    Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                    arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                }
+                                                else
+                                                {
+                                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                    arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                }
+
+                                                if (Count == 0)
+                                                {
+                                                    DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                                    DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                                    Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                                }
+                                                Count++;
+
+
+                                            }
+                                        }
+
+
+                                    }
+                                    if (arr.Count > 0)
+                                    {
+                                        string joined = string.Join(",", arr);
+                                        string rdo = string.Join(",", arr2) + "_" + Time;
+                                        Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                        {
+                                            //DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Purple1'><b>Non GTR</b></span></span><br />" + Time,
+
+                                            DateRange = "<b>" + joined + "</b><br />" + Time,
+                                            Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                            MonthDate = Convert.ToDateTime(Month2),
+                                            Date = rdo
+                                        };
+                                        SortGroupTrainingList.Add(obj);
+                                    }
+
+                                }
+                            }
+                            @if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                            {
+                                foreach (var item1 in ScheduleDate)
+                                {
+
+                                    var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+                                    string Time = "";
+                                    var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct();
+
+
+                                    @*<div class="row">
+                                        <div class="col-12">*@
+
+                                    @*@foreach (var item3 in item1.GroupTrainingList.Where(y => !_GroupTrainingList.Contains(y.StartDate) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                                        {*@
+
+                                    foreach (var item2 in _Month)
+                                    {
+                                        int Count2 = 0;
+
+                                        var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+
+                                        foreach (var item in Sedule)
+                                        {
+                                            List<string> arr = new List<string>();
+                                            List<string> arr2 = new List<string>();
+                                            Time = "09:00 AM - 05:00 PM " + Sedule.Select(x => x.TimeZone).FirstOrDefault();
+                                            Count2++;
+                                            //arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + item.StartDate.GetValueOrDefault().ToString("MMM"));
+
+                                            if (item.StartDate.GetValueOrDefault().DayOfWeek == DayOfWeek.Sunday)
+                                            {
+                                                continue;
+                                            }
+
+                                            TimeSpan ts = item.EndDate.GetValueOrDefault() - item.StartDate.GetValueOrDefault();
+                                            var Day = ts.TotalDays;
+                                            if (Duration > 1)
+                                            {
+                                                arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                                var Month1 = item.StartDate.GetValueOrDefault().ToString("MMM");
+                                                arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                                if (Day == (Duration - 1))
+                                                {
+                                                    int j = 0;
+                                                    for (int i = 1; i <= Day; i++)
+                                                    {
+                                                        if (i == Day)
+                                                        {
+                                                            var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                            arr.Add(Endadte.ToString("dd") + " " + "<span class='blue1'>" + Endadte.ToString("MMM") + "</span>");
+                                                            Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                            arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                        }
+                                                        else
+                                                        {
+                                                            var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                            var Endadte1 = item.StartDate.GetValueOrDefault().AddDays((i + 1));
+                                                            if (Month1 == Endadte1.ToString("MMM"))
+                                                            {
+                                                                if (j == 8)
+                                                                {
+                                                                    arr.Add(" " + Endadte.ToString("dd"));
+                                                                    arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                    j = 0;
+                                                                }
+                                                                else
+                                                                {
+                                                                    if (Endadte.ToString("dd") == "01")
+                                                                    {
+                                                                        arr.Add(" " + Endadte.ToString("dd"));
+                                                                        arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        arr.Add(Endadte.ToString("dd"));
+                                                                        arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                                    }
+                                                                }
+                                                            }
+                                                            else
+                                                            {
+                                                                arr.Add(" " + Endadte.ToString("dd") + " <span class='blue1'>" + Month1 + "</span>");
+                                                                Month1 = Endadte1.ToString("MMM");
+                                                                arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                            }
+                                                        }
+
+                                                        j++;
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                                Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                arr2.Add(Month2);
+
+                                            }
+
+                                            if (arr.Count > 0)
+                                            {
+                                                string joined = string.Join(",", arr);
+                                                string rdo = string.Join(",", arr2) + "_" + Time;
+
+                                                Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                                {
+                                                    //DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Purple1'><b>Non GTR</b></span></span><br />" + Time,
+                                                    DateRange = "<b>" + joined + "</b><br />" + Time,
+                                                    Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                                    MonthDate = Convert.ToDateTime(Month2),
+                                                    Date = rdo
+                                                };
+                                                SortGroupTrainingList.Add(obj);
+                                            }
+                                            @*<div class="row" style="text-align: center;">
+                                                    <div class="col-12">
+                                                        <input type="radio" name="rdoGroupTraining" value="@Html.Raw(rdo)" />
+                                                        <b>@Html.Raw(joined)</b><span>&nbsp;<span class="Purple1"><b>Non GTR</b></span></span>
+                                                        <br />
+                                                        @Time
+                                                    </div>
+
+                                                </div>
+                                                <hr />*@
+                                        }
+
+
+
+                                    }
+
+
+
+                                    @*</div>
+                                        </div>*@
+                                }
+                            }
+                            @foreach (var item in SortGroupTrainingList.OrderBy(x => x.MonthDate).ToList().Distinct().ToList())
+                            {
+
+                                var DateList = item.Date.Split('_').FirstOrDefault();
+                                var time = item.Date.Split('_').LastOrDefault();
+                                string strTime = "";
+                                string endTime = "";
+                                if (time != null)
+                                {
+                                    strTime = time.Split('-').FirstOrDefault();
+                                    endTime = time.Split('-').LastOrDefault();
+                                    if (endTime != null)
+                                    {
+                                        endTime = endTime.Split('M').FirstOrDefault() + "M";
+                                    }
+
+                                }
+
+                                if (!string.IsNullOrEmpty(DateList))
+                                {
+                                    var startDate = Convert.ToDateTime(DateList.Split(',').FirstOrDefault());
+                                    var EndDate = Convert.ToDateTime(DateList.Split(',').LastOrDefault());
+                                    Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = startDate, EndDate = EndDate };
+                                    DateSheduleList.Add(obj);
+                                }
+
+                                <div class="row" style="text-align: left;margin-left:1%;">
+                                    <div class="col-12">
+                                        <input type="radio" name="rdoGroupTraining" value="@item.Date" onchange="clrDate3();" />
+                                        @Html.Raw(item.DateRange)
+                                    </div>
+                                </div>
+                                if (!string.IsNullOrEmpty(strTime) && !string.IsNullOrEmpty(endTime))
+                                {
+                                    if (Convert.ToDateTime(strTime) >= Convert.ToDateTime("08:30 AM") && Convert.ToDateTime("08:30 PM") >= Convert.ToDateTime(endTime))
+                                    {
+                                        <div class="row" style="text-align: left;margin-left:1%;">
+                                            <div class="col-12">
+
+                                                @if (Convert.ToDateTime(endTime).Hour - Convert.ToDateTime(strTime).Hour <= 4)
+                                                {
+                                                    <span>
+                                                        (4 Hours/Day)
+                                                    </span>
+                                                }
+                                                else
+                                                { <span>
+                                                        (8 Hours/Day)
+                                                    </span>
+
+                                                }
+                                                @*(4 Hours/Day Or 8 Hours/Day)*@
+                                            </div>
+                                        </div>}
+                                }
+                                /**/
+                                <hr />
+                            }
+                            <div class="col-12">
+                                <span><b>GTR=Guaranteed to Run</b></span>
+                            </div>
+                        </div>
+                        TempData["CourseShedule"] = DateSheduleList;
+                    }
+                </div>
+            </div>
+
+        </td>
+        <td style="border-bottom: unset!important;vertical-align: top!important;">
+            <div class="div_1 course-class" style="border-bottom: unset!important;">
+
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <b>
+                            <a href="/one-on-one-training">1-on-1 Training (GTR)</a><span class="spn1">
+                                <span class="spnGCurrencyId" style="display:none"></span>
+                                @Html.DropDownList("OneCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetNConvertedPrice(this)" })
+                                <span id="spnAmount">@ViewBag.PSFeeAsPerFormula</span> @ViewBag.IncludesExam1
+                            </span>
+                        </b>
+                        @*@if (ViewBag.IncludesExam != null)
+                            {
+                                <button type="button" class="btn btn-warning btn-sm" id="btnaddexamcostN" onclick="one_on_1TrainingAddRemoveExamCost(this)">Add Exam</button>
+                            }*@
+                        <input type="hidden" id="hdnNAmount" value="@_BseOnline_1_On_1_fee" />
+                        <div class="form-group">
+                            <div class="row" style="flex-wrap: unset!important;">
+                                <div class="col-6">
+                                    @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate2();clrDate()" })
+                                    <b>4 Hours</b>
+                                </div>
+                                <div class="col-6">
+                                    @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate2();clrDate()" })
+                                    <b>8 Hours</b>
+                                </div>
+                            </div>
+                            <div class="row" style="flex-wrap: unset!important;">
+                                <div class="col-6">
+                                    @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDatenew2()" })
+                                    <b>Week Days</b>
+                                </div>
+                                @*@if (Duration > 2)
+                                        {
+                                    <div class="col-6" >
+
+                                        @Html.RadioButton("OneOnOneWeekDayWeekEnddisabled", "2", new {@onclick="fnOnchnage(this);"})
+                                        <b>Week End</b>
+                                    </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="col-6">
+                                                @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "clrDate()"})
+                                                <b>Week End</b>
+                                            </div>
+                                        }*@
+                                <div class="col-6">
+                                    @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "fnOnchnage(this)" })
+                                    <b>Week End</b>
+                                </div>
+                            </div>
+                        </div>
+
+                        <br />
+                        <div id="datepicker_t"></div>
+                        <br />
+                        <div class="row" style="padding-left: 6%;">
+                            <div class="col-6">
+                                <div class="row">
+                                    <div id="rectangleGreen"></div><div style="margin-top: -6px;padding-left: 5px;">Available</div>
+                                </div>
+                                <br />
+                                <div class="row"><div id="rectangleRed"></div><div style="margin-top: -6px;padding-left: 5px;">Not Available</div></div>
+                                <br />
+                                <div class="row">
+                                    <div id="rectangleBook"></div><div style="margin-top: -6px;padding-left: 5px;">Booked By You</div>
+                                </div>
+                            </div>
+                            @*<div class="col-6">
+                                    <button type="button" class="btn btn-warning btn-sm" onclick="OneOnOnBuyNow(_Country,'co','ILO');">Buy Now</button>
+                                </div>*@
+                        </div>
+                        @*<div id='calendar-container'>
+                                <div id='calendar'></div>
+                            </div>*@
+
+                    </div>
+                </div>
+
+            </div>
+        </td>
+
+
+    </tr>
+}
+
+<style>
+
+
+    .event a {
+        background-color: green;
+        /*background-color: #70e670 !important;*/
+        /* background-color: #007bff !important;*/
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .event2 a {
+        background-color: red !important;
+        background-image: none !important;
+        color: #ffffff !important;
+        background: red !important;
+    }
+
+    .ui-datepicker {
+        width: unset !important;
+    }
+
+    #rectangleGreen {
+        width: 10px;
+        height: 10px;
+        background: green;
+    }
+
+    #rectangleRed {
+        width: 10px;
+        height: 10px;
+        background: red;
+    }
+
+
+
+    #rectangleBook {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .rectangleperpal {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .Green1 {
+        color: green;
+    }
+
+    .Green {
+        fill: green;
+    }
+
+
+    .Purple1 {
+        color: #800080;
+    }
+
+    .blue1 {
+        color: #007bff;
+    }
+
+    .Purple {
+        fill: #800080;
+    }
+
+    .Selected_Date a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .ui-datepicker td span, .ui-datepicker td a {
+        text-align: center;
+    }
+
+
+    table.ui-datepicker-calendar tbody tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead th {
+        border-bottom: 0;
+    }
+
+    .ui-datepicker table {
+        font-size: 12px;
+        font-family: Arial;
+    }
+
+    #datepicker_t {
+        width: 100%;
+    }
+
+    .ui-datepicker > .ui-widget-header {
+        background: #007bff !important;
+        color: #ffffff;
+    }
+
+    .ui-datepicker-prev > span.ui-icon {
+        background: url(../../../images/prev1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-next > span.ui-icon {
+        background: url(../../../images/next1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-prev-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-datepicker-next-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-state-hover {
+        border: 0 !important;
+    }
+</style>
+
+
+<script>
+
+    var _dates = fnGetAvailableTrainer();//['11/25/2020',  '11/28/2020','11/30/2020'];
+    var SelectedDate = [];
+    var _SelectedDate = "";
+    var defaultDate = null;
+    $(document).ready(function () {
+
+    var today = new Date();
+        var tomorrow = new Date();
+        var NextMonth = new Date();
+
+         var tomorrow1 = new Date();
+        tomorrow1.setDate(today.getDate() + 62);
+
+        defaultDate= tomorrow;
+        if (today.getDate() >= 26) {
+            var nexrMonthDate = NextMonth.setMonth(tomorrow.getMonth() + 1, 1);
+            defaultDate =new Date(nexrMonthDate);
+        }
+
+        $("#datepicker_t").datepicker({
+            defaultDate: defaultDate,
+            changeMonth: false,
+            changeYear: false,
+            minDate: tomorrow,
+            maxDate: tomorrow1,
+            numberOfMonths:'@Re'=='False'?2:2,
+            beforeShowDay: highlightDays,
+            //onChangeMonthYear: function (year, month, inst) {
+            //
+            //},
+            onSelect: function (dateText, el) {
+                debugger
+                var day = el.selectedDay,
+                    mon = el.selectedMonth,
+                    year = el.selectedYear;
+                var el2 = $(el.dpDiv).find('[data-year="' + year + '"][data-month="' + mon + '"]').filter(function () {
+                    return $(this).find('a').text().trim() == day;
+                });
+
+                if (typeof $("input[name='OneOnOneWeekDayWeekEnd']:checked").val() === "undefined") {
+                    bootbox.alert("Please select training type.")
+                    return false
+}
+
+                if ($(el2[0]).hasClass("event2") == false) {
+
+                    if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+
+                      var new_Duration = 0;
+                                if ($("input[name=OneOnOne]:checked").val() == 1) {
+                                    new_Duration = (Number(_Duration) * 2) - 1;
+
+                                } else {
+                                    new_Duration = Number(_Duration) - 1;
+                        }
+
+                    if (SelectedDate.length == 0) {
+                        if (_dates.indexOf(conertDT(dateText)) != -1) {
+                            if (_SelectedDate != dateText) {
+                                SelectedDate.push(fn_1_On_1_Date_Add(dateText,0));
+                                _SelectedDate = dateText;
+                                if (new_Duration > 0) {
+                                    fullDate = dateText;
+                                    for (i = 1; i <= new_Duration; i++) {
+                                        var _fullDate = fullDate;
+                                        for (var i2 = i; i2 < 30; i2++) {
+                                            var newdt = fn_1_On_1_Date_Add(_fullDate, i2);
+                                            if (CheckDate(newdt)) {
+                                                _fullDate = newdt;
+                                                break;
+                                            } else {
+                                                 _fullDate = newdt;
+                                            }
+                                        }
+                                         if (SelectedDate.indexOf(conertDT(dateText)) != -1) {
+                                            SelectedDate.push(_fullDate);
+                                        }
+                                        fullDate = _fullDate;
+                                    }
+                                }
+                            } else {
+                                _SelectedDate = "";
+                            }
+
+                        }
+                     } else {
+                        if (SelectedDate.indexOf(conertDT(dateText)) == -1) {
+                            if (new_Duration != SelectedDate.length - 1) {
+                                SelectedDate.push(dateText);
+                            } else {
+                                bootbox.alert("Please unchecked the selected date as per duration.");
+                            }
+                    } else {
+                      var SelectedDatev_1 =SelectedDate.filter(function (dd) {
+                    return dd != dateText;
+                        });
+                        SelectedDate = SelectedDatev_1;
+                    }
+                }
+
+
+                    }
+                    else {
+
+                        var new_Duration = 0;
+                                    if ($("input[name=OneOnOne]:checked").val() == 1) {
+                                        new_Duration = (Number(_Duration) * 2) - 1;
+
+                                    } else {
+                                        new_Duration = Number(_Duration) - 1;
+                                    }
+                        if (SelectedDate.length == 0) {
+                            if (_dates.indexOf(conertDT(dateText)) != -1) {
+                                if (_SelectedDate != dateText) {
+
+                                    var NewDate1 = fn_1_On_1_AddWeekEndDate(dateText, 0);
+                                    SelectedDate.push(NewDate1);
+
+                                    for (i = 1; i <= new_Duration; i++) {
+                                        var _fullDate = NewDate1;
+                                        for (var i2 = i; i2 < 30; i2++) {
+                                            var newdt = fn_1_On_1_AddWeekEndDate(_fullDate, i2);
+                                            if (CheckDate(newdt)) {
+                                                _fullDate = newdt;
+                                                break;
+                                            } else {
+                                                _fullDate = newdt;
+                                            }
+                                        }
+                                        if (SelectedDate.indexOf(conertDT(dateText)) != -1) {
+                                            SelectedDate.push(_fullDate);
+                                        }
+
+                                        NewDate1 = _fullDate;
+                                    }
+
+                                }
+
+                            }
+                        } else {
+                            if (SelectedDate.indexOf(conertDT(dateText)) == -1) {
+                                if (new_Duration != SelectedDate.length - 1) {
+                                    var NewDate1 = fn_1_On_1_AddWeekEndDate(dateText, 0);
+                                    if (SelectedDate.indexOf(conertDT(NewDate1)) == -1) {
+                                        SelectedDate.push(NewDate1);
+                                    } else {
+                                        bootbox.alert("Please unchecked the selected date as per duration.");
+                                    }
+                                } else {
+                                    bootbox.alert("Please unchecked the selected date as per duration.");
+                                }
+                            } else {
+                                 var SelectedDatev_1 =SelectedDate.filter(function (dd) {
+                    return dd != dateText;
+                        });
+                        SelectedDate = SelectedDatev_1;
+                            }
+                        }
+
+
+                    }
+                }
+
+
+            }
+        });
+    })
+
+
+    function CheckDate(date) {
+        if (_dates.indexOf(conertDT(date)) != -1) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+
+    function conertDT(dt) {
+
+        var today = new Date(dt);
+var dd = today.getDate();
+
+var mm = today.getMonth()+1;
+var yyyy = today.getFullYear();
+if(dd<10)
+{
+    dd='0'+dd;
+}
+
+if(mm<10)
+{
+    mm='0'+mm;
+}
+        today = mm + '/' + dd + '/' + yyyy;
+
+        return today;
+    }
+    function highlightDays(date) {
+      //if (date.getDate() == 25 || date.getDate() == 26 || date.getDate() == 27 || date.getDate() == 28 || date.getDate() == 29 ||date.getDate() == 30 ||date.getDate() == 31 ) {
+      //      return [false, ''];
+      //  }
+
+        for (var i = 0; i < _dates.length; i++) {
+            if (SelectedDate.length > 0) {
+                if (SelectedDate.indexOf(conertDT(date)) != -1) {
+                //if (new Date(SelectedDate[i]).toString() == date.toString()) {
+                        return [true, "Selected_Date", 'Booked By You'];
+                }
+                else if (new Date(_dates[i]).toString() == date.toString()) {
+                    // return [true, 'highlight','Trainer Avialble'];
+                    return [true, "event", 'Available'];
+                }
+
+            } else {
+                if (new Date(_dates[i]).toString() == date.toString()) {
+                    // return [true, 'highlight','Trainer Avialble'];
+                    return [true, "event", 'Available'];
+                }
+            }
+
+        }
+         return [true, "event2", 'Not Available'];
+
+}
+
+    function fnGetAvailableTrainer() {
+        var trianer = [];
+        $.ajax(
+        {
+            type: 'POST',
+            url: '/Course/GetAvailableTrainer',
+                data: { Id: @Id},
+                async: false,
+                success: function (data) {
+
+                    $.each(data, function (index, value) {
+                       // var data = { "title": value.title, "start": value.start };
+
+                        trianer.push(value.start);
+
+                             });
+
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+
+       return trianer;
+    }
+
+    function fnOnchnage(input) {
+        if (_Duration > 2) {
+            if ($("input[name=OneOnOne]:checked").val() == 1) {
+                $(input).prop("checked", false)
+
+                bootbox.alert("4-Hour option only for weekdays");
+                clrDatenew();
+            } else {
+                clrDatenew();
+            }
+        } else {
+            clrDatenew();
+        }
+    }
+
+    function clrDatenew() {
+    SelectedDate = [];
+    _SelectedDate = "";
+    $(".Selected_Date").addClass("event")
+    $(".event").removeClass("Selected_Date")
+    $(".event").attr("title", "Available")
+
+    }
+
+     function clrDatenew2() {
+    SelectedDate = [];
+    _SelectedDate = "";
+    $(".Selected_Date").addClass("event")
+    $(".event").removeClass("Selected_Date")
+    $(".event").attr("title", "Available")
+
+}
+
+
+</script>

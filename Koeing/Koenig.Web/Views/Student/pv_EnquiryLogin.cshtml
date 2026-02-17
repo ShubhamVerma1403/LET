@@ -1,0 +1,2093 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    decimal GTPrice = 0;
+    var vendorLogo = string.Empty;
+    if (Model != null && Model.enquiry[0] != null && !string.IsNullOrEmpty(Model.enquiry[0].VendorLogo))
+    {
+        vendorLogo = Model.enquiry[0].VendorLogo.Replace("../course_logolp", "");
+        //vendorLogo = "https://www.koenig-solutions.com/img/" + vendorLogo;
+    }
+}
+
+
+
+
+<link href="~/assets/newcss/bootstrap-clockpicker.min.css" rel="stylesheet" />
+
+
+<input type="hidden" id="hdnCourseId" value="@Model.enquiry[0].courseId" />
+<input type="hidden" id="hdnVendorId" value="@Model.enquiry[0].VendorId" />
+<input type="hidden" id="hdnCountry_Id" value="@Model.enquiry[0].Country_ID" />
+<input type="hidden" id="hdnCountryId" value="@Model.enquiry[0].countryid" />
+<input type="hidden" id="hdnCurrency" value="@Model.enquiry[0].Currency" />
+
+<input type="hidden" id="hdnTrainerBatchId" value="0" />
+<input type="hidden" id="hdnClientEmail" value="@Model.enquiry[0].emailid" />
+<input type="hidden" id="hdnClientId" value="@Model.enquiry[0].StdId" />
+
+<input type="hidden" id="hdnClientName" value="0" />
+<input type="hidden" id="hdnCName" value="@Model.enquiry[0].CName" />
+<input type="hidden" id="hdnScid" value="0" />
+<input type="hidden" id="hdnMode" value="-1" />
+
+<input type="hidden" id="hdnTrainerEmpId" value="0" />
+<input type="hidden" id="hdnTrainerEmailId" value="0" />
+
+<input type="hidden" id="hdnIsFreelancerCourse" value="@Model.enquiry[0].IsFreelancerCourse" />
+<input type="hidden" id="_CCE_N" value="@Model.enquiry[0].CCEName" />
+<input type="hidden" id="courseUrl" value="@Model.enquiry[0].courseUrl" />
+
+<section class="bannerBg mb-5">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="d-flex align-items-start">
+                    @if (!string.IsNullOrEmpty(@Model.enquiry[0].VendorName))
+                    {
+                    <div class="venderLogoDiv">
+                        <a href="/microsoft-training-certification-courses">
+                            <div class="vendorLogo">
+                                <img alt="@Model.enquiry[0].VendorName logo" src="~/img/vendor_logo/@vendorLogo" width="80" height="55" loading="lazy">
+                            </div>
+                            <p>
+                                @Model.enquiry[0].VendorName
+                            </p>
+                        </a>
+                    </div>
+                    }
+                    <div class="course-name">
+                        <div>
+                            @if (String.IsNullOrEmpty(@Model.enquiry[0].CourseUrl))
+                            {
+                                <a id="IdCourseName" href="#" target="_blank">
+                                    @Model.enquiry[0].CName
+                                </a>
+                            }
+                            else
+                            {
+                                <a id="IdCourseName" href="@Model.enquiry[0].CourseUrl" target="_blank" onclick="commonLOG('Course URL Clicked Via LET Enquiry', 'Course URL Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                    @Model.enquiry[0].CName
+                                </a>
+                            }
+                        </div>
+                        <!-- Button trigger modal -->
+                        <button type="button" class="btn btn-change-course" id="enquiryChangeCourse" onclick="commonLOG('Course change Clicked Via LET Enquiry', 'Course change Clicked Via LET Enquiry', 'LET ENQUIRY');" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                            Change Course <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="course-content_view-pre-requisites">
+                    @if (!String.IsNullOrEmpty(@Model.enquiry[0].CourseDownloadContentUrl))
+                    {
+                        string _UploadFilePath = @Model.enquiry[0].CourseDownloadContentUrl.Split('/').LastOrDefault();
+
+                        <a class="btn btn-new-border btn-align mb-md-25 mt-20 txtDecoNone1 mr-3" id="IDCourseContent" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank" onclick="commonLOG('Course Content Link Clicked Via LET Enquiry', 'Course Content Link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                            @*<img src="~/assets/newimages/pdf_icon.svg" title="pdf" loading="lazy" alt="course-pdf" />*@
+                            <i class="fa-regular fa-file-pdf icn-18 mr-7"></i>
+                            <span>Course Contents</span>
+                        </a>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.enquiry[0].CoursePreRequisites))
+                    {
+                        <a href="" class="btn btn-new-border mb-25 mt-20 txtDecoNone1" data-bs-toggle="modal" data-bs-target="#preRequisite" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('View Pre Requisite Clicked Via LET Enquiry', 'View Pre Requisite Clicked Via LET Enquiry', 'LET ENQUIRY');"> View Pre-requisites </a>
+
+                        <div class="modal fade" id="preRequisite" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Pre-requisites</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body" id="EnqPreRequisite">
+                                        @MvcHtmlString.Create(Model.enquiry[0].CoursePreRequisites)
+                                    </div>
+                                    <div class="modal-footer" id="f1">
+                                        @*<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>*@
+                                    </div>
+                                    <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                                        <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="row mt-2 pb-3">
+                    <div class="col-xl-7 col-lg-6">
+                        <span class="left-pr-20">
+                            If you are not sure about which course, please request an
+                            appointment with an expert trainer
+                        </span>
+                    </div>
+                    <div class="col-xl-5 col-lg-6">
+                        <a href="" class="btn btn-new nowrap w-100" data-bs-toggle="modal" data-bs-target="#course-advice" data-bs-backdrop="static" data-bs-keyboard="false"
+                           onclick="commonLOG('Course Advice Clicked Via LET Enquiry', 'Course Advice Clicked Via LET Enquiry', 'LET ENQUIRY');">Request Course Advice </a>
+                        <div class="modal fade" id="course-advice" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                            <div class="modal-dialog modal-custom-width-536 modal-dialog-centered" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Request for Course Advice Now!</h5>
+                                        <button type="button" class="btn-close" id="course-advice-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        @Html.Action("GetNewButtomEnquery", "Comman", new { Country = @Model.enquiry[0].countryid, isEnquiry = true })
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <hr class="th-color-bbd my-2" />
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-xl-7 col-lg-6">
+                        <span class="left-pr-20">
+                            Get the most out of your training by filling this short questionnaire
+                        </span>
+                    </div>
+                    <div class="col-xl-5 col-lg-6">
+                        <a id="btnPersonalizeYourTraining" class="btn btn-new btn-p-dec nowrap w-100">Personalize your Training</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6" id="dvCourseFee">
+                @*<div class="rounded-corner-white-box">
+                        <div class="rounded-corner-white-box__header">
+                            <h5 class="mr-2">Payment Status: </h5><h5 class="text-danger"> Pending</h5>
+                        </div>
+                        <div class="rounded-corner-white-box__body w-100">
+                            <h5 class="lbl-gray text-center pt-3">Course Fee:</h5>
+                            <div class="sec-group-training">
+                                <img src="~/assets/newimages/group-training.svg" />
+                                <div class="w-100">
+                                    <h5>Group Training: USD 2,050</h5>
+                                    <div class="d-flex align-items-center justify-content-between w-100">
+                                        <a href="javascript:void(0)" class="btn btn-new-border">Pay USD 50 to Reserve Your Seat</a>
+                                        <a href="javascript:void(0)" class="btn btn-new">Enroll Now</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <hr class="light-gray-color-bbd my-2" />
+                            </div>
+                            <div class="sec-group-training">
+                                <img src="~/assets/newimages/one-o-one-training.svg" />
+                                <div class="w-100">
+                                    <div class="d-flex align-items-center justify-content-between w-100">
+                                        <h5>1-on-1 Training : USD 2,550 <br /> (From Any Date)</h5>
+                                        <a href="javascript:void(0)" class="btn btn-new">Enroll Now</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>*@
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="secQueAns" class="que-ans mb-5" style="display: none;">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-10 mx-auto">
+                <div id="personalize-section">
+                    <div class="steps-circles mb-4">
+                        <a href="javascript:void(0)" class="btn-circle cursor-default active">
+                            <span>1</span>
+                            <i class="fa-solid fa-check"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="btn-circle cursor-default">
+                            <span>2</span>
+                            <i class="fa-solid fa-check"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="btn-circle cursor-default">
+                            <span>3</span>
+                        </a>
+                    </div>
+                    @{
+                        using (Html.BeginForm("ModuleListEmail", "StudentDetail", FormMethod.Post, new { id = "moduleListForm", enctype = "multipart/form-data" }))
+                        {
+                            var n = Model.enquiry[0].Modules.Count > 0 ? 3 : 2;
+                            var isModulesDefined = Model.enquiry[0].Modules.Count > 0;
+
+                            <div class="tab-content">
+                                <div class="tab active">
+                                    <div class="tab-header">
+                                        1. What are your learning goals? (Select all that apply)
+                                    </div>
+                                    <div class="tab-body">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="personlaizeR" id="flexRadioDefault1">
+                                            <label class="form-check-label" for="flexRadioDefault1">
+                                                Passing the Exam
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="personlaizeR" id="flexRadioDefault2">
+                                            <label class="form-check-label" for="flexRadioDefault2">
+                                                Gaining Knowledge
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="personlaizeR" id="flexRadioDefault3">
+                                            <label class="form-check-label" for="flexRadioDefault3">
+                                                Can't Say
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="flexRadioDefault" id="flexRadioDefault4">
+                                            <label class="form-check-label" for="flexRadioDefault4">
+                                                I have a specific project to discuss
+                                            </label>
+                                            <div id="projectSpan" class="mt-2" style="display: none;">
+                                                <div class="box-border">
+                                                    <span class="mr-10">Please upload your Project details:</span>
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio" name="uploadOption" id="uploadOption" value="upload" onclick="showUpload()">
+                                                        <label class="form-check-label" for="uploadOption">Upload File</label>
+                                                    </div>
+                                                    <div class="form-check form-check-inline">
+                                                        <input class="form-check-input" type="radio" name="uploadOption" id="pasteOption" value="paste" onclick="showPaste()">
+                                                        <label class="form-check-label" for="pasteOption">Paste Text</label>
+                                                    </div>
+
+                                                    <textarea class="form-control mt-2" name="dv-personalize-projectText" id="dv-personalize-projectText" display:none;" rows="2"></textarea>
+                                                    <input type="file" class="form-control mt-2" id="projectfileUpload" name="projectfileUpload" style="display:none;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="tab">
+                                    <div class="tab-header">
+                                        2. Select the module(s) that are of greater interest to you. This will help tailor the class to your interests
+                                    </div>
+                                    @if (Model.enquiry[0].Modules.Count() > 0)
+                                    {
+                                        <div class="tab-body">
+                                            <a href="javascript:void(0)" class="btn btn-new btn-cust-pos"><i class="fa-regular fa-file-pdf icn-22 mr-10"></i> Download TOC</a>
+
+                                            @{
+                                                var dv = "m";
+                                                var un = "_";
+                                                var pp = "|";
+                                            }
+                                            @foreach (var i in Model.enquiry[0].Modules)
+                                            {
+                                                <div class="form-check mb-2 d-flex align-items-center row">
+                                                    <div class="col-md-5">
+                                                        <input class="form-check-input" type="checkbox" name="AreChecked" id="@i.chapter_id" value="@i.chapter_id@pp@i.chapter_name">
+                                                        <label class="form-check-label" for="@i.chapter_id">
+                                                            @i.chapter_name
+                                                        </label>
+                                                    </div>
+                                                    <div class="col-md-7">
+                                                        @if (i.topic_list.Count > 0)
+                                                        {
+                                                            @*<a class="btn btn-new-border" onclick="togglePopup('@dv@un@i.sequence_number')">View Topics</a>*@
+                                                            <a class="btn btn-new-border" data-bs-toggle="modal" data-bs-target="#@dv@un@i.sequence_number">View Topics</a>
+                                                            <div class="modal fade" id="@dv@un@i.sequence_number" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                                                <div class="modal-dialog modal-dialog-centered">
+                                                                    <div class="modal-content">
+                                                                        <div class="modal-header">
+                                                                            <h1 class="modal-title fs-5" id="exampleModalLabel">Topics</h1>
+                                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                                        </div>
+                                                                        <div class="modal-body">
+                                                                            @foreach (var nn in i.topic_list)
+                                                                            {
+                                                                                <div>
+                                                                                    @nn.topic_sequence_number &nbsp;:&nbsp;
+                                                                                    @nn.topic_name
+                                                                                </div>
+                                                                            }
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                <div class="tab-body">
+
+                                    <div class="rounded-corner-border-badge">
+
+                                        <b>Qubits Modules not available</b>
+                                    </div>
+                                </div>
+                                    }
+                                </div>
+                               
+                                <div class="tab">
+                                    <div class="tab-header">
+                                        3. Please select your industry to help identify the right trainer for you
+                                    </div>
+                                    <div class="tab-body">
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="mb-3">
+                                                    <label class="form-label">The Industry you work in:</label>
+
+
+                                                    <select onchange="IndustryChg(this.value);" id="personalizeIndustry" name="personalizeIndustry" class="selectpicker select-th-custom-01">
+                                                        <option value="">Select industry</option>
+                                                    </select>
+                                                    <input type="hidden" id="hdnpersonalizeIndustry" name="hdnpersonalizeIndustry" value="" />
+                                                    <input type="text" id="personalizeOtherIndustry" name="personalizeOtherIndustry" style="display:none;" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-9 text-center">
+                                                <div class="mb-3">
+                                                    <label class="form-label">Take test to judge your prior knowledge of the course:</label> <br />
+                                                    <a href="javascript:void(0)" onclick="commonLOG('Pre Test - Personalize your Training', 'Pre Test Link clicked - Personalize your Training', 'LET Enquiry LOGIN')" id="personalize-pretest" class="btn btn-new-wide" target="_blank">Start Test</a>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label class="form-label">Why do you want to do this course?</label>
+                                                <textarea class="form-control radius-10" rows="3"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="operation-btns mt-4 position-relative">
+                                <a href="javascript:void(0)" id="tabBack" class="btn btn-new-border" style="visibility: hidden;"><i class="fa-solid fa-chevron-left"></i> Back</a>
+                                <div>
+                                    <a href="javascript:void(0)" id="tabSkip" class="btn btn-new-border mr-3">Skip</a>
+                                    <a href="javascript:void(0)" id="tabNext" class="btn btn-new">Next <i class="fa-solid fa-chevron-right"></i></a>
+                                </div>
+                                <input type="hidden" name="module-student-email" value="@Model.enquiry[0].emailid" />
+                                <input type="hidden" name="module-student-enquiryId" value="@Model.enquiry[0].ID" />
+                                <input type="hidden" name="module-course-name" value="@Model.enquiry[0].CName" />
+                                <input type="hidden" name="module-client-name" value="@Model.enquiry[0].Name" />
+                                <input type="hidden" name="module-client-id" value="@Model.ClientId" />
+                                <input type="hidden" name="module-enquiry-id" value="@Model.enquiry[0].ID" />
+                                <input type="hidden" name="module-manager-email" value="@Model.enquiry[0].ManagerEmail" />
+                                <input type="hidden" name="module-cce-email" value="@Model.enquiry[0].CCEEmail" />
+                                <button type="submit" class="btn but-enroll btn-submit-alternate-email" id="btnSubmitAlternateEmail">Submit</button>
+                            </div>
+                        }
+
+
+                    }
+                </div>
+
+                <div id="personalize-submit" style="justify-content:center;  display:none;">
+                    @*<img src="~/assets/img/Thanku.jpg" />*@
+                    <div class="row m-5">
+                        <div class="col-md-6 mx-auto">
+                            <div class="box-thank-you">
+                                <div class="box-thank-you-header">
+                                    <img src="~/assets/newimages/icn-thank-you.svg" />
+                                </div>
+                                <div class="box-thank-you-footer">
+                                    Your request has been submitted successfully. <br /> We will reach you shortly.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="help-us">
+    <div class="container-fluid">
+        <div class="row">
+            @if (!string.IsNullOrEmpty(Model.enquiry[0].CCEName))
+            {
+                <div class="col-lg-6 mb-md-10">
+
+                    <div class="rounded-corner-white-border-box position-relative pb-80 pb-lg-0">
+                        <img src="~/assets/newimages/icn-assistant.svg" class="icn-assistant" />
+                        <div class="rounded-corner-border-badge">
+                            <span>For Any Assistance</span>
+                        </div>
+                        <div class="text-center mt-4">
+                            <h4><i class="fa-solid fa-user-tie txt-mid-text-grey"></i> <span class="text-dark">@Model.enquiry[0].CCEName</span></h4>
+                            <h5 class="txt-mid-text-grey mt-2">Your Customer Success Manager</h5>
+                        </div>
+                        <div class="mt-4 gap-3 d-md-flex align-items-lg-center justify-content-md-around">
+                            <a href="tel:@Model.enquiry[0].CCEPhone" class="btn btn-new-border flex-grow-1 mb-md-10 w-md-100">@Model.enquiry[0].CCEPhone <i class="fa-solid fa-phone"></i></a>
+                            <a href="https://api.whatsapp.com/send?phone=@Model.enquiry[0].CCEWPNumber&text=Hello%20I%20am%20looking%20for%20training%20" target="_blank" class="btn btn-new-border flex-grow-1 mb-md-10 w-md-100">WhatsApp <i class="fa-brands fa-whatsapp"></i></a>
+                            <a href="mailto:@Model.enquiry[0].CCEEmail" class="btn btn-new-border flex-grow-1 mb-md-10 w-md-100">Email <i class="fa-regular fa-envelope"></i></a>
+                        </div>
+                        <div class="mt-lg-5 mt-md-4">
+                            <div class="text-center div-book-demo">
+                                <a href="#" id="modalBookADemo" class=" btn btn-new text-center w-170" data-bs-target="#modalBookDemo" data-bs-toggle="modal">Book a Demo</a>
+                            </div>
+                            <div class="modal fade modalBookDemo" id="modalBookDemo" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                <div class="modal-dialog modal-custom-width-566 modal-dialog-centered" role="document">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Request a Demo</h5>
+                                            <button type="button" class="btn-close demoModalClose" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body py-3">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="venderLogoDiv">
+                                                            <a href="/microsoft-training-certification-courses">
+                                                                <div class="vendorLogo">
+                                                                    <img alt="@Model.enquiry[0].VendorName logo" src="/img/vendor_logo/microsoft-cloud-t.png" width="58" height="40" loading="lazy">
+                                                                </div>
+                                                                <p>
+                                                                    @Model.enquiry[0].VendorName
+                                                                </p>
+                                                            </a>
+                                                        </div>
+                                                        <div class="course-name">
+                                                            @if (String.IsNullOrEmpty(@Model.enquiry[0].CourseUrl))
+                                                            {
+                                                                <a id="IdCourseName" href="#" target="_blank">
+                                                                    @Model.enquiry[0].CName
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a id="IdCourseName" href="@Model.enquiry[0].CourseUrl" target="_blank" onclick="commonLOG('Course URL Clicked Via LET Enquiry', 'Course URL Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                                                    @Model.enquiry[0].CName
+                                                                </a>
+                                                            }
+                                                        </div>
+                                                        @if (!String.IsNullOrEmpty(@Model.enquiry[0].CourseDownloadContentUrl))
+                                                        {
+                                                            string _UploadFilePath = @Model.enquiry[0].CourseDownloadContentUrl.Split('/').LastOrDefault();
+
+                                                            <a class="btn btn-new-border mb-25 mt-20 txtDecoNone1 nowrap" id="IDCourseContent" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank" onclick="commonLOG('Course Content Link Clicked Via LET Enquiry', 'Course Content Link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                                                <img src="~/assets/newimages/pdf_icon.svg" title="pdf" loading="lazy" alt="course-pdf" />
+                                                                <span>Course Contents</span>
+                                                            </a>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr class="th-color-bbd my-1">
+                                        <div class="modal-body load-datepicker-ui py-3">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="input-select">
+                                                        <ul class="d-flex align-items-center justify-content-between">
+                                                            <li class=" relay">
+                                                                <input id="_datepicker_t" name="_datepicker_t" type="hidden">
+                                                                <input type="text" id="datepicker_t" class="form-select" placeholder="Select Date" aria-label="date" aria-labelledby="tre" />
+                                                                <img onerror="hideImg()" data-src="@Url.Content("~/assets/CourseImagesNew/cal.png")" title="img" alt="date-img" class="cal-icon lazyload img-fluid" loading="lazy" />
+                                                            </li>
+                                                            <li class="relay custom_clock" id="relay">
+                                                                <input type="text" id="input-a" value="09:00 AM" class="form-select clockpicker slider-time" placeholder="Select Time" aria-label="date" />
+                                                                <img onerror="hideImg()" data-src="@Url.Content("~/assets/CourseImagesNew/Clock.png")" title="time-img" alt="date-img" class="cal-icon lazyload img-fluid" loading="lazy" />
+                                                            </li>
+                                                            <li>
+                                                                <label id="timezone-label" class="visually-hidden">Timezone</label>
+                                                                <select name="cars" id="ZoneId" class="js-example-basic-single2" aria-labelledby="timezone-label">
+                                                                   
+<option value="288"> MLT</option>
+<option value="107">ACDT</option>
+<option value="75">ACT</option>
+<option value="173">ACT Acre</option>
+<option value="360">ADT</option>
+<option value="146">ADT</option>
+<option value="110">AEDT</option>
+<option value="100">AEST</option>
+<option value="296">AEST</option>
+<option value="297">AEST</option>
+<option value="98">AEST</option>
+<option value="43">AFT</option>
+<option value="187">AKDT</option>
+<option value="190">AKST</option>
+<option value="147">AMST</option>
+<option value="161">AMT</option>
+<option value="148">ART</option>
+<option value="357">AST</option>
+<option value="355">AST</option>
+<option value="354">AST</option>
+<option value="350">AST</option>
+<option value="349">AST</option>
+<option value="225">AST</option>
+<option value="329">AST</option>
+<option value="315">AST</option>
+<option value="325">AST</option>
+<option value="361">AST</option>
+<option value="24">AST Arabia</option>
+<option value="207">AST Aruba</option>
+<option value="210">AST Bahrain</option>
+<option value="211">AST Barbados</option>
+<option value="216">AST Kuwait</option>
+<option value="304">AST Yem</option>
+<option value="307">AST-IQ</option>
+<option value="162">AUT</option>
+<option value="92">AWDT</option>
+<option value="76">AWST</option>
+<option value="137">AZOST</option>
+<option value="35">AZT</option>
+<option value="77">BDT</option>
+<option value="58">BDT Bangladesh</option>
+<option value="254">BFGMT</option>
+<option value="313">BGR</option>
+<option value="255">BICAT</option>
+<option value="59">BIOT</option>
+<option value="202">BIT</option>
+<option value="320">BNT</option>
+<option value="163">BOT</option>
+<option value="140">BRST</option>
+<option value="149">BRT</option>
+<option value="60">BST</option>
+<option value="347">BST</option>
+<option value="6">BST</option>
+<option value="111">BST Bougainville</option>
+<option value="61">BTT</option>
+<option value="292">BTT</option>
+<option value="257">CAF</option>
+<option value="253">CAT</option>
+<option value="14">CAT</option>
+<option value="65">CCT</option>
+<option value="261">CDI</option>
+<option value="174">CDT</option>
+<option value="164">CDT Cuba</option>
+<option value="15">CEDT</option>
+<option value="359">CEST</option>
+<option value="312">CEST</option>
+<option value="308">CEST</option>
+<option value="293">CEST</option>
+<option value="351">CEST</option>
+<option value="345">CEST</option>
+<option value="343">CEST</option>
+<option value="319">CEST</option>
+<option value="340">CEST</option>
+<option value="339">CEST</option>
+<option value="338">CEST</option>
+<option value="336">CEST</option>
+<option value="335">CEST</option>
+<option value="310">CEST</option>
+<option value="311">CEST</option>
+<option value="227">CEST</option>
+<option value="203">CEST Albania</option>
+<option value="204">CEST Algeria </option>
+<option value="205">CEST Andorra</option>
+<option value="208">CEST Austria</option>
+<option value="212">CEST Belgium</option>
+<option value="232">CET</option>
+<option value="245">CET</option>
+<option value="218">CET Italy </option>
+<option value="231">CETS </option>
+<option value="223">CETSM </option>
+<option value="135">CHADT</option>
+<option value="130">CHAST</option>
+<option value="78">CHOT</option>
+<option value="101">ChST</option>
+<option value="102">CHUT</option>
+<option value="188">CIST</option>
+<option value="79">CIT</option>
+<option value="196">CKT</option>
+<option value="150">CLST</option>
+<option value="262">COD</option>
+<option value="260">COG</option>
+<option value="166">COST</option>
+<option value="175">COT</option>
+<option value="290">CST</option>
+<option value="305">CST</option>
+<option value="348">CST</option>
+<option value="344">CST</option>
+<option value="333">CST</option>
+<option value="181">CST</option>
+<option value="99">CST Australia Central</option>
+<option value="108">CST Australia Central Summer</option>
+<option value="213">CST Belize</option>
+<option value="80">CST China</option>
+<option value="176">CST Cuba</option>
+<option value="247">CSTM </option>
+<option value="81">CT</option>
+<option value="138">CVT</option>
+<option value="91">CWST</option>
+<option value="68">CXT</option>
+<option value="69">DAVT</option>
+<option value="103">DDUT</option>
+<option value="16">DEU </option>
+<option value="8">DFT</option>
+<option value="263">DJI</option>
+<option value="177">EASST</option>
+<option value="182">EAST</option>
+<option value="237">EAT</option>
+<option value="241">EAT Sudan</option>
+<option value="259">EAT-KM</option>
+<option value="178">ECT Ecuador</option>
+<option value="346">EDT</option>
+<option value="168">EDT</option>
+<option value="26">EEDT</option>
+<option value="356">EEST</option>
+<option value="353">EEST</option>
+<option value="352">EEST</option>
+<option value="27">EEST</option>
+<option value="341">EEST</option>
+<option value="337">EEST</option>
+<option value="17">EET</option>
+<option value="301">EET</option>
+<option value="5">EGST</option>
+<option value="139">EGT</option>
+<option value="298">EGY</option>
+<option value="93">EIT</option>
+<option value="265">ERI</option>
+<option value="284">ESH</option>
+<option value="209">EST</option>
+<option value="179">EST</option>
+<option value="358">EST</option>
+<option value="331">EST</option>
+<option value="104">EST Australia</option>
+<option value="266">ETH</option>
+<option value="28">FET</option>
+<option value="122">FJT</option>
+<option value="151">FKST</option>
+<option value="152">FKST Falkland Islands Summer</option>
+<option value="169">FKT</option>
+<option value="141">FNT</option>
+<option value="7">FRA </option>
+<option value="267">GAB</option>
+<option value="183">GALT</option>
+<option value="191">GAMT</option>
+<option value="322">GEO</option>
+<option value="36">GET</option>
+<option value="153">GFT</option>
+<option value="269">GHA</option>
+<option value="123">GILT</option>
+<option value="270">GIN</option>
+<option value="192">GIT</option>
+<option value="268">GMB</option>
+<option value="323">GMT</option>
+<option value="294">GMT</option>
+<option value="1">GMT</option>
+<option value="226">GMTCS</option>
+<option value="224">GMTS</option>
+<option value="271">GNB</option>
+<option value="264">GNQ</option>
+<option value="249">GST</option>
+<option value="37">GST Gulf</option>
+<option value="170">GYT</option>
+<option value="193">HADT</option>
+<option value="18">HAEC</option>
+<option value="197">HAST</option>
+<option value="82">HKT</option>
+<option value="45">HMT</option>
+<option value="70">HOVT</option>
+<option value="198">HST</option>
+<option value="2">IBST</option>
+<option value="71">ICT</option>
+<option value="342">ICT</option>
+<option value="314">ICT</option>
+<option value="326">ICT</option>
+<option value="29">IDT</option>
+<option value="30">IOT</option>
+<option value="44">IRDT</option>
+<option value="83">IRKT</option>
+<option value="33">IRST</option>
+<option selected="selected" value="55">IST</option>
+<option value="302">IST</option>
+<option value="19">IST Israel</option>
+<option value="295">JEST</option>
+<option value="291">JRD</option>
+<option value="94">JST</option>
+<option value="215">KEN</option>
+<option value="62">KGT</option>
+<option value="219">KNA</option>
+<option value="236">KOR</option>
+<option value="112">KOST</option>
+<option value="72">KRAT</option>
+<option value="95">KST</option>
+<option value="273">LBR</option>
+<option value="220">LCA</option>
+<option value="109">LHST</option>
+<option value="113">LHST Lord Howe Summer</option>
+<option value="136">LINT</option>
+<option value="239">LKA</option>
+<option value="272">LSO</option>
+<option value="316">LTU</option>
+<option value="318">LVA</option>
+<option value="124">MAGT</option>
+<option value="194">MART</option>
+<option value="46">MAWT</option>
+<option value="274">MDG</option>
+<option value="184">MDT</option>
+<option value="20">MEST</option>
+<option value="10">MET</option>
+<option value="125">MHT</option>
+<option value="114">MIST</option>
+<option value="195">MIT</option>
+<option value="276">MLI</option>
+<option value="66">MMT</option>
+<option value="278">MOZ</option>
+<option value="277">MRT</option>
+<option value="31">MSK</option>
+<option value="185">MST</option>
+<option value="84">MST Malaysia</option>
+<option value="67">MST Myanmar</option>
+<option value="38">MUT</option>
+<option value="47">MVT</option>
+<option value="275">MWI</option>
+<option value="85">MYT</option>
+<option value="279">NAM</option>
+<option value="115">NCT</option>
+<option value="145">NDT</option>
+<option value="280">NER</option>
+<option value="121">NFT</option>
+<option value="214">NGA</option>
+<option value="57">NPT</option>
+<option value="334">NRT</option>
+<option value="159">NST</option>
+<option value="160">NT</option>
+<option value="200">NUT</option>
+<option value="131">NZDT</option>
+<option value="126">NZST</option>
+<option value="63">OMST</option>
+<option value="48">ORAT</option>
+<option value="186">PDT</option>
+<option value="180">PET</option>
+<option value="127">PETT</option>
+<option value="105">PGT</option>
+<option value="132">PHOT</option>
+<option value="86">PHST</option>
+<option value="49">PKT</option>
+<option value="143">PMDT</option>
+<option value="154">PMST</option>
+<option value="116">PONT</option>
+<option value="165">PSAST</option>
+<option value="289">PSE</option>
+<option value="300">PST</option>
+<option value="332">PWT</option>
+<option value="155">PYST</option>
+<option value="171">PYT</option>
+<option value="248">QAT</option>
+<option value="39">RET</option>
+<option value="156">ROTT</option>
+<option value="330">ROU</option>
+<option value="238">RST</option>
+<option value="117">SAKT</option>
+<option value="40">SAMT</option>
+<option value="167">SAPST</option>
+<option value="250">SAPST</option>
+<option value="246">SAST</option>
+<option value="243">SAST SZL</option>
+<option value="118">SBT</option>
+<option value="41">SCT</option>
+<option value="87">SGT</option>
+<option value="230">SGT</option>
+<option value="233">SLB</option>
+<option value="229">SLE</option>
+<option value="56">SLST</option>
+<option value="324">SLV</option>
+<option value="234">SOM</option>
+<option value="119">SRET</option>
+<option value="157">SRT</option>
+<option value="88">SST</option>
+<option value="201">SST Samoa</option>
+<option value="242">SUR</option>
+<option value="244">SWE</option>
+<option value="228">SYC</option>
+<option value="32">SYOT</option>
+<option value="199">TAHT</option>
+<option value="258">TCD</option>
+<option value="50">TFT</option>
+<option value="282">TGO</option>
+<option value="73">THA</option>
+<option value="172">THA</option>
+<option value="51">TJT</option>
+<option value="133">TKT</option>
+<option value="96">TLT</option>
+<option value="52">TMT</option>
+<option value="134">TOT</option>
+<option value="299">TST</option>
+<option value="251">TUN</option>
+<option value="128">TVT</option>
+<option value="321">TWN</option>
+<option value="281">TZA</option>
+<option value="283">UGA</option>
+<option value="328">UKR</option>
+<option value="89">ULAT</option>
+<option value="22">USZ1</option>
+<option value="144">UYST</option>
+<option value="158">UYT</option>
+<option value="53">UZT</option>
+<option value="221">VCT</option>
+<option value="327">VET</option>
+<option value="106">VLAT</option>
+<option value="42">VOLT</option>
+<option value="64">VOST</option>
+<option value="120">VUT</option>
+<option value="129">WAKT</option>
+<option value="23">WAST</option>
+<option value="306">WAST</option>
+<option value="206">WAST Angola</option>
+<option value="11">WAT</option>
+<option value="256">WAT-CM</option>
+<option value="12">WEDT</option>
+<option value="13">WEST</option>
+<option value="217">WET</option>
+<option value="3">WET</option>
+<option value="74">WIT</option>
+<option value="222">WSM</option>
+<option value="90">WST</option>
+<option value="97">YAKT</option>
+<option value="54">YEKT</option>
+<option value="4">Z</option>
+<option value="235">ZAF</option>
+<option value="285">ZMB</option>
+<option value="286">ZWE</option>
+
+                                                                </select>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr class="th-color-bbd my-1">
+                                        <div class="modal-body text-center">
+                                            <a href="javascript:void(0)" id="btnReqSuccess" class="btn btn-new">Book Your Demo</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="col-lg-6">
+                <div class="rounded-corner-white-border-box position-relative mt-3 mt-lg-0">
+                    <img src="~/assets/newimages/icn-help-us.svg" class="icn-assistant" />
+                    <div class="rounded-corner-border-badge">
+                        <span>Help Us Know You Better</span>
+                    </div>
+                    @using (Ajax.BeginForm("UpdateClientData", "StudentDetail",
+                              new AjaxOptions
+                              {
+                                  OnSuccess = "CommonReqSuccess",
+                                  OnFailure = "CommonReqFailure",
+                                  HttpMethod = "POST",
+                                  InsertionMode = InsertionMode.Replace,
+                                  OnBegin = "ShowLoader",
+                                  OnComplete = "HideLoader",
+
+                              }))
+                    {
+                        <div class="mb-3 row mt-4 align-items-center">
+                            <label class="col-lg col-form-label text-center text-md-start text-lg-start mb-md-0"><b>Your Country</b></label>
+                            <div class="col-lg-auto">
+                                @Html.DropDownListFor(x => x.CountryID, Model.ListCountry, "Select Country", new { @class = "js-example-basic-single form-control form-select primary-clr-text select-prop mb-3", @id = "CountryList" })
+                            </div>
+                        </div>
+                        <div class="mb-3 row mt-4 align-items-center">
+                            <label class="col-lg col-form-label mb-md-0">
+                                <b>
+                                    Your Preferred Language
+                                </b> (we will try to
+                                allocate trainer who speaks your language)
+                            </label>
+                            <div class="col-lg-auto">
+                                <span id="spnPreferedLang">
+
+                                </span>
+                            </div>
+                        </div>
+                        <div class="mb-3 row mt-3 align-items-center">
+                            <label class="col-lg col-form-label">
+                                <b>
+                                    Your Phone Number
+                                </b>
+                            </label>
+                            <div class="col-auto p-lg-0">
+                                <input type="text" class="help-us-custom-input input-country-code" value="@Model.enquiry[0].TelCode" name="CountryCode" id="exampleFormControlInput1" placeholder="0">
+                            </div>
+                            <div class="col-auto">
+                                <input type="text" class="help-us-custom-input input-phone-number" name="PhoneNumber" value="@Model.enquiry[0].phone" id="exampleFormControlInput1" placeholder="Phone Number">
+                            </div>
+                        </div>
+                        <div class="row mt-3 align-items-center">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-new-wide">Submit</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sec-upcoming-webinars mb-4">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12" id="dvWebinar">
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-request-success" id="reqSuccess" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="d-flex align-items-center">
+                    <h4 class="mb-0"><i class="fa-regular fa-circle-check mr-10 text-success"></i></h4>
+                    Your request successfully submitted
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*<div class="row main-box mb-4 justify-content-around">
+        <div class="col-md-12 bg-light-blue p-4" id="QubitDv">
+        </div>
+    </div>*@
+
+<section id="faqc" class="sec-faqs">
+    <div class="container-fluid">
+        <div class="row">
+            <div id="_faqc">
+                @try
+                {
+                    <div>
+                        @Html.Action("GetNewCourseFAQ", "Course", new { CourseId = Model.enquiry[0].courseId, country = Model.enquiry[0].countryid, OfficialCoursewar = "", QubitsTest = Model.enquiry[0].QubitsPaperSet, RemoteLabs = 0, SimilarCourseList = Model.enquiry[0].similarCourseModel, Vendor = Model.enquiry[0].VendorName, CourseName = Model.enquiry[0].CName, Duration = Model.enquiry[0].CourseDuration, ExamInclude = "", ExamCode = Model.enquiry[0].ExamCode, VendorId = Model.enquiry[0].VendorId, opt = 1 })
+                    </div>
+                }
+                catch (Exception ex)
+                {
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@*<script src="~/assets/newjs/jquery.min.js"></script>*@
+<script src="~/assets/newjs/bootstrap-clockpicker.min.js"></script>
+<script src="~/assets/js/popper.min.js"></script>
+
+<script type="text/javascript">
+    $('.clockpicker').clockpicker({
+        placement:'top',
+        autoclose: true,
+        twelvehour: true
+    });
+</script>
+
+
+<script>
+    $(document).ready(function () {
+
+        $("#personalizeIndustry").select2();
+
+        var countryText = "@Model.enquiry[0].countryid";
+
+        if (countryText != null) {
+            $("#CountryList option").filter(function () {
+                return $(this).text() === countryText;
+            }).prop("selected", true);
+        }
+
+        function ensureLazyLoading() {
+            let images = document.querySelectorAll("body img");
+
+            images.forEach(function (image) {
+                if (!image.hasAttribute('loading')) {
+                    image.setAttribute('loading', 'lazy');
+                }
+
+                if (!image.hasAttribute('data-src') && image.src) {
+                    image.setAttribute('data-src', image.src);
+                    image.removeAttribute('src');
+                }
+            });
+
+            if ("IntersectionObserver" in window) {
+                let lazyImageObserver = new IntersectionObserver(function (entries, observer) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            let lazyImage = entry.target;
+                            lazyImage.src = lazyImage.dataset.src;
+                            lazyImage.removeAttribute('data-src');
+                            lazyImageObserver.unobserve(lazyImage);
+                        }
+                    });
+                });
+
+                images.forEach(function (lazyImage) {
+                    if (lazyImage.dataset.src) {
+                        lazyImageObserver.observe(lazyImage);
+                    }
+                });
+            } else {
+                let lazyLoadThrottleTimeout;
+                function lazyLoad() {
+                    if (lazyLoadThrottleTimeout) {
+                        clearTimeout(lazyLoadThrottleTimeout);
+                    }
+
+                    lazyLoadThrottleTimeout = setTimeout(function () {
+                        let scrollTop = window.pageYOffset;
+                        images.forEach(function (img) {
+                            if (img.offsetTop < (window.innerHeight + scrollTop)) {
+                                if (img.dataset.src) {
+                                    img.src = img.dataset.src;
+                                    img.removeAttribute('data-src');
+                                }
+                            }
+                        });
+                        if (images.length == 0) {
+                            document.removeEventListener("scroll", lazyLoad);
+                            window.removeEventListener("resize", lazyLoad);
+                            window.removeEventListener("orientationChange", lazyLoad);
+                        }
+                    }, 20);
+                }
+
+                document.addEventListener("scroll", lazyLoad);
+                window.addEventListener("resize", lazyLoad);
+                window.addEventListener("orientationChange", lazyLoad);
+            }
+        }
+
+        ensureLazyLoading();
+
+        $("#btnPersonalizeYourTraining").on('click', function () {
+            $("#secQueAns").toggle();
+            preBindPersonalizeOpt1();
+        });
+
+        $('#flexRadioDefault4').change(function () {
+            debugger
+            if ($(this).is(':checked')) {
+                $("#projectSpan").show();
+                $('#uploadOption').prop('checked', true);
+                $('#pasteOption').prop('checked', false);
+                showUpload();
+
+            } else {
+                $("#projectSpan").hide();
+                $('#uploadOption').prop('checked', false);
+                $('#pasteOption').prop('checked', false);
+            }
+        });
+
+        $("#btnSubmitAlternateEmail").hide();
+
+        $("#tabBack").on("click", function () {
+            var collectTab = document.querySelectorAll(".que-ans .tab-content .tab");
+            var collectSteps = document.querySelectorAll(".que-ans .steps-circles .btn-circle");
+            for (var i = 0; i < collectTab.length; i++) {
+                var tabItem = collectTab[i];
+                var stepItem = collectSteps[i];
+                if (i == 0) {
+
+                }
+                else if (i == 1) {
+                    if (tabItem.classList.contains('active')) {
+                        tabItem.classList.remove('active');
+                        stepItem.classList.remove('active');
+                        var prevTabItem = collectTab[i - 1];
+                        var prevStepItem = collectSteps[i - 1];
+                        if (prevTabItem && prevStepItem) {
+                            prevTabItem.classList.add('active');
+                            prevStepItem.classList.add('active');
+                            $("#tabNext").show();
+                            $("#tabSkip").show();
+                        }
+                        $(this).css("visibility", "hidden");
+                        break;
+                    }
+                }
+                else {
+                    if (tabItem.classList.contains('active')) {
+                        tabItem.classList.remove('active');
+                        stepItem.classList.remove('active');
+                        var prevTabItem = collectTab[i - 1];
+                        var prevStepItem = collectSteps[i - 1];
+                        if (prevTabItem && prevStepItem) {
+                            prevTabItem.classList.add('active');
+                            prevStepItem.classList.add('active');
+                            $("#tabNext").show();
+                            $("#tabSkip").show();
+                            $("#btnSubmitAlternateEmail").hide();
+                        }
+                        $(this).css("visibility", "visible");
+
+                        break;
+                    }
+                }
+            }
+        });
+        $("#tabSkip").on("click", function () {
+            var collectTab = document.querySelectorAll(".que-ans .tab-content .tab");
+            var collectSteps = document.querySelectorAll(".que-ans .steps-circles .btn-circle");
+            for (var i = 0; i < collectTab.length; i++) {
+                var tabItem = collectTab[i];
+                var stepItem = collectSteps[i];
+                if (i == 0) {
+                    $(this).show();
+                    if (tabItem.classList.contains('active')) {
+                        tabItem.classList.remove('active');
+                        stepItem.classList.remove('active');
+                        var nextTabItem = collectTab[i + 1];
+                        var nextStepItem = collectSteps[i + 1];
+                        var currStepItem = collectSteps[i];
+                        if (nextTabItem && nextStepItem) {
+                            nextTabItem.classList.add('active');
+                            nextStepItem.classList.add('active');
+                            $("#tabBack").css("visibility", "visible");
+                        } else {
+                            $("#tabBack").css("visibility", "hidden");
+                        }
+
+                        break;
+                    }
+                }
+                else if (i == 1) {
+                    if (tabItem.classList.contains('active')) {
+                        tabItem.classList.remove('active');
+                        stepItem.classList.remove('active');
+                        var nextTabItem = collectTab[i + 1];
+                        var nextStepItem = collectSteps[i + 1];
+                        var currStepItem = collectSteps[i];
+                        if (nextTabItem && nextStepItem) {
+                            nextTabItem.classList.add('active');
+                            nextStepItem.classList.add('active');
+                            $(this).hide();
+                            $("#tabNext").hide();
+                            $("#btnSubmitAlternateEmail").show();
+                        }
+                        $("#tabBack").css("visibility", "visible");
+                        break;
+                    }
+                }
+                else {
+
+                }
+            }
+        });
+        $("#tabNext").on("click", function () {
+            var collectTab = document.querySelectorAll(".que-ans .tab-content .tab");
+            var collectSteps = document.querySelectorAll(".que-ans .steps-circles .btn-circle");
+            for (var i = 0; i < collectTab.length; i++) {
+                var tabItem = collectTab[i];
+                var stepItem = collectSteps[i];
+                if (i == 0) {
+                    $(this).show();
+                    if (tabItem.classList.contains('active')) {
+                        tabItem.classList.remove('active');
+                        stepItem.classList.remove('active');
+                        var nextTabItem = collectTab[i + 1];
+                        var nextStepItem = collectSteps[i + 1];
+                        var currStepItem = collectSteps[i];
+                        if (nextTabItem && nextStepItem) {
+                            nextTabItem.classList.add('active');
+                            nextStepItem.classList.add('active');
+                            currStepItem.classList.add('completed');
+                            $("#tabBack").css("visibility", "visible");
+                        } else {
+                            $("#tabBack").css("visibility", "hidden");
+                        }
+
+                        break;
+                    }
+                }
+                else if (i == 1) {
+                    if (tabItem.classList.contains('active')) {
+                        tabItem.classList.remove('active');
+                        stepItem.classList.remove('active');
+                        var nextTabItem = collectTab[i + 1];
+                        var nextStepItem = collectSteps[i + 1];
+                        var currStepItem = collectSteps[i];
+                        if (nextTabItem && nextStepItem) {
+                            nextTabItem.classList.add('active');
+                            nextStepItem.classList.add('active');
+                            currStepItem.classList.add('completed');
+                            $(this).hide();
+                            $("#tabSkip").hide();
+                            $("#btnSubmitAlternateEmail").show();
+                        }
+                        $("#tabBack").css("visibility", "visible");
+                        break;
+                    }
+                }
+                else {
+
+                }
+            }
+        });
+    });
+
+    function UpdateClientData() {
+
+    }
+</script>
+
+<script>
+    var today = new Date();
+    var tomorrow = new Date();
+    tomorrow.setDate(today.getDate() + 1);
+
+    $("#datepicker_t").datepicker({
+        //container: "#modalBookDemo",
+
+        beforeShow: function (textbox, instance) {
+
+            $('.modalBookDemo .modal-dialog .modal-content .load-datepicker-ui').append($('#ui-datepicker-div'));
+
+        },
+
+        minDate: tomorrow,
+        altField: $(this).focus(),
+        onSelect: function (dateText, inst) {
+           
+        }
+    });
+
+       $('#datepicker_t').click(function () {
+
+        $("#datepicker_t").datepicker("refresh");
+
+        //var getDatepickerTPos = $("#datepicker_t").offset();
+
+        //var setTop = getDatepickerTPos.top - 345;
+
+        //$("#ui-datepicker-div").css({
+
+        //    'top': setTop
+
+        //});
+
+        //var popup = $(this).offset();
+
+        //var popupTop = popup.top - 40;
+
+        //$('.ui-datepicker').css({
+
+        //    'top': popupTop
+
+        //});
+
+    });
+
+
+
+    //$('#datepicker_t').focusin(function () {
+
+    //    $(this).datepicker('widget').css({ left: "-=127" });
+
+    //});
+
+    $('.slider-time').on('change', function () {
+        var time = $(".slider-time").val();
+        var ampm = time.slice(-2);
+        time = time.replace(ampm, "");
+        $(".slider-time").val(time + " " + ampm);
+        GetWeekDate_New($("#datepicker2").val())
+        fnGetDatetype_new();
+    })
+
+    var input = $('#input-a');
+    input.clockpicker({
+        autoclose: true,
+        twelvehour: true
+    });
+</script>
+
+<script>
+    $("#openModal").show();
+    $(".LETVideo").show();
+    var newLink = '@Model.LETVideoURL';
+    if (newLink != null && newLink != "") {
+        $("#LetVideoLink").val(newLink);
+        $('#video-container iframe').remove();
+        var iframeCode = '<iframe id="yt-player" style="width:100%; height: 70vh;" src="' + newLink + '" title="How LET works" frameborder="0" allow="accelerometer; autoplay; clipboard - write; encrypted - media; gyroscope; picture -in -picture" allowfullscreen></iframe>';
+        $('#video-container').append(iframeCode);
+        //$("#yt-player").attr("src", newLink);
+        var myElement = document.getElementById("VideoDiv");
+        if (myElement != null) {
+            myElement.style.display = "block";
+        }
+    }
+
+
+
+    function togglePopup(id) {
+        $('#' + id).toggle();
+    }
+
+
+    $("#moduleListForm").submit(function (e) {
+        e.preventDefault();
+        var formData = new FormData($(this)[0]);
+
+        ShowLoader();
+        $.ajax({
+            url: $(this).attr("action"),
+            type: $(this).attr("method"),
+            data: formData,
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                debugger
+                HideLoader();
+                $("#personalize-section").hide();
+                $("#personalize-submit").show();
+               // ModuleListMailed(data);
+            },
+            error: function () {
+                HideLoader();
+                ModuleListMailedException();
+            }
+        });
+    });
+
+    function showUpload() {
+        document.getElementById("projectfileUpload").style.display = "block";
+        document.getElementById("dv-personalize-projectText").style.display = "none";
+    }
+
+    function showPaste() {
+        document.getElementById("projectfileUpload").style.display = "none";
+        document.getElementById("dv-personalize-projectText").style.display = "block";
+    }
+
+</script>
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+<script>
+    function LabrequestAlert(date, date1) {
+        bootbox.alert("Can only be extended on " + date + " and  " + date1);
+    }
+</script>
+<script>
+    var clear = () => {
+
+    }
+
+    var OnSuccess = (data) => {
+        $("#btnclose").click();
+        bootbox.alert(data);
+    }
+
+    var OnFailure = (data) => {
+        bootbox.alert(data);
+    }
+
+</script>
+<script type="text/javascript">
+
+    $(function () {
+
+        $("#txtVendor").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '/StudentDetail/AutoCompleteVendor/',
+                    data: "{'prefix': '" + request.term + "'}",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return { label: item.txt, value: item.txt, id: item.id };
+                        }))
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    }
+                });
+            },
+            select: function (e, i) {
+                $("#hfVendor").val(i.item.id);
+                $("#txtVendor").val(i.item.label);
+            },
+            minLength: 2
+        });
+
+        $("#txtCourseName").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '/StudentDetail/AutoCompleteCourseName/',
+                    data: "{'prefix': '" + request.term + "'}",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+
+                        response($.map(data, function (item) {
+                            return { label: item.txt, value: item.txt, id: item.id };
+                        }))
+
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    }
+                });
+            },
+            select: function (e, i) {
+                $("#hfCourse").val(i.item.id);
+                $("#txtCourseName").val(i.item.label);
+            },
+            minLength: 2
+        });
+
+    });
+
+    $('#lblLearnerID').html("Your Learner ID is " + $('#hdnClientId').val() + "");
+    $('.cls-lblLearnerID').html("Your Learner ID is " + $('#hdnClientId').val() + "");
+
+    $(function () {
+        //document.getElementById("dvFAQopt").style.display = "none";
+        //document.getElementById("QubitDv").style.display = "none";
+
+        $.ajax({
+            //url: '/StudentDetail/Webinar/',
+            //data: "{'vid': '" + $('#hdnVendorId').val() + "'}",
+            url: '/StudentDetail/GetUpcomingWebinarDetails/',
+            data: "{'country': '" + $('#hdnCountryName').val() + "','vendorId':'" + $('#hdnVendorId').val() + "','TechId':'" + 0 + "'}",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#dvWebinar').html('');
+                $('#dvWebinar').html(data);
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+        $.ajax({
+            url: '/StudentDetail/FutureAssignment/',
+            data: "{'courseid': '" + $('#hdnCourseId').val() + "','country': '" + $('#IdCountryName').text() + "'}",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+
+                if (data == "" || data.length < 15) {
+                    $("#dvEnqFutureAssignment").css("display", "none");
+                }
+                else {
+                    $("#dvEnqFutureAssignment").css("display", "block");
+                    $('#dvEnqFutureAssignment').html('');
+                    $('#dvEnqFutureAssignment').html(data);
+                }
+            },
+            error: function (response) {
+
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+        $('#dvCourseFee').html('');
+        $.ajax({
+            url: '/StudentDetail/PreferedLanguage/',
+            data: "{'stdid': '" + $('#hdnStdIdAll').val() + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#spnPreferedLang').html(data);
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+        GetCourseFeeData();
+        ResetModal();
+    });
+
+    function GetCourseFeeData() {
+        $('#dvCourseFee').html('');
+        $.ajax({
+            url: '/StudentDetail/CourseFee/',
+            data: "{'courseid': '" + $('#hdnCourseId').val() + "','country': '" + $('#hdnCountry_Id').val() + "','countryName': '" + $('#hdnCountryId').val() + "','region': '','Currency': '" + $('#hdnCurrency').val() + "','IsFreelancerCourse': '" + $('#hdnIsFreelancerCourse').val() + "','couseurl': '" + $('#courseUrl').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                if (data.length > 0 && data.indexOf("Course Fee") != -1) {
+                    $('#dvCourseFee').html('');
+                    $('#dvCourseFee').html(data);
+                    
+                }
+                else {
+                    $('#dvCourseFee').html('');
+                    //$('#dvCourseFee').addClass('rounded-corner-border-badge');
+                    $('#dvCourseFee').html(`<div class="rounded-corner-white-border-box">
+                                                <div class="row mt-2 pb-3 ">
+                                                    <div class="col" style="/* text-align:right; */">
+                                                        <h4 class="left-pr-20" style="text-align: center;">Course Fee: </h4>
+                                                    </div>
+                                                </div>
+                                                <div class="row mt-2 pb-3">
+                                                    <div class="rounded-corner-border-badge">
+                                                     ` + $('#_CCE_N').val() + ` 
+                                                        <span>will provide soon !</span>
+                                                    </div>                                  
+                                                </div>
+                                            </div>`);
+                }
+
+
+
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+
+    }
+    function ResetModal() {
+        $("#GetdatesLink").click(function () {
+            $("#btnBuyNow").show();
+            $("#_btnBuyNow").hide();
+        })
+    }
+
+
+    function enquiryUpdateCourseReq(response) {
+
+        if (response.Status) {
+            $(".close").click();
+            $('#IdCourseName').text(response.courseName);
+            $("#IdCourseName").attr("href", response.courseUrl);
+            if (document.getElementById("EnqPreRequisite") !== null) {
+                $('#Prerequisite').innerHTML = response.pre;
+            }
+
+            if (document.getElementById("IDCourseContent") !== null) {
+                $("#IDCourseContent").attr("href", 'https://www.koenig-solutions.com/CourseContent/custom/' + response.uploadFilePath.split('/').pop());
+            }
+
+            bootbox.alert("Updated Successfully.");
+            //bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //});
+
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+
+
+    function showQubits() {
+        document.getElementById("QubitDv").style.display = "none";
+
+        $('#QubitDv').html('');
+
+        $.ajax({
+            url: '/StudentDetail/GetQubitsDetail/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#hdnCourseId').val() + "','cName': '" + $('#hdnClientName').val() + "','cName': '" + $('#hdnCName').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': 'False'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function () {
+                $.LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-refresh fa-spin",
+                    fontawesomeColor: "#468ac4"
+                });
+            },
+            complete: function () {
+                $.LoadingOverlay("hide");
+            },
+            success: function (data) {
+                // $('#QubitDvLoader').hide();
+                // alert(data);
+
+
+                if ($.trim(data) == "" || data == null) {
+                    document.getElementById("QubitDv").style.display = "block";
+                    $('#QubitDv').html('');
+                    alert('No Record Found!!!');
+                }
+                else {
+                    document.getElementById("QubitDv").style.display = "block";
+                    $('#QubitDv').html('');
+                    $('#QubitDv').html(data);
+                }
+                commonLOG('Test Your Knowledge button Clicked - Qubits', 'Test Your Knowledge button Clicked - Qubits', 'LET Enquiry');
+            },
+            error: function (response) {
+                //if ($('#QubitDvLoader').length > 0) {
+                //    $('#QubitDvLoader').hide();
+                //}
+            },
+            failure: function (response) {
+                //if ($('#QubitDvLoader').length > 0) {
+                //    $('#QubitDvLoader').hide();
+                //}
+            }
+        });
+
+
+    }
+
+
+
+    function openRequestTrialClass(courseId, Country, cType, TType, Name) {
+
+        $.ajax({
+            url: '/StudentDetail/RequestTrialClassILO/',
+            //data: "{ courseId: "+courseId+", country: '"+Country+"', type: '"+cType+"', TrainingType: '"+TType+"' }",
+            data: "{'courseId': " + courseId + ",'country': '" + Country + "','type': '" + cType + "','TrainingType': '" + TType + "','Name':'" + Name + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            beforeSend: function () {
+                $.LoadingOverlay("show", {
+                    image: "",
+                    fontawesome: "fa fa-refresh fa-spin",
+                    fontawesomeColor: "#468ac4"
+                });
+            },
+            complete: function () {
+                $.LoadingOverlay("hide");
+            },
+            success: function (data) {
+                $('#demoDiv').html('');
+                $('#demoDiv').html(data);
+                commonLOG('Book a Demo Button Clicked but not booked', 'Book a Demo Button Clicked but not booked', 'LET ENQUIRY');
+                // alert(data);
+            },
+            error: function (response) {
+                $('#demoDiv').html("Something went wrong !!!! Please try Again");
+                //if ($('#QubitDvLoader').length > 0) {
+                //    $('#QubitDvLoader').hide();
+                //}
+            },
+            failure: function (response) {
+                $('#demoDiv').html("Something went wrong !!!! Please try Again");
+                //if ($('#QubitDvLoader').length > 0) {
+                //    $('#QubitDvLoader').hide();
+                //}
+            }
+        });
+
+
+        ////alert(url);
+        //$("#dialog-edit-vender").html("");
+        //$("#dialog-edit-vender").dialog({
+        //    title: 'Request a Demo Class',
+        //    autoOpen: false,
+        //    resizable: true,
+        //    height: 480,
+        //    width: 700,
+        //    top: 300,
+        //    //show: { effect: 'drop', direction: "up" },
+        //    modal: true,
+        //    draggable: true,
+        //    open: function (event, ui) {
+        //        debugger;
+        //        $(this).load(url);
+        //    },
+        //    close: function (event, ui) {
+        //        $(this).dialog('close');
+        //    }
+        //});
+
+        ////  let  ContinentPhone = '<i class="fa fa-phone"></i><a href="tel:'+$("#hdndemoContinentPhone").val()+'">' +$("#hdndemoContinentPhone").val()+'</a>';
+        ////var EmailIcon = 'Request a Demo Class &nbsp;&nbsp; <i class="fa fa-envelope-o" style="color:white;"></i> <a href="mailto:info@koenig-solutions.com" style="color:white;">info@koenig-solutions.com</a> ';
+        ////$(".ui-dialog-title").html("");
+        ////$(".ui-dialog-title").append(EmailIcon);
+        //$("#dialog-edit-vender").dialog('open');
+        //return false;
+
+    }
+
+    function GetHelpUsKnowBetterForm() {
+        $('#_btnNewSub5').show();
+        $('#hnkb-dv').html('');
+        $.ajax({
+            async: true,
+            url: '/StudentDetail/HelpUsKnowBetterForm',
+            data: { cid: $('#hdnClientId').val(), countryId: $('#hdnCountry_Id').val() },
+            contentType: 'application/html; charset=utf-8',
+            type: 'GET',
+            dataType: 'html'
+        })
+            .success(function (result) {
+                $('#hnkb-dv').html(result);
+                $('#_btnNewSub5').hide();
+            })
+            .error(function (xhr, status) {
+                console.log(status);
+            });
+
+        commonLOG('Help us know you better Clicked', 'Link Clicked Help us know you better', 'LET ENQUIRY');
+    }
+
+</script>
+
+<script>
+
+            $(function () {
+
+
+            @*const dropdown = document.getElementById('EnquiredList');
+        	var option =''
+        	dropdown.innerHTML = ""; // Clear existing options
+        	if (@Model.EnquiredCourses.Count > 1)
+		    {
+             		@foreach (var course in Model.EnquiredCourses)
+			        {
+                		@:option = document.createElement('option');
+                		@:option.value = "@course.Value";
+                		@:option.textContent = "@course.Text";
+                		@:if ("@course.Selected" == "True")
+                		{
+                      			@:option.selected = true;
+                		}
+                   	   @:dropdown.appendChild(option);
+             		}
+            	    document.getElementById('EnquiredList').style.display = 'block';
+        	}*@
+
+ const dropdown = $('#EnquiredList');
+    const tableBody = $('#courseTable tbody');
+    dropdown.empty();
+    tableBody.empty();
+
+    const enquiredCourses = @Html.Raw(Json.Encode(Model.EnquiredCourses));
+
+                if (enquiredCourses.length > 1) {
+                    $.each(enquiredCourses, function (index, course) {
+
+                        //var enquiryId = course.Value == course.Text ? "" : " (" + course.Value + ")"
+                        var enquiryId = " (" + course.Value + ")"
+                        const option = $('<option></option>').val(course.Value).text(course.Text + enquiryId);
+                        if (course.Selected) {
+                            option.attr('selected', 'selected');
+                        }
+                        dropdown.append(option);
+
+                        const row = $('<tr></tr>').data('value', course.Value).addClass('selectable-row');
+                        const cell = $('<td></td>')
+                            .append($('<span></span>').text(course.Text))
+                            .append('<br>')
+                            .append($('<span class="txt-light-gray"></span>').text(enquiryId));
+                        row.append(cell);
+                        tableBody.append(row);
+                    });
+
+                    // dropdown.show();
+                }
+                else {
+                    $("#enquiryChangeCourse").hide();
+                }
+
+
+                $(document).on('click', '.selectable-row', function () {
+                    
+        const value = $(this).data('value');
+        $('#EnquiredList').val(value).trigger('change');
+        $('.selectable-row').removeClass('selected');
+        $(this).addClass('selected');
+        //$('#staticBackdrop').modal('hide');
+        $('#staticBackdrop').modal('hide').on('hidden.bs.modal', function () {
+            $('body').removeClass('modal-open');
+            $('.modal-backdrop').remove();
+        });
+
+    });
+                $("#InsUpdatePhNo").click(function () {
+                    var ph_code = $("#Ins_phCode").val();
+                    var ph_no = $("#Ins_PhoneNo").val();
+
+                    $.ajax(
+                        {
+                            type: 'POST',
+                            url: '/StudentDetail/StudentUpdatePh',
+                            //data: {
+                            //    stdID_all: $('#hdnStdIdAll').val()
+                            //},
+                            data: { ph_code: ph_code, ph_no: ph_no, stdid: $('#hdnClientId').val() }, //input parameters to action
+
+                            beforeSend: function () {
+                                $.LoadingOverlay("show", {
+                                    image: "",
+                                    fontawesome: "fa fa-refresh fa-spin",
+                                    fontawesomeColor: "#468ac4"
+                                });
+                            },
+                            complete: function () {
+                                $.LoadingOverlay("hide");
+                            },
+                            success: function (data) {
+                                commonLOG('Phone Updated Via LET Student Login', 'Phone Updated Via LET Student Login', 'LET STUDENT LOGIN');
+                                bootbox.alert("Updated Successfully !!!!");
+                            },
+                            error: function (xhr, status, error) {
+                                //Handle failure here
+                            }
+
+                        })
+
+                });
+            });
+
+</script>
+
+
+<script>
+    function OnReqSuccess(response) {
+        if (response.Status = 'Success') {
+            $(".close").click();
+            alert(response.message);
+            $(".close").click();
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+    function OnReqFailure(response) {
+        if (response.Status = 'Success') {
+            $(".close").click();
+            alert(response.message);
+            $(".close").click();
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+    function handleCourseSelection(selectedValue) {
+        var stdID_all = $('#hdnClientId').val();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/StudentEnquiry',
+                data: { stdID_all: stdID_all, enquiryId: parseInt(selectedValue) },
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    $('#Assignment').html("");
+                    $('#Assignment').html(data);
+                },
+                error: function (xhr, status, error) {
+
+                }
+            });
+    }
+
+
+    function preBindPersonalizeOpt1() {
+        $('#dv-personalize-pretest').hide();
+        commonLOG('Personalize Your Training popup open', 'Personalize Your Training popup open Via LET Enquiry Login', 'LET Enquiry LOGIN');
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/BindIndustryList',
+                data: { stdid: $('#hdnClientId').val() },
+                beforeSend: function () {
+                },
+                complete: function () {
+                },
+                success: function (data) {
+                    let ele = document.getElementById('personalizeIndustry');
+                    let optionsHTML = '';
+
+                    for (let i = 0; i < data.length; i++) {
+                        let isSelected = data[i].Selected ? ' selected' : '';
+                        optionsHTML += '<option value="' + data[i].Value + '"' + isSelected + '>' + data[i].Text + '</option>';
+                    }
+
+                    ele.innerHTML = optionsHTML;
+                },
+                error: function (xhr, status, error) {
+                }
+            })
+
+        $.ajax({
+            url: '/StudentDetail/BindPreTestUrl',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                if (data == "") {
+                    $('#dv-personalize-pretest').hide();
+                    $('#personalize-pretest').hide();
+                }
+                else {
+                    $('#dv-personalize-pretest').show();
+                    $('#personalize-pretest').show();
+                    $('#personalize-pretest').attr('href', data)
+                }
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+    }
+
+    function IndustryChg(opt) {
+
+        if (opt == "28") {
+            $('#personalizeOtherIndustry').show();
+        }
+        else {
+            $('#personalizeOtherIndustry').hide();
+        }
+
+        var value = $("#personalizeIndustry option:selected");
+        if (opt == "") {
+            $('#hdnpersonalizeIndustry').val("");
+        } else {
+            $('#hdnpersonalizeIndustry').val(value.text());
+        }
+
+    }
+
+    function ModuleListMailed(response) {
+        if (response.status) {
+            $(".close").click();
+            alert(response.message);
+        } else {
+            $(".close").click();
+            alert(response.message);
+        }
+    }
+
+    function ModuleListMailedException(response) {
+        if (response.status) {
+            $(".close").click();
+            alert(response.message);
+        } else {
+            $(".close").click();
+            alert(response.message);
+        }
+    }
+
+</script>
+
+<script type="text/javascript">
+    try {
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "lk2ogvcvsb");
+    } catch (error) {
+        console.error("Error loading Clarity script:", error);
+    }
+</script>
+
+<script>
+    function removeBackdrops() {
+        const backdrops = document.querySelectorAll('.modal-backdrop');
+        if (backdrops.length > 1) {
+            for (let i = 1; i < backdrops.length; i++) {
+                backdrops[i].remove();
+            }
+        }
+    }
+
+    $("#modalBookADemo").on('click', function () {
+        document.getElementById('modalBookDemo').addEventListener('shown.bs.modal', function () {
+            removeBackdrops();
+        });
+    });
+
+     $("#btnReqSuccess").on('click', function (e) {
+       e.preventDefault();
+       var isError = false;
+
+       var input = document.getElementById("input-a");
+       var selectedTime = input.value;
+
+       if (!selectedTime || selectedTime === "Select Time") {
+           bootbox.alert("Please select a time.");
+           isError = true;
+       }
+
+       var dateInput = document.getElementById("datepicker_t");
+       var selectedDate = dateInput.value;
+
+       if (!selectedDate || selectedDate === "Select Date") {
+           bootbox.alert("Please select a date.");
+           isError = true;
+       }
+
+       if (!isError) {
+           var currentModal = bootstrap.Modal.getInstance(document.getElementById('currentModalId')); 
+           var currentModal = bootstrap.Modal.getInstance(document.querySelector('.modal.show')); 
+           if (currentModal) {
+               $(".demoModalClose").click();
+           }
+
+           var successModal = new bootstrap.Modal(document.getElementById('reqSuccess'));
+           successModal.show();
+
+           setTimeout(function () {
+               successModal.hide();
+           }, 2000);
+       }
+   });
+
+    $(function () {
+        $("#CountryList").select2({
+            width: '236px'
+        });
+    });
+
+
+</script>
+

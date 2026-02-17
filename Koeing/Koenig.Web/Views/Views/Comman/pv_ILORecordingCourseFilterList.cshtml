@@ -1,0 +1,102 @@
+﻿@model List<Koenig.Web.Models.ILORecordingCourseModel>
+@if (Model != null && Model.Count > 0)
+{
+    int count = 0;
+    foreach (var item in Model)
+    {
+
+
+
+        int Fee = item.FlexiCost + item.Cost + item.RemotLabCost;
+        string plusign = (item.Assignment_ID_For_Video > 0 && item.IsFreelancer == true) ? "+" : "";
+
+        <tr class="cls">
+            <td data-title="#">@(++count)</td>
+            <td data-title="Vendor">@item.VName</td>
+            <td data-title="Course Name">
+                @*<a style="text-decoration: underline;" href="/@item.CourseURL">@item.CName</a>*@
+                @item.CName
+
+                @if (item.UploadFilePath != null)
+                {
+                    string _UploadFilePath = item.UploadFilePath.Split('/').LastOrDefault();
+
+                    <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                        <i class="fa fa-download" aria-hidden="true"></i>
+                    </a>
+                }
+
+                @if (item.Assignment_ID_For_Video > 0)
+                {
+                    <span class="tooltip-drop">
+                        <a href="javascript:void(0);" class="btn btn-sm instant-btn" style="border: 1px solid #0094ff;">
+                            Instant
+                        </a>
+                        <span class="tooltip-drop-data">Instant Delivery Available For This Course</span>
+                    </span>
+
+                }
+                @if (item.IsFreelancer)
+                {
+                    <span class="tooltip-drop">
+                        <a href="javascript:void(0);" style="color: #dc3545" class="btn btn-sm instant-btn rare-btn" style="border: 1px solid #0094ff;">
+                            @plusign Rare
+                        </a>
+
+                    </span>
+                }
+
+                @* <span class="tooltip-drop-data">Instant Delivery Available For This Course</span> *@
+
+            </td>
+            <td data-title="Fee">
+                <input type="hidden" value="@item.VendorId" />
+                <input onchange="CalculteCost(this)" type="checkbox" name="" value="@item.FlexiCost" checked>
+                @item.Currency @item.FlexiCost
+            </td>
+            <td data-title="C/W">
+                @if (item.Cost > 0)
+                {
+
+
+                    <input type="checkbox" onchange="CalculteCost(this)" name="" value="@item.Cost" checked>
+                    <span>
+                        @item.Currency @item.Cost
+                    </span>
+                }
+                else
+                {
+                    <input type="checkbox" name="" style="display:none" value="0">
+                    <span>NA</span>
+                }
+
+
+            </td>
+            <td data-title="Remote Labs">
+
+
+                @if (item.RemotLabCost > 0)
+                {
+
+
+                    <input type="checkbox" onchange="CalculteCost(this)" name="" value="@item.RemotLabCost" checked>
+                    <span>@item.Currency @item.RemotLabCost</span>
+                }
+                else
+                {
+                    <input type="checkbox" name="" style="display:none" value="0">
+                    <span>NA</span>
+                }
+
+            </td>
+            <td data-title="&nbsp;">
+
+                @*<a class="btn btn-warning btn-sm" onclick="GetIloEnqueryForm('@item.CName',@item.CId, '@Fee', '@item.Currency', this)" href="javascript:void(0)">Buy Now</a>*@
+                <a class="btn btn-warning btn-sm" href="/flexi/@item.CourseURL">Learn More</a>
+                @*<strong title="Total Amount">@item.Currency <span class="total">@Fee</span></strong>*@
+            </td>
+
+        </tr>
+
+    }
+}

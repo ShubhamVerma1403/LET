@@ -1,0 +1,129 @@
+﻿@model Koenig.Web.Models.AWSESIEnquiry
+@{ 
+    Layout = null;
+}
+
+
+@using (Ajax.BeginForm("PostAWSESIEnquiry", "WebpageESIIndia", new AjaxOptions { HttpMethod = "POST", OnBegin = "fnOnBeginReq", OnSuccess = "fnSuccess(data);", OnFailure = "Errmsg(data);" }, new { id = "RgForm" }))
+{<div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <h4 class="modal-title InB">Registration Form</h4> <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.HiddenFor(x => x.CourseId)
+                @Html.HiddenFor(x => x.CourseName)
+                @Html.HiddenFor(x => x.Date)
+                @Html.AntiForgeryToken()
+
+
+                @*<div class="row">
+            <div class="col-lg-12" style="text-align:right">
+                Fields marked with asterisk (*) are mandatory
+            </div>
+        </div>*@
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Name, new { @class = "form-control", placeholder = "Name*" })
+                            @Html.ValidationMessageFor(x => x.Name)
+
+                        </div>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Email, new { @class = "form-control", placeholder = "Email*" })
+                            @Html.ValidationMessageFor(x => x.Email)
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.Phone, new { @class = "form-control", placeholder = "Phone*" })
+                            @Html.ValidationMessageFor(x => x.Phone)
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBoxFor(x => x.CompanyName, new { @class = "form-control", placeholder = "Company Name" })
+                            @Html.ValidationMessageFor(x => x.CompanyName)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.CheckBoxFor(x => x.IsCertification)
+                            @Html.ValidationMessageFor(x => x.IsCertification)
+                            <label style="font-weight: unset !important;">I am intrested in certification</label>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <a href="javascript:void()" class="btn btn-primary" id="btnspin" style="display:none">
+                    <i class="fa fa-spinner fa-spin"></i> Submit
+                </a>
+                <input type="submit" id="btnsubmit1" value="Submit" class="btn btn-primary" name="Submit" />
+                <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPopupClose">Close</button>
+            </div>
+
+        </div>
+    </div>
+}
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $(".close").click(function () {
+            $("#RegistrationForm").hide();
+            //  FormClear();
+        });
+        $("#btnPopupClose").click(function () {
+            $("#RegistrationForm").hide();
+            // FormClear();
+        });
+    })
+
+    function fnSuccess(data) {
+      
+        if (data.IsStatus) {
+            bootbox.alert("Thank you for sharing your details. We have captured your interest for this program and will be sharing the joining details with you shortly.");
+            $("#RegistrationForm").hide();
+            $("#btnsubmit1").show();
+            $("#btnspin").hide();
+
+        } else {
+            bootbox.alert("Thank you for sharing your details. We have captured your interest for this program and will be sharing the joining details with you shortly.");
+            $("#RegistrationForm").hide();
+            //  FormClear();
+            $("#btnspin").hide();
+        }
+    }
+
+    function fnOnBeginReq() {
+        $("#btnsubmit1").hide();
+        $("#btnspin").show();
+        return true;
+    }
+</script>

@@ -1,0 +1,2865 @@
+﻿@model  List<Koenig.Web.Models.GroupTrainingAssignmentModel>
+@{
+    int Id = Convert.ToInt16(ViewBag.CourseId);
+    int VId = Convert.ToInt16(ViewBag.VendorId);
+    string country = Convert.ToString(ViewBag.country);
+    int Duration = Convert.ToInt16(ViewBag.stDuration);
+    var Re = Convert.ToString(Request.Browser.IsMobileDevice);
+    //------------------------
+    bool FlagFeeFromSS3 = Convert.ToBoolean(ViewBag.FlagFeeFromSS3);
+    bool IsFourHoursShow = Convert.ToBoolean(ViewBag.IsFourHoursShow);
+    string Online_GT_fee = Convert.ToString(ViewBag.Online_GT_fee);
+    string Online_1_On_1_fee = Convert.ToString(ViewBag.Online_1_On_1_fee);
+    string _PSFeeAsPerFormula = Convert.ToString(ViewBag.PSFeeAsPerFormula);
+    string Show_domestic_or_international = "";
+    string _UltrComrt = Convert.ToString(ViewBag.UltrComrt);
+    string NewCourseName = Convert.ToString(ViewBag.Course_Name);
+    string NewMetaDescription = Convert.ToString(ViewBag.Meta_Description);
+    string Currency = Convert.ToString(ViewBag.CurrencyId);
+    string ExamInclude = Convert.ToString(ViewBag.ExamInclude);
+    string FlexiSampleUrl = Convert.ToString(ViewBag.FlexiSampleUrl);
+    string OfficialCoursewar = Convert.ToString(ViewBag.OfficialCoursewar);
+    string file = Server.MapPath("~/App_Data/OnlineTrainingSchedule.json");
+    string Json = System.IO.File.ReadAllText(file);
+    System.Web.Script.Serialization.JavaScriptSerializer ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var _Model = ser.Deserialize<List<Koenig.Web.Models.OnlineTrainingScheduleBlockCountry>>(Json);
+    bool isDispayText = true;
+    if (VId == 3 && _Model.Where(x => x.CountryName.ToLower() == country.ToLower()).Any())
+    {
+        isDispayText = false;
+
+    }
+
+    int PSFeeAsPerFormula = 0;
+    if (!string.IsNullOrEmpty(_PSFeeAsPerFormula))
+    {
+        int.TryParse(_PSFeeAsPerFormula.Replace(",", "").Trim(), out PSFeeAsPerFormula);
+    }
+    int _Online_1_On_1_fee = 0;
+    int.TryParse(Online_1_On_1_fee.Split('.').FirstOrDefault(), out _Online_1_On_1_fee);
+    int _Online_GT_fee = 0;
+    int.TryParse(Online_GT_fee.Split('.').FirstOrDefault(), out _Online_GT_fee);
+
+
+    string BaseOnline_GT_fee = Convert.ToString(ViewBag.BaseOnline_GT_fee);
+    string BseOnline_1_On_1_fee = Convert.ToString(ViewBag.BaseILO_Fee_1On1);
+
+    int _BaseOnline_GT_fee = 0;
+    int.TryParse(BaseOnline_GT_fee.Split('.').FirstOrDefault(), out _BaseOnline_GT_fee);
+    int _BseOnline_1_On_1_fee = 0;
+    int.TryParse(BseOnline_1_On_1_fee.Split('.').FirstOrDefault(), out _BseOnline_1_On_1_fee);
+
+    int _Online_GT_feex2 = 2 * _Online_GT_fee;
+    decimal UltrComrt = 0;
+
+
+    decimal.TryParse(_UltrComrt, out UltrComrt);
+    if (TempData["DomInt"] != null)
+    {
+        Show_domestic_or_international = Convert.ToString(TempData["DomInt"]);
+    }
+
+    string res = "";
+    string resclss = "";
+    if (!Request.Browser.IsMobileDevice)
+    {
+        res = "width: 45%;";
+
+        resclss = "col-lg-4";
+    }
+    else
+    {
+        resclss = "col-6";
+    }
+
+
+
+    bool IsGTR = Model.Where(x => x.IsGTR == 1).Any();
+    bool IsReseller = Model.Where(x => x.IsReseller == true).Any();
+    int hdnhidesh = 0;
+    string _ExamInclude = "";
+}
+@if (VId == 1)
+{
+    if (country.ToLower() == "india")
+    {
+        _ExamInclude = " and Exam";
+        ExamInclude = "";
+    }
+}
+
+
+<style>
+    @@media(max-width: 767px) {
+        .dw-100 {
+            display: block;
+            width: 100%;
+        }
+
+        .tooltip-drop-data {
+            left: -17px !important;
+        }
+
+            .tooltip-drop-data:after {
+                left: 111px !important;
+            }
+    }
+
+    .tooltip-drop-data {
+        width: 290px !important;
+        left: -106px;
+    }
+
+        .tooltip-drop-data:after {
+            left: 132px;
+        }
+</style>
+
+<input type="hidden" id="hdGNAmount" value="@_BaseOnline_GT_fee" />
+<input type="hidden" id="hdnNAmount" value="@_BseOnline_1_On_1_fee" />
+<input type="hidden" id="hdnUCAmount" value="@UltrComrt" />
+@if (_Online_1_On_1_fee == _Online_GT_fee && Model.Count > 0 && !Model.Where(x => x.SCStatus == "NotTentative").Any())
+{
+    if (VId == 4 && ((country.ToLower() == "United States".ToLower() && !IsGTR) || country.ToLower() == "Canada".ToLower() || country.ToLower() == "United Kingdom".ToLower() || country.ToLower() == "Australia".ToLower() || country.ToLower() == "united arab emirates".ToLower()))
+    {
+        <thead class="dw-100">
+            <tr class="training-main-heading" style="background-color:#fff;font-size:14px">
+
+                <th class="dw-100" colspan="2" style="text-align:center;border: 0px @res">
+
+                    Live Online Training
+                    @if (Duration == 0)
+                    {
+                        <a>(Duration : 8 Hours)</a>
+                    }
+                    else if (Duration > 0)
+                    {
+                        <a>(Duration : @(Duration * 8) Hours)</a>
+                    }
+
+                    <b>
+                        <span class="spn1">
+                            <span class="spnGCurrencyId" style="display:none"></span>
+                            <span style="cursor:pointer !important;" onclick="getFeeOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#FeeOnRequestRegistraion">Fee On Request</span>
+                        </span>
+                    </b>
+                    @*@if (!string.IsNullOrEmpty(FlexiSampleUrl))
+                        {
+                            string yurl = FlexiSampleUrl.Split('/').LastOrDefault();
+                            <span>
+                                &nbsp;&nbsp;
+                                <a style="color:white;" onclick="SampleClickTrack()" video-src="@yurl" class="video-link" href="javascript:void(0)" data-toggle="modal" data-target="#myModal">
+                                    View Sample Class
+                                </a>
+                            </span>
+                        }*@
+                    <span style="display:none" id="spnAmount">@_Online_1_On_1_fee</span>
+
+                </th>
+
+            </tr>
+        </thead>
+    }
+    else
+    {
+        <thead class="dw-100">
+            <tr class="training-main-heading" style="background-color:#fff;font-size:14px">
+
+                <th class="dw-100" colspan="2" style="text-align:center @res">
+                    @if (isDispayText)
+                    {
+                        <span>Live Online Training</span>
+                    }
+                    @if (Duration == 0)
+                    {
+                        <a>(Duration : 8 Hours)</a>
+                    }
+                    else if (Duration > 0)
+                    {
+                        <a>(Duration : @(Duration * 8) Hours)</a>
+                    }
+                    @*@if (!string.IsNullOrEmpty(FlexiSampleUrl))
+                        {
+                            string yurl = FlexiSampleUrl.Split('/').LastOrDefault();
+                            <span>
+                                &nbsp;&nbsp;
+                                <a style="color:white;" onclick="SampleClickTrack()" video-src="@yurl" class="video-link" href="javascript:void(0)" data-toggle="modal" data-target="#myModal">
+                                    View Sample Class
+                                </a>
+                            </span>
+                        }*@
+                    <b>
+
+                        <span class="spn1">
+                            <span class="spnGCurrencyId" style="display:none"></span>
+                            @if (_Online_1_On_1_fee > 0)
+                            {
+                                hdnhidesh = 1;
+                                @Html.DropDownList("GCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice_New(this)" })
+
+
+                                <span id="spngtPrice">@_Online_1_On_1_fee</span>
+                                <span id="spnUCAmount" style="display:none">@UltrComrt.ToString("N0")</span>
+                                <span class="plus-icon strikeacceptmerging tooltip-drop" style="color: yellow; position: relative;top: -4px;">
+                                    +
+                                    <span class="tooltip-drop-data" style="right: -20px;">If you accept merging of other students.</span>
+                                </span>
+                                <span> @ExamInclude</span><span>Per Participant</span>
+
+                            }
+                            else
+                            {
+                                <span style="cursor:pointer !important;" onclick="getFeeOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#FeeOnRequestRegistraion">Fee On Request</span>
+                            }
+
+                        </span>
+                    </b>
+                    <span style="display:none" id="spnAmount">@_Online_1_On_1_fee</span>
+                </th>
+
+            </tr>
+        </thead>
+    }
+    <tbody class="dw-100">
+        <tr class="dw-100">
+            <td colspan="2" class="training-table" style="padding: 0 !Important;">
+                <table class="table table-condensed table-striped table-bordered responsive-table mb-0">
+                    <tbody class="dw-100">
+                        <tr class="tr1 dw-100">
+
+
+                            <td style="@res border-right: 1px solid #dee2e6; border-bottom: unset !important; vertical-align: top !important;">
+                                <div class="div_1 course-class" style="border-bottom: unset!important;">
+                                    <b class="display-block heading">
+
+                                        <select onchange="_newHidePrivate(this)" class="one-font">
+                                            <option value="1-on-1 Public">1-on-1 Public</option>
+                                            <option value="1-on-1 Private">1-on-1 Private</option>
+                                        </select>
+                                        <span class="clsPrivate tooltip-drop" style="width: 200px;">
+                                            <i class="fa fa-info-circle" aria-hidden="true" style="margin-left: 0px !important;margin-right: 5px;"></i>
+                                            <span class="tooltip-drop-data" style="width: 170px;right: -10px;text-align:left;margin-left: -24px;">
+                                                We Offer :<br /><ul>
+                                                    <li>
+                                                        <b>1-on-1 Public -</b> Select your own start date. Other students can be merged.
+                                                    </li>
+                                                    <li>
+                                                        <b>1-on-1 Private -</b> Select your own start date. You will be the only student in the class.
+                                                    </li>
+                                                </ul>
+                                            </span>
+                                        </span>
+                                        <br />
+                                        @(!string.IsNullOrEmpty(OfficialCoursewar)?" Incl. Official Courseware":"")
+                                    </b>
+
+                                    <div class="form-group mb-4 row radio-one-on">
+
+                                        @*@if (IsFourHoursShow)
+                                            {
+
+                                                <div class="col-6 text-bold mb-3 text-left">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    4 Hours
+                                                </div>
+                                                <div class="col-6 text-bold mb-3 text-left">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    8 Hours
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="col-12 text-bold mb-3 text-center">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "2", true, new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    8 Hours
+                                                </div>
+                                            }
+                                            <div class="col-6 text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                Week Days
+                                            </div>
+                                            <div class="col-6 text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                Weekend
+                                            </div>*@
+
+                                        @if (IsFourHoursShow)
+                                        {
+                                            <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                                <div class="@resclss text-bold mb-3 text-left">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    4 Hours
+                                                </div>
+                                                <div class="@resclss text-bold mb-3 text-left">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    8 Hours
+                                                </div>
+                                                @*@if (!Request.Browser.IsMobileDevice)
+                                                {
+                                                    if (UltrComrt > 0)
+                                                    {
+                                                        <div class="col-lg-4 text-bold mb-3 text-left">
+                                                            <span class="custom-radio">
+                                                                @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                                <i></i>
+                                                            </span>
+                                                            @if (Duration <= 2)
+                                                            {
+                                                                <span>
+                                                                    Comfort Track
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>
+                                                                    Ultra-Fast Track
+                                                                </span>
+                                                            }
+
+                                                        </div>
+                                                    }
+                                                }*@
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+
+                                                <div class="col-lg-8 text-bold mb-3 text-ce">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "2", true, new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    8 Hours
+                                                </div>
+
+                                                @*@if (!Request.Browser.IsMobileDevice)
+                                                {
+                                                    if (UltrComrt > 0)
+                                                    {
+                                                        <div class="col-lg-4 text-bold mb-3 text-left">
+                                                            <span class="custom-radio">
+                                                                @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                                <i></i>
+                                                            </span>
+                                                            @if (Duration <= 2)
+                                                            {
+                                                                <span>
+                                                                    Comfort Track
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>
+                                                                    Ultra-Fast Track
+                                                                </span>
+                                                            }
+
+                                                        </div>
+                                                    }
+                                                }*@
+                                            </div>
+                                        }
+                                        <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                            <div class="@resclss text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                Week Days
+                                            </div>
+                                            <div class="@resclss text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                Weekend
+                                            </div>
+
+
+                                        </div>
+                                        <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                            @*@if (Request.Browser.IsMobileDevice)
+                                            {
+                                                if (UltrComrt > 0)
+                                                {
+                                                    <div class="col-lg-4 text-bold mb-3 text-left">
+                                                        <span class="custom-radio">
+                                                            @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                            <i></i>
+                                                        </span>
+                                                        @if (Duration <= 2)
+                                                        {
+                                                            <span>
+                                                                Comfort Track
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>
+                                                                Ultra-Fast Track
+                                                            </span>
+                                                        }
+
+                                                    </div>
+                                                }
+                                            }*@
+                                        </div>
+                                    </div>
+                                    <div class="row mb-4">
+
+                                        <div class="col-md-8 mx-auto">
+                                            <input id="datepicker_t" name="datepicker_t" autocomplete="off" class="form-control" placeholder="Select Start Date" type="text">
+                                            <input id="_datepicker_t" name="_datepicker_t" type="hidden">
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="form-group row">
+                                        <div class="col-md-9">
+                                            <p>
+                                                Start Time : <span class="slider-time">At any time</span>
+                                            </p>
+                                            <div class="slidecontainer">
+                                                <div id="leftbox">12 AM</div>
+                                                <div id="middlebox">
+                                                    <input type="hidden" id="rangeTime" />
+                                                    @if (Request.Browser.Browser.ToLower() == "InternetExplorer".ToLower())
+                                                    {
+                                                        <input type="range" style="margin-top: -11px!important;" multiple min="0" max="1440" value="50" id="myRange" step="30">
+
+                                                    }
+                                                    else
+                                                    {
+                                                        <input type="range" multiple min="0" max="1440" value="50" class="slider" id="myRange" step="30">
+                                                    }
+
+                                                </div>
+                                                <div id="rightbox">12 PM</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group" style="padding-top: 4px;">
+                                                <br />
+                                                @Html.DropDownList("ZoneOneOnOneId", Enumerable.Empty<SelectListItem>(), "Select Time Zone", new { @class = "form-control", @onchange = "fnGetDatetype_Slider_New()" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="padding-left: 6%;">
+                                        <div class="form-group" id="OneOnoneSheduleid" style="display:none">
+
+                                            <label>Training Schedule:</label>&nbsp;&nbsp;
+
+                                            <span id="spnTime"></span>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-12">
+
+                                        <span><b class="color-yellow gtr-text">1-On-1 Training is Guaranteed to Run (GTR)  </b></span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="vertical-align: top!important;border-bottom: unset; ">
+                                <div class="div_1 course-class halfSheduleView" style="border-bottom: unset!important;">
+                                    <b class="display-block heading">
+                                        <span class="gt-font">Group Training</span> <br /><span class="spn1" style="display:none">
+                                            <span class="spnGCurrencyId" style="display:none"></span>
+                                            @if (_Online_GT_fee > 0)
+                                            {
+                                                @Html.DropDownList("GCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice(this)" })
+                                                <span id="spngtPrice">@_Online_GT_fee</span> @ViewBag.IncludesExam1
+                                            }
+                                            else
+                                            {
+                                                <span id="spngtPrice" style="cursor:pointer !important;" onclick="getFeeOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#FeeOnRequestRegistraion">Fee On Request</span>
+                                            }
+
+                                        </span>
+                                        @(!string.IsNullOrEmpty(OfficialCoursewar)?" Incl. Official Courseware":"")
+                                    </b>
+
+                                    <input type="hidden" id="hdGNAmount" value="@_Online_GT_fee" />
+
+                                    @if (Model != null && Model.Count > 0)
+                                    {
+
+                                        var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").Distinct().ToList();
+                                        var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+                                        var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+                                        List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+                                        List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+                                        List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+
+                                        if (NotTentative != null && NotTentative.Count() > 0)
+                                        {
+                                            foreach (var item1 in NotTentative)
+                                            {
+
+
+                                                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                                {
+                                                    CId = item1.CId,
+                                                    StartDate = item1.StartDate,
+                                                    EndDate = item1.EndDate,
+                                                    StartTime = item1.StartTime,
+                                                    EndTime = item1.EndTime,
+                                                    ToatlHour = item1.ToatlHour,
+                                                    SCStatus = item1.SCStatus,
+                                                    TrainerBatchId = item1.TrainerBatchId,
+                                                    TimeZone = item1.TimeZone,
+                                                    Mode = item1.Mode,
+                                                    Location = item1.Location,
+                                                    TotalStudentCount = item1.TotalStudentCount
+
+                                                };
+                                                if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+                                                {
+                                                    GroupTrainingList.Add(_item);
+                                                }
+                                                else if (country.ToLower() != "canada" && country.ToLower() != "united states")
+                                                {
+                                                    GroupTrainingList.Add(_item);
+                                                }
+
+
+
+                                            }
+                                        }
+                                        if (Tentative != null && Tentative.Count() > 0)
+                                        {
+                                            var date = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+                                            foreach (var item1 in Tentative.Where(x => !date.Contains(x.StartDate)).ToList())
+                                            {
+
+
+                                                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                                {
+                                                    CId = item1.CId,
+                                                    StartDate = item1.StartDate,
+                                                    EndDate = item1.EndDate,
+                                                    StartTime = item1.StartTime,
+                                                    EndTime = item1.EndTime,
+                                                    ToatlHour = item1.ToatlHour,
+                                                    SCStatus = item1.SCStatus,
+                                                    TrainerBatchId = item1.TrainerBatchId,
+                                                    TimeZone = item1.TimeZone,
+                                                    Mode = "2",
+                                                    Location = item1.Location
+                                                };
+                                                if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+                                                {
+                                                    GroupTrainingList.Add(_item);
+                                                }
+                                                else if (country.ToLower() == "canada" && country.ToLower() == "united states")
+                                                {
+                                                    GroupTrainingList.Add(_item);
+                                                }
+
+
+
+
+                                            }
+                                        }
+                                        if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                                        {
+
+                                            foreach (var item1 in ScheduleDate)
+                                            {
+
+                                                var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+                                                string Time = "";
+                                                var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+
+                                                foreach (var item2 in _Month)
+                                                {
+
+
+                                                    var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+
+                                                    foreach (var item in Sedule)
+                                                    {
+
+                                                        var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                                        {
+                                                            CId = item.CId,
+                                                            StartDate = item.StartDate,
+                                                            EndDate = item.EndDate,
+                                                            StartTime = "09:00 AM",
+                                                            EndTime = " 05:00 PM",
+                                                            ToatlHour = "08:00",
+                                                            SCStatus = item.SCStatus,
+                                                            TrainerBatchId = item.TrainerBatchId,
+                                                            TimeZone = item.TimeZone,
+                                                            Mode = "2",
+                                                            Location = item.Location
+                                                        };
+                                                        GroupTrainingList.Add(_item);
+
+
+                                                    }
+
+
+
+                                                }
+
+                                            }
+                                        }
+
+
+
+
+                                        foreach (var item in GroupTrainingList.OrderBy(x => x.StartDate).ToList().Distinct().ToList())
+                                        {
+
+                                            string GetGtrdate = "";
+                                            string CoStudent = "";
+                                            if (item.SCStatus == "NotTentative")
+                                            {
+                                                GetGtrdate = "GTR";
+                                                if (VId != 4 && item.TotalStudentCount > 0)
+                                                {
+                                                    CoStudent = "<span class='CoStudent' asign='" + item.TrainerBatchId.ToString() + "'>Co-Students</span>";
+                                                }
+                                            }
+
+                                            if (item != null)
+                                            {
+
+                                                Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item.StartDate.GetValueOrDefault(), EndDate = item.EndDate.GetValueOrDefault() };
+                                                DateSheduleList.Add(obj);
+                                            }
+
+                                            <div class="w-100 group-s-set" style="text-align:left">
+
+
+                                                @if (item.StartDate == item.EndDate)
+                                                {
+                                                    string DateShedule = "";
+                                                    if (item.Mode == "1")
+                                                    {
+                                                        //DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+                                                        DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", "09 AM", " - ", "05 PM", " " + item.TimeZone);
+                                                    }
+                                                    else
+                                                    {
+                                                        DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+                                                    }
+
+
+                                                    <b class="w-100 display-block">
+                                                        <span class="custom-radio">
+                                                            <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                            <i></i>
+                                                        </span>
+                                                        <span>Online</span>
+                                                        <br />
+                                                        <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                            @MvcHtmlString.Create(string.Format("{0} {1}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                        </span>
+                                                        @Html.Raw(CoStudent)
+                                                    </b>
+                                                    @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+                                                }
+                                                else
+                                                {
+                                                    if (item.StartDate.GetValueOrDefault().Month == item.EndDate.GetValueOrDefault().Month)
+                                                    {
+                                                        string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+
+                                                        <b class="w-100 display-block">
+                                                            <span class="custom-radio">
+                                                                <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                                <i></i>
+                                                            </span>
+                                                            <span>@item.Location</span>
+                                                            <br />
+                                                            <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                                @MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                            </span>
+                                                            @Html.Raw(CoStudent)
+                                                        </b>
+                                                        @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+                                                    }
+                                                    else
+                                                    {
+                                                        string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+
+                                                        <b class="w-100 display-block">
+                                                            <span class="custom-radio">
+                                                                <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                                <i></i>
+                                                            </span>
+                                                            <span>Online</span>
+                                                            <br />
+                                                            <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                                @MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                            </span>
+                                                            @Html.Raw(CoStudent)
+                                                        </b>
+                                                        @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+
+                                                    }
+                                                }
+
+                                                @if (!string.IsNullOrEmpty(item.StartTime) && !string.IsNullOrEmpty(item.EndTime))
+                                                {
+
+                                                    <div class="w-100" style="text-align: left;">
+
+                                                        @if (item.ToatlHour == "04:00")
+                                                        {
+                                                            <span>
+                                                                (4 Hours/Day)
+                                                            </span>
+                                                        }
+                                                        else
+                                                        { <span>
+                                                                (8 Hours/Day)
+                                                            </span>
+
+                                                        }
+                                                    </div>
+
+                                                }
+                                            </div>
+
+                                        }
+
+
+                                        TempData["CourseShedule"] = DateSheduleList;
+                                    }
+                                    else
+                                    { <b class="w-100" style="cursor:pointer !important;" onclick="getDateOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#DateOnrequestRegistraion">
+                                            Date On Request
+                                        </b>
+                                    }
+                                </div>
+
+                            </td>
+
+
+
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </tbody>
+
+}
+else if (_Online_1_On_1_fee == _Online_GT_fee)
+{
+    if (VId == 4 && ((country.ToLower() == "United States".ToLower() && !IsGTR) || country.ToLower() == "Australia".ToLower() || country.ToLower() == "Canada".ToLower() || country.ToLower() == "United Kingdom".ToLower() || country.ToLower() == "Australia".ToLower() || country.ToLower() == "united arab emirates".ToLower()))
+    {
+        <thead class="dw-100">
+            <tr class="training-main-heading" style="background-color:#fff;font-size:14px">
+
+                <th class="dw-100 " colspan="2" style="text-align:center @res">
+                    Live Online Training @if (Duration == 0)
+                    {
+                        <a>(Duration : 8 Hours)</a>
+                    }
+                    else if (Duration > 0)
+                    {
+                        <a>(Duration : @(Duration * 8) Hours)</a>
+                    }
+                    @*@if (!string.IsNullOrEmpty(FlexiSampleUrl))
+                        {
+                            string yurl = FlexiSampleUrl.Split('/').LastOrDefault();
+                            <span>
+                                &nbsp;&nbsp;
+                                <a style="color:white;" onclick="SampleClickTrack()" video-src="@yurl" class="video-link" href="javascript:void(0)" data-toggle="modal" data-target="#myModal">
+                                    View Sample Class
+                                </a>
+                            </span>
+                        }*@
+
+                    <b>
+
+                        <span class="spn1">
+                            <span class="spnGCurrencyId" style="display:none"></span>
+                            <span style="cursor:pointer !important;" onclick="getFeeOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#FeeOnRequestRegistraion">Fee On Request</span>
+
+                        </span>
+                    </b>
+                    <span style="display:none" id="spnAmount">@_Online_1_On_1_fee</span>
+
+                </th>
+
+            </tr>
+        </thead>
+    }
+    else
+    {
+        <thead class="dw-100">
+            <tr class="training-main-heading" style="background-color:#fff;font-size:14px">
+                <th class="dw-100" colspan="2">
+
+                    @if (isDispayText)
+                    {
+                        <span>Live Online Training</span>
+                    }
+                    @if (Duration == 0)
+                    {
+                        <a>(Duration : 8 Hours)</a>
+                    }
+                    else if (Duration > 0)
+                    {
+                        <a>(Duration : @(Duration * 8) Hours)</a>
+                    }
+                    @*@if (!string.IsNullOrEmpty(FlexiSampleUrl))
+                        {
+                            string yurl = FlexiSampleUrl.Split('/').LastOrDefault();
+                            <span>
+                                &nbsp;&nbsp;
+                                <a style="color:white;" onclick="SampleClickTrack()" video-src="@yurl" class="video-link" href="javascript:void(0)" data-toggle="modal" data-target="#myModal">
+                                    View Sample Class
+                                </a>
+                            </span>
+                        }*@
+
+                    <b>
+
+                        <span class="spn1">
+                            <span class="spnGCurrencyId" style="display:none"></span>
+                            @if (_Online_1_On_1_fee > 0)
+                            {
+                                hdnhidesh = 1;
+                                @Html.DropDownList("GCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice_New(this)" })
+
+                                <span id="spngtPrice">@_Online_1_On_1_fee</span>
+                                <span id="spnUCAmount" style="display:none">@UltrComrt.ToString("N0")</span>
+                                <span class="plus-icon strikeacceptmerging tooltip-drop" style="color: yellow; position: relative;top: -4px;">
+                                    +
+                                    <span class="tooltip-drop-data" style="right: -20px;">If you accept merging of other students.</span>
+                                </span>
+                                <span> @ExamInclude</span><span>Per Participant</span>
+
+                            }
+                            else
+                            {
+                                <span style="cursor:pointer !important;" onclick="getFeeOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#FeeOnRequestRegistraion">Fee On Request</span>
+                            }
+
+                        </span>
+                    </b>
+                    <span style="display:none" id="spnAmount">@_Online_1_On_1_fee</span>
+
+                </th>
+            </tr>
+        </thead>
+    }
+    <tr>
+        <td colspan="2" class="training-table" style="padding: 0 !Important;">
+            <table class="table table-condensed table-striped table-bordered responsive-table mb-0">
+                <tbody class="dw-100">
+                    <tr class="tr1 dw-100">
+
+
+                        <td style="border-right: 1px solid #dee2e6; border-bottom: unset !important; vertical-align: top !important; @res">
+                            <div class="div_1 course-class" style="border-bottom: unset!important;">
+                                <b class="display-block heading">
+
+                                    <select onchange="_newHidePrivate(this)" class="one-font">
+                                        <option value="1-on-1 Public">1-on-1 Public</option>
+                                        <option value="1-on-1 Private">1-on-1 Private</option>
+                                    </select>
+                                    <span class="clsPrivate tooltip-drop" style="width: 200px;">
+                                        <i class="fa fa-info-circle" aria-hidden="true" style="margin-left: 0px !important;margin-right: 5px;"></i>
+                                        <span class="tooltip-drop-data" style="width: 170px;right: -10px;text-align:left;margin-left: -24px;">
+                                            We Offer :<br /><ul>
+                                                <li>
+                                                    <b>1-on-1 Public -</b> Select your own start date. Other students can be merged.
+                                                </li>
+                                                <li>
+                                                    <b>1-on-1 Private -</b> Select your own start date. You will be the only student in the class.
+                                                </li>
+                                            </ul>
+                                        </span>
+                                    </span>
+                                </b>
+                                <br />
+                                <div class="form-group mb-4 row radio-one-on">
+                                    @*@if (IsFourHoursShow)
+                                        {
+                                            <div class="col-6 text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                4 Hours
+                                            </div>
+                                            <div class="col-6 text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                8 Hours
+                                            </div>
+                                        }
+                                        else
+                                        {
+
+                                            <div class="col-12 text-bold mb-3 text-center">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOne", "2", true, new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                8 Hours
+                                            </div>
+                                        }
+
+
+                                        <div class="col-6 text-bold mb-3 text-left">
+                                            <span class="custom-radio">
+                                                @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDate4()" })
+                                                <i></i>
+                                            </span>
+                                            Week Days
+                                        </div>
+                                        <div class="col-6 text-bold mb-3 text-left">
+                                            <span class="custom-radio">
+                                                @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "clrDate4()" })
+                                                <i></i>
+                                            </span>
+                                            Weekend
+                                        </div>*@
+                                    @if (IsFourHoursShow)
+                                    {
+                                        <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                            <div class="@resclss text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                4 Hours
+                                            </div>
+                                            <div class="@resclss text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                8 Hours
+                                            </div>
+                                            @*@if (!Request.Browser.IsMobileDevice)
+                                            {
+                                                if (UltrComrt > 0)
+                                                {
+                                                    <div class="col-lg-4 text-bold mb-3 text-left">
+                                                        <span class="custom-radio">
+                                                            @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                            <i></i>
+                                                        </span>
+                                                        @if (Duration <= 2)
+                                                        {
+                                                            <span>
+                                                                Comfort Track
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>
+                                                                Ultra-Fast Track
+                                                            </span>
+                                                        }
+
+                                                    </div>
+                                                }
+                                            }*@
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+
+                                            <div class="col-lg-8 text-bold mb-3 text-ce">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOne", "2", true, new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                8 Hours
+                                            </div>
+
+                                            @*@if (!Request.Browser.IsMobileDevice)
+                                            {
+                                                if (UltrComrt > 0)
+                                                {
+                                                    <div class="col-lg-4 text-bold mb-3 text-left">
+                                                        <span class="custom-radio">
+                                                            @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                            <i></i>
+                                                        </span>
+                                                        @if (Duration <= 2)
+                                                        {
+                                                            <span>
+                                                                Comfort Track
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>
+                                                                Ultra-Fast Track
+                                                            </span>
+                                                        }
+
+                                                    </div>
+                                                }
+                                            }*@
+                                        </div>
+                                    }
+                                    <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                        <div class="@resclss text-bold mb-3 text-left">
+                                            <span class="custom-radio">
+                                                @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDate4()" })
+                                                <i></i>
+                                            </span>
+                                            Week Days
+                                        </div>
+                                        <div class="@resclss text-bold mb-3 text-left">
+                                            <span class="custom-radio">
+                                                @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "clrDate4()" })
+                                                <i></i>
+                                            </span>
+                                            Weekend
+                                        </div>
+
+
+                                    </div>
+                                    <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                        @*@if (Request.Browser.IsMobileDevice)
+                                        {
+                                            if (UltrComrt > 0)
+                                            {
+                                                <div class="col-lg-4 text-bold mb-3 text-left">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                        <i></i>
+                                                    </span>
+                                                    @if (Duration <= 2)
+                                                    {
+                                                        <span>
+                                                            Comfort Track
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>
+                                                            Ultra-Fast Track
+                                                        </span>
+                                                    }
+
+                                                </div>
+                                            }
+                                        }*@
+                                    </div>
+                                </div>
+
+
+                                <div class="row mb-4">
+                                    <div class="col-md-8 mx-auto">
+                                        <input id="datepicker_t" name="datepicker_t" autocomplete="off" class="form-control" placeholder="Select Start Date" type="text">
+                                        <input id="_datepicker_t" name="_datepicker_t" type="hidden">
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9">
+                                        <p>
+                                            Start Time : <span class="slider-time">At any time</span>
+                                        </p>
+                                        <div class="slidecontainer">
+                                            <div id="leftbox">12 AM</div>
+                                            <div id="middlebox">
+                                                <input type="hidden" id="rangeTime" />
+                                                @if (Request.Browser.Browser.ToLower() == "InternetExplorer".ToLower())
+                                                {
+                                                    <input type="range" style="margin-top: -11px!important;" multiple min="0" max="1440" value="50" id="myRange" step="30">
+
+                                                }
+                                                else
+                                                {
+                                                    <input type="range" multiple min="0" max="1440" value="50" class="slider" id="myRange" step="30">
+                                                }
+
+                                            </div>
+                                            <div id="rightbox">12 PM</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group" style="padding-top: 4px;">
+                                            <br />
+                                            @Html.DropDownList("ZoneOneOnOneId", Enumerable.Empty<SelectListItem>(), "Select Time Zone", new { @class = "form-control", @onchange = "fnGetDatetype_Slider_New()" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="padding-left: 6%;">
+                                    <div class="form-group" id="OneOnoneSheduleid" style="display:none">
+
+                                        <label>Training Schedule:</label>&nbsp;&nbsp;
+
+                                        <span id="spnTime"></span>
+                                    </div>
+
+                                </div>
+                                <div class="col-12">
+
+                                    <span><b class="color-yellow gtr-text">1-On-1 Training is Guaranteed to Run (GTR)</b></span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td style="vertical-align: top!important;border-bottom: unset;">
+                            <div class="div_1 course-class halfSheduleView" style="border-bottom: unset!important;">
+                                <b class="display-block heading">
+                                    <span class="gt-font">Group Training</span> <br /><span class="spn1" style="display:none">
+                                        <span class="spnGCurrencyId" style="display:none"></span>
+                                        @if (_Online_GT_fee > 0)
+                                        {
+                                            @Html.DropDownList("GCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice(this)" })
+                                            <span id="spngtPrice">@_Online_GT_fee</span> @ViewBag.IncludesExam1 @(!string.IsNullOrEmpty(OfficialCoursewar)?"Incl. Official Courseware":"")
+                                        }
+                                        else
+                                        {
+                                            <span id="spngtPrice" style="cursor:pointer !important;" onclick="getFeeOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#FeeOnRequestRegistraion">Fee On Request</span>
+                                        }
+
+                                    </span>
+                                </b>
+
+                                <input type="hidden" id="hdGNAmount" value="@_Online_GT_fee" />
+                                @if (Model != null && Model.Count > 0)
+                                {
+
+                                    var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").Distinct().ToList();
+                                    var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+                                    var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+                                    List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+                                    List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+                                    List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+
+                                    if (NotTentative != null && NotTentative.Count() > 0)
+                                    {
+                                        foreach (var item1 in NotTentative)
+                                        {
+
+
+                                            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                            {
+                                                CId = item1.CId,
+                                                StartDate = item1.StartDate,
+                                                EndDate = item1.EndDate,
+                                                StartTime = item1.StartTime,
+                                                EndTime = item1.EndTime,
+                                                ToatlHour = item1.ToatlHour,
+                                                SCStatus = item1.SCStatus,
+                                                TrainerBatchId = item1.TrainerBatchId,
+                                                TimeZone = item1.TimeZone,
+                                                Mode = item1.Mode,
+                                                Location = item1.Location,
+                                                TotalStudentCount = item1.TotalStudentCount
+                                            };
+                                            if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+                                            {
+                                                GroupTrainingList.Add(_item);
+                                            }
+                                            else if (country.ToLower() != "canada" && country.ToLower() != "united states")
+                                            {
+                                                GroupTrainingList.Add(_item);
+                                            }
+
+
+
+                                        }
+                                    }
+                                    if (Tentative != null && Tentative.Count() > 0)
+                                    {
+                                        var date = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+                                        foreach (var item1 in Tentative.Where(x => !date.Contains(x.StartDate)).ToList())
+                                        {
+
+
+                                            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                            {
+                                                CId = item1.CId,
+                                                StartDate = item1.StartDate,
+                                                EndDate = item1.EndDate,
+                                                StartTime = item1.StartTime,
+                                                EndTime = item1.EndTime,
+                                                ToatlHour = item1.ToatlHour,
+                                                SCStatus = item1.SCStatus,
+                                                TrainerBatchId = item1.TrainerBatchId,
+                                                TimeZone = item1.TimeZone,
+                                                Mode = "2",
+                                                Location = item1.Location
+                                            };
+                                            if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+                                            {
+                                                GroupTrainingList.Add(_item);
+                                            }
+                                            else if (country.ToLower() == "canada" && country.ToLower() == "united states")
+                                            {
+                                                GroupTrainingList.Add(_item);
+                                            }
+
+
+
+
+                                        }
+                                    }
+                                    if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                                    {
+
+                                        foreach (var item1 in ScheduleDate)
+                                        {
+
+                                            var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+                                            string Time = "";
+                                            var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+
+                                            foreach (var item2 in _Month)
+                                            {
+
+
+                                                var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+
+                                                foreach (var item in Sedule)
+                                                {
+
+                                                    var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                                    {
+                                                        CId = item.CId,
+                                                        StartDate = item.StartDate,
+                                                        EndDate = item.EndDate,
+                                                        StartTime = "09:00 AM",
+                                                        EndTime = " 05:00 PM",
+                                                        ToatlHour = "08:00",
+                                                        SCStatus = item.SCStatus,
+                                                        TrainerBatchId = item.TrainerBatchId,
+                                                        TimeZone = item.TimeZone,
+                                                        Mode = "2",
+                                                        Location = item.Location
+                                                    };
+                                                    GroupTrainingList.Add(_item);
+
+
+                                                }
+
+
+
+                                            }
+
+                                        }
+                                    }
+
+
+
+                                    foreach (var item in GroupTrainingList.OrderBy(x => x.StartDate).ToList().Distinct().ToList())
+                                    {
+
+                                        string GetGtrdate = "";
+                                        string CoStudent = "";
+                                        if (item.SCStatus == "NotTentative")
+                                        {
+                                            GetGtrdate = "GTR";
+                                            if (VId != 4 && item.TotalStudentCount > 0)
+                                            {
+                                                CoStudent = "<span class='CoStudent' asign='" + item.TrainerBatchId.ToString() + "'>Co-Students</span>";
+                                            }
+                                        }
+
+                                        if (item != null)
+                                        {
+
+                                            Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item.StartDate.GetValueOrDefault(), EndDate = item.EndDate.GetValueOrDefault() };
+                                            DateSheduleList.Add(obj);
+                                        }
+
+                                        <div class="w-100 group-s-set addpad" style="text-align:left">
+
+
+                                            @if (item.StartDate == item.EndDate)
+                                            {
+                                                string DateShedule = "";
+                                                if (item.Mode == "1")
+                                                {
+
+                                                    DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", "09 AM", " - ", "05 PM", " " + item.TimeZone);
+                                                }
+                                                else
+                                                {
+                                                    DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+                                                }
+
+
+                                                <b class="w-100 display-block">
+                                                    <span class="custom-radio">
+                                                        <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                        <i></i>
+                                                    </span>
+                                                    <span>Online</span>
+                                                    <br />
+                                                    <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                        @MvcHtmlString.Create(string.Format("{0} {1}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                    </span>
+                                                    @Html.Raw(CoStudent)
+                                                </b>
+                                                @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+                                            }
+                                            else
+                                            {
+                                                if (item.StartDate.GetValueOrDefault().Month == item.EndDate.GetValueOrDefault().Month)
+                                                {
+                                                    string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+
+                                                    <b class="w-100 display-block">
+                                                        <span class="custom-radio">
+                                                            <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                            <i></i>
+                                                        </span>
+                                                        <span>@item.Location</span>
+                                                        <br />
+                                                        <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                            @MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                        </span>
+                                                        @Html.Raw(CoStudent)
+                                                    </b>
+                                                    @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+                                                }
+                                                else
+                                                {
+                                                    string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+
+                                                    <b class="w-100 display-block">
+                                                        <span class="custom-radio">
+                                                            <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                            <i></i>
+                                                        </span>
+                                                        <span>Online</span>
+                                                        <br />
+                                                        <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                            @MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                        </span>
+                                                        @Html.Raw(CoStudent)
+                                                    </b>
+                                                    @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+
+                                                }
+                                            }
+
+                                            @if (!string.IsNullOrEmpty(item.StartTime) && !string.IsNullOrEmpty(item.EndTime))
+                                            {
+
+                                                <div class="w-100" style="text-align: left;">
+
+                                                    @if (item.ToatlHour == "04:00")
+                                                    {
+                                                        <span>
+                                                            (4 Hours/Day)
+                                                        </span>
+                                                    }
+                                                    else
+                                                    { <span>
+                                                            (8 Hours/Day)
+                                                        </span>
+
+                                                    }
+                                                </div>
+
+                                            }
+                                        </div>
+
+                                    }
+
+
+                                    TempData["CourseShedule"] = DateSheduleList;
+                                }
+                                else
+                                { <b class="w-100" style="cursor:pointer !important;" onclick="getDateOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#DateOnrequestRegistraion">
+                                        Date On Request
+                                    </b>
+                                }
+                            </div>
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+        </td>
+    </tr>
+
+}
+else
+{
+    <thead class="dw-100">
+        <tr class="dw-100 training-main-heading">
+            <th colspan="2" class="dw-100" style="text-align:center">
+                @if (isDispayText)
+                {
+                    <span>Live Online Training</span>
+                }
+                @if (Duration == 0)
+                {
+                    <a>(Duration : 8 Hours)</a>
+                }
+                else if (Duration > 0)
+                {
+                    <a>(Duration : @(Duration * 8) Hours)</a>
+                }
+                @*@if (!string.IsNullOrEmpty(FlexiSampleUrl))
+                    {
+                        string yurl = FlexiSampleUrl.Split('/').LastOrDefault();
+                        <span>
+                            &nbsp;&nbsp;
+                            <a style="color:white;" onclick="SampleClickTrack()" video-src="@yurl" class="video-link" href="javascript:void(0)" data-toggle="modal" data-target="#myModal">
+                                View Sample Class
+                            </a>
+                        </span>
+                    }*@
+
+            </th>
+
+        </tr>
+    </thead>
+    <tbody class="dw-100">
+        <tr class="dw-100">
+            <td class="dw-100 training-table" colspan="2" style="padding: 0 !Important;">
+                <table class="table table-condensed table-striped table-bordered responsive-table mb-0">
+                    <tbody class="dw-100">
+                        <tr class="tr1 dw-100">
+
+                            <td style="border-right: 1px solid #dee2e6; border-bottom: unset !important; vertical-align: top !important; @res">
+                                <div class="div_1 course-class" style="border-bottom: unset!important;">
+                                    <b class="display-block heading">
+
+                                        <select onchange="_newHidePrivate(this)" class="one-font">
+                                            <option value="1-on-1 Public">1-on-1 Public</option>
+                                            <option value="1-on-1 Private">1-on-1 Private</option>
+                                        </select>
+                                        <span class="clsPrivate tooltip-drop" style="width: 200px;">
+                                            <i class="fa fa-info-circle" aria-hidden="true" style="margin-left: 0px !important;margin-right: 5px;"></i>
+                                            <span class="tooltip-drop-data" style="width: 170px;right: -10px;text-align:left;margin-left: -24px;">
+                                                We Offer :<br /><ul>
+                                                    <li>
+                                                        <b>1-on-1 Public -</b> Select your own start date. Other students can be merged.
+                                                    </li>
+                                                    <li>
+                                                        <b>1-on-1 Private -</b> Select your own start date. You will be the only student in the class.
+                                                    </li>
+                                                </ul>
+                                            </span>
+                                        </span>
+                                        <br />
+
+
+                                        <span class="spn1">
+                                            @if (VId == 4 && (((country.ToLower() == "United States".ToLower() || country.ToLower() == "Canada".ToLower()) && !IsGTR) || country.ToLower() == "Australia".ToLower() || country.ToLower() == "United Kingdom".ToLower() || country.ToLower() == "Australia".ToLower() || country.ToLower() == "united arab emirates".ToLower()))
+                                            {<span>@(!string.IsNullOrEmpty(OfficialCoursewar)?" Incl. Official Courseware":"")</span>
+                                                <br />
+                                                <span>Fee: </span>
+                                                <span id="spngtPrice">On Request</span>
+                                            }
+                                            else
+                                            {
+
+                                                <span class="spnGCurrencyId" style="display:none"></span>
+                                                @Html.DropDownList("OneCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice_New_2(this)" })
+                                                if (_Online_GT_feex2 > _Online_1_On_1_fee)
+                                                {
+
+                                                    <span id="spnAmount">@_Online_1_On_1_fee</span>
+                                                    <span id="spnUCAmount" style="display:none">@UltrComrt.ToString("N0")</span>
+                                                    <span class="plus-icon strikeacceptmerging tooltip-drop" style="color: yellow; position: relative;top: -4px;">
+                                                        +
+                                                        <span class="tooltip-drop-data" style="right: -20px;">If you accept merging of other students.</span>
+                                                    </span>
+                                                    <span> @ExamInclude @(!string.IsNullOrEmpty(OfficialCoursewar)?"Incl. Official Courseware"+ _ExamInclude : "")</span>
+                                                    <input type="hidden" id="hdnNAmount" value="@_Online_1_On_1_fee" />
+                                                }
+                                                else
+                                                {
+
+                                                    <span id="spnAmount">@_Online_1_On_1_fee</span>
+                                                    <span id="spnUCAmount" style="display:none">@UltrComrt.ToString("N0")</span>
+                                                    <span> @ExamInclude @(!string.IsNullOrEmpty(OfficialCoursewar)?" Incl. Official Courseware"+ _ExamInclude : "")</span>
+                                                    <input type="hidden" id="hdnNAmount" value="@_Online_1_On_1_fee" />
+
+                                                }
+                                            }
+                                        </span>
+                                    </b>
+
+
+                                    <div class="form-group mb-4 row radio-one-on">
+                                        @if (IsFourHoursShow)
+                                        {
+                                            <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                                <div class="@resclss text-bold mb-3 text-left">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    4 Hours
+                                                </div>
+                                                <div class="@resclss text-bold mb-3 text-left">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    8 Hours
+                                                </div>
+                                                @*@if (!Request.Browser.IsMobileDevice)
+                                                {
+                                                    if (UltrComrt > 0)
+                                                    {
+                                                        <div class="col-lg-4 text-bold mb-3 text-left">
+                                                            <span class="custom-radio">
+                                                                @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                                <i></i>
+                                                            </span>
+                                                            @if (Duration <= 2)
+                                                            {
+                                                                <span>
+                                                                    Comfort Track
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>
+                                                                    Ultra-Fast Track
+                                                                </span>
+                                                            }
+
+                                                        </div>
+                                                    }
+                                                }*@
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+
+                                                <div class="col-lg-8 text-bold mb-3 text-ce">
+                                                    <span class="custom-radio">
+                                                        @Html.RadioButton("OneOnOne", "2", true, new { @onchange = "clrDate4()" })
+                                                        <i></i>
+                                                    </span>
+                                                    8 Hours
+                                                </div>
+
+                                                @*@if (!Request.Browser.IsMobileDevice)
+                                                {
+                                                    if (UltrComrt > 0)
+                                                    {
+                                                        <div class="col-lg-4 text-bold mb-3 text-left">
+                                                            <span class="custom-radio">
+                                                                @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                                <i></i>
+                                                            </span>
+                                                            @if (Duration <= 2)
+                                                            {
+                                                                <span>
+                                                                    Comfort Track
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>
+                                                                    Ultra-Fast Track
+                                                                </span>
+                                                            }
+
+                                                        </div>
+                                                    }
+                                                }*@
+                                            </div>
+                                        }
+                                        <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                            <div class="@resclss text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                Week Days
+                                            </div>
+                                            <div class="@resclss text-bold mb-3 text-left">
+                                                <span class="custom-radio">
+                                                    @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "clrDate4()" })
+                                                    <i></i>
+                                                </span>
+                                                Weekend
+                                            </div>
+
+
+                                        </div>
+                                        <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+                                            @*@if (Request.Browser.IsMobileDevice)
+                                            {
+                                                if (UltrComrt > 0)
+                                                {
+                                                    <div class="col-lg-4 text-bold mb-3 text-left">
+                                                        <span class="custom-radio">
+                                                            @Html.RadioButton("ultraComfrt", "3", new { @onchange = "clrRdob()" })
+                                                            <i></i>
+                                                        </span>
+                                                        @if (Duration <= 2)
+                                                        {
+                                                            <span>
+                                                                Comfort Track
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span>
+                                                                Ultra-Fast Track
+                                                            </span>
+                                                        }
+
+                                                    </div>
+                                                }
+                                            }*@
+                                        </div>
+
+                                        <div class="row mb-4" style="margin-right: 6px;margin-left: 8px; width:100%;">
+
+                                            <div class="col-12 mx-auto">
+                                                <input id="datepicker_t" name="datepicker_t" autocomplete="off" class="form-control" placeholder="Select Start Date" type="text">
+                                                <input id="_datepicker_t" name="_datepicker_t" type="hidden">
+                                            </div>
+
+                                        </div>
+
+
+                                        <div class="form-group row">
+                                            <div class="col-md-9">
+                                                <p>
+                                                    Start Time : <span class="slider-time">At any time</span>
+                                                </p>
+                                                <div class="slidecontainer">
+                                                    <div id="leftbox">12 AM</div>
+                                                    <div id="middlebox">
+                                                        <input type="hidden" id="rangeTime" />
+                                                        @if (Request.Browser.Browser.ToLower() == "InternetExplorer".ToLower())
+                                                        {
+                                                            <input type="range" style="margin-top: -11px!important;" multiple min="0" max="1440" value="50" id="myRange" step="30">
+
+                                                        }
+                                                        else
+                                                        {
+                                                            <input type="range" multiple min="0" max="1440" value="50" class="slider" id="myRange" step="30">
+                                                        }
+
+                                                    </div>
+                                                    <div id="rightbox">12 PM</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group" style="padding-top: 4px;">
+                                                    <br />
+                                                    @Html.DropDownList("ZoneOneOnOneId", Enumerable.Empty<SelectListItem>(), "Select Time Zone", new { @class = "form-control", @onchange = "fnGetDatetype_Slider_New()" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row" style="padding-left: 6%;">
+                                            <div class="form-group" id="OneOnoneSheduleid" style="display:none">
+
+                                                <label>Training Schedule:</label>&nbsp;&nbsp;
+                                                <span id="spnTime"></span>
+                                            </div>
+
+                                        </div>
+                                        <b class="col-12 color-yellow gtr-text">1-On-1 Training is Guaranteed to Run (GTR)</b>
+                                    </div>
+                            </td>
+                            <td style="vertical-align: top!important;border-bottom: unset; border-right-color: rgba(0,0,0,.1);">
+                                <div class="div_1 course-class" style="border-bottom: unset!important;">
+
+
+                                    <b class="display-block heading">
+                                        <span class="gt-font">Group Training</span><br />
+                                        <span class="spn1">
+                                            <span class="spnGCurrencyId" style="display:none"></span>
+                                            @if (VId == 4 && (((country.ToLower() == "United States".ToLower() || country.ToLower() == "Canada".ToLower()) && !IsGTR) || country.ToLower() == "United Kingdom".ToLower() || country.ToLower() == "Australia".ToLower() || country.ToLower() == "united arab emirates".ToLower()))
+                                            {<span>@(!string.IsNullOrEmpty(OfficialCoursewar)?" Incl. Official Courseware":"")</span><br />
+                                                <span>Fee: </span> <span id="spngtPrice">On Request</span>
+                                            }
+                                            else
+                                            {
+
+                                                if (_Online_GT_fee > 0)
+                                                {
+                                                    @Html.DropDownList("GCurrencyId", Enumerable.Empty<SelectListItem>(), new { @class = "CurrencyId", @onchange = "GetGConvertedPrice_New_1(this)" })
+                                                    <span id="spngtPrice">@_Online_GT_fee</span><span> @ExamInclude</span><span>Per Participant @(!string.IsNullOrEmpty(OfficialCoursewar)?"Incl. Official Courseware"+ _ExamInclude : "")</span>
+
+                                                }
+                                                else
+                                                {
+                                                    <span id="spngtPrice" style="cursor:pointer !important;" onclick="getFeeOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#FeeOnRequestRegistraion">Fee On Request</span>
+                                                }
+                                            }
+                                        </span>
+                                    </b>
+
+                                    <input type="hidden" id="hdGNAmount" value="@_Online_GT_fee" />
+
+                                    @if (Model != null && Model.Count > 0)
+                                    {
+
+                                        var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").Distinct().ToList();
+                                        var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+                                        var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+                                        List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+                                        List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+                                        List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+
+                                        if (NotTentative != null && NotTentative.Count() > 0)
+                                        {
+                                            foreach (var item1 in NotTentative)
+                                            {
+
+
+                                                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                                {
+                                                    CId = item1.CId,
+                                                    StartDate = item1.StartDate,
+                                                    EndDate = item1.EndDate,
+                                                    StartTime = item1.StartTime,
+                                                    EndTime = item1.EndTime,
+                                                    ToatlHour = item1.ToatlHour,
+                                                    SCStatus = item1.SCStatus,
+                                                    TrainerBatchId = item1.TrainerBatchId,
+                                                    TimeZone = item1.TimeZone,
+                                                    Mode = item1.Mode,
+                                                    Location = item1.Location,
+                                                    TotalStudentCount = item1.TotalStudentCount
+                                                };
+                                                if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+                                                {
+                                                    GroupTrainingList.Add(_item);
+                                                }
+                                                else if (country.ToLower() != "canada" && country.ToLower() != "united states")
+                                                {
+                                                    GroupTrainingList.Add(_item);
+                                                }
+
+
+
+                                            }
+                                        }
+                                        if (Tentative != null && Tentative.Count() > 0)
+                                        {
+                                            var date = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+                                            foreach (var item1 in Tentative.Where(x => !date.Contains(x.StartDate)).ToList())
+                                            {
+
+
+                                                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                                {
+                                                    CId = item1.CId,
+                                                    StartDate = item1.StartDate,
+                                                    EndDate = item1.EndDate,
+                                                    StartTime = item1.StartTime,
+                                                    EndTime = item1.EndTime,
+                                                    ToatlHour = item1.ToatlHour,
+                                                    SCStatus = item1.SCStatus,
+                                                    TrainerBatchId = item1.TrainerBatchId,
+                                                    TimeZone = item1.TimeZone,
+                                                    Mode = "2",
+                                                    Location = item1.Location
+                                                };
+                                                if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+                                                {
+                                                    GroupTrainingList.Add(_item);
+                                                }
+                                                else if (country.ToLower() != "canada" && country.ToLower() != "united states")
+                                                {
+                                                    GroupTrainingList.Add(_item);
+                                                }
+
+
+
+
+                                            }
+                                        }
+                                        if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                                        {
+
+                                            foreach (var item1 in ScheduleDate)
+                                            {
+
+                                                var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+                                                string Time = "";
+                                                var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+
+                                                foreach (var item2 in _Month)
+                                                {
+                                                    if (Id == 9542 || Id == 8973 || Id == 9396 || Id == 8522 || Id == 8507 || Id == 9012)
+                                                    {
+                                                        var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Distinct().ToList();
+                                                        foreach (var item in Sedule)
+                                                        {
+
+                                                            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                                            {
+                                                                CId = item.CId,
+                                                                StartDate = item.StartDate,
+                                                                EndDate = item.EndDate,
+                                                                StartTime = "09:00 AM",
+                                                                EndTime = " 05:00 PM",
+                                                                ToatlHour = "08:00",
+                                                                SCStatus = item.SCStatus,
+                                                                TrainerBatchId = item.TrainerBatchId,
+                                                                TimeZone = item.TimeZone,
+                                                                Mode = "2",
+                                                                Location = item.Location
+                                                            };
+                                                            GroupTrainingList.Add(_item);
+
+
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+
+                                                        var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+                                                        foreach (var item in Sedule)
+                                                        {
+
+                                                            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                                            {
+                                                                CId = item.CId,
+                                                                StartDate = item.StartDate,
+                                                                EndDate = item.EndDate,
+                                                                StartTime = "09:00 AM",
+                                                                EndTime = " 05:00 PM",
+                                                                ToatlHour = "08:00",
+                                                                SCStatus = item.SCStatus,
+                                                                TrainerBatchId = item.TrainerBatchId,
+                                                                TimeZone = item.TimeZone,
+                                                                Mode = "2",
+                                                                Location = item.Location
+                                                            };
+                                                            GroupTrainingList.Add(_item);
+
+
+                                                        }
+                                                    }
+
+
+                                                }
+
+                                            }
+                                        }
+
+
+                                        <div class="halfSheduleView">
+                                            @foreach (var item in GroupTrainingList.Where(x=>x.StartDate!=null).OrderBy(x => x.StartDate).ToList().Distinct().ToList())
+                                            {
+
+                                                string GetGtrdate = "";
+                                                string CoStudent = "";
+                                                if (item.SCStatus == "NotTentative")
+                                                {
+                                                    GetGtrdate = "GTR";
+                                                    if (VId != 4 && item.TotalStudentCount > 0)
+                                                    {
+                                                        CoStudent = "<span class='CoStudent' asign='" + item.TrainerBatchId.ToString() + "'>Co-Students</span>";
+                                                    }
+                                                }
+                                                if (item.SCStatus == "Tentative")
+                                                {
+                                                   // GetGtrdate = "GTR";
+                                                    if (VId != 4 && item.TotalStudentCount > 0)
+                                                    {
+                                                        CoStudent = "<span class='CoStudent' asign='" + item.TrainerBatchId.ToString() + "'>Co-Students</span>";
+                                                    }
+                                                }
+                                                if (item != null)
+                                                {
+
+                                                    Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item.StartDate.GetValueOrDefault(), EndDate = item.EndDate.GetValueOrDefault() };
+                                                    DateSheduleList.Add(obj);
+                                                }
+
+                                                <div class="w-100 group-s-set addpad" style="text-align:left">
+
+
+                                                    @if (item.StartDate == item.EndDate)
+                                                    {
+                                                        string DateShedule = "";
+                                                        if (item.Mode == "1")
+                                                        {
+                                                            //DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+                                                            DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", "09 AM", " - ", "05 PM", " " + item.TimeZone);
+                                                        }
+                                                        else
+                                                        {
+                                                            DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+                                                        }
+
+
+                                                        <b class="w-100 display-block">
+                                                            <span class="custom-radio">
+                                                                <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                                <i></i>
+                                                            </span>
+                                                            <span>@item.Location</span>
+                                                            <br />
+                                                            <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                                @MvcHtmlString.Create(string.Format("{0} {1}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                            </span>
+                                                            @Html.Raw(CoStudent)
+                                                        </b>
+                                                        @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+                                                    }
+                                                    else
+                                                    {
+                                                        if (item.StartDate.GetValueOrDefault().Month == item.EndDate.GetValueOrDefault().Month)
+                                                        {
+                                                            string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+
+                                                            <b class="w-100 display-block">
+                                                                <span class="custom-radio">
+                                                                    <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                                    <i></i>
+                                                                </span>
+                                                                <span>@item.Location</span>
+                                                                <br />
+                                                                <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                                    @MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                                </span>
+                                                                @Html.Raw(CoStudent)
+                                                            </b>
+                                                            @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+                                                        }
+                                                        else
+                                                        {
+                                                            string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+
+                                                            <b class="w-100 display-block">
+                                                                <span class="custom-radio">
+                                                                    <input type="radio" asign="@(item.TrainerBatchId??0)" name="rdoGroupTraining" value="@DateShedule" onchange="clrDate3();" />
+                                                                    <i></i>
+                                                                </span>
+                                                                <span>Online</span>
+                                                                <br />
+                                                                <span class="@GetGtrdate" asign="@item.TrainerBatchId">
+                                                                    @MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), GetGtrdate))
+                                                                </span>
+                                                                @Html.Raw(CoStudent)
+                                                            </b>
+                                                            @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone));
+
+                                                        }
+                                                    }
+
+                                                    @if (!string.IsNullOrEmpty(item.StartTime) && !string.IsNullOrEmpty(item.EndTime))
+                                                    {
+
+                                                        <div class="w-100" style="text-align: left;">
+
+                                                            @if (item.ToatlHour == "04:00")
+                                                            {
+                                                                <span>
+                                                                    (4 Hours/Day)
+                                                                </span>
+                                                            }
+                                                            else
+                                                            { <span>
+                                                                    (8 Hours/Day)
+                                                                </span>
+
+                                                            }
+                                                        </div>
+
+                                                    }
+                                                </div>
+
+                                            }
+                                        </div>
+
+
+                                        TempData["CourseShedule"] = DateSheduleList;
+                                    }
+                                    else
+                                    { <b class="w-100" style="cursor:pointer !important;" onclick="getDateOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#DateOnrequestRegistraion">
+                                            Date On Request
+                                        </b>
+                                    }
+
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </tbody>
+}
+
+<input type="hidden" id="hdnhidesh" value="@hdnhidesh" />
+
+
+@if (TempData["CourseShedule"] != null)
+{
+    var DateSheduleList = TempData["CourseShedule"] as List<Koenig.Web.Models.DateSheduleListModel>;
+
+    string _prc = Convert.ToString(_Online_GT_fee);
+    if (!string.IsNullOrEmpty(_prc) && _prc.ToLower() != "on request")
+    {
+        foreach (var item in DateSheduleList)
+        {
+            if (item.StartDate != null && item.EndDate != null)
+            {
+
+                <script type="application/ld+json">
+{
+                    "@@context": "https://schema.org",
+                    "@@type": "EducationEvent",
+                    "name": "@NewCourseName",
+                    "description": "@NewMetaDescription",
+                    "performer": "Koenig Solutions",
+                    "organizer": {
+                        "name":"Koenig Solutions",
+                        "url":"https://www.koenig-solutions.com/"
+                    },
+                    "image": "https://www.koenig-solutions.com/img/logo.png",
+                   "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+                    "eventStatus": "https://schema.org/EventScheduled",
+                    "location": [
+                            {
+                                "@@type": "VirtualLocation",
+                                "url": "https://www.koenig-solutions.com/@Request.Url.AbsolutePath.TrimEnd('/').Replace("/","")"
+                            }],
+                    "offers": {
+                        "@@type": "AggregateOffer",
+                        "lowPrice": "@_prc",
+                        "highPrice": "@_prc",
+                        "url": "https://www.koenig-solutions.com/@Request.Url.AbsolutePath.TrimEnd('/').Replace("/", "")",
+                        "availability": "https://schema.org/InStock",
+                        "validFrom": "@item.StartDate.ToString("yyyy-MM-dd")",
+                        "price": "@_prc",
+                        "priceCurrency": "@Currency"
+                    },
+                    "startDate": "@item.StartDate.ToString("yyyy-MM-dd")",
+                    "endDate": "@item.EndDate.ToString("yyyy-MM-dd")",
+                    "url": "https://www.koenig-solutions.com/@Request.Url.AbsolutePath.TrimEnd('/').Replace("/", "")",
+
+                    "duration": "@(Duration * 8) Hours"
+                }
+                </script>
+
+                @*<script type="application/ld+json">
+                        [{"@@context":"https://schema.org","@@type":"EducationEvent",
+                        "eventAttendanceMode":"https://schema.org/OnlineEventAttendanceMode",
+                        "name":"@NewCourseName",
+                        "description":"@NewMetaDescription",
+                        "organizer":{"@@type":"Organization",
+                        "name":"Koenig Solutions",
+                        "url":"https://www.koenig-solutions.com"
+                        },
+                        "performer":{
+                        "@@type":"Person",
+                        "name":"Koenig Solutions"
+                        },
+                        "eventStatus":"https://schema.org/EventScheduled",
+                        "image":"https://www.koenig-solutions.com/img/logo.png",
+                        "location":{
+                        "@@type":"Place",
+                        "name":"India, USA, UK, UAE, Australia, Canada",
+                        "address":{
+                        "@@type":"PostalAddress",
+                        "name":"India, USA, UK, UAE, Australia, Canada"
+                        },
+                        "url":"https://www.koenig-solutions.com/@Request.Url.AbsolutePath.TrimEnd('/')"
+                        },
+                        "offers":{
+                        "@@type":"AggregateOffer",
+                        "url":"https://www.koenig-solutions.com/@Request.Url.AbsolutePath.TrimEnd('/')",
+                        "lowPrice":@_prc,
+                        "highPrice":"@_prc" ,
+                        "availability":"http://schema.org/InStock",
+                        "validFrom":"@item.StartDate.ToString("yyyy-MM-dd")",
+                        "availabilityStarts":"@item.StartDate.ToString("yyyy-MM-dd")",
+                        "inventoryLevel":"no limit",
+                        "price":@_prc
+                        ,
+                        "priceCurrency":"@Currency"
+                        },
+                        "startDate":"@item.StartDate.ToString("yyyy-MM-dd")",
+                        "endDate":"@item.EndDate.ToString("yyyy-MM-dd")",
+                        "duration":"@ViewBag.Duration Days",
+                       "url":"https://www.koenig-solutions.com/@Request.Url.AbsolutePath.TrimEnd('/')"
+                        }
+                        ]
+                    </script>*@
+
+            }
+        }
+    }
+}
+
+
+
+<style>
+    .one-font {
+        font-size: 18px;
+    }
+
+    .gt-font {
+        font-size: 17px;
+    }
+
+    #ZoneOneOnOneId {
+        width: 46%;
+        padding: 0px 0px 0px 0px !important;
+    }
+
+    .halfSheduleView {
+        overflow: hidden;
+        overflow-y: auto;
+        height: 350px;
+        border-right: 2px solid rgba(255, 255, 255, .25);
+    }
+
+    #leftbox {
+        float: left;
+        /*background:Red;*/
+        width: 12%;
+        /*height:280px;*/
+    }
+
+    #middlebox {
+        float: left;
+        /*background:Green;*/
+        width: 76%;
+        /*height:280px;*/
+    }
+
+    #rightbox {
+        float: right;
+        /*background:blue;*/
+        width: 12%;
+        /*height:280px;*/
+    }
+
+    input[type=range]::-ms-tooltip {
+        display: none;
+    }
+
+    @@media screen and (min-width: 768px) {
+        .addpad {
+            padding-left: 8%;
+        }
+    }
+</style>
+<style>
+    .ui-datepicker {
+        width: unset !important;
+    }
+
+        .ui-datepicker td span, .ui-datepicker td a {
+            text-align: center;
+        }
+
+
+    table.ui-datepicker-calendar tbody tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead th {
+        border-bottom: 0;
+    }
+
+    .ui-datepicker table {
+        font-size: 12px;
+        font-family: Arial;
+    }
+
+    #datepicker_t {
+        width: 100%;
+    }
+
+    .ui-datepicker > .ui-widget-header {
+        background: #007bff !important;
+        color: #ffffff;
+    }
+
+    .ui-datepicker-prev > span.ui-icon {
+        background: url(../../../images/prev1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-next > span.ui-icon {
+        background: url(../../../images/next1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-prev-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-datepicker-next-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-state-hover {
+        border: 0 !important;
+    }
+</style>
+<style>
+    .slidecontainer {
+        width: 100%;
+    }
+
+    .slider {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 15px;
+        border-radius: 5px;
+        background: #d3d3d3;
+        outline: none;
+        opacity: 0.7;
+        -webkit-transition: .2s;
+        transition: opacity .2s;
+    }
+
+        .slider:hover {
+            opacity: 1;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+
+    .stripe-button-el {
+        display: none !important;
+    }
+</style>
+
+
+@if (Request.Browser.Browser.ToLower() == "InternetExplorer".ToLower())
+{
+    <script>
+        $(function () {
+            var dt = new Date();
+            $("#myRange").val(9 * 60);
+            var val = $("#myRange").val();
+            $('.slider-time').html(TimeFormat(val));
+            $("#Time").val($('.slider-time').html());
+            $("#myRange").change(function () {
+                $("#rangeTime").val(this.value);
+                $('.slider-time').html(TimeFormat(this.value));
+                var time = $('.slider-time').html();
+                $("#Time").val(time);
+                fnGetDatetype_Slider_New();
+
+            });
+        })
+
+    </script>
+}
+
+<input type="hidden" id="hdnPublicPrivate" value="IsPublic" />
+<script>
+
+    function _newHidePrivate(input) {
+
+        if ($(input).val() == "1-on-1 Public") {
+            $("#hdnPublicPrivate").val("IsPublic")
+            var _amt = numberWithCommas(Number($("#hdnNAmount").val()));
+
+            GetGConvertedPrice_New_3($("#OneCurrencyId").val(), _amt)
+            //$("#spnAmount").html(_amt);
+        } else {
+            debugger;
+            $("#hdnPublicPrivate").val("IsPrivate")
+            var _amt = numberWithCommas(2 * Number($("#hdGNAmount").val()));
+            if ((2 * Number($("#hdGNAmount").val())) < Number($("#hdnNAmount").val())) {
+                  _amt = numberWithCommas(Number($("#hdnNAmount").val()));
+            }
+          //  $("#spnAmount").html(_amt);
+            
+            GetGConvertedPrice_New_3($("#OneCurrencyId").val(), _amt)
+        }
+    }
+
+    function GetGConvertedPrice_New_3(input, amt) {
+
+        var Currecy = "";
+        if ($("#Show_domestic_or_international").val() == "Domestic") {
+            Currecy = "INR";
+        } else {
+            Currecy = "USD";
+        }
+
+
+        $.ajax({
+            type: 'POST',
+            url: '/Course/GetConvertedPrice',
+            data: { fromCurrency: Currecy, Amount: amt, ToCurrency: input }, //input parameters to action
+            success: function (data) {
+                var isTrueSet = ($("#_IsSurcharge").val() === 'true');
+                if (isTrueSet) {
+                    percentVal = (Number(data.Amount) * 20 / 100);
+                    var ChangePrice = numberWithCommas(percentVal + Number(data.Amount));
+                    $("#spnAmount").html(ChangePrice)
+                } else {
+                    var ChangePrice = numberWithCommas(Number(data.Amount));
+                    $("#spnAmount").html(ChangePrice)
+                }
+
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        })
+    }
+
+    function hidePrivate() {
+
+        $(".clsPublic").hide();
+        $(".clsPrivate").show();
+        $("#hdnPublicPrivate").val("IsPrivate")
+        var _amt = numberWithCommas(2 * Number($("#hdGNAmount").val()));
+        $("#spnAmount").html(_amt);
+    }
+    function hidePublic() {
+
+        $(".clsPrivate").hide();
+        $(".clsPublic").show();
+        $("#hdnPublicPrivate").val("IsPublic")
+        var _amt =numberWithCommas(Number($("#hdnNAmount").val()));
+        $("#spnAmount").html(_amt);
+    }
+
+    function fnGetDatetype_Slider_New() {
+    GetWeekDate_New($("#datepicker_t").val());
+    fnGetDatetype_new();
+    }
+
+
+    function GetWeekDate_New(date) {
+
+        date = new Date(date)
+        var day = date.getDay();
+        if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+            if (day == 0 && StartDay == 'Sunday') {
+                date = date.setDate(date.getDate() + 1);
+                date = new Date(date);
+            }
+
+            if (day == 5 && StartDay == 'Friday') {
+
+                date = date.setDate(date.getDate() + 1);
+                date = new Date(date);
+            }
+
+        } else {
+            if (day == 1) {
+                date = date.setDate(date.getDate() + 5);
+                date = new Date(date);
+            }
+            if (day == 2) {
+                date = date.setDate(date.getDate() + 4);
+                date = new Date(date);
+            }
+            if (day == 3) {
+                date = date.setDate(date.getDate() + 3);
+                date = new Date(date);
+            }
+            if (day == 4) {
+                date = date.setDate(date.getDate() + 2);
+                date = new Date(date);
+            }
+            if (day == 5) {
+                date = date.setDate(date.getDate() + 1);
+                date = new Date(date);
+            }
+
+        }
+        $("#_datepicker_t").val(getFormattedDate(date))
+
+    }
+
+    function fnGetDatetype_new() {
+
+    if ($("#ZoneId").val() == "") {
+        bootbox.alert("Please select time zone.")
+        return false;
+    }
+
+    let Strval = "";
+    let StrvalSpan = "";
+    let fromTime = $(".slider-time").html();
+    fromTime = fromTime.replace(/ /g, " ").toLocaleUpperCase();
+
+    let _Duration = @Duration;
+
+    var arr = [];
+    if ($("input[name=OneOnOne]:checked").val() == 1) {
+        var ToTime = _To_1_On_1_Time(4);
+        _Duration = _Duration * 2;
+        Strval = $("#datepicker_t").val() + " " + fromTime + " To " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text();
+
+
+        if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1Date(i);
+
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        arr = [];
+                    } else {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " "+ strdate.split('-')[1]+ " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                    }
+
+
+                }
+            }
+        } else {
+
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1WeekEndDate(i);
+
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        arr = [];
+                    } else {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                    }
+
+
+                }
+            }
+        }
+
+
+
+    }
+    if ($("input[name=OneOnOne]:checked").val() == 2) {
+
+        var ToTime = _To_1_On_1_Time(8);
+        Strval = $("#datepicker_t").val() + " " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text();
+
+        if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1Date(i);
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        if (strdate == enddate) {
+                            StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0]  + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        } else {
+                            StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        }
+                        arr = [];
+                    } else {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                    }
+
+
+                }
+            }
+        } else {
+            for (var i = 0; i < _Duration; i++) {
+                var _date = Add_1_On_1WeekEndDate(i);
+
+                arr.push(_date);
+                if (i == _Duration - 1) {
+                    var strdate = arr[0];
+                    var enddate = arr[arr.length - 1];
+                    var strMonth = strdate.split('-')[1];
+                    var endMonth = enddate.split('-')[1];
+                    if (strMonth == endMonth) {
+                        if (strdate === enddate) {
+                            StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0]  + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        } else {
+                            StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                        }
+                            arr = [];
+                    } else {
+                        StrvalSpan = "<span>Date: <b>" + strdate.split('-')[0] + " " + strdate.split('-')[1] + " - " + enddate.split('-')[0] + " " + enddate.split('-')[1] + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneOneOnOneId option:selected").text() + "</span>";
+                    }
+
+
+                }
+            }
+        }
+    }
+    if (typeof ($("input[name=OneOnOne]:checked").val()) != "undefined" && $("#datepicker_t").val() != "") {
+        $("#OneOnoneSheduleid").show();
+    }
+
+    $("#spnTime").html(StrvalSpan);
+    $("#TrainingSheduleDate").val(StrvalSpan);
+
+
+
+    }
+
+    function _To_1_On_1_Time(input) {
+
+    var myDate = "";
+    if ($(".slider-time").html() == "12:00 PM") {
+        var _time = "23:59:59";
+        myDate = new Date($("#datepicker_t").val() + " " + _time);
+    }
+        if ($(".slider-time").html() == "12:00 AM") {
+             var _time = "12:00:00";
+            if ($("#rangeTime").val() == "0") {
+                _time="00:00:00"
+            }
+        myDate = new Date($("#datepicker_t").val() + " " + _time);
+    }
+    else {
+        myDate = new Date($("#datepicker_t").val() + " " + $(".slider-time").html());
+    }
+
+    var result = new Date(myDate.setHours(myDate.getHours() + input));
+
+    var ampm = (result.getHours() >= 12) ? "PM" : "AM";
+    var hours = (result.getHours() >= 12) ? result.getHours() - 12 : result.getHours();
+
+
+    if (hours == 0) {
+        hours = 12;
+    }
+
+    var mnt = result.getMinutes();
+
+    if (mnt == 59) {
+        mnt = 0;
+        hours = hours + 1;
+    }
+
+
+    return zeroPad(hours, 2) + ':' + zeroPad(mnt, 2) +" "+ ampm;
+
+}
+
+
+    function Add_1_On_1Date(IncVal) {
+
+    IncVal = IncVal == 0 ? 0 : 1;
+    let date = new Date($("#_datepicker_t").val());
+    date = date.setDate(date.getDate() + IncVal);
+    date = new Date(date);
+    var _day = date.getDay();
+
+    if (_day == 0 && StartDay == 'Sunday') {
+        date = date.setDate(date.getDate() + 1);
+        date = new Date(date);
+    }
+
+    if (_day == 5 && StartDay == 'Friday') {
+
+       date = date.setDate(date.getDate() + 1);
+        date = new Date(date);
+    }
+
+    var dd = getFormattedDate(date);
+    $("#_datepicker_t").val(dd)
+    dd = getFormattedDateBuy(date);
+    return dd;
+}
+
+function Add_1_On_1WeekEndDate(IncVal) {
+
+    IncVal = IncVal == 0 ? 0 : 1;
+    let date = new Date($("#_datepicker_t").val());
+    date = date.setDate(date.getDate() + IncVal);
+    date = new Date(date);
+    var _day = date.getDay();
+    if (_day == 1) {
+        date = date.setDate(date.getDate() + 5);
+        date = new Date(date);
+    }
+    if (_day == 2) {
+        date = date.setDate(date.getDate() + 4);
+        date = new Date(date);
+    }
+    if (_day == 3) {
+        date = date.setDate(date.getDate() + 3);
+        date = new Date(date);
+    }
+    if (_day == 4) {
+        date = date.setDate(date.getDate() + 2);
+        date = new Date(date);
+    }
+    if (_day == 5) {
+        date = date.setDate(date.getDate() + 1);
+        date = new Date(date);
+    }
+
+    var dd = getFormattedDate(date);
+    $("#_datepicker_t").val(dd)
+    dd = getFormattedDateBuy(date);
+    return dd;
+
+    }
+function fnGetTimeZone() {
+
+        $.ajax({
+        type: "GET",
+        url: '/Course/GetTimeZone',
+        data: { Country: _Country },
+        success: function (data) {
+            $.each(data.TimeZone, function (i, item) {
+
+                $('#ZoneOneOnOneId').append($('<option/>', {
+                    value: item.Value,
+                    text: item.Text
+                }));
+            });
+            $('#ZoneOneOnOneId').val(data.ZoneById);
+
+        }
+        , error: function (data) {
+            console.log(data)
+
+        }
+    });
+    }
+    function clrDate3() {
+
+    $("input[name=OneOnOneWeekDayWeekEnd]").prop("checked", false)
+        $("input[name=OneOnOne]").prop("checked", false)
+        $("input[name=ultraComfrt]").prop("checked", false)
+    $("#OneOnoneSheduleid").hide();
+    $("#spnTime").html("");
+        $("#datepicker_t").val("");
+        $("input[name=ultraComfrt]").prop("checked", false)
+        $("#btnbookNowAB").show();
+        $("#btnultraConfrt").hide();
+        $("#spnUCAmount").hide();
+
+        if (Number($("#hdnhidesh").val()) ==1) {
+            $("#spngtPrice").show();
+        } else {
+            if (Number($("#spnAmount").html().replace(',','')) > 0) {
+                $("#spnAmount").show();
+            }
+
+        }
+
+}
+    function clrDate4() {
+
+    SelectedDate = [];
+    _SelectedDate = "";
+    $("input[name=rdoGroupTraining]").prop("checked", false)
+     $("#OneOnoneSheduleid").hide();
+    $("#spnTime").html("");
+    $("#datepicker_t").val("");
+    $("input[name=ultraComfrt]").prop("checked", false)
+    $("#btnbookNowAB").show();
+    $("#btnultraConfrt").hide();
+
+        $("#spnUCAmount").hide();
+
+    if (Number($("#hdnhidesh").val()) == 1) {
+        $("#spngtPrice").show();
+    } else {
+        if (Number($("#spnAmount").html().replace(',', '')) >0) {
+            $("#spnAmount").show();
+        }
+    }
+    }
+    function clrRdob() {
+        SelectedDate = [];
+        _SelectedDate = "";
+
+        $("input[name=rdoGroupTraining]").prop("checked", false)
+     $("input[name=OneOnOneWeekDayWeekEnd]").prop("checked", false)
+     $("input[name=OneOnOne]").prop("checked", false)
+     $("#OneOnoneSheduleid").hide();
+     $("#spnTime").html("");
+        $("#datepicker_t").val("");
+        $("#btnbookNowAB").hide();
+        $("#btnultraConfrt").show();
+
+        $("#spnUCAmount").show();
+        if (Number($("#hdnhidesh").val()) == 1) {
+            $("#spngtPrice").hide();
+        } else {
+
+            $("#spnAmount").hide();
+        }
+
+
+    }
+    function bookNowAB() {
+
+    if ($("input[name='rdoGroupTraining']").is(":checked")) {
+        GroupTrainingBuyNow();
+    } else if ($("input[name='OneOnOne']").is(":checked")) {
+        OneOnOnBuyNowAB(_Country, 'co', 'ILO')
+    } else {
+        bootbox.alert("Please select date.")
+    }
+}
+
+    function OneOnOnBuyNowAB(Country, cType, TType) {
+
+        let _Currency = "";
+     if ($("#datepicker_t").val().trim() == "") {
+         bootbox.alert("Please select date.")
+         return false;
+     }
+
+        let Price = "";
+        var IsCurr = false;
+        if (typeof ($("#OneCurrencyId").val()) != "undefined") {
+            if ($("#OneCurrencyId").val() == $("#_CurrencyId").val()) {
+                IsCurr = false;
+            } else {
+                IsCurr = true;
+            }
+        } else {
+            IsCurr = false;
+        }
+        if (typeof ($("#spnAmount").val()) != "undefined") {
+            Price = $("#spnAmount").html();
+     }
+
+
+        if (typeof ($("#OneCurrencyId").val()) != "undefined") {
+            _Currency = $("#OneCurrencyId").val();
+        } else if (typeof ($("#GCurrencyId").val()) != "undefined"){
+            _Currency = $("#GCurrencyId").val();
+        }
+
+
+        var url = OneOnOneBuyNowAB_Url;
+        url = url.replace("indiaa", Country.replace(/ /g, "_"));
+        url = url.replace("typeCC", cType);
+        url = url.replace("TType", TType);
+        url = url.replace("AmountVal", Price);
+        url = url.replace(/&amp;/g, "&");
+        url = url.replace("ChangeCurrencyVal", _Currency);
+        url = url.replace("IsChangeCurrencyVal", IsCurr);
+
+        $("#dialog-edit-vender").html("");
+        $("#dialog-edit-vender").dialog({
+
+            title: '',
+            autoOpen: false,
+            resizable: true,
+            height: 520,
+            width: 755,
+            top: 300,
+
+            modal: true,
+            draggable: true,
+            open: function (event, ui) {
+                var Div = $(this);
+                $.ajax(
+                    {
+                        type: 'GET',
+                        url: url,
+                        data: {},
+                        success: function (data) {
+                            $(Div).html(data);
+                            var _DateType = $("input[name=OneOnOne]:checked").val()
+                            var _OneOnOneWeekDayWeekEnd = $("input[name=OneOnOneWeekDayWeekEnd]:checked").val()
+                            $("#TrainingSheduleDate").val($("#spnTime").html());
+                            $("#lblGTDateRange").html($("#spnTime").html());
+                            $("#DateRange").val($("#datepicker_t").val());
+                            $("#DateType").val(_DateType);
+                            $("#TrainingWeekDateType").val(_OneOnOneWeekDayWeekEnd);
+                            $("#IsSurcharge").val($("#_IsSurcharge").val());
+                            $("#ISPublicPrivate").val($("#hdnPublicPrivate").val());
+                            $("#VendorName").val(_VendorName);
+                        }
+                        , error: function (data) {
+                            console.log(data)
+                        }
+                    });
+            },
+            close: function (event, ui) {
+                $(this).dialog('close');
+            }
+        });
+        $("#dialog-edit-vender").dialog('open');
+        return false;
+
+}
+
+
+</script>

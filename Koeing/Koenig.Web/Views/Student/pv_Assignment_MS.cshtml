@@ -1,0 +1,1424 @@
+@model Koenig.Web.Models.StudentModel
+
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    string dateOnly = "";
+    string time = "";
+    try
+    {
+        DateTime startDate = Model.StudentAssignment.StartDate.Value; // TOT.StartDate
+        time = Model.StudentAssignment.StartDate.Value.ToString("HH:mm");
+
+
+        int day = startDate.Day;
+        string suffix = (day >= 11 && day <= 13) ? "th"
+                           : day % 10 == 1 ? "st"
+                           : day % 10 == 2 ? "nd"
+                           : day % 10 == 3 ? "rd"
+                           : "th";
+        dateOnly = $"{day}{suffix} {startDate:MMM yyyy}";
+    }
+    catch
+    {
+
+    }
+
+    string url = string.Empty;
+    if (Model.StudentAssignment.ClientId > 0 && Model.StudentAssignment.SCID > 0 && Model.StudentAssignment.CourseId > 0)
+    {
+        string parameter = "Id=" + Model.StudentAssignment.ClientId + "&SCID=" + Model.StudentAssignment.SCID + "&CID=" + Model.StudentAssignment.CourseId + "&AID=" + Model.StudentAssignment.TrainerBatchId + "";
+        url = EnDeFile.EnDec.EncryptRoleId(parameter);
+    }
+
+    bool canShowCertificate = Convert.ToDateTime(Model.StudentAssignment.EndDate) <= DateTime.Now.Date;
+    try
+    {
+        var endTime = TimeSpan.TryParse(Model.StudentAssignment.EndTime, out var t) ? t : TimeSpan.Zero;
+        var sessionEndLocal = Model.StudentAssignment.EndDate.Value.Date + endTime;
+        var sessionEndUtc = !string.IsNullOrEmpty(Model.StudentAssignment.TimeZone)
+            ? TimeZoneInfo.ConvertTimeToUtc(sessionEndLocal, TimeZoneInfo.FindSystemTimeZoneById(Model.StudentAssignment.TimeZone))
+            : sessionEndLocal.ToUniversalTime();
+        canShowCertificate = DateTime.UtcNow >= sessionEndUtc;
+    }
+    catch { }
+}
+
+<link href="../../assets/newcss/coursenew.css" rel="stylesheet" />
+
+<style>
+    body {
+        overflow-x: hidden;
+    }
+
+    .csmPara p {
+        font-weight: 400;
+        font-size: 15px !important;
+        line-height: 28px;
+        color: #093148;
+        margin-top: 20px;
+    }
+
+        .csmPara p b {
+            font-size: 18px !important;
+        }
+
+    .courses {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .certificateBtn {
+        font-family: GTWalsheimPro-Medium;
+        padding: 9.5px 20px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        font-size: 16px;
+        font-weight: 500;
+        text-align: center;
+        background-color: #0694D1;
+        color: #fff;
+        margin-left: 20px;
+        margin-top: 5px;
+        line-height: 27px;
+        text-decoration: none;
+        transition: 0.5s ease-in-out;
+    }
+
+        .certificateBtn:hover {
+            background-color: #093148;
+            color: #fff !important;
+        }
+
+
+    .MSLET-section {
+        background-color: #F0FAFF;
+        padding: 50px 0;
+    }
+
+    .MSLET-container {
+        padding: 20px 30px;
+    }
+
+    /* Left Section */
+    .MSLET-logo-box {
+        text-align: center;
+        border: 1px solid #0694D1;
+        border-radius: 6px;
+        width: 142px;
+        height: 139px;
+        background-color: #fff;
+        margin-right: 20px;
+        overflow: hidden;
+    }
+
+    .MSLET-logo-img {
+        width: 90%;
+        height: auto;
+        margin: 7px 0px;
+    }
+
+    .MSLET-logo-text {
+        margin: 0px;
+        border-top: 1px solid #B5E8FE;
+        font-weight: 500;
+        font-size: 24px !important;
+        line-height: 100%;
+        text-align: center;
+        font-family: 'GTWalsheimPro-medium';
+        height: 41px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #E8F7FF;
+    }
+
+    .flatpickr-day.flatpickr-disabled, .flatpickr-day.flatpickr-disabled:hover, .flatpickr-day.prevMonthDay, .flatpickr-day.nextMonthDay, .flatpickr-day.notAllowed, .flatpickr-day.notAllowed.prevMonthDay, .flatpickr-day.notAllowed.nextMonthDay {
+        background-color: #EFEFEF;
+        color: #7F7F7F;
+        border-radius: 2px;
+        margin: 4px;
+    }
+
+    .MSLET-info {
+        flex-grow: 1;
+    }
+
+    .MSLET-dropdown span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 370px;
+    }
+
+    .MSLET-session-title {
+        font-weight: 500;
+        font-size: 22px !important;
+        line-height: 100%;
+        letter-spacing: 3%;
+        text-align: center;
+        color: #076D9D;
+    }
+
+    .MSLET-dropdown {
+        display: inline-flex;
+        align-items: center;
+        background-color: #fff;
+        border: 1px solid #0694D1;
+        border-radius: 50px;
+        padding: 10px 45px;
+        font-weight: 500;
+        font-size: 22px;
+        line-height: 100%;
+        color: #0694D1;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .MSLET-dropdown-icon {
+        margin-left: 8px;
+    }
+
+    .MSLET-date-time {
+        font-weight: 500;
+        font-size: 20px;
+        line-height: 100%;
+        color: #076D9D;
+        display: block;
+        margin-top: 25px;
+        margin-bottom: 25px;
+    }
+
+        .MSLET-date-time i {
+            color: #076D9D;
+            margin-right: 6px;
+        }
+
+    /* Right Section */
+    .MSLET-report-box {
+        background-color: #fff;
+        border: 1px solid #0694D1;
+        border-radius: 8px;
+        overflow: hidden;
+        width: 500px;
+        float: right;
+    }
+
+    .MSLET-report-title {
+        font-weight: 500;
+        font-size: 18px;
+        line-height: 26px;
+        color: #093148;
+        font-family: 'GTWalsheimPro-medium';
+        text-align: center;
+        margin: 0px;
+        padding: 12px;
+        background-color: #F6FCFF;
+        border-bottom: 1px solid #0694D1;
+    }
+
+    .MSLET-date-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 25px;
+    }
+
+    .MSLET-date-input label {
+        font-weight: 600;
+        color: #333;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .MSLET-input-group {
+        position: relative;
+        background: #fff;
+        border: 1px solid #22262A;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 215px;
+        height: 44px;
+        padding: 15px;
+    }
+
+        .MSLET-input-group i {
+            color: #22262A;
+        }
+
+    .MSLET-select {
+        border: none;
+        background: transparent;
+        margin-left: 5px;
+        width: 100%;
+        font-size: 15px;
+        appearance: none;
+        outline: none;
+    }
+
+    .MSLET-arrow {
+        position: absolute;
+        right: 12px;
+        color: #0078d4;
+        font-size: 12px;
+    }
+
+    .MSLET-download-btn-main {
+        border-top: 1px dashed #C5C5C5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .MSLET-download-btn {
+        background: #0694D1;
+        color: #fff;
+        border: none;
+        padding: 12px 45px;
+        border-radius: 50px;
+        font-weight: 500;
+        transition: all 0.3s;
+        width: fit-content;
+        font-weight: 500;
+        font-size: 18px;
+        line-height: 100%;
+        margin: auto;
+        margin: 20px 0px;
+    }
+
+        .MSLET-download-btn:hover {
+            background-color: #093148;
+        }
+
+    .mslet-tab-container {
+        border-radius: 10px;
+        overflow: hidden;
+        width: 100% !important;
+        margin-top: 30px !important;
+    }
+
+    /* Tabs */
+    .mslet-tab-nav {
+        border-bottom: 1px solid #7A8C96;
+        display: flex;
+        justify-content: start;
+        background-color: #F9F9F9;
+        padding: 20px 30px;
+        gap: 40px;
+        border-top-right-radius: 16px;
+        border-top-left-radius: 16px;
+    }
+
+        .mslet-tab-nav button {
+            border: none;
+            background: #fff;
+            padding: 10px 25px;
+            font-size: 18px;
+            font-weight: 500 !important;
+            color: #22262A;
+            transition: 0.3s;
+            border-radius: 8px;
+            font-weight: 500;
+            line-height: 28px;
+            font-family: 'GTWalsheimPro-medium';
+        }
+
+            .mslet-tab-nav button.active {
+                color: #0694D1;
+                border-color: #0694D1;
+                border: 1px solid #0694D1;
+                background-color: #F0FAFF;
+            }
+
+    /* Content */
+    .mslet-tab-content {
+        background-color: #F0FAFF;
+        border-radius: 24px;
+        padding: 40px 80px;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        gap: 25px;
+        box-shadow: 0px 4px 6px 2px #DADADA40;
+        border: 1px solid #9FE2FF;
+        width: 900px;
+        margin: auto;
+        margin-top: 40px;
+    }
+
+    .mslet-tab-card {
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+        .mslet-tab-card h5 {
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+            color: #002b4e;
+            margin-bottom: 25px;
+        }
+
+    .mslet-tab-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        max-width: 345px;
+        border: 1px solid #91DAF9;
+        border-radius: 8px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        background: #fff;
+        height: 188px;
+    }
+
+    .mslet-tab-icon {
+        font-size: 55px;
+        color: #0099ff;
+        width: 172px;
+        border-right: 1px solid #91DAF9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Circular Progress */
+    .mslet-tab-circle {
+        position: relative;
+        width: 100px;
+        height: 100px;
+    }
+
+        .mslet-tab-circle svg {
+            transform: rotate(-90deg);
+            width: 100px;
+            height: 100px;
+        }
+
+        .mslet-tab-circle circle {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+        }
+
+    .mslet-tab-bg {
+        stroke: #d9ecff;
+    }
+
+    .mslet-tab-progress {
+        stroke: #0694D1;
+        stroke-dasharray: 283;
+        stroke-dashoffset: 283;
+        transition: stroke-dashoffset 1s ease;
+    }
+
+    .mslet-tab-circle span {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-weight: 700;
+        font-size: 38px;
+        color: #093148;
+    }
+
+    .mslet-topbar-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #fff;
+        padding: 10px 40px;
+        border-bottom: 1px solid #e0e0e0;
+        font-family: "Inter", sans-serif;
+    }
+
+    /* Left Logo */
+    .mslet-topbar-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .mslet-topbar-logo img {
+            height: auto;
+            width: 129px;
+        }
+
+    .mslet-topbar-logo-text {
+        font-size: 12px;
+        color: #808080;
+        margin-top: -4px;
+    }
+
+    /* Right User Info */
+    .mslet-topbar-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+    }
+
+    .mslet-topbar-text {
+        text-align: center;
+        line-height: 1.2;
+    }
+
+        .mslet-topbar-text h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .mslet-topbar-text small {
+            font-size: 16px;
+            color: #555;
+        }
+
+        .mslet-topbar-text span {
+            font-size: 16px;
+            color: #0694D1;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+    /* Profile Circle */
+    .mslet-topbar-profile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0694D1;
+        font-size: 20px;
+        background-color: #fff;
+    }
+
+    .mslet-topbar-arrow {
+        color: #093148;
+        font-size: 22px;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+
+        .mslet-topbar-arrow.rotate {
+            transform: rotate(180deg);
+        }
+
+    /* Dropdown */
+    .mslet-topbar-dropdown {
+        position: absolute;
+        top: 55px;
+        right: 0;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        display: none;
+        width: 220px;
+        z-index: 10;
+        animation: fadeIn 0.2s ease-in-out;
+        border: 1px solid #0694D1;
+    }
+
+        .mslet-topbar-dropdown ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .mslet-topbar-dropdown li {
+            padding: 10px 15px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .mslet-topbar-dropdown li:hover {
+                background-color: #f1faff;
+            }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+
+
+    .MSLET-date-input label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #000;
+        text-align: left;
+    }
+
+    .MSLET-date {
+        border: none;
+        outline: none;
+        width: 100%;
+        font-size: 14px;
+        color: #333;
+        background: transparent;
+    }
+
+    .MSLET-arrow {
+        color: #444;
+        font-size: 14px;
+    }
+
+
+
+    /* Flatpickr Customization */
+    .dayContainer {
+        justify-content: flex-start;
+    }
+
+    .flatpickr-calendar {
+        border-radius: 8px !important;
+        box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.15) !important;
+        font-family: "Inter", sans-serif;
+    }
+
+    .flatpickr-months {
+        background-color: #F6FCFF;
+        color: white;
+        border-radius: 8px 8px 0 0;
+        height: 44px;
+    }
+
+    .flatpickr-weekdays {
+        background-color: #0694D1;
+        color: #fff;
+    }
+
+    span.flatpickr-weekday {
+        color: #fff;
+    }
+
+    .flatpickr-day {
+        background-color: #F6FCFF;
+        border: 1px solid #89DAFD;
+        max-width: 25px;
+        width: 25px;
+        height: 25px;
+        border-radius: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 4px;
+    }
+
+        .flatpickr-day.today {
+            border: 1px solid #0694D1;
+            color: #fff;
+            background-color: #0694D1;
+        }
+
+        .flatpickr-day.selected {
+            border: 1px solid #0694D1;
+            color: #fff;
+            background-color: #0694D1;
+        }
+
+    .flatpickr-clear,
+    .flatpickr-today {
+        color: #0694D1 !important;
+        font-weight: 600;
+    }
+    /* Overlay */
+    .mslet-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    #PopUpRateYourEnq {
+        background-color: rgba(0, 0, 0, 0.001) !important;
+    }
+    /* Modal */
+    .mslet-modal {
+        background: #fff;
+        width: 600px;
+        max-height: 80vh;
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        animation: slideUp 0.3s ease-in-out;
+    }
+
+    /* Header */
+    .mslet-modal-header {
+        background-color: #0694D1;
+        color: #fff;
+        text-align: center;
+        font-weight: 500;
+        font-size: 20px;
+        line-height: 100%;
+        letter-spacing: 0px;
+        text-align: center;
+        position: relative;
+        padding: 15px;
+    }
+
+        .mslet-modal-header svg {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 20px;
+            color: #fff;
+        }
+
+    /* Body */
+    .mslet-modal-body {
+        padding: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #bde0f2 transparent;
+        max-height: 450px;
+        overflow-y: auto
+    }
+
+        .mslet-modal-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .mslet-modal-body::-webkit-scrollbar-thumb {
+            background-color: #bde0f2;
+            border-radius: 3px;
+        }
+
+    .mslet-topic {
+        padding: 15px 20px;
+        font-size: 15px;
+        color: #000;
+        border-bottom: 1px solid #eee;
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    .heding {
+        font-family: 'GTWalsheimPro-medium';
+        font-weight: 500;
+        font-size: 24px;
+        line-height: 100%;
+        color: #093148;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .mslet-topic:last-child {
+        border-bottom: none;
+    }
+
+    .mslet-topic:hover {
+        background-color: #f4faff;
+        cursor: pointer;
+    }
+
+    .bannerCallEml p {
+        line-height: 28px;
+    }
+    /* Animations */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideUp {
+        from {
+            transform: translateY(40px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    /* Button to open modal */
+    .open-popup-btn {
+        background: #0099ff;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 40px auto;
+        display: block;
+        font-size: 16px;
+        transition: background 0.3s;
+    }
+
+        .open-popup-btn:hover {
+            background: #007ad1;
+        }
+    /* Top buttons */
+    .top-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 30px 0px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .btn-rounded {
+        border-radius: 30px;
+        background-color: #0694D1;
+        color: #fff;
+        padding: 10px 25px;
+        font-weight: 500;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background-color 0.3s;
+    }
+
+        .btn-rounded:hover {
+            background-color: #093148;
+            color: #fff;
+        }
+
+    /* Card styling */
+    .feedback-card {
+        border: 1px solid #DEDEDE;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        background: #fff;
+        transition: transform 0.2s;
+    }
+
+
+
+        .feedback-card h2 {
+            font-size: 18px;
+            line-height: 100%;
+            text-align: center;
+            font-family: 'GTWalsheimPro-medium';
+        }
+
+    .feedback-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 16px;
+        color: #22262A;
+        transition: all 0.3s ease;
+        min-height: 90px;
+        line-height: 26px;
+    }
+
+        .feedback-text.expanded {
+            -webkit-line-clamp: unset;
+        }
+
+    .show-more-btn {
+        border: 1px solid #0694D1;
+        border-radius: 50px;
+        color: #0694D1;
+        padding: 9px 12px;
+        background: #fff;
+        font-size: 16px;
+        font-weight: 500;
+        margin-top: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.3s;
+    }
+
+        .show-more-btn:hover {
+            background-color: #f4faff;
+            text-decoration: none;
+        }
+
+    .containerbnrtopText {
+        text-align: center;
+    }
+
+        .containerbnrtopText h2 {
+            font-family: GTWalsheimPro-Medium !important;
+            font-weight: 500;
+            font-size: 22px;
+            line-height: 25.19px;
+            color: #22262A;
+            text-align: center;
+        }
+
+        .containerbnrtopText p {
+            font-weight: 400;
+            font-size: 18px !important;
+            line-height: 26px;
+            text-align: center;
+        }
+
+    .lgBtns {
+        display: block
+    }
+
+    .smBtns {
+        display: none
+    }
+
+    .modal-content {
+        width: 100%;
+        background-color: #fefefe;
+        border-radius: 0px !important;
+        border: none;
+        border-radius: 25px !important;
+    }
+
+    @@media (max-width:1366px) {
+        .MSLET-dropdown span {
+            max-width: 325px;
+        }
+
+        .MSLET-logo-text {
+            height: 30px;
+            font-size: 16px !important;
+        }
+
+        .MSLET-logo-box {
+            height: auto;
+        }
+
+        .msw-dashboard {
+            padding: 20px 15px !important;
+        }
+
+        .msw-dashboard-box {
+            padding: 15px 15px !important;
+        }
+    }
+
+
+    @@media (max-width: 1285px) {
+        .MSLET-dropdown {
+            font-size: 20px !important;
+        }
+
+            .MSLET-dropdown span {
+                max-width: 310px;
+            }
+
+        .MSLET-logo-text {
+            height: 41px;
+            font-size: 20px !important;
+        }
+
+        .MSLET-date-time {
+            font-size: 16px;
+        }
+
+        .MSLET-logo-box {
+            height: 120px !important;
+        }
+    }
+
+    @@media (max-width: 1025px) {
+        .MSLET-container .row .col-md-6 {
+            width: 100%;
+            justify-content: center;
+            max-width: 100%;
+        }
+
+        .MSLET-info {
+            flex-grow: unset;
+        }
+
+        .MSLET-report-box {
+            float: none;
+            margin: auto;
+            margin-top: 30px;
+        }
+
+        .mslet-tab-content {
+            width: 100%;
+        }
+
+        .containerbnr, .smM_auto {
+            width: 70%;
+            margin: auto;
+            margin-top: 20px;
+        }
+
+        .MSLET-logo-box {
+            width: 100px;
+        }
+
+        .csmPara, .smmrginEml, .bannerCallEml {
+            text-align: center;
+        }
+
+        .dottedLine {
+            margin: auto;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .mswHeading {
+            font-size: 22px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .mslet-topbar-container {
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mslet-topbar-user {
+            align-self: flex-end;
+        }
+
+        .mslet-tab-content {
+            flex-direction: column;
+        }
+
+        .mslet-tab-card {
+            width: 90%;
+        }
+    }
+
+
+
+    @@media (max-width: 700px) {
+        .mslet-topbar-user {
+            justify-content: space-between;
+        }
+
+        .containerbnr {
+            width: 100%;
+        }
+
+        .sm-p40 {
+            padding: 15px 45px !important;
+        }
+
+        .mslet-topbar-container {
+            padding: 10px 20px;
+        }
+
+        .mslet-modal {
+            width: 90%;
+        }
+
+        .mslet-topbar-logo {
+            margin-bottom: 15px;
+        }
+
+        .mslet-topbar-container {
+            display: block;
+        }
+
+        .MSLET-report-box {
+            width: 100%;
+        }
+
+        .MSLET-dropdown {
+            font-size: 16px;
+            padding: 10px 20px;
+        }
+
+        .MSLET-date-row {
+            display: block;
+        }
+
+        .MSLET-input-group {
+            width: 100%;
+        }
+
+        .mslet-tab-nav button {
+            padding: 10px 15px;
+            font-size: 16px;
+        }
+
+        .mslet-tab-content {
+            padding: 30px 15px;
+        }
+
+        .mslet-tab-circle span {
+            font-size: 22px;
+        }
+
+        .mslet-tab-card {
+            width: 100%;
+        }
+
+        .MSLET-date-time {
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .MSLET-dropdown {
+            font-size: 14px !important;
+        }
+
+        .MSLET-date-time span {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .MSLET-logo-text {
+            font-size: 14px !important;
+            height: 26px;
+        }
+
+        .MSLET-session-title {
+            font-size: 18px !important;
+            text-align: left;
+        }
+
+        .MSLET-logo-box {
+            width: 102px;
+            height: 95px;
+        }
+
+        .MSLET-logo-img {
+            width: 84%;
+            height: auto;
+            margin: 5px;
+        }
+
+        .MSLET-dropdown span {
+            max-width: 120px;
+        }
+
+        .mslet-topbar-logo img {
+            height: auto;
+            width: 100px;
+        }
+
+        .mslet-tab-icon img, .mslet-tab-icon img {
+            width: 100px
+        }
+
+        .containerbnr, .smM_auto {
+            width: 100%;
+            margin: auto;
+            margin-top: 20px;
+        }
+
+        .lgBtns {
+            display: none
+        }
+
+        .smBtns {
+            display: block
+        }
+
+            .smBtns label {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+            }
+
+        .certificateBtn {
+            padding: 9.5px 14px;
+            margin-left: 0px;
+            font-size: 14px;
+        }
+
+        .btnmrgin {
+            padding: 11px 80px !important;
+        }
+
+        .msw-dashboard-box {
+            padding: 26px !important;
+        }
+
+        .mswHeading {
+            font-size: 20px !important;
+        }
+
+        .msw-moduleHeading {
+            font-size: 18px !important;
+            line-height: 26px !important;
+        }
+
+        .MSLET-section {
+            padding: 20px 0 !important;
+            padding-top: 0px !important;
+        }
+
+        .btnmrgin {
+            padding: 11px 80px !important;
+        }
+
+        .msw-dashboard-box {
+            padding: 26px !important;
+        }
+    }
+</style>
+
+
+@*Variables*@
+<div>
+
+    <input type="hidden" id="hdnClientName" value="@Model.StudentAssignment.StdName" />
+    <input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+    <input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+    <input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+    <input type="hidden" id="hdnTimeZone" value="@Model.StudentAssignment.TimeZone" />
+    <input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+    <input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+    <input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+    <input type="hidden" id="hdnTrainerEmpId" value="@Model.StudentAssignment.TrainerEmpId" />
+    <input type="hidden" id="hdnASDate" value="@Model.StudentAssignment.StartDate" />
+    <input type="hidden" id="hdnAEDate" value="@Model.StudentAssignment.EndDate" />
+    <input type="hidden" id="hdnMode" value="@Model.StudentAssignment.Mode" />
+    <input type="hidden" id="hdnCUrl" value="@Model.courseUrl" />
+    <input type="hidden" id="hdnTrainerEmailId" value="@Model.StudentAssignment.TrainerEmail" />
+    <input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+    <input type="hidden" id="hdnIsQubitsAvailable" value="@Model.IsQubitsAvailable.ToString()" />
+    <input type="hidden" id="hdnScType" value="@Model.scType" />
+    <input type="hidden" id="hdnTrainerType" value="@(!string.IsNullOrEmpty(Model.StudentAssignment.TrainerType) ? Model.StudentAssignment.TrainerType : Model.TrainerType)" />
+    <input type="hidden" id="hdnPrePostTest" value="@Model.StudentAssignment.PrePostTest.ToString()" />
+    <input type="hidden" id="hdnKoeFBTaken" value="@Model.StudentAssignment.KoeFBTaken" />
+    <input type="hidden" id="hdnCCEEMail" value="@Model.StudentAssignment.CCEmail" />
+    <input type="hidden" id="hdnIlomEmail" value="@Model.StudentAssignment.ILOManagerEmail" />
+    <input type="hidden" id="hdnIsDVT" value="@Model.IsDVT" />
+    <input type="hidden" id="hdnYC_TemplateId" value="@Model.TemplateId" />
+    <input type="hidden" id="hdnYC_QTemplateId" value="@Model.QTemplateId" />
+    <input type="hidden" id="hdnIsKoenigDc" value="@Model.StudentAssignment.IsKoenigDc.ToString()" />
+    <input type="hidden" id="hdnIsLabDetailAvailable" value="@Model.IsLabDetailAvailable.ToString()" />
+    <input type="hidden" id="hdnClientCountry" value="@Model.clientCountry.ToString()" />
+    <input type="hidden" id="hdnClientPhone" value="@Model.clientPhone.ToString()" />
+    <input type="hidden" id="uploadImageCount" value="0" />
+
+</div>
+
+<section class="MSLET-section">
+    <div class="container-fluid MSLET-container">
+        <div class="row align-items-center">
+
+            <!-- Left Part -->
+            <div class="col-md-6 ">
+                <div class="d-flex align-items-center smM_auto">
+                    <div class="MSLET-logo-box">
+                        <img src="../../assets/newimages/ms-let-microsoft-cloud.png" alt="Microsoft" class="MSLET-logo-img" />
+                        <p class="MSLET-logo-text">Microsoft</p>
+                    </div>
+                    <div class="MSLET-info">
+                        <h2 class="MSLET-session-title">Session Topic</h2>
+                        @if (Model.AllAssignmentList != null && Model.AllAssignmentList.Count > 1)
+                        {
+                            <div class="MSLET-dropdown" id="openPopupBtn">
+                                <span>@Model.StudentAssignment.CName</span>
+                                <i class="fa-solid fa-angle-down"></i>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="MSLET-dropdown">
+                                <span title="@Model.StudentAssignment.CName">@Model.StudentAssignment.CName</span>
+                            </div>
+                        }
+
+
+                        <div class="MSLET-date-time">
+                            <span><i class="fa-solid fa-calendar-days"></i> @dateOnly</span>
+                            <span><i class="fa-regular fa-clock"></i> @Model.StudentAssignment.StartTime @Model.StudentAssignment.TimeZone</span>
+                        </div>
+
+                        <div class="lgBtns">
+                            @if (Convert.ToDateTime(Model.StudentAssignment.EndDate) <= DateTime.Now.Date)
+                            {
+                                <label>
+
+                                    <a href="https://rms.koenig-solutions.com/Student/stdFeedback/FeedBackForm.aspx?id=@url&frm=1" target="_blank" class="btn certificateBtn ms-0"
+                                       onclick="commonLOG('Final Feedback Link Clicked', 'Final Feedback Link Clicked', 'FInal Feedback Link Clicked via MS LOGIN')">Provide Feedback </a>
+
+                                    @if (canShowCertificate)
+                                    {
+                                        <a target="_blank" class="btn certificateBtn" id="downloadWebCertificate"
+                                           href="https://rms.koenig-solutions.com/Trainer/exportPdfNew.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId"
+                                           onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via LET MS Login')">
+                                            Download Certificate
+                                        </a>
+                                    }
+
+                                    </label>
+                                }
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="smBtns">
+                            @if (Convert.ToDateTime(Model.StudentAssignment.EndDate) <= DateTime.Now.Date)
+                            {
+                                <label>
+
+                                    <a href="https://rms.koenig-solutions.com/Student/stdFeedback/FeedBackForm.aspx?id=@url&frm=1" target="_blank" class="btn certificateBtn ms-0"
+                                       onclick="commonLOG('Final Feedback Link Clicked', 'Final Feedback Link Clicked', 'FInal Feedback Link Clicked via MS LOGIN')">Provide Feedback </a>
+
+                                    <a target="_blank" class="btn certificateBtn" id="downloadWebCertificate"
+                                       href="https://rms.koenig-solutions.com/Trainer/exportPdfNew.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId"
+                                       onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via LET MS Login')">
+                                        Download Certificate
+                                    </a>
+
+                                </label>
+                            }
+                        </div>
+                        @if (!String.IsNullOrEmpty(Model.StudentAssignment.CCEName))
+                        {
+                            <div class="csmPara">
+                                <p>Customer Success Manager: <b>@Model.StudentAssignment.CCEName</b> </p>
+                            </div>
+
+                            <div class="bannerCallEml smmrginEml">
+                                <p>
+                                    <a href="mailto:@Model.StudentAssignment.CCEmail)">
+                                        <i class="fa-regular fa-envelope"></i>
+                                        @Model.StudentAssignment.CCEName (@Model.StudentAssignment.CCEmail)
+                                    </a>
+                                </p>
+                            </div>
+                        }
+
+                        <div class="dottedLine"></div>
+
+                        <div class="bannerCallEml">
+                            <p style="color: #093148">Explore Upcoming Webinars:</p>
+                            <p>
+                                <a href="https://www.koenig-solutions.com/upcoming-webinars" target="_blank" onclick="commonLOG('Upcoming webinars clicked', 'Upcoming webinars clicked', 'LET MS')">
+                                    <i class="fa-solid fa-video"></i>
+                                    Koenig Webinars
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+
+
+
+                    @Html.Partial("~/Views/Student/pv_MSSuggestedCourses.cshtml", Model)
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12" id="MS-qubits-details">
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="mslet-overlay" id="popupOverlay">
+            <div class="mslet-modal">
+                <div class="mslet-modal-header">
+                    Session Topic
+                    @*<button type="button" class="btn-close" id="closeButton" data-bs-dismiss="modal"></button>*@
+                    @*<i class="fa-solid fa-xmark close-btn" id="closePopupBtn"></i>*@
+                    <i class="fa-solid fa-x" id="closePopupBtn" onclick="closeMSPopup()"></i>
+                </div>
+                <div class="mslet-modal-body">
+                    @foreach (var session in Model.AllAssignmentList)
+                    {
+                        <div class="mslet-topic" onclick="fnGetAssignment('@session.searchkey')">@session.CName</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <script>
+
+
+            $(".oldLayout").hide();
+            $("#kcflexidropdown").hide();
+            $('.lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val() + "</b>");
+
+            $(".dropTrigger").hide();
+            $(".Student-nav").hide();
+
+
+            //HideLoader();
+            $(document).ready(function () {
+                //ShowLoader();
+                $.ajax({
+                    url: '/StudentDetail/GetQubitsDetailMS',
+                    data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val().replace(/'/g, "") + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','cName': '" + $('#hdnCName').val().replace(/'/g, "") + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': '" + $('#hdnPrePostTest').val() + "'}",
+                    type: "POST",
+                    async: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        HideLoader();
+
+                        if (data != null) {
+                            $("#MS-qubits-details").html(data);
+                        }
+
+                    },
+                    error: function (error) {
+                        HideLoader();
+                        console.error('Error:', error);
+                    }
+                });
+
+                try {
+
+                    function closePopup() {
+                        $("#popupOverlay").hide();
+                    }
+
+                    //popup
+                    var popupOverlay = document.getElementById("popupOverlay");
+                    var openPopupBtn = document.getElementById("openPopupBtn");
+                    var closePopupBtn = document.getElementById("closePopupBtn");
+
+                    openPopupBtn.addEventListener("click", () => {
+                        popupOverlay.style.display = "flex";
+                    });
+
+                    closePopupBtn.addEventListener("click", () => {
+                        popupOverlay.style.display = "none";
+                    });
+
+                    // Close on outside click
+                    popupOverlay.addEventListener("click", (e) => {
+                        if (e.target === popupOverlay) {
+                            popupOverlay.style.display = "none";
+                        }
+                    });
+                } catch { }
+
+            })
+
+        </script>

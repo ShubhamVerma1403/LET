@@ -1,0 +1,144 @@
+﻿
+
+@{
+    ViewBag.Title = "Vendors Technology - Koenig Solutions";
+    ViewBag.MetaDescription = "Read more about Koenig Solutions, global leader in IT Training. Know about the benefits & features that you get with our training. ✅1000+ Courses Available.";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    //Koenig.Web.Utility.CustomCookies.PageName = "Vendors Technology";
+    //Koenig.Web.Utility.CustomCookies.Url = "vendors-technology";
+}
+
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Vendors Technology</a></li>
+}
+
+<!--==========================
+  About Us Section
+============================-->
+
+<link rel="stylesheet" href="~/Content/aboutpage.css">
+<style>
+    .bnone {
+        border: none !important;
+        text-align: left;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+    }
+
+    .listg {
+        display: block;
+    }
+
+        .listg ul {
+            margin: 0 auto 0 15px;
+            padding: 0;
+        }
+
+            .listg ul li {
+                list-style: disc;
+                margin: 0 auto;
+                padding: 0;
+            }
+</style>
+
+<div class="main-heading">
+    <h3>Site Map</h3>
+</div>
+<section id="Sitemap" class="">
+    
+</section>
+
+<script>
+
+    var TechPageIndex = 1;
+    var Index = 2;
+    var Isscroll = true;
+
+    window.addEventListener('load', (event) => {
+        fnGetSiteMap();
+    });
+
+    function fnGetSiteMap() {
+
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/HTMLSiteMap/GetVendorList',
+
+                data: {}, //input parameters to action
+                async: false,
+                success: function (data) {
+                    $('#Sitemap').html(data);
+
+                },
+                error: function (data) {
+                    console.log(data)
+
+                }
+            });
+    }
+
+    function fngetMoreTech(i1, i2, i3) {
+
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/HTMLSiteMap/GetTechList',
+
+                data: { Id: i2, PageIndex: TechPageIndex }, //input parameters to action
+                async: false,
+                success: function (data) {
+                    
+                    if (!data.trim()) {
+                        $(i3).hide();
+
+                    } else {
+
+                        $(i1).append(data);
+                        TechPageIndex = TechPageIndex + 1;
+                    }
+
+                },
+                error: function (data) {
+                    console.log(data)
+
+                }
+            });
+    }
+    function fngetMoreVendor() {
+
+        $.ajax(
+            {
+                type: 'GET',
+                url: '/HTMLSiteMap/GetVendorListbyIndex',
+
+                data: {PageIndex: Index }, //input parameters to action
+                async: false,
+                success: function (data) {
+                    
+                    if (!data.trim()) {
+                        Isscroll = false;
+
+                    } else {
+
+                        $("#Vendorlist").append(data);
+                        Index = Index + 1;
+                    }
+
+                },
+                error: function (data) {
+                    console.log(data)
+
+                }
+            });
+    }
+    $(window).scroll(function () {
+        if (Isscroll) {
+            if ($(window).scrollTop() >= $(document).height() - $(window).height() - 300) {
+                fngetMoreVendor();
+            }
+        }
+    });
+</script>

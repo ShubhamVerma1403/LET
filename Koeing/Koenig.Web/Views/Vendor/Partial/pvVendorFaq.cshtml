@@ -1,0 +1,66 @@
+﻿@*@model List<Koenig.Web.Models.vTechnologyFAQ>*@
+@model Koenig.Web.Models.VendorTechnologyFAQModel
+@{List<Koenig.Web.Models.FaqQusAns> CourseFaqList = new List<Koenig.Web.Models.FaqQusAns>(); }
+
+
+@if ((Model.FAQList != null && Model.FAQList.Count > 0) || (Model.LinkAutoFAQList != null && Model.LinkAutoFAQList.Count > 0))
+{
+    foreach (var item in Model.LinkAutoFAQList)
+    {
+        <div class="card">
+            <div class="card-header" id="FAQId@(item.Id)">
+                <button style=" display: flex; " onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @item.Id)">
+                    <i class="fa fa-plus mr-1"></i>
+                    @MvcHtmlString.Create(@item.Question)
+                </button>
+            </div>
+            <div id="@MvcHtmlString.Create("collapse" + @item.Id)" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                <div class="card-body">
+                    @MvcHtmlString.Create(@item.Answer)
+                </div>
+            </div>
+        </div>
+
+        var obj = new Koenig.Web.Models.FaqQusAns
+        {
+            Question = item.Question,
+            Answer = item.Answer
+        };
+        CourseFaqList.Add(obj);
+
+    }
+    foreach (var item in Model.FAQList)
+    {
+        if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains(item.Question)).Any())
+        {
+        <div class="card">
+            <div class="card-header" id="headingOne@(item.QuestionId)">
+                <button style=" display: flex; " onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @item.QuestionId)">
+                    <i class="fa fa-plus mr-1"></i>
+                    @MvcHtmlString.Create(@item.Question)
+                </button>
+            </div>
+            <div id="@MvcHtmlString.Create("collapse" + @item.QuestionId)" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                <div class="card-body">
+                    @MvcHtmlString.Create(@item.Answer)
+                </div>
+            </div>
+        </div>
+
+            var obj = new Koenig.Web.Models.FaqQusAns
+            {
+                Question = item.Question,
+                Answer = item.Answer
+            };
+            CourseFaqList.Add(obj);
+        }
+    }
+}
+else
+{
+    @Html.Partial(@"~/Views/Comman/pv_GeneralFaq.cshtml")
+
+}
+@{
+    TempData["VendorFaqList"] = CourseFaqList;
+}

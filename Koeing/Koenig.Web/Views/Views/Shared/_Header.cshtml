@@ -1,0 +1,175 @@
+﻿@{
+    System.Globalization.TextInfo textInfo1 = new System.Globalization.CultureInfo("en-US", false).TextInfo;
+    
+
+    string CountryName = string.Empty;
+
+    if (ViewBag.country != null)
+    {
+        CountryName = Convert.ToString(ViewBag.country);
+        ViewBag.country = CountryName;
+    }
+    else
+    {
+        CountryName = "India";
+    }
+
+
+}
+<header class="main-header">
+    <style>
+        .countryChang {
+            display: inline;
+            margin-left: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6b777e;
+        }
+
+        .padsk {
+            padding: 0 0 0 5px;
+        }
+    </style>
+
+    <section id="menu-sec">
+
+        <div class="container">
+            <div class="row">
+
+                <div class="col-lg-6 col-md-6 padsk">
+                    <div class="logo float-left">
+
+                        <a href="/" class="scrollto">
+                            @*<img src="@Url.Content("~/img/logo-v1.png")" alt=""  width="135" height="39"  class="img-fluid">*@
+                            <img src="@Url.Content("~/img/logo.png")" alt="" width="135" height="39" class="img-fluid">
+                        </a>
+                        <!--p style="display: inline;
+                        font-weight: 500;
+                        color: #6b777e;
+                        padding-left:20px">Since 1993</p-->
+                        <p class="countryChang">@textInfo1.ToTitleCase(CountryName)</p>
+
+
+                    </div>
+                </div>
+                @*<div class="mobile-btn"></div>*@
+                <div class="col-md-6">
+                    <nav class="main-nav w-100">
+                        @try
+                        {
+                            @Html.Action("TopMenu", "Navigation");
+                        }
+                        catch (Exception)
+                        {
+
+
+                        }
+                    </nav><!-- .main-nav -->
+                </div>
+
+            </div>
+
+
+            <div class="row justify-content-center">
+                <div id="search-bar" class="col-md-10 mb-2">
+                    @Html.Partial("~/Views/Home/Partial/_SearchBar.cshtml", null, new ViewDataDictionary())
+                </div>
+            </div>
+
+
+
+        </div>
+
+    </section>
+
+
+    <div class="clearfix"></div>
+    <!-- #header -->
+
+
+    <style>
+        @@media only screen and (min-device-width :320px) and (max-device-width :480px) {
+            .horizontal-menu-mobile {
+                background-color: #efecec;
+                display: flex;
+                /*width: 342px;*/
+                overflow-x: scroll;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 3px;
+                margin-bottom: 10px;
+            }
+
+                .horizontal-menu-mobile li:not(:last-child) {
+                    border-right: 1px solid rgba(114, 124, 135, 0.2);
+                }
+
+            .main-nav a {
+                padding: 12px 11px;
+                color: #4e72b5;
+            }
+
+            .horizontal-menu-mobile li {
+            }
+
+            #menu-sec {
+                height: auto;
+                /*float: left;*/
+            }
+
+            .main-nav .sub-menu-big > a:after {
+                content: "\f107";
+                display: none;
+            }
+
+            .flip-horizontal-top {
+                font-size: 20px;
+            }
+        }
+
+        .btn-search {
+            padding: .465rem .75rem !important;
+            border-radius: 0 .25rem .25rem 0 !important;
+        }
+
+        .search-input {
+            padding: .375rem .65rem !important;
+        }
+    </style>
+
+
+
+    <section id="hederVendor" class="d-none d-lg-block">
+        <div class="container">
+            <div id="poptagsindia" class="pop-tags vendor-ul px-0">
+                <a href="@Url.Action("Details","Course",new {courseUrl= "corporate-it-training-courses"})">All</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "fundamentals-certification-training-courses"})">Fundamental Series</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "microsoft-training-certification-courses"})">Microsoft</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "vmware-training-certification-courses"})">VMware</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "cisco-training-certification-courses"})">Cisco</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "open-source-training-and-certification-courses"})">Open Source</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "oracle-training-certification-courses"})">Oracle</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "axelos-training-certification-courses"})">Axelos</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "microsoft-dynamics-training-certification-courses"})">Microsoft Dynamics</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "ec-council-training-certification-courses"})">EC-Council</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "aws-training"})">AWS</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "comptia-training-certification-courses"})">CompTIA</a>
+                <a href="@Url.Action("Details","Course",new {courseUrl= "isaca-information-systems-audit-control-association-training-courses"})">ISACA</a>
+
+
+            </div>
+        </div>
+    </section>
+
+</header>
+
+<div id="DemoRequest" style="display: none"></div>
+<!--script src="~/Scripts/jquery-2.2.4.min.js"></script-->
+<link rel="preload" type="text/css" as="style" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css" onload="this.rel='stylesheet'" />
+<script  defer type="text/javascript" src="~/Scripts/js/jquery-ui.js"></script>
+
+
+
+
+<!--script src="~/Scripts/jquery-ui.min.js"></script-->
+<!--script defer type="text/javascript" src="//code.jquery.com/ui/1.11.4/jquery-ui.js" rel="preload"></script-->
+<!--script defer type="text/javascript" src="~Scripts/js/jquery-ui.min.js"></!script-->

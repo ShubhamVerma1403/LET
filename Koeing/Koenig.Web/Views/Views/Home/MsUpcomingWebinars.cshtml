@@ -1,0 +1,475 @@
+﻿
+@model List<Koenig.Web.Models.WebinarTableModel>
+@{
+    ViewBag.Title = "Upcoming Webinars/Seminars - Koenig Solutions";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+    ViewBag.MetaDescription = "Get updated with the upcoming webinars/seminars at Koenig Solutions. Read more at our website about upcoming technology sessions & register online.";
+    Koenig.Web.Utility.CustomCookies.PageName = "Upcoming Webinars";
+    Koenig.Web.Utility.CustomCookies.Url = "upcoming-webinars";
+    var CurrentDate = DateTime.Now;
+
+    var UpcomingWebinars = Model.Where(x => x.Date.GetValueOrDefault().Date >= CurrentDate.Date).ToList();
+    var PastWebinars = Model.Where(x => x.Date.GetValueOrDefault() <= CurrentDate).ToList();
+
+    string Country = Convert.ToString(ViewBag.country);
+
+
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Microsoft Workshops</a></li>
+}
+<link href="~/Content/Upcoming.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<style>
+    .form-control {
+        height: calc(2.25rem + 2px);
+    }
+
+    h2.content-heading {
+        margin-bottom: 20px;
+    }
+
+    .bg-shade2 {
+        border: 2px solid #36CDE0;
+        background-color: #36CDE0;
+        margin: 0 10px 10px 0;
+        max-width: 32%;
+        min-height: 190px;
+        padding: 15px;
+        border-radius: 4px;
+    }
+
+    .text-c {
+        color: #ffffff;
+        text-align: center;
+    }
+
+    .bg-shade2 h4.heading {
+        font-weight: normal;
+        font-size: 18px;
+    }
+
+    .btnJoin {
+        position: absolute;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin a {
+            background-color: #ffc107;
+            border: none;
+            border-radius: 2px;
+            color: #212529 !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin a:hover {
+                background-color: #e0a800;
+            }
+
+
+
+    .btnJoin1 {
+        margin-top: 26%;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin1 a {
+            background-color: #ffc107;
+            border: none;
+            border-radius: 2px;
+            color: #212529 !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin1 a:hover {
+                background-color: #e0a800;
+            }
+
+    .dur {
+        height: 70px;
+    }
+
+    @@media only screen and (min-device-width:320px) and (max-device-width:560px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+
+        .main-heading > h3 a {
+            float: left;
+            width: 100%;
+        }
+    }
+
+
+
+
+    @@media (max-device-width :768px) {
+        .bg-shade2 {
+            max-width: 98%;
+        }
+
+        .main-heading h3 {
+            float: left;
+            height: auto;
+            width: 100%;
+        }
+    }
+
+
+    @@media only screen and (min-device-width:960px) and (max-device-width:1199px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :1023px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :990px) {
+        .bg-shade2 {
+            max-width: 48%;
+        }
+
+        .col-md-4 {
+            flex: 0 0 48%;
+        }
+    }
+</style>
+
+<section id="contact" class="main-section">
+
+    <div class="container">
+        <div class="main-heading">          
+            <h3>Microsoft Workshops | Learn more . Do More </h3>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+               
+
+                @{
+                    var _UpcomingWebinars = UpcomingWebinars.Take(3);
+                    var Id = UpcomingWebinars.Select(x => x.WebinarID).ToList();
+                    int[] WebinarID = {621,619,627,623,625 };
+                }
+
+                <div class="container">
+                    <div class="row" id="accordion" role="tablist" aria-multiselectable="true">
+                        @foreach (var item in UpcomingWebinars.Where(x =>WebinarID.Contains(x.WebinarID)).ToList())
+                        {
+                            var Convertdatetime = ((Koenig.Web.Controllers.CourseController)this.ViewContext.Controller).GetConvertedTime(item.Date.GetValueOrDefault(), item.Time, item.TimeZone, Country);
+                            var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+                            var date = new DateTime(item.Date.GetValueOrDefault().Year, item.Date.GetValueOrDefault().Month, item.Date.GetValueOrDefault().Day, Convertime.Hour, Convertime.Minute, Convertime.Second);
+                            string Duration = Convert.ToString(item.Duration);
+                            int _Duration = 0;
+                            if (!string.IsNullOrEmpty(Duration))
+                            {
+                                int.TryParse(Duration.Split('.').FirstOrDefault(), out _Duration);
+                            }
+                            <div class="col-md-4 bg-shade2">
+                                <div class="text-c">
+
+                                    <b>  <a class="collapsed a" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(item.WebinarID)" aria-expanded="false" aria-controls="collapseThree" style="color:#212529;"> </a> @item.CName</b>
+                                    <div id="collapseOne@(item.WebinarID)" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+                                        <div class="panel-body">
+                                            <b>
+                                                @item.Topic
+                                                @Html.Raw(item.WebsiteHtml)
+                                            </b>
+                                        </div>
+                                    </div>
+                                    <p>
+                                        <span style="color:#212529;">
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                        </span>
+                                    </p>
+                                    <div class="dur">
+                                        <b>Duration:</b><span>
+
+                                            @if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Duration Hours</span>
+                                            }
+
+                                        </span>
+                                    </div>
+                                    <div class="btnJoin">
+                                        @if (!string.IsNullOrEmpty(@item.WebinarUrl))
+                                        {
+                                            if (item.Date.GetValueOrDefault().Date == CurrentDate.Date)
+                                            {
+                                                <a href="@item.WebinarUrl" target="_blank">
+                                                    Click to Join
+                                                </a>
+                                            }
+                                        }
+                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID)">Register Now !</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                        }
+                        <div class="col-md-4  bg-shade2">
+                            <div class="text-center">
+                                <p class="btnJoin1"><a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorReqRegistraion" class="book-btn-mobile" onclick="WebReqRegForm()">Request a Webinar</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+
+</section><!-- #about -->
+<!-- Modal -->
+<div class="modal fade" id="webinorRegistraion" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Webinar Registration</h5>
+                <button type="button" id="webiclose" class="close" data-dismiss="modal" aria-label="Close" onclick="closeWebReg()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="_webinorRegistraion">
+
+            </div>
+            @*<div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Save changes</button>
+                </div>*@
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="webinorReqRegistraion" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Webinar Request Registration</h5>
+                <button type="button" id="webiclose1" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="_webinorReqRegistraion">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="webinorDetails" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+
+</div>
+
+<style>
+    @@import url("https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css");
+
+    .a:before {
+        font-family: FontAwesome;
+        content: "\f068";
+    }
+
+    .a.collapsed:before {
+        content: "\f067";
+    }
+</style>
+
+<script>
+
+    function OnWebSuccess(res) {
+
+        if (res.IsStatus) {
+            window.location.href = '@Url.Action("Thankyou", "Home")';
+        } else {
+            bootbox.alert(res.Message);
+            $("#btnsubmit").show();
+            $("#_btnNewSub").hide();
+
+        }
+    }
+    function OnWebBegin() {
+        $("#btnsubmit").hide();
+        $("#_btnNewSub").show();
+    }
+
+    function WebRegForm(input) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/home/WebRegForm',
+                data: { country: '@Country', WebId: input }, //input parameters to action
+                async: false,
+                beforeSend: function () {
+                    //var img = '<img src="../img/ajax-loader.gif" />';
+                    //$('#frmEnquery').html(img);
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#_webinorRegistraion').html("");
+                    $('#_webinorRegistraion').html(data);
+
+                }
+            });
+
+    }
+    function closeWebReg() {
+        $('#_webinorRegistraion').html("");
+        $("#webMoreclose").click();
+    }
+
+    function WebMoreDetails(input) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/home/WebMoreDetails',
+                data: { country: '@Country', WebId: input }, //input parameters to action
+                async: false,
+                beforeSend: function () {
+                    //var img = '<img src="../img/ajax-loader.gif" />';
+                    //$('#frmEnquery').html(img);
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#webinorDetails').html("");
+                    $('#webinorDetails').html(data);
+
+                }
+            });
+
+    }
+    function NewWebRegForm(input) {
+        closeWebmor();
+        WebRegForm(input)
+
+    }
+    function closeWebmor() {
+        $("#webinorDetails").hide();
+        $('#_webinormoredetails').html("");
+    }
+
+ function WebReqRegForm() {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/home/WebRequestRegForm',
+                data: { country: '@Country'}, //input parameters to action
+                async: false,
+                beforeSend: function () {
+                    //var img = '<img src="../img/ajax-loader.gif" />';
+                    //$('#frmEnquery').html(img);
+                },
+                success: function (data) {
+                    $('#_webinorReqRegistraion').html("");
+                    $('#_webinorReqRegistraion').html(data);
+
+                }
+            });
+
+    }
+    function _OnWebSuccess(res) {
+
+        if (res.IsVerified) {
+            window.location.href = '@Url.Action("Thankyou", "Home")';
+        } else {
+            bootbox.alert("You webinar request alreday submitted!");
+            $("#btnsubmit1").show();
+            $("#_btnNewSub1").hide();
+            $("#webiclose1").click();
+
+        }
+    }
+function OnWebReqBegin() {
+        $("#btnsubmit1").hide();
+        $("#_btnNewSub1").show();
+
+    }
+    function _OnFailure() {
+        bootbox.alert("Oops Some thing wrong!")
+        $("#btnsubmit1").show();
+        $("#_btnNewSub1").hide();
+        $("#webiclose1").click();
+    }
+</script>
+
+
+<script>
+    window.fbAsyncInit = function () {
+        FB.init({
+            appId: '343416350116371',
+            autoLogAppEvents: true,
+            xfbml: true,
+            version: 'v8.0'
+        });
+    };
+</script>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+<script>
+    function ShareViaFacebook(url) {
+        FB.ui({
+            method: 'share',
+            href: url
+        }, function (response) { });
+    }
+    function ShareViaLinkedIn(url) {
+        myPopup('https://www.linkedin.com/shareArticle?mini=true&url=' + url, 'web', 550, 450);
+    }
+    function ShareViaTwitter(url) {
+        myPopup('https://twitter.com/intent/tweet?url=' + url, 'web', 550, 450);
+    }
+</script>
+<script>
+
+    function myPopup(myURL, title, myWidth, myHeight) {
+        var left = (screen.width - myWidth) / 2;
+        var top = (screen.height - myHeight) / 4;
+        var myWindow = window.open(myURL, title, 'toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=no, copyhistory=no, width=' + myWidth + ', height=' + myHeight + ', top=' + top + ', left=' + left);
+    }
+</script>
+<script>
+    //var link = document.getElementById('shareOnEmail');
+    //link.onclick = function () {
+    //    this.href = "mailto:?subject=FYI&body=";
+    //    this.href += getBody();
+    //};
+
+    function getBody() {
+        return 'Hi,%0D%0AVisit the following to get more information:%0D%0A' + window.location.href;
+    }
+</script>

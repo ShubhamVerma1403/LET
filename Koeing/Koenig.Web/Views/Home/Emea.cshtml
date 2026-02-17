@@ -1,0 +1,812 @@
+﻿@model Koenig.Web.Models.EmeaViewModel
+@{
+    ViewBag.Title = "Emea";
+    Layout = "~/Views/Shared/_LayoutEMEA.cshtml";
+    // Layout = "~/Views/Shared/_Layout.cshtml";
+    SessionHelper sessionHelper = new SessionHelper();
+    var CurrencySymbols = sessionHelper.cultureInfo(Model.CultureInfoCode);
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    string Name = string.Empty;
+    string Email = string.Empty;
+    string Phone = string.Empty;
+    if (Model.CourseList.Count > 0)
+    {
+        Name = Model.CourseList.Select(x => x.AliasName).FirstOrDefault();
+        Email = Model.CourseList.Select(x => x.AliasEmail).FirstOrDefault();
+        Phone = Model.CourseList.Select(x => x.OffPhone).FirstOrDefault();
+    }
+}
+
+@{
+
+    int CountDays(DayOfWeek day, DateTime start, DateTime end)
+    {
+        TimeSpan ts = end - start;                       // Total duration
+        int count = (int)Math.Floor(ts.TotalDays / 7);   // Number of whole weeks
+        int remainder = (int)(ts.TotalDays % 7);         // Number of remaining days
+        int sinceLastDay = (int)(end.DayOfWeek - day);   // Number of days since last [day]
+        if (sinceLastDay < 0) sinceLastDay += 7;         // Adjust for negative days since last [day]
+
+        // If the days in excess of an even week are greater than or equal to the number days since the last [day], then count this one, too.
+        if (remainder >= sinceLastDay) count++;
+        return count;
+    }
+}
+
+<style>
+    .modal-header {
+        display: unset !important;
+    }
+</style>
+
+<div class="row">
+
+    <div class="col-lg-12">
+        <div style="background-color:#808080;padding:0 15px 0 15px;">
+            <div class="row">
+                <div class="col-lg-10">
+                    <p style="color: #fff;font-size: 17px;font-weight:600;">
+                        For more information or registration contact:<br />
+                        <ul style="color: #fff;">
+                            <li>@(string.IsNullOrEmpty(Name) == true ? "XXX" : Name) </li>
+                            <li><a href="mailto:@(string.IsNullOrEmpty(Email) == true ? "XXX" : Email)" target="_top" style="color:#fff;">@(string.IsNullOrEmpty(Email) == true ? "XXX" : Email)</a></li>
+                            <li><a href="tel:@(string.IsNullOrEmpty(Phone) == true ? "XXX" : Phone)" style="color:#fff;">@(string.IsNullOrEmpty(Phone) == true ? "XXX" : Phone) </a></li>
+                        </ul>
+                    </p>
+                </div>
+                <div class="col-lg-2" style="text-align:right">
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+<div class="row">
+    <div class="col-lg-12">
+        <table class="table table-condensed table-striped table-responsive">
+            <thead>
+                <tr style="background-color:#0077b1;color:#fff;font-size:14px">
+                    <th style="width:30%">Courses</th>
+                    <th style="width:60%">Available Dates &nbsp;(Class room Training Schedule available on request from May onwards.)</th>
+                    <th style="width:10%"></th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model.CourseList)
+                {
+
+                    var CourseName = @item.CourseName.Replace("(", "").Replace(")", "");
+                    var CCode = item.CCode ?? "";
+
+                    <tr>
+                        <td style="vertical-align:top!important;">
+
+
+                            @if (!CourseName.ToLower().Contains(CCode.ToLower()))
+                            {
+                                CourseName = string.Concat(item.CCode, ": ", CourseName);
+                            }
+
+
+
+                            <a href="@Url.Action("Details", "Course",new {courseUrl= @item.CourseURL.Replace(".aspx","") })" target="_blank" data-toggle="tooltip" title="More Detail ">
+                                <span class="glyphicon glyphicon-new-window"> @CourseName</span>
+                            </a> <br />
+                            @if (!string.IsNullOrWhiteSpace(item.UploadFilePath))
+                            {
+                                <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", item.UploadFilePath))' target="_blank">
+                                    <span class="glyphicon glyphicon-download-alt" title="Course Content"></span> Download Course Contents
+                                </a>
+                            }
+                            <br />
+                            @if (item.StDuration == 1)
+                            {
+                                <b>Duration : </b>@MvcHtmlString.Create(string.Format("{0} {1}", item.StDuration, "day"))
+                            }
+                            else
+                            {
+                                <b>Duration : </b>@MvcHtmlString.Create(string.Format("{0} {1}", item.StDuration, "days"))
+                            }
+                            <br />
+
+                            @if (Model.PaymentFlag.GetValueOrDefault())
+                            {
+                                <b>Fee :</b>
+                                @*if (item.Australia_Fee == 0)
+                                    {
+                                        <input type="hidden" id="Currency_@item.CourseId" value="@CurrencySymbols">
+                                        <input type="hidden" id="Amount_@item.CourseId" value="@item.Australia_Fee">
+                                        @MvcHtmlString.Create(string.Format(CurrencySymbols, "<del>AUD{0:C0}</del>&nbsp;&nbsp;{1}", item.LondonFee, "Complimentary Training"))
+                                    }
+                                    else
+                                    {
+
+                                        <input type="hidden" id="Currency_@item.CourseId" value="@CurrencySymbols.NumberFormat.CurrencySymbol">
+                                        <input type="hidden" id="Amount_@item.CourseId" value="@item.Australia_Fee">
+                                        @MvcHtmlString.Create(string.Format("AUD {0}", Convert.ToString(item.Australia_Fee).Replace(".0000", "")))
+
+                                    }*@
+
+                                if (item.DubaiFee == 0)
+                                {
+                                    <input type="hidden" id="Currency_@item.CourseId" value="USD">
+                                    <input type="hidden" id="Amount_@item.CourseId" value="@item.DubaiFee">
+                                    @MvcHtmlString.Create(string.Format(USD, "<del>{0:C0}</del>&nbsp;&nbsp;{1}", item.OldDubaiFee, "Complimentary Training"))
+                                }
+                                else
+                                {
+                                    <input type="hidden" id="Currency_@item.CourseId" value="USD">
+                                    <input type="hidden" id="Amount_@item.CourseId" value="@item.DubaiFee">
+                                    @MvcHtmlString.Create(string.Format(USD, "<del>{0:C0}</del>&nbsp;&nbsp;<ins>{1:C0}</ins>", item.OldDubaiFee, item.DubaiFee))
+                                }
+
+
+
+                            }
+
+                        </td>
+                        <td>
+                            <table style="width:100%!important;" class="table table-condensed table-striped" id="tbl_@item.CourseId">
+                                <tbody>
+                                    <tr>
+                                        <td></td>
+                                        <td><b>Start Date</b></td>
+                                        <td><b>End Date</b></td>
+                                        <td style="display:none;"><b>Location</b></td>
+                                        <td><b>Hours/Day</b></td>
+                                        <td><b>Training Mode</b></td>
+                                        <td><b>Time</b></td>
+                                    </tr>
+
+                                    @if (item.DateFees.Count > 0)
+                                    {
+                                        int i = 0;
+                                        foreach (var item1 in item.DateFees.OrderBy(x => x.StartDate).ToList())
+                                        {
+                                            string Row = "r_" + (i++).ToString() + "_";
+                                            var VenueLink = "<a href='javascript:void();' onclick='fnGetVenue(" + item1.LocationId.ToString() + ");'>(Venue)</a>";
+
+                                            DateTime EndTime = DateTime.Now;
+                                            item1.HoursPerDay = item1.HoursPerDay ?? 9;
+                                            string Time = string.Empty;
+                                            //if (item1.HoursPerDay == 9)
+                                            //{
+
+                                            //}
+                                            //else if (item1.HoursPerDay == 8)
+                                            //{
+                                            //    var ss = item1.StartDate;
+
+                                            //    // var _CountDays = CountDays(DayOfWeek.Sunday, m.StartDate, endDate);
+
+                                            //}
+                                            //else
+
+                                            if (item1.HoursPerDay == 4)
+                                            {
+                                                var Duration = Convert.ToDouble(item.StDuration * 2);
+                                                var endDate = item1.StartDate.AddDays(Duration);
+                                                var _CountSunday = CountDays(DayOfWeek.Sunday, item1.StartDate, endDate);
+                                                var _CountSaturday = CountDays(DayOfWeek.Saturday, item1.StartDate, endDate);
+                                                item1.EndDate = endDate.AddDays(((_CountSunday + _CountSaturday) - 1));
+
+                                            }
+                                            else if (item1.HoursPerDay == 3)
+                                            {
+                                                var Duration = Convert.ToDouble(item.StDuration * 3);
+                                                var endDate = item1.StartDate.AddDays(Duration);
+                                                var _CountSunday = CountDays(DayOfWeek.Sunday, item1.StartDate, endDate);
+                                                var _CountSaturday = CountDays(DayOfWeek.Saturday, item1.StartDate, endDate);
+                                                item1.EndDate = endDate.AddDays(((_CountSunday + _CountSaturday) - 1));
+                                            }
+
+
+                                            if (item1.StartTime != null)
+                                            {
+                                                EndTime = item1.StartTime.GetValueOrDefault().AddHours(item1.HoursPerDay.GetValueOrDefault());
+                                                Time = string.Concat(item1.StartTime.GetValueOrDefault().ToString("hh tt "), "-", EndTime.ToString("hh tt "), Model.AbbreviationsCode);
+                                            }
+                                            else
+                                            {
+                                                Time = "9 AM - 5 PM " + Model.AbbreviationsCode;
+                                            }
+
+                                            <tr>
+                                                <td style="text-align:right;padding: 0 0 0 0;">
+                                                    <input type="radio" rowid="@Row" name="rdo_@item.CourseId" value="@MvcHtmlString.Create(string.Format("{0}-{1}-{2}", item1.StartDate.ToString("MM/dd/yyyy"), item1.EndDate.ToString("MM/dd/yyyy"),Time))">
+                                                </td>
+                                                <td>
+                                                    <input type="hidden" id="hdn_@Row@item.CourseId" value="@item1.StartDate.ToString("MM/dd/yyyy")" />
+                                                    <input type="hidden" id="hdnEn_@Row@item.CourseId" value="@item1.EndDate.ToString("MM/dd/yyyy")" />
+                                                    <input type="hidden" id="hdn_@Row@item.CourseId" value="@item1.StartDate.ToString("MM/dd/yyyy")" />
+                                                    <input type="hidden" id="StartDate_@Row@item.CourseId" value="@item1.StartDate.ToString("MM/dd/yyyy")" />
+                                                    <input type="hidden" id="StartTime_@Row@item.CourseId" value="@Time" />
+                                                    @item1.StartDate.ToString("MM/dd/yyyy")
+                                                </td>
+                                                <td>
+                                                    <input type="hidden" id="EndDate_@Row@item.CourseId" value="@item1.EndDate.ToString("MM/dd/yyyy")" />
+                                                    @item1.EndDate.ToString("MM/dd/yyyy")
+                                                </td>
+                                                <td style="display:none;">
+                                                    <input type="hidden" id="City_@Row@item.CourseId" value="@item1.Location" />
+                                                    @item1.Location <span>@Html.Raw(VenueLink)</span>
+                                                </td>
+                                                <td>
+                                                    @*@item1.HoursPerDay*@
+
+                                                    @if (item1.HoursPerDay == 4)
+                                                    {
+
+                                                        <span>@(item.StDuration * 2) Days for 4 Hours/Day</span>
+
+                                                    }
+                                                    else if (item1.HoursPerDay == 4)
+                                                    {
+                                                        <span>@(item.StDuration * 3) Days for 3 Hours/Day</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        if (@item.StDuration == 1)
+                                                        {
+                                                            <span>@item.StDuration Day for 8 Hours/Day</span>}
+                                                        else
+                                                        {
+                                                            <span>@item.StDuration Days for 8 Hours/Day</span>
+
+                                                        }
+                                                    }
+
+                                                </td>
+                                                <td>
+                                                    @item1.DeliveryName
+
+                                                </td>
+                                                <td>
+                                                    @Html.Raw(Time)
+                                                </td>
+                                            </tr>
+
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td></td>
+                                            <td>On Request</td>
+                                            <td>On Request</td>
+                                            <td style="display:none;">On Request</td>
+                                            <td>On Request</td>
+                                            <td>On Request</td>
+                                            <td>On Request</td>
+                                        </tr>
+                                    }
+
+
+                                </tbody>
+                            </table>
+                        </td>
+                        <td style="vertical-align:top!important">
+
+                            @if (item.DateFees.Count > 0)
+                            {
+                                <a href="javascript:void(0);" data-toggle="tooltip" title="Register Now" class="btn btn-primary btnRegistered" style="font-size: 12px!important;" tid="tbl_@item.CourseId" cname='@CourseName' cid="@item.CourseId">
+                                    Reserve Your Seat Now
+                                </a>
+                            }
+                            else
+                            {
+                                @*<button type="button" class="btn btn-primary" data-toggle="tooltip" disabled="disabled" style="font-size: 12px!important;"> Reserve Your Seat Now</button>*@
+                                <a href="#" data-toggle="tooltip" title="Register Now" class="btn btn-primary OnRequestForm" style="font-size: 12px!important;" tid="tbl_@item.CourseId" cname='@CourseName' cid="@item.CourseId">
+                                    Reserve Your Seat Now
+                                </a>
+                            }
+
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+
+@using (Ajax.BeginForm("AjaxOnRequest", "Home", new AjaxOptions { HttpMethod = "POST", OnSuccess = "fnSuccessOnRquest(data);", OnBegin = "fnOnBeginOnRequest", OnFailure = "Errmsg(data);" }, new { id = "RgForm" }))
+{
+    <div class="modal" id="OnRequestForm">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <!-- Modal Header -->
+                <div class="modal-header">
+                    <div class="row">
+                        <div class="col-lg-9">
+                            <h4 class="modal-title">On Requet Date form</h4>
+                        </div>
+                        <div class="col-lg-3">
+                            <button type="button" class="close btnOnRequestPopupClose" data-dismiss="modal">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal body -->
+                <div class="modal-body">
+                    @Html.HiddenFor(x => x.OnRequest.CourseName)
+                    @Html.HiddenFor(x => x.OnRequest.CourseId)
+                    @Html.HiddenFor(x => x.OnRequest.CityName)
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <label id="lblCourseName" class=""></label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                @Html.TextBoxFor(x => x.OnRequest.Name, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.OnRequest.Name) })
+                                @Html.ValidationMessageFor(x => x.OnRequest.Name)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                @Html.TextBoxFor(x => x.OnRequest.Email, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.OnRequest.Email) })
+                                @Html.ValidationMessageFor(x => x.OnRequest.Email)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                @Html.TextBoxFor(x => x.OnRequest.Phone, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.OnRequest.Phone) })
+                                @Html.ValidationMessageFor(x => x.OnRequest.Phone)
+                            </div>
+                        </div>
+                    </div>
+                     
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                @Html.TextBoxFor(x => x.OnRequest.Date, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.OnRequest.Date) })
+                                @Html.ValidationMessageFor(x => x.OnRequest.Date)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                @Html.TextAreaFor(x => x.OnRequest.Remark, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.OnRequest.Remark) })
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Modal footer -->
+                <div class="modal-footer">
+                    <a href="javascript:void();" class="btn btn-success" id="btnspinOnRquest" style="display:none;font-size: 14px!important;">
+                        <i class="fa fa-spinner fa-spin"></i> Submit
+                    </a>
+                    <input type="submit" id="btnOnRequestSunmit" value="Submit" class="btn btn-success" name="Submit" />
+                    <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnOnRequestPopupClose">Close</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (Model.PaymentFlag.GetValueOrDefault())
+{
+    using (Html.BeginForm("EmeaReserveSeat", "Home", FormMethod.Post, new { id = "RgForm" }))
+    {
+        <div class="modal" id="RegistrationForm">
+            <div class="modal-dialog">
+                <div class="modal-content" style="width:485px!important">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <div class="row">
+                            <div class="col-lg-10">
+                                <h4 class="modal-title">Registration Form</h4>
+                            </div>
+                            <div class="col-lg-2" style="text-align:right!important;padding:0 0 0 0;">
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal body -->
+                    <div class="modal-body">
+                        @Html.HiddenFor(x => x.EmeaEnquiry.CourseId)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.ReservationDate)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.Amount)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.Currency)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.CourseName)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.CountryName)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.CityName)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.StartDate)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.EndDate)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.Time)
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <label id="CourseName" class=""></label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <label id="_Date" class="">Date: </label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.TextBoxFor(x => x.EmeaEnquiry.Name, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.EmeaEnquiry.Name) })
+                                    @Html.ValidationMessageFor(x => x.EmeaEnquiry.Name)
+
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.TextBoxFor(x => x.EmeaEnquiry.Email, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.EmeaEnquiry.Email) })
+                                    @Html.ValidationMessageFor(x => x.EmeaEnquiry.Email)
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.TextBoxFor(x => x.EmeaEnquiry.Phone, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.EmeaEnquiry.Phone) })
+                                    @Html.ValidationMessageFor(x => x.EmeaEnquiry.Phone)
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.TextAreaFor(x => x.EmeaEnquiry.Remark, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.EmeaEnquiry.Remark) })
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Modal footer -->
+                    <div class="modal-footer">
+                        <input type="submit" id="btnsubmit1" value="Submit" class="btn btn-primary" name="Submit" />
+                        <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPopupClose">Close</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    using (Ajax.BeginForm("AjaxReserveSeat", "Home", new AjaxOptions { HttpMethod = "POST", OnSuccess = "fnSuccess(data);", OnBegin = "fnOnBegin", OnFailure = "Errmsg(data);" }, new { id = "RgForm" }))
+    {
+        <div class="modal" id="RegistrationForm">
+            <div class="modal-dialog">
+                <div class="modal-content" style="width:485px!important">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <div class="row">
+                            <div class="col-lg-10">
+                                <h4 class="modal-title">Registration Form</h4>
+                            </div>
+                            <div class="col-lg-2" style="text-align:right!important;padding:0 0 0 0;">
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal body -->
+                    <div class="modal-body">
+                        @Html.HiddenFor(x => x.EmeaEnquiry.CourseId)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.ReservationDate)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.Amount)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.Currency)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.CourseName)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.StartDate)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.EndDate)
+                        @Html.HiddenFor(x => x.EmeaEnquiry.Time)
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <label id="CourseName" class=""></label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <label id="_Date" class="">Date: </label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.TextBoxFor(x => x.EmeaEnquiry.Name, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.EmeaEnquiry.Name) })
+                                    @Html.ValidationMessageFor(x => x.EmeaEnquiry.Name)
+
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.TextBoxFor(x => x.EmeaEnquiry.Email, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.EmeaEnquiry.Email) })
+                                    @Html.ValidationMessageFor(x => x.EmeaEnquiry.Email)
+
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.TextBoxFor(x => x.EmeaEnquiry.Phone, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.EmeaEnquiry.Phone) })
+                                    @Html.ValidationMessageFor(x => x.EmeaEnquiry.Phone)
+                                </div>
+                            </div>
+                        </div>
+                        @*@if (Model.CountryFlag.GetValueOrDefault())
+                            {
+                                <div class="row">
+                                    <div class="col-lg-12">
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(x => x.EmeaEnquiry.CountryId, Model.ddlCountry, "Select Country", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(x => x.EmeaEnquiry.CountryId)
+                                        </div>
+                                    </div>
+                                </div>
+                            }*@
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.TextAreaFor(x => x.EmeaEnquiry.Remark, new { @class = "form-control", placeholder = Html.DisplayNameFor(s => s.EmeaEnquiry.Remark) })
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="form-group">
+                                    @Html.CheckBoxFor(x => x.EmeaEnquiry.IsCertification) I am interested in  certification
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Modal footer -->
+                    <div class="modal-footer">
+                        <a href="javascript:void()" class="btn btn-primary" id="btnspin" style="display:none">
+                            <i class="fa fa-spinner fa-spin"></i> Submit
+                        </a>
+                        <input type="submit" id="btnsubmit1" value="Submit" class="btn btn-primary" name="Submit" />
+                        <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPopupClose">Close</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+
+
+<script>
+    $(function () {
+        $(".btnRegistered").click(function (e) {
+             
+            e.preventDefault();
+            $("#btnsubmit1").show();
+
+            var courseId = $(this).attr("cId");
+            var desc = $(this).attr("cName");
+            var _Id = "rdo_" + courseId;
+            var _hdn = "hdn_" + courseId;
+            var _hdnEn = "hdnEn_" + courseId;
+             
+            if ($("input[name='" + _Id + "']").is(":checked")) {
+                $('#CourseName').val('');
+                $('#CourseName').text(desc);
+                var rowid = $("input[name='" + _Id + "']:checked").attr("rowid");
+                var date = $("input[name='" + _Id + "']:checked").val();
+                //var Startdate = "Start Date: " + $("#" + _hdn).val() + "<br /> End Date: " + $("#" + _hdnEn).val();
+                var Startdate = "Start Date: " + date.split('-')[0] + "<br /> End Date: " + date.split('-')[1]+"<br /> Time: "+ date.split('-')[2]+"-"+date.split('-')[3];
+                $('#_Date').html(Startdate);
+                $('#EmeaEnquiry_CourseId').val(courseId);
+                $('#EmeaEnquiry_ReservationDate').val($("input[name='" + _Id + "']:checked").val());
+                $('#EmeaEnquiry_Currency').val($("#Currency_" + courseId).val());
+                $('#EmeaEnquiry_Amount').val($("#Amount_" + courseId).val());
+                $('#EmeaEnquiry_CourseName').val(desc);
+                $('#EmeaEnquiry_CityName').val($("#City_"+rowid + courseId).val());
+                $('#EmeaEnquiry_StartDate').val($("#StartDate_"+rowid + courseId).val());
+                $('#EmeaEnquiry_EndDate').val($("#EndDate_" + rowid + courseId).val());
+                $('#EmeaEnquiry_Time').val($("#StartTime_" + rowid + courseId).val());
+                @*$.ajax({
+                    url: '@Url.Action("GetCity","Home")',
+                    type: 'POST',
+                    data: '{Id:"' + courseId + '"}',
+                    contentType: "application/json;charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.length > 0) {
+                             
+                            $('#EmeaEnquiry_CountryId').empty();
+                             $('#EmeaEnquiry_CountryId').append($('<option/>', { value: "", text: "Select City" }));
+                            $.each(data, function (i, item) {
+                                $('#EmeaEnquiry_CountryId').append($('<option/>', { value: item.Value, text: item.Text }));
+                            });
+                        }
+                    },
+                    error: function (data) {
+
+                        bootbox.alert(data.statusText);
+                    }
+                });*@
+
+                $("#RegistrationForm").draggable({ handle: ".modal-header" });
+                $("#RegistrationForm").show();
+            }
+            else {
+                bootbox.alert(desc + "<br /><br />Please select date.");
+            }
+        });
+        $(".close").click(function () {
+            $("#RegistrationForm").hide();
+            FormClear();
+        });
+        $("#btnPopupClose").click(function () {
+            $("#RegistrationForm").hide();
+            FormClear();
+        });
+         $(".OnRequestForm").click(function (e) {
+             e.preventDefault();
+             var courseId = $(this).attr("cId");
+             var desc = $(this).attr("cName");
+             $('#OnRequest_CourseName').val(desc);
+             $('#lblCourseName').html(desc);
+             $('#OnRequest_CourseId').val(courseId);
+             $("#OnRequestForm").draggable({ handle: ".modal-header" });
+             $("#OnRequestForm").show();
+
+        });
+         $(".btnOnRequestPopupClose").click(function () {
+            $("#OnRequestForm").hide();
+            OnRequestForm();
+         });
+        $("#btnOnRequestPopupClose").click(function () {
+            $("#OnRequestForm").hide();
+            OnRequestForm();
+        });
+
+           $(".VenueDetailClose").click(function () {
+            $("#VenueDetail").hide();
+         });
+        $("#VenueDetailCloseId").click(function () {
+            $("#VenueDetail").hide();
+        });
+        $("#OnRequest_Date").datepicker({ minDate: 2 });
+    });
+
+      function OnRequestForm() {
+        $("#OnRequest_Name").val("");
+        $("#OnRequest_Email").val("");
+        $("#OnRequest_Phone").val("");
+        $("#OnRequest_CourseId").val("");
+        $("#OnRequest_CourseName").val("");
+        //$("#EmeaEnquiry_CountryId").val("");
+        $("#OnRequest_CountryId").val("");
+        $("#OnRequest_Remark").val("");
+
+    }
+      function FormClear() {
+        $("#EmeaEnquiry_Name").val("");
+        $("#EmeaEnquiry_Phone").val("");
+        $("#EmeaEnquiry_Email").val("");
+        $("#EmeaEnquiry_CourseId").val("");
+        $("#EmeaEnquiry_ReservationDate").val("");
+        //$("#EmeaEnquiry_CountryId").val("");
+        $("#EmeaEnquiry_Amount").val("");
+        $("#EmeaEnquiry_Remark").val("");
+    }
+
+    function fnSuccess(data) {
+        if (data.IsStatus) {
+            bootbox.alert(data.Message);
+            $("#RegistrationForm").hide();
+            FormClear();
+            $("#btnspin").hide();
+
+        } else {
+            bootbox.alert(data.Message);
+            $("#btnspin").hide();
+        }
+    }
+    function fnSuccessOnRquest(data) {
+        if (data.IsStatus) {
+            bootbox.alert(data.Message);
+            $("#OnRequestForm").hide();
+            OnRequestForm();
+            $("#btnspinOnRquest").hide();
+            $("#btnOnRequestSunmit").show()
+
+        } else {
+            bootbox.alert(data.Message);
+            $("#btnspinOnRquest").hide();
+            $("#btnOnRequestSunmit").show()
+        }
+    }
+    function fnOnBeginOnRequest() {
+        $("#btnOnRequestSunmit").hide();
+        $("#btnspinOnRquest").show();
+        return true;
+    }
+
+    function fnGetVenue(input) {
+         
+        $.ajax({
+            url: '@Url.Action("GetVenue","Home")',
+            type: 'POST',
+            data: {Id:input},
+                   // data: '{Id:"' + input + '"}',
+                   // contentType: "application/json;charset=utf-8",
+                    //dataType: "json",
+            success: function (data) {
+                if (data.IsStatus != undefined)
+                {
+
+                          bootbox.alert("Venue will be notified later.");
+                } else{
+                     $("#_VenueDetail").html(data);
+                            $("#VenueDetail").show();
+                }
+                    },
+                    error: function (data) {
+
+                        bootbox.alert(data.statusText);
+                    }
+                });
+    }
+</script>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#EmeaEnquiry_CountryId").change(function () {
+            var County = $(this).children("option:selected").text();
+            $("#EmeaEnquiry_CountryName").val(County)
+        });
+        $("#OnRequest_CountryId").change(function () {
+             
+            var County = $(this).children("option:selected").text();
+            $("#OnRequest_CityName").val(County)
+        });
+    });
+</script>
+
+
+
+
+
+
+
+
+
+

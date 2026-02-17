@@ -1,0 +1,554 @@
+﻿
+@model List<Koenig.Web.Models.WebinarTableModel>
+@{
+    ViewBag.Title = "Microsoft Security Workshop - Koenig Solutions";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+    ViewBag.MetaDescription = "Get updated with the upcoming webinars/seminars at Koenig Solutions. Read more at our website about upcoming technology sessions & register online.";
+}
+
+@section BreadCrumb
+
+{
+    <li class="breadcrumb-item"><a href="#">AI-900-Microsoft</a></li>
+}
+<link href="~/Content/Upcoming.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<style>
+    .form-control {
+        height: calc(2.25rem + 2px);
+    }
+
+    h2.content-heading {
+        margin-bottom: 20px;
+    }
+
+    .breadcrumb-item {
+        display: block;
+    }
+
+    .bg-shade2 {
+        border: 1px solid #dddddd;
+        margin: 0 7px 16px 7px;
+        max-width: 32%;
+        min-height: 190px;
+        padding: 15px;
+        border-radius: 4px;
+        box-shadow: 1px 1px 1px #b1b1b1;
+        background: #f2fcff;
+        background: -moz-radial-gradient(center, ellipse cover, #f2fcff 1%, #b7e9f7 100%);
+        background: -webkit-radial-gradient(center, ellipse cover, #f2fcff 1%,#b7e9f7 100%);
+        background: radial-gradient(ellipse at center, #f2fcff 1%,#b7e9f7 100%);
+        filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#f2fcff', endColorstr='#b7e9f7',GradientType=1 );
+    }
+
+    .text-c {
+        color: #000000;
+        text-align: center;
+    }
+
+    .bg-shade2 h4.heading {
+        font-weight: normal;
+        font-size: 18px;
+    }
+
+    .btnJoin {
+        position: absolute;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin a {
+            background-color: #ffc107;
+            border: none;
+            border-radius: 2px;
+            color: #212529 !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin a:hover {
+                background-color: #e0a800;
+            }
+
+
+
+    .btnJoin1 {
+        margin-top: 26%;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin1 a {
+            background-color: #ffc107;
+            border: none;
+            border-radius: 2px;
+            color: #212529 !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin1 a:hover {
+                background-color: #e0a800;
+            }
+
+    .dur {
+        height: 70px;
+    }
+
+    @@media only screen and (min-device-width:320px) and (max-device-width:560px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+
+        .main-heading > h3 a {
+            float: left;
+            width: 100%;
+        }
+    }
+
+
+
+
+    @@media (max-device-width :768px) {
+        .bg-shade2 {
+            max-width: 98%;
+        }
+
+        .main-heading h3 {
+            float: left;
+            height: auto;
+            width: 100%;
+        }
+    }
+
+
+    @@media only screen and (min-device-width:960px) and (max-device-width:1199px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :1023px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :990px) {
+        .bg-shade2 {
+            max-width: 48%;
+        }
+
+        .col-md-4 {
+            flex: 0 0 48%;
+        }
+    }
+</style>
+<style>
+    .banner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        border-radius: 10px;
+    }
+    .banner .content {
+        flex: 0 0 60%;
+        max-width: 60%;
+    }
+    .banner h1 span {
+        font-size: 24px;
+        display: block;
+        font-weight: normal;
+        color: #212529;
+        margin-bottom: 10px;
+    }
+    .banner h1 {
+        font-size: 28px;
+        font-weight: bold;
+        color: #0363b4;
+        margin-bottom: 25px;
+    }
+    .banner h2 {
+        font-size: 18px;
+    }
+    .banner .btn {
+        font-size: 16px !important;
+        font-weight: bold;
+        padding: 10px 20px;
+        border-radius: 15px;
+    }
+
+    .main-section {
+        font-size: 16px;
+    }
+
+    .ko-logo {
+        background: #fff;
+        border-radius: 6px;
+        align-self: flex-start;
+    }
+
+        .ko-logo .col-12 {
+            border-bottom: 1px solid #ccc;
+        }
+
+        .ko-logo .row .col-12:last-child {
+            border-bottom: none;
+        }
+
+    body {
+        background: #3e3e3e;
+        color: #fff;
+    }
+
+    #breadcrumb + section {
+        position: relative;
+    }
+
+        #breadcrumb + section::after {
+            content: "";
+            display: block;
+            position: absolute;
+            background: url(https://www.pinclipart.com/picdir/big/37-378233_best-free-globe-png-images-of-globe-clipart.png) center 30% no-repeat;
+            background-size: 100%;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+    .subscribe-form {
+        background-color: #212e3f;
+        padding: 22px 30px 30px;
+        border-radius: 100px;
+        max-width: 665px;
+        margin: 0 auto;
+    }
+
+        .subscribe-form .input-group .form-control {
+            font-size: 18px !important;
+            border-top-left-radius: 23px;
+            border-bottom-left-radius: 23px;
+        }
+
+        .subscribe-form .input-group > .input-group-append > .btn {
+            font-size: 18px !important;
+            border-top-right-radius: 23px;
+            border-bottom-right-radius: 23px;
+            padding-left: 50px;
+            padding-right: 50px;
+            background: #f79400;
+            border-color: #f79400;
+            color: #fff;
+        }
+
+        .subscribe-form h3 {
+            font-size: 18px;
+            text-align: center;
+            color: #f79400;
+            font-weight: bold;
+        }
+
+        .subscribe-form .input-group {
+            width: 100%;
+            margin: 0 auto
+        }
+
+    .field-validation-error {
+        position: absolute;
+        bottom: -25px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .mail-link, .mail-link:hover {
+        color: #f79400;
+        display: inline-block;
+    }
+    .book-row {
+        background: #ff9a02;
+        text-align: center;
+        padding: 10px 15px;
+        border-radius: 10px;
+        margin: 15px 0 30px;
+        text-align: center;
+        box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+        -webkit-box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+        -moz-box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+    }
+    .book-row a {
+        color: #fff;
+        font-size: 18px;
+        font-weight: 600;
+    }
+     .information-note {
+        background: yellow;
+        width: 100%;
+        border-radius: 10px;
+        padding: 15px;
+        color: #e00;
+        margin: 15px 0 30px;
+        text-align: center;
+        box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+        -webkit-box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+        -moz-box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+    }
+    .color-white {
+        color: white;
+    }
+    .modal-header {
+        color: #353535;
+    }
+    #registerForm label {
+        color: #353535;
+    }
+    
+    @@media (max-width: 991px) {
+        .container, .container-sm {
+            max-width: 100%;
+        }
+        .banner h1 {
+            font-size: 18px;
+        }
+        .banner .content {
+            padding: 15px 0 15px 15px;
+        }
+        .banner h1 span {
+            font-size: 16px;
+        }
+    }
+    @@media (max-width: 520px) {
+        .banner h1 {
+            margin-bottom: 0;
+        }
+        .subscribe-form {
+            padding: 15px 25px 30px;
+        }
+        .banner .btn {
+            font-size: 13px !important;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+        .subscribe-form .input-group > .input-group-append > .btn {
+            font-size: 14px !important;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .subscribe-form h3 {
+            font-size: 14px;
+        }
+
+        .subscribe-form .input-group .form-control {
+            font-size: 14px !important;
+        }
+
+        .btn-search {
+            padding: .350rem .75rem !important;
+            border-radius: 0 .25rem .25rem 0 !important;
+        }
+        .ko-logo {
+            margin-bottom: 15px;
+        }
+    }
+</style>
+
+<section id="contant" class="main-section">
+
+    <div class="container ">
+
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="banner mb-3">
+                    <div class="content">
+                        <h1>
+                            <span>FREE VIRTUAL CLASS</span>
+                            Microsoft Azure AI Fundamentals  1-day [AI-900] <br>FOR WA STATE GOVERNMENT AGENCIES
+                        </h1>
+                        <div class="text-left">
+                            <a target="_blank" href="https://teams.microsoft.com/registration/SrHemC-PskiAf4qXyWoMow,XHonAQQ32UWTjNC-AvK7_g,8RJUa_IcQkye7Vyc4neNrQ,wpeKd7gSukqVojOHRXaWsQ,eom7ERw-JUiB5GagTV1C4g,aB3uQdie0U2MnELqku_XLQ?mode=read&tenantId=98deb14a-8f2f-48b2-807f-8a97c96a0ca3" class="btn btn-primary mt-4"><i class="fa fa-hand-pointer-o"></i> Register Your Free Seat Now!</a>
+                        </div>
+                    </div>
+                    <div class="img">
+                        <img src="~/img/azure-ai.png" alt="" title="">
+                    </div>
+                </div>
+
+                <h6>Welcome to Microsoft's skilling initiative as part of Microsoft Whole of Government Enterprise Agreement (WA WofG EA)</h6>
+                <p>
+                    From keeping patrons safer at our stadiums through real time analysis of CCTV, to helping Case Officers triage and prioritise the workload, we are seeing an increased adoption of AI technology across WA Government. Having already helped our hospitals predict the Emergency Dept load, indicating when they will hit Code Yellow or Code Black and having helped WA Police use AI to track criminals’ digital footprints, we are seeing a much greater demand from agencies wanting to leverage AI for great business value and impact. <b>During this training session, we will be joined by Brian Carter, your Azure Specialist from Microsoft Perth,</b> to run through an ideation session to help identify potential business problems that can be solved using AI and Machine Learning.
+                </p>
+
+
+                <h3 class="information-note">2 December 2021, 09:00 AM to 05:00 PM (AWST)</h3>
+                <div class="row">
+                    <div class="col-md-9">
+                        
+
+                        <h3>Prerequisites</h3>
+                        <p>There are no prerequisites required to take part in the Microsoft Azure AI Fundamentals AI-900 training. 
+                            However, it would be ideal if learners have a basic understanding of computer technology along with using the internet.  Some other skills that would be beneficial but not mandatory include:</p>
+                        <ul>
+                            <li>Understanding of Mathematics</li>
+                            <li>Ability to interpret charts</li>
+                            <li>Fundamental programming principles</li>
+                        </ul>
+
+
+                        <h3>Skills Gained</h3>
+                        <ul>
+                            <li>Describe Artificial Intelligence workloads and considerations</li>
+                            <li>Describe fundamental principles of machine learning on Azure</li>
+                            <li>Describe features of computer vision workloads on Azure</li>
+                            <li>Describe features of Natural Language Processing (NLP) workloads on Azure</li>
+                            <li>Describe features of conversational AI workloads on Azure</li>
+                        </ul>
+
+                        <h3>Who can take up Microsoft Azure AI Fundamentals Certification Training?</h3>
+                        <p>Job roles that can find Microsoft Azure AI Fundamentals training beneficial include:</p>
+                        <ul>
+                            <li>AI Engineer</li>
+                            <li>Solution Architect</li>
+                            <li>Cloud Architect</li>
+                            <li>Software Developers</li>
+                            <li>Data Scientists</li>
+                            <li>Aspiring AI professionals who are looking to build AI Solutions through Microsoft Azure</li>
+                        </ul>
+
+                        <h3>ELIGIBILITY</h3>
+                        <ul>
+                            <li>Places are limited and based on availability </li>
+                            <li>Once your registration has been received, Koenig and Microsoft will review your eligibility based on the seats allocation and will advise whether your booking is confirmed </li>
+                            <li>We encourage you to plan ahead and take advantage of this limited opportunity. Should you be unable to attend, please advise in advance as the benefits will be re-allocated </li>
+                        </ul>
+                    </div>
+                    <div class="col-sm-3 pl-3 pl-sm-5">
+                        <div class="ko-logo py-4 overflow-hidden ml-0 ml-sm-3">
+                            <div class="row">
+                                <div class="col-12 d-flex align-items-center justify-content-center pb-3">
+                                    <img src="~/img/logo.png" alt="koenig" width="auto" height="auto" style="background: #fff; padding: 5px 0;" />
+                                </div>
+                                <div class="col-12 d-flex align-items-center justify-content-center pt-3">
+                                    <img src="~/img/vendor_logo/microsoft.png" alt="koenig" width="auto" height="auto" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <a href="https://www.koenig-solutions.com/CourseContent/custom/202068410-CourseAI.pdf" target="_blank" class="color-white">Click here to download course content</a>
+                </div>
+                <div class="book-row">
+                    @*<a href="javascript:void()" data-toggle="modal" data-target="#registerForm"><i class="fa fa-hand-pointer-o"></i> Register Your Free Seat Now!</a>*@
+                    <a target="_blank" href="https://teams.microsoft.com/registration/SrHemC-PskiAf4qXyWoMow,XHonAQQ32UWTjNC-AvK7_g,8RJUa_IcQkye7Vyc4neNrQ,wpeKd7gSukqVojOHRXaWsQ,eom7ERw-JUiB5GagTV1C4g,aB3uQdie0U2MnELqku_XLQ?mode=read&tenantId=98deb14a-8f2f-48b2-807f-8a97c96a0ca3"><i class="fa fa-hand-pointer-o"></i> Register Your Free Seat Now!</a>
+                </div>
+
+
+
+               
+                <div class="text-center py-3">
+                    <img src="~/img/ai-azure-path.jpg" >
+                </div>
+                <p class="my-4 text-center">For any query please email to <a class="mail-link" href="mailto: info@koenig-solutions.com">info@koenig-solutions.com</a></p>
+                
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal fade" id="registerForm" tabindex="-1" role="dialog" aria-labelledby="registerForm" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Register Your Free Seat Now!</h5>
+                    <button type="button" id="webiclose1" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label>Name*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Email*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Phone No.*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Company Name*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Remarks</label>
+                            <textarea type="text" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="text-center">
+                            <button class="btn btn-primary">Submit</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="subscribe-form">
+        <h3>Subscribe to our mailing list for special offers and promotions.</h3>
+        @try
+        {
+
+            @Html.Action("Subscribe", "Comman", new { })
+
+        }
+        catch (Exception ex)
+        {
+
+
+        }
+
+    </div>
+</section><!-- #about -->
+<!-- Modal -->
+
+
+<style>
+    @@import url("https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css");
+
+    .a:before {
+        font-family: FontAwesome;
+        content: "\f068";
+    }
+
+    .a.collapsed:before {
+        content: "\f067";
+    }
+</style>
+

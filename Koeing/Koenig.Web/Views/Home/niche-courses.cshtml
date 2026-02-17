@@ -1,0 +1,285 @@
+﻿@{
+    ViewBag.Title = "IT Training Courses | Corporate Training | Employee Training - Koenig Solutions";
+    ViewBag.MetaDescription = "Koenig Solutions offers corporate it training courses of leading vendors Microsoft, Cisco, Oracle, VMware, EC-Council etc for employee, staff via Classroom, Instructor Led Online, Fly-Me-A-Trainer, 1-on-1, Superior ILT Training modes.";
+    ViewBag.MetaKeyword = "it training, it courses, corporate training, employee training, staff training, information technology training";
+    Layout = "~/Views/Shared/_LayoutAllCourses.cshtml";
+    var ContinentName = Convert.ToString(ViewBag.Continent);
+    var country = Convert.ToString(ViewBag.country);
+    string ContinentNameImage = string.Empty;
+    string url = Convert.ToString(ViewBag.Url);
+}
+
+
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item IT Training Courses">
+        <a href="#">Rare courses</a>
+    </li>
+}
+
+
+@if (ContinentName.ToLower() == "asia")
+{
+    ContinentNameImage = "koenig-advantage-hjla.png";
+}
+else if (ContinentName.ToLower().Contains("africa") || ContinentName.ToLower().Contains("south america") || ContinentName.ToLower().Contains("Middle East".ToLower()))
+{
+    ContinentNameImage = "koenig-advantage-kmnh.png";
+}
+else
+{
+    ContinentNameImage = "koenig-advantage-ghac.png";
+}
+
+<style>
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        /*padding: unset !important;*/
+    }
+    .table-bordered{border:none !important;}
+    .dataTables_wrapper .dataTables_filter input {
+        margin-left: 0 !important;
+    }
+    @@media (max-width: 767px) {
+        .formate-btn {
+            margin: 20px 0 -10px;
+        }
+        .formate-btn > form {
+            margin-left: 0 !important;
+        }
+    }
+    .dataTables_wrapper .dataTables_filter {
+        float: left !important;
+    }
+    
+</style>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="main-heading">
+            <h1>
+                Rare Courses
+            </h1>
+        </div>
+
+    </div>
+</div>
+
+
+
+<div class="row mb-3 text-center">
+    <h5 class="col-md-12 mx-auto">
+        @* Niche courses are courses run less than once in two months.
+        <br><br>
+        FL-only courses with approved FL. *@
+        Apart from all the popular courses, Koenig also offers some Rare courses some of which you will find only at Koenig.<br><br>
+        If you do not find your course here feel free to write to us and we will find an industry expert as per your request.
+    </h5>
+    
+</div>
+<hr>
+
+
+<div class="row mb-3" style="margin-top:5px;">
+    <div class="col-lg-12">
+        <style>
+            .col {
+                flex-grow: 0 !important;
+                flex-basis:1 !important;
+            }
+            #table_id_wrapper .row div[class^="col"]:first-child {
+               display:none !important;
+            }
+        </style>
+
+        <div class="row">
+            @* <div class="col-md-3 col-lg-3">
+                @Html.Action("GetTechVendorAsync", "AllCourse", new { })
+            </div> *@
+            <div class="col-12 course-table">
+                <div class="row">
+                    <div class="col-md-12  ml-auto" style="text-align:right">
+                        @using (Html.BeginForm("GeneratePdfCorporateItTraining", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                        {
+                            @Html.Hidden("PageIndex")
+                            @Html.Hidden("Country")
+                            @Html.Hidden("Currency")
+                        <button type="submit" class="btn btn-secondary dwn-pdf-button" >
+                            Generate PDF <i class="fa fa-download" aria-hidden="true"></i>
+                        </button>
+                        }
+                    </div>
+                </div>
+                <table id="table_id" class="Koenig-data-table table table-bordered table-condensed table-hover table-striped course-and-certifi" cellspacing="0">
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+  <div class="modal fade" id="registerForm" tabindex="-1" role="dialog" aria-labelledby="registerForm" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header px-3" style="background: #008dd1; color: white;">
+                    <h5 class="modal-title" id="exampleModalLabel">Register Now</h5>
+                    <button style="color: #fff; opacity: 1;" type="button" id="webiclose1" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label>Name*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Email*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Phone No.*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Course*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Remarks</label>
+                            <textarea type="text" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="text-right">
+                            <button class="btn btn-primary">Submit</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+<div id="dialog-edit-vender" style="display: none"></div>
+
+<script>
+    let Country = "@ViewBag.Country";
+    let NewVendorPopupSchduleUrl = "@Url.Action("ScheduleBookYourSet", "Vendor", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Vendor",Amount="AmountVal",Duration="Duration5"})";//$(this).attr('href');
+    let Continent = '@ViewBag.Continent';
+    let IsMobileDevice = "@Request.Browser.IsMobileDevice";
+    let VId = "";
+    let TId = "";
+    
+</script>
+<script src="@Url.Content("~/Scripts/jquery-2.2.4.js")"></script>
+<link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+<script src="~/Scripts/app/Comman/DataTable/jquery.dataTables.min.js"></script>
+<script src="~/Scripts/app/Comman/DataTable/AllKoenigDataTables.js"></script>
+<script src="~/AppJs/AllCorses.js"></script>
+<script>
+      function openVendorPopupSchdule(courseId, Country, cType,TType,Amount)
+      {
+           if (Amount == "On Request") {
+                    Amount = "";
+                 }
+                var IsCurr = $("#CurrencyId").val() == $("#_Currency").val() ? false : true;
+
+        var url = "@Url.Action("ScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",IsChangeCurrency="IsChangeCurrencyVal",Amount="AmountVal"})";//$(this).attr('href');
+        url = url.replace("-16",courseId);
+          url = url.replace("indiaa",Country.replace(/ /g,"_"));
+                url = url.replace("typeCC", cType);
+          url = url.replace("TType", TType);
+          url = url.replace("AmountVal", Amount);
+                url = url.replace(/&amp;/g, "&");
+                url = url.replace("IsChangeCurrencyVal", IsCurr);
+
+        //alert(url);
+            $("#dialog-edit-vender").dialog({
+                title: 'Check Availability of Seat',
+                autoOpen: false,
+                resizable: false,
+                height: 480,
+                width: 700,
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    $(this).load(url);
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+            });
+
+                var EmailIcon = 'Check Availability of Seat &nbsp;&nbsp; <i class="fa fa-envelope-o" style="color:white;"></i> <a href="mailto:info@koenig-solutions.com" style="color:white;">info@koenig-solutions.com</a>';
+                $(".ui-dialog-title").html("");
+                $(".ui-dialog-title").append(EmailIcon);
+
+                 $("body").on("click",".ui-widget-overlay",function() {
+                   $('#dialog-edit-vender').dialog( "close" );
+                 });
+
+                $("#dialog-edit-vender").dialog('open');
+
+            return false;
+    }
+
+    $(document).ready(function () {
+        $('.Vchkclass').click(function () {
+            $('#Vchk0').prop('checked', false);
+            var sList = "";
+            $('.Vchkclass:input:checkbox:checked').each(function () {
+                if (this.checked) {
+                    if (sList == "") {
+                        sList += this.value 
+                    } else {
+                        sList +=","+this.value 
+                    }
+                  //  sList += this.value + ",";
+                }                
+            }); 
+            VId = sList;
+            if (sList == "") {
+                $('#Vchk0').prop('checked', true);
+            }
+            AddFilter();
+            
+        });
+        $('.Tchkclass').click(function () {
+            $('#Tchk0').prop('checked', false);          
+            var sList = "";
+            $('.Tchkclass:input:checkbox:checked').each(function () {
+                if (this.checked) {
+                    if (sList == "") {
+                        sList += this.value
+                    } else {
+                        sList += "," + this.value
+                    }
+                    //  sList += this.value + ",";
+                }
+            });
+            TId = sList;
+            if (sList == "") {
+                $('#Tchk0').prop('checked', true);          
+            }
+            AddFilter();
+           
+        });
+        $('#Tchk0').click(function () {
+            TId = "";
+            if ($(this).is(':checked')) {
+                $('.Tchkclass').prop('checked', false)
+               
+            }
+            AddFilter();
+            
+        });
+        $('#Vchk0').click(function () {
+            VId = "";
+            if ($(this).is(':checked')) {
+                $('.Vchkclass').prop('checked', false);
+                
+            }
+            AddFilter();
+
+        });
+    });
+</script>

@@ -1,0 +1,389 @@
+﻿@model List<Koenig.Web.Models.WebinarTableModelNew>
+
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+
+    var timeZoneAbbreviation = "";
+    var TimeZone = "India Standard Time";
+
+
+    List<Koenig.Web.Models.WebinarTableListModelNew> _model = new List<Koenig.Web.Models.WebinarTableListModelNew>();
+    var CurrentDate = DateTime.Now;
+    var UpcomingWebinars = Model.Where(x => x.Date.GetValueOrDefault() >= CurrentDate).OrderBy(x => x.Date).ToList();
+    var PastWebinars = Model.Where(x => x.Date.GetValueOrDefault() <= CurrentDate).ToList();
+
+
+    _model = (from c in UpcomingWebinars
+              group c by new
+              {
+                  c.CId,
+                  c.CName,
+                  c.Topic
+              } into gcs
+              select new Koenig.Web.Models.WebinarTableListModelNew()
+              {
+                  CId = gcs.Key.CId,
+                  CName = gcs.Key.CName,
+                  Topic = gcs.Key.Topic,
+                  WebinarTable = gcs.Select(x => new Koenig.Web.Models.WebinarTableModelNew
+                  {
+                      CId = x.CId,
+                      CName = x.CName,
+                      Topic = x.Topic,
+                      CityID = x.CityID,
+                      CountryID = x.CountryID,
+                      CourseURL = x.CourseURL,
+                      Date = x.Date,
+                      Duration = x.Duration,
+                      EmpId = x.EmpId,
+                      KeyPoint = x.KeyPoint,
+                      RecordedVideoLink = x.RecordedVideoLink,
+                      Time = x.Time,
+                      TimeZone = x.TimeZone,
+                      TrainerName = x.TrainerName,
+                      Type = x.Type,
+                      VendorId = x.VendorId,
+                      WebinarID = x.WebinarID,
+                      WebinarUrl = x.WebinarUrl,
+                      WebsiteHtml = x.WebsiteHtml,
+                      TrainerID = x.TrainerID,
+                  }).ToList()
+              }).ToList();
+
+
+    string Country = Convert.ToString(ViewBag.country);
+
+
+}
+
+
+@if (Model != null)
+{
+    if (Model != null && Model.Count() > 0)
+    {
+        <link href="~/Content/Upcoming.css" rel="stylesheet" />
+        <style>
+            .breadcrumb-item {
+                align-items: center;
+                justify-content: center;
+            }
+
+
+            .form-control {
+                height: calc(2.25rem + 2px);
+            }
+
+            h2.content-heading {
+                margin-bottom: 20px;
+            }
+
+            .bg-shade2 {
+                border: 1px solid #dddddd;
+                /* background-color: #b7e9f7;*/
+                margin: 15px 0 0;
+                min-height: 190px;
+                height: 100%;
+                padding: 15px 30px 25px 15px;
+                border-radius: 4px;
+                box-shadow: 1px 1px 1px #b1b1b1;
+                background: #f2fcff; /* Old browsers */
+                background: -moz-radial-gradient(center, ellipse cover, #f2fcff 1%, #b7e9f7 100%); /* FF3.6-15 */
+                background: -webkit-radial-gradient(center, ellipse cover, #f2fcff 1%,#b7e9f7 100%); /* Chrome10-25,Safari5.1-6 */
+                background: radial-gradient(ellipse at center, #f2fcff 1%,#b7e9f7 100%); /* W3C, IE10+, FF16+, Chrome26+, Opera12+, Safari7+ */
+                filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#f2fcff', endColorstr='#b7e9f7',GradientType=1 ); /* IE6-9 fallback on horizontal gradient */
+            }
+
+            .text-c {
+                color: #000000;
+                text-align: center;
+                font-family: Calibri;
+            }
+
+            .bg-shade2 h4.heading {
+                font-weight: normal;
+                font-size: 18px;
+            }
+
+            .btnJoin {
+                /*position: absolute;*/
+                margin-top: inherit;
+                margin-bottom: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+            }
+
+                .btnJoin a {
+                    background-color: #4caf50;
+                    border: none;
+                    border-radius: 2px;
+                    color: #ffffff !important;
+                    padding: 5px 10px;
+                    text-align: center;
+                    text-decoration: none;
+                    display: inline-block;
+                    font-weight: normal;
+                    font-size: 14px;
+                    position: relative;
+                    cursor: pointer;
+                    bottom: 20px;
+                }
+
+                    .btnJoin a:hover {
+                        background-color: #e0a800;
+                    }
+
+
+
+            .btnJoin1 {
+                margin-top: 26%;
+                margin-bottom: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+            }
+
+                .btnJoin1 a {
+                    background-color: #4caf50;
+                    border: none;
+                    border-radius: 2px;
+                    color: #ffffff !important;
+                    padding: 5px 10px;
+                    text-align: center;
+                    text-decoration: none;
+                    display: inline-block;
+                    font-weight: normal;
+                    font-size: 14px;
+                    position: relative;
+                    cursor: pointer;
+                    bottom: 20px;
+                }
+
+                    .btnJoin1 a:hover {
+                        background-color: #e0a800;
+                    }
+
+            .dur {
+                height: 80px;
+            }
+
+            .colsp {
+                position: absolute;
+                right: 25px;
+                top: 40px;
+                font-size: 26px !important;
+                color: #007bff;
+                margin-top: -13px;
+            }
+
+            /*.text-c a {
+                color: #000000;
+            }
+*/
+            .text-c ul li {
+                text-align: left;
+            }
+
+            .shed {
+                box-shadow: inset 0px -11px 8px -10px #ccc;
+            }
+
+            .dur + .dur {
+                height: 30px;
+            }
+
+                .dur + .dur + .dur {
+                    height: 60px;
+                }
+
+            @@media only screen and (min-device-width:320px) and (max-device-width:560px) {
+
+                .main-heading > h3 a {
+                    float: left;
+                    width: 100%;
+                }
+            }
+
+
+
+
+            @@media (max-device-width :768px) {
+                .main-heading h3 {
+                    float: left;
+                    height: auto;
+                    width: 100%;
+                }
+            }
+        </style>
+
+        <div class="col-md-12 bg-light-blue p-4">
+            <label>
+                <b>  <a href="https://www.koenig-solutions.com/upcoming-webinars" target="_blank" onclick="commonLOG('Koenig Webinars', 'Koenig Webinars Link Clicked ', 'LET Webinar')">Upcoming Webinar(s)</a></b>
+            </label>
+            <div class="row" id="accordion" role="tablist" aria-multiselectable="true">              
+                @foreach (var model1 in _model)
+                {
+                    //if (model1.WebinarTable != null && model1.WebinarTable.Count > 1)
+                    //{
+                    int count = 0;
+
+                    string Topic = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.Topic).FirstOrDefault();
+                    string WebsiteHtml = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.WebsiteHtml).FirstOrDefault();
+                    string TrainerName = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.TrainerName).FirstOrDefault();
+                    string EmpId = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.EmpId.ToString()).FirstOrDefault();
+                    string VendorId = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.VendorId.ToString()).FirstOrDefault();
+                    string CId = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.CId.ToString()).FirstOrDefault();
+                    decimal? Duration = model1.WebinarTable.Where(x => x.CId == model1.CId).Select(x => x.Duration).FirstOrDefault();
+                    string _info = string.Concat(EmpId.ToString(), ",", VendorId.ToString(), ",", CId.ToString());
+                    string info = Koenig.Web.ControllerFactory.CryptorEngine.EncodeToBase64(_info);
+                    <div class="col-lg-4 col-md-6 pb-4">
+                        <div class="text-c bg-shade2">
+                            <a class="" onclick="toggleTag(this)" data-bs-toggle="collapse" data-bs-parent="#accordion" href="#collapseOne@(model1.CId)" aria-bs-expanded="false" aria-bs-controls="collapseThree">
+                                <i class='fa fa-caret-down colsp'></i>
+                                <b>@Topic</b>
+                            </a>
+                            <div id="collapseOne@(model1.CId)" class="panel-collapse collapse in" role="tabpanel" aria-bs-labelledby="headingOne">
+                                <div class="panel-body">
+                                    <b>
+                                        @Html.Raw(WebsiteHtml)
+                                    </b>
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(TrainerName))
+                            {
+                                <p style="margin-bottom: 0.5rem;">
+                                    <b>Presenter</b> :- <a target="_blank" style="color: #007bff!important; text-decoration:underline!important" href="https://rms.koenig-solutions.com/reviewresume.aspx?i=@info">@TrainerName</a>
+                                </p>
+                            }
+                            <div class="dur" style="height:30px">
+                                <b>Duration:</b><span>
+
+                                    @if (Duration == null || Duration == 1)
+                                    {
+                                        <span>1 Hour</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@Decimal.ToInt32(Duration ?? 0) Hours</span>
+                                    }
+
+                                </span>
+
+                            </div>
+
+                            @foreach (var item in model1.WebinarTable)
+                            {
+                                var Convertdatetime = ((Koenig.Web.Controllers.StudentDetailController)this.ViewContext.Controller).GetConvertedTime1(item.Date.GetValueOrDefault(), item.Time, item.TimeZone, Country);
+                                var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+                                var date = new DateTime(item.Date.GetValueOrDefault().Year, item.Date.GetValueOrDefault().Month, item.Date.GetValueOrDefault().Day, Convertime.Hour, Convertime.Minute, Convertime.Second);
+                                string rname = "r" + item.CId.ToString();
+                                <div class="dur">
+                                    <div style="color: #000000;">
+                                        @if (count == 0)
+                                        {
+                                            @*<input type="radio" checked="checked" value="@item.WebinarID" id="@rname" name="@rname" />*@
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span><span>at</span><span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                            if (!string.IsNullOrEmpty(@item.WebinarUrl))
+                                            {
+                                                var dateOne = DateTime.Now;
+                                                var diff = Convertime.Subtract(dateOne);
+
+                                                //if (item.Date.GetValueOrDefault().Date == CurrentDate.Date && diff.Hours <= 2)
+                                                //{
+                                                    <a href="@item.WebinarUrl" target="_blank" onclick="commonLOG('Webinar Click to join link Clicked', 'Webinar Click to join link Clicked', 'LET Webinar');">
+                                                        Click to Join
+                                                    </a>
+                                                //}
+                                            }
+
+
+                                        }
+                                        else
+                                        {
+                                            @*<input type="radio" value="@item.WebinarID" id="@rname" name="@rname" />*@ 
+                                            
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span><span>at</span><span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                            if (!string.IsNullOrEmpty(@item.WebinarUrl))
+                                            {
+                                                //if (item.Date.GetValueOrDefault().Date == CurrentDate.Date && Convertime < DateTime.Now)
+                                                //{
+                                                    <a href="@item.WebinarUrl" target="_blank">
+                                                        Click to Join
+                                                    </a>
+                                                //}
+                                            }
+                                        }
+
+                                    </div>
+                                </div>
+                                count++;
+                            }
+                            @*<div class="btnJoin">
+                                <a href="javascript:void()" class="book-btn-mobile">Join</a>
+                            </div>*@
+                        </div>
+                    </div>
+
+                }
+
+            </div>
+
+
+
+
+
+
+            @*<table class="table table-bordered custom-table mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="text-align:center;">Topic</th>
+                            <th scope="col" style="text-align:center;">Date</th>
+                            <th scope="col" style="text-align:center;">Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        foreach (var qId in Model.enqWebinar)
+                        {
+
+                            {
+                                timeZoneAbbreviation = SelectHelper.GetStandardName(qId.TimeZone);
+                            }
+
+                            <tr>
+                                <td style="text-align:center;" data-title="Topic">
+                                    @qId.Topic
+                                </td>
+                                <td style="text-align:center;" data-title="Date">
+                                    <span style="text-align:center;">
+                                        @Convert.ToDateTime(@qId.WebinarDate).ToString("dd MMM yy")
+                                        @timeZoneAbbreviation
+                                    </span>
+                                </td>
+                                <td style="text-align:center;" data-title="Correct">
+                                    <a href="@qId.WebinarUrl" target="_blank">Join</a>
+                                </td>
+                            </tr>
+
+                        }
+                    </tbody>
+                </table>*@
+
+
+
+
+        </div>
+
+
+        <script>
+            function toggleTag(input) {
+
+                if ($(input).find("i").hasClass('fa-caret-down')) {
+                    $(input).find(".fa").addClass("fa-caret-up").removeClass("fa-caret-down");
+                } else {
+                    $(input).find(".fa").addClass("fa-caret-down").removeClass("fa-caret-up");
+                }
+            }
+
+        </script>
+    }
+}

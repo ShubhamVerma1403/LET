@@ -1,0 +1,260 @@
+﻿@model List<Koenig.Web.Models.TechnologyModel>
+@{
+    Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+    ViewBag.Title = "Technology Courses | Free Demo Class| Koenig Solutions";
+    ViewBag.MetaDescription = "IT training and certifications course catalog. Browse courses taught by industry experts in our virtual classroom, become trained and certified today. Enroll Now!";
+}
+
+@{
+    string Paging()
+    {
+
+        int PageNumber = 1;
+        int PageSize = 60;
+        decimal TotalRecords = Convert.ToDecimal(312);
+        string ClassName = "myClass";
+        string DisableClassName = "myDisableClass";
+
+        var ReturnValue = "";
+        decimal Ceiling = (TotalRecords / PageSize);
+        var TotalPages = Math.Ceiling(Ceiling);
+
+        if (+PageNumber > 1)
+        {
+            if (+PageNumber == 2)
+                ReturnValue = ReturnValue + "<a pn='" + (+PageNumber - 1) + "' class='" + ClassName + "'>Previous</a>";
+            else
+            {
+                ReturnValue = ReturnValue + "<a pn='";
+                ReturnValue = ReturnValue + (+PageNumber - 1) + "' class='" + ClassName + "'>Previous</a>";
+            }
+        }
+        else
+            ReturnValue = ReturnValue + "<span class='" + DisableClassName + "'>Previous</span>";
+        if ((+PageNumber - 3) > 1)
+            ReturnValue = ReturnValue + "<a pn='1' class='" + ClassName + "'>1</a>";
+        for (var i = +PageNumber - 3; i <= +PageNumber; i++)
+            if (i >= 1)
+            {
+                if (+PageNumber != i)
+                {
+                    ReturnValue = ReturnValue + "<a pn='";
+                    ReturnValue = ReturnValue + i + "' class='" + ClassName + "'>" + i + "</a>";
+                }
+                else
+                {
+                    ReturnValue = ReturnValue + "<span style='font-weight:bold;'>" + i + "</span>";
+                }
+            }
+        for (var i = +PageNumber + 1; i <= +PageNumber + 3; i++)
+            if (i <= TotalPages)
+            {
+                if (+PageNumber != i)
+                {
+                    ReturnValue = ReturnValue + "<a pn='";
+                    ReturnValue = ReturnValue + i + "' class='" + ClassName + "'>" + i + "</a>";
+                }
+                else
+                {
+                    ReturnValue = ReturnValue + "<span style='font-weight:bold;'>" + i + "</span>";
+                }
+            }
+        if ((+PageNumber + 3) < TotalPages)
+        {
+            ReturnValue = ReturnValue + "<a pn='";
+            ReturnValue = ReturnValue + TotalPages + "' class='" + ClassName + "'>" + TotalPages + "</a>";
+        }
+        if (+PageNumber < TotalPages)
+        {
+            ReturnValue = ReturnValue + "<a pn='";
+            ReturnValue = ReturnValue + (+PageNumber + 1) + "' class='" + ClassName + "'>Next</a>";
+        }
+        else
+            ReturnValue = ReturnValue + "<span class='" + DisableClassName + "'>Next</span>";
+
+        return (ReturnValue);
+
+    }
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item">
+        <a href="#">All Technologies</a>
+    </li>
+}
+
+<!------ Include the above in your HEAD tag ---------->
+
+<style>
+    /*body{
+        background: #eee;
+    }*/
+    span {
+        font-size: 15px;
+    }
+
+    /*.box{
+        padding:60px 0px;
+    }*/
+
+    .border_Color {
+        border: 1px solid #e3e3e3;
+    }
+
+    .box-part {
+        background: #FFF;
+        border-radius: 4px;
+        padding: 10px 0px;
+        /*padding: 60px 10px;
+        margin: 30px 0px;*/
+        height: 100%;
+    }
+
+    .text {
+        margin: 20px 0px;
+    }
+
+    /*.fa {
+        color: #4183D7;
+    }*/
+
+    .exam-pass-tech-all-tech {
+        width: 150px;
+        height: 87px;
+        margin: 0 auto;
+    }
+
+    .mb-4 {
+        margin-bottom: 1.5rem !important;
+    }
+
+    .all-tech-head h4 {
+        font-size: 1.1rem;
+        height: 42px;
+        overflow: hidden;
+    }
+
+    .all-tech-head h1 {
+        font-size: 1.4rem;
+        height: 53px;
+        overflow: hidden;
+    }
+
+    .all-tech-text span {
+        height: 52px;
+        display: block;
+        overflow: hidden;
+        /* text-overflow: ellipsis; */
+        /* white-space: nowrap; */
+        /* padding: 0px 10px;*/
+    }
+
+    .logo-silder-height-single {
+        height: 86px;
+    }
+</style>
+<style>
+
+    #pagingDiv {
+        padding-top: 15px;
+    }
+
+        #pagingDiv > .myDisableClass {
+            /*background-color: #4CAF50;*/
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+        #pagingDiv .myClass {
+            /*background-color: #ebbebe;*/
+        }
+
+        #pagingDiv a, #pagingDiv span {
+            position: relative;
+            display: inline-block;
+            padding: .5rem .75rem;
+            margin-left: -1px;
+            line-height: 1.25;
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+            #pagingDiv a:hover {
+                cursor: pointer;
+                background: #fefefe;
+                background: -webkit-gradient(linear, 0% 0%, 0% 100%, from(#FEFEFE), to(#f0f0f0));
+                background: -moz-linear-gradient(0% 0% 270deg,#FEFEFE, #f0f0f0);
+            }
+
+            #pagingDiv a.active {
+                border: none;
+                background: #616161;
+                box-shadow: inset 0px 0px 8px rgba(0,0,0, .5), 0px 1px 0px rgba(255,255,255, .8);
+                color: #f0f0f0;
+                text-shadow: 0px 0px 3px rgba(0,0,0, .5);
+            }
+
+        #pagingDiv span {
+            /*color: #f0f0f0;
+            background: #616161;*/
+            z-index: 3;
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+            /*margin-right: 10px;*/
+        }
+</style>
+
+<div class="row">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 ">
+        <div id="divTech">
+            @Html.Partial(@"~\Views\Technology\Partial\pvAllTechnology.cshtml", Model)
+        </div>
+
+        <div class="w-100 text-center" id="loaderid">
+        </div>
+        <div class="w-100 text-center" id="pagingDiv">
+            @Html.Raw(Paging())
+        </div>
+    </div>
+</div>
+<br />
+<br />
+
+@*<div class="row" style="margin-bottom: 16px!important;">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 text-center">
+
+            <div id="loaderTech"></div>
+            <input type="button" class="btn btn-primary" value="View More" id="btnviewmore" onclick="fnGetTechnology();" />
+
+        </div>
+    </div>*@
+
+<div id="TehcenqueryModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" class="modal">
+    <div class="modal-dialog">
+        <div class="modal-content" id="_TehcEnquery">
+        </div>
+    </div>
+</div>
+@*<script src="~/Scripts/app/AllTechnologyJs_v1.js"></script>*@
+<script async src="@Url.Content("~/AppJs/AllTechnologyJs_v1.js")"></script>
+
+<script async src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+<script>
+    function OnEnqSuccess(response) {
+
+        if (response.IsStatus == true) {
+            window.location.href = '@Url.Action("Thankyou", "Home")';
+        } else {
+            if (response.Message != "") {
+                bootbox.alert(response.Message);
+            }
+
+        }
+    }
+</script>
+
+ 

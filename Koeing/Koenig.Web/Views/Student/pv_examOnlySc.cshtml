@@ -1,0 +1,73 @@
+﻿@{
+    SessionHelper sessionHelper = new SessionHelper();
+    string Name = sessionHelper.Name;
+    string Email = sessionHelper.Email;
+    int clientid = Convert.ToInt32(sessionHelper.UserId);
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var examonlyscs = _unitOfWork.KoenigDB.vw_exam_only_sc.Where(w => w.ClientId == clientid).ToList();
+
+}
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+            <h4 class="modal-title" style="text-align:center">Exam Only Scs</h4>
+
+        </div>
+        <div class="modal-body" id="buyexambody">
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            @if (examonlyscs.Count > 0)
+                            {
+                                <table class="table table-striped">
+                                    <tr>
+                                        <th>
+                                            Exam Name
+                                        </th>
+                                        <th>
+                                            #Pax
+                                        </th>
+                                        <th>
+                                            Purchased Date
+                                        </th>
+                                    </tr>
+                                    @foreach (var es in examonlyscs)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @es.EName
+                                            </td>
+                                            <td>
+                                                @es.NoOfParticipants
+                                            </td>
+                                            <td>
+                                                @Convert.ToDateTime(es.CreatedOn).ToString("dd MMM yyyy")
+                                            </td>
+                                        </tr>
+                                    }
+
+                                </table>
+
+                            }
+                            else
+                            {
+                                <div>
+                                    No Record Found
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        <div class="modal-footer" id="f1">
+            <button type="button" onclick="clear()" id="btnclose" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+    </div>
+</div>
+

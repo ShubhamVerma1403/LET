@@ -1,0 +1,487 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@{
+    //Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    //DateTime CurrentDate = DateTime.Now;
+
+    //string url = string.Empty;
+    //if (Model.StudentAssignment.ClientId > 0 && Model.StudentAssignment.SCID > 0 && Model.StudentAssignment.CourseId > 0)
+    //{
+    //    string parameter = "Id=" + Model.StudentAssignment.ClientId + "&SCID=" + Model.StudentAssignment.SCID + "&CID=" + Model.StudentAssignment.CourseId + "";
+    //    url = EnDeFile.EnDec.EncryptRoleId(parameter);
+    //}
+
+    var cnt = 1;
+
+}
+
+@*<input type="hidden" id="hdnClientName" value="@Model.StudentAssignment.StdName" />
+    <input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+    <input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+    <input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+    <input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+    <input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+    <input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+    <input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+*@
+<input type="hidden" id="hdnMode" value="@Model.StudentAssignment.Mode" />
+<input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+
+@if (Model != null)
+{
+    if (Model.eeds_info != null)
+    {
+        if (Model.eeds_info.Count > 0)
+        {
+            <div class="row main-box justify-content-around">
+                <div class="col-md-12 bg-light-blue p-4">
+                    <label><b>Personal Information</b></label>
+
+                    <a href="" data-bs-toggle="modal" data-bs-target="#editEEDSProfile" data-bs-backdrop="static" data-bs-keyboard="false">
+                        <i class="fas fa-edit"></i>
+                    </a>
+
+
+                    <table class="table table-bordered custom-table mb-0">
+                        <tbody>
+                            <tr>
+                                <td><b><i class="fa-solid fa-book"></i> Name</b></td>
+                                <td>
+                                    @Model.eeds_info[0].Name
+                                </td>
+                            </tr>
+
+                            @if (!String.IsNullOrEmpty(@Model.eeds_info[0].City)&& @Model.eeds_info[0].City!="0")
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> City </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            @Model.eeds_info[0].City
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (!String.IsNullOrEmpty(@Model.eeds_info[0].Country))
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Country </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            @Model.eeds_info[0].Country
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (!String.IsNullOrEmpty(@Model.eeds_info[0].MobileNo))
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Mobile Number </b>
+                                    </td>
+                                    <td>
+                                        <label id="mobileTxt">
+                                            @Model.eeds_info[0].MobileNo
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Mobile Number </b>
+                                    </td>
+                                    <td>
+                                        <label id="mobileTxt">
+                                            not Updated
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (!String.IsNullOrEmpty(@Model.eeds_info[0].Skill))
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Skill </b>
+                                    </td>
+                                    <td>
+                                        <label id="skillTxt">
+                                            @Model.eeds_info[0].Skill
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Skill </b>
+                                    </td>
+                                    <td>
+                                        <label id="skillTxt">
+                                            Not Updated
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (!String.IsNullOrEmpty(@Model.eeds_info[0].ResumePath))
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Resume </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            <a id="resumePath" href="@Model.eeds_info[0].ResumePath" target="_blank">Download</a>
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Resume </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            <a id="resumePath" href="#" target="_blank">Not Updated</a>
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+                            @if (!String.IsNullOrEmpty(@Model.eeds_info[0].referer))
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Referer Name </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            @Model.eeds_info[0].referer
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+
+
+                            @if (!String.IsNullOrEmpty(Model.eeds_info[0].Position))
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Position </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            @Model.eeds_info[0].Position
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (!String.IsNullOrEmpty(Model.eeds_info[0].flagStatus))
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Status </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            @Model.eeds_info[0].flagStatus
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+
+                            @if (Convert.ToDateTime(Model.eeds_info[0].DOJ).Date != Convert.ToDateTime("1900-01-01").Date)
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Date of Joining </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            @Model.eeds_info[0].DOJ.ToString("dd MMM yyyy")
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+                            else if (Convert.ToDateTime(Model.eeds_info[0].ExpectedJoiningDate).Date != Convert.ToDateTime("1900-01-01").Date)
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-book"></i> Expected Date of Joining </b>
+                                    </td>
+                                    <td>
+                                        <label>
+                                            @Model.eeds_info[0].ExpectedJoiningDate
+                                        </label>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+
+                    @*@using (Html.BeginForm("Upload", "Home", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                        {*@
+
+                    @using (Ajax.BeginForm("UpdateProfileEEDS", "StudentDetail",
+            new AjaxOptions
+            {
+                OnSuccess = "ReferenceSaved1",
+                OnFailure = "ReferenceThrownException",
+                HttpMethod = "Post",
+                OnBegin = "ShowLoader",
+                OnComplete = "HideLoader",
+                InsertionMode = InsertionMode.Replace,
+
+            }
+            , new { enctype = "multipart/form-data" }
+            )
+            )
+                    {
+                        <div class="modal fade" id="editEEDSProfile" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Update Details</h5>
+                                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                    </div>
+                                    <div class="modal-body">
+                                        @Html.AntiForgeryToken()
+                                        <div class="row">
+                                            <div class="col-md-6 form-group">
+                                                <label>Mobile No.</label>
+                                                <input type="text" required name="profile-mobile" id="profile-mobile" class="form-control" />
+                                            </div>
+                                            <div class="col-md-6 form-group mb-2">
+                                                <label>Skill</label>
+                                                <input type="text" required id="profile-skill" name="profile-skill" class="form-control" />
+                                            </div>
+                                            <div class="col-md-6 form-group mb-2">
+                                                <label>Upload Resume</label>
+                                                <input type="file" name="file" />
+                                            </div>
+
+                                            <div class="col-md-6 form-group mb-2">
+                                                <label></label>
+                                                <input type="hidden" name="profile-id" value=" @Model.eeds_info[0].Id" />
+                                                <button type="submit" class="btn btn-primary form-control">Submit</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row main-box mb-4 justify-content-around">
+                <div class="col-md-12 bg-light-blue p-4 mb-4">
+                    No Record Found.
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="row main-box mb-4 justify-content-around">
+            <div class="col-md-12 bg-light-blue p-4 mb-4">
+                No Record Found.
+            </div>
+        </div>
+    }
+
+
+    if (Model.eeds_info != null)
+    {
+        if (Model.eeds_info.Count()>0)
+        {
+            if (Model.eeds_info[0].interviewDetail.Count > 0)
+            {
+                foreach (var vv in Model.eeds_info[0].interviewDetail)
+                {
+                    <div class="row main-box justify-content-around">
+                        <div class="col-md-12 bg-light-blue p-4">
+                            <label><b>Schedule @cnt</b></label>
+                            <table class="table table-bordered custom-table mb-0">
+                                <tbody>
+                                    @if (Convert.ToDateTime(vv.scheduleDateTime).Date != Convert.ToDateTime("1900-01-01").Date)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <b><i class="fa-solid fa-book"></i> Date</b>
+                                            </td>
+                                            <td>
+                                                @Convert.ToDateTime(vv.scheduleDateTime).Date.ToString("dd MMM yyyy")
+                                            </td>
+                                        </tr>
+                                    }
+
+
+                                    @if (vv.Duration != 0)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <b><i class="fa-solid fa-book"></i> Duration</b>
+                                            </td>
+                                            <td>
+                                                @vv.Duration.ToString("0") minutes.
+                                            </td>
+                                        </tr>
+                                    }
+
+                                    @*@if (!String.IsNullOrEmpty(@Model.eeds_info[0].interviewDetail[0].PositionId))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <b><i class="fa-solid fa-book"></i>  </b>
+                                                </td>
+                                                <td>
+                                                    <label>
+                                                    </label>
+                                                </td>
+                                            </tr>
+                                        }*@
+
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                        {
+                            cnt = cnt + 1;
+                         }
+                     }
+                 }
+             }
+         }
+
+
+     }
+     else
+     {
+        <div class="row main-box mb-4 justify-content-around">
+            <div class="col-md-12 bg-light-blue p-4 mb-4">
+                No Record Found.
+            </div>
+        </div>
+    }
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+
+
+<script>
+
+    $(function () {
+
+        
+
+        if ($('#hdnMode').val() == "21" || $('#hdnMode').val() == "22" || $('#hdnMode').val() == "18") {
+
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white-flexi-logo.svg');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/flexi');
+            $('#dvFAQopt').show();
+        }
+        else if ($('#hdnMode').val() == "-9999") {
+            $('#dvFAQopt').hide();
+        }
+        else if ($('#hdnMode').val() == "-9990") {
+            $('#dvFAQopt').hide();
+        }
+        else {
+
+            $('#dvFAQopt').show();
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white_logo1.png');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/');
+        }
+
+        $('#lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val() + "</b>");
+
+    });
+
+
+</script>
+
+<script>
+    function ReferenceSaved(response) {
+        if (response.status) {
+            $(".close").click();
+            //$("#alternateEmail").val("");
+            //$("#confirmAlternateEmail").val("");
+            bootbox.alert(response.message);
+        } else {
+            bootbox.alert(response.message);
+        }
+    }
+
+    function ReferenceSaved1(response) {
+
+        $(".close").click();
+        bootbox.alert(response.message);
+        debugger;
+        var upd = response.txt.split("|");
+        debugger;
+        if (upd.length > 0) {
+            debugger;
+            if (upd[0].length > 0) {
+                // mobile
+                debugger;
+                $('#mobileTxt').text(upd[0]);
+            }
+
+            if (upd[1].length > 0) {
+                // skill
+                debugger;
+                $('#skillTxt').text(upd[1]);
+            }
+
+            if (upd[2].length > 0) {
+                // resume
+                debugger;
+                $('#resumePath').text("Download");
+                $('#resumePath').attr("href", upd[2]);
+
+            }
+            debugger;
+
+        }
+    }
+
+
+    function ReferenceThrownException(response) {
+      
+            $(".close").click();
+            //$("#alternateEmail").val("");
+            //$("#confirmAlternateEmail").val("");
+            bootbox.alert(response.message);
+      
+    }
+
+
+</script>

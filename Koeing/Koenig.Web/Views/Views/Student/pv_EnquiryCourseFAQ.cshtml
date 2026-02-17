@@ -1,0 +1,378 @@
+﻿
+@model Koenig.Web.Models.CourseDetailViewModel
+@using Koenig.Web.Models;
+@{
+
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+    string OfficialCoursewar = Convert.ToString(ViewBag.OfficialCoursewar);
+    string faqVendor = Convert.ToString(ViewBag.faqVendor);
+    string faqCourseName = Convert.ToString(ViewBag.faqCourseName);
+    int faqQubitsTest = Convert.ToInt32(ViewBag.faqQubitsTest);
+    int faqRemoteLabs = Convert.ToInt32(ViewBag.faqRemoteLabs);
+    List<Koenig.Web.Models.FaqQusAns> CourseFaqList = new List<Koenig.Web.Models.FaqQusAns>();
+    List<SimilarCourseModel> SimilarCourseList = new List<SimilarCourseModel>();
+
+}
+
+@if (Model.similarCourse != null && !string.IsNullOrEmpty(Model.similarCourse.CourseNameFirst))
+{
+    SimilarCourseList.Add(new SimilarCourseModel { CourseId1 = Model.similarCourse.CourseId1, CourseNameFirst = Model.similarCourse.CourseNameFirst, ExplanationText = Model.similarCourse.ExplanationText });
+    SimilarCourseList.Add(new SimilarCourseModel { CourseId1 = Model.similarCourse.CourseId2, CourseNameFirst = Model.similarCourse.CourseNameSecond, ExplanationText = Model.similarCourse.ExplanationText });
+
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (Model.FaqQusAnsList != null && Model.AutoFQAList.Count > 0)
+        {
+            <h2 class="text-center">FAQ's</h2>
+            <div class="bs-example" @(Model.FaqQusAnsList.Count() == 0 ? "style=margin-bottom:24px" : "")>
+                <div class="accordion" id="accordionExample">
+
+                    @if (Model.country.ToLower() != "india".ToLower())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="headingOne0">
+                                <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#collapse0" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                    
+                                    Is GST/ VAT applicable on the published fee?
+                                </button>
+                            </div>
+                            <div id="collapse0" class="collapse" aria-bs-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                @if (Model.country.ToLower() == "united kingdom".ToLower() || Model.country.ToLower() == "australia".ToLower() || Model.country.ToLower() == "united states".ToLower() || Model.country.ToLower() == "canada".ToLower() || Model.country.ToLower() == "united arab emirates".ToLower())
+                                {
+                                    <div class="card-body">
+                                        Yes, fee excludes local taxes.
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="card-body">
+                                        No, the published fee includes all applicable taxes.
+                                    </div>
+
+                                }
+                            </div>
+                        </div>
+
+                        var obj = new Koenig.Web.Models.FaqQusAns
+                        {
+                            Question = "Is GST/ VAT applicable on the published fee?",
+                            Answer = " No, the published fee includes all applicable taxes."
+                        };
+
+                        CourseFaqList.Add(obj);
+                    }
+                    @{int Count = 1;}
+
+                    <div class="card">
+                        <div class="card-header" id="headingOne11">
+
+                            <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#collapse11" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                What does the fee include?
+                            </button>
+
+                        </div>
+                        <div id="collapse11" class="collapse" aria-bs-labelledby="headingOne11" data-bs-parent="#accordionExample">
+                            <div class="card-body">
+                                The Fee includes:
+                                <ul>
+                                    <li>@(!string.IsNullOrEmpty(OfficialCoursewar)? "(Official courseware)" : "Courseware")</li>
+                                    @if (faqQubitsTest > 0)
+                                    {
+                                        <li>Testing Via Qubits</li>
+                                    }
+                                    @if (faqRemoteLabs > 0)
+                                    {
+                                        <li>Remote Labs </li>
+                                    }
+                                </ul>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne12">
+
+                            <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#collapse12" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                Is Koenig Solutions an accredited training provider to deliver @faqCourseName?
+                            </button>
+
+                        </div>
+                        <div id="collapse12" class="collapse" aria-bs-labelledby="headingOne12" data-bs-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, Koenig Solutions is a
+                                @if (faqVendor == "Microsoft")
+                                {
+                                    <span>Microsoft Learning Partner</span>
+                                }
+                                else if (faqVendor == "VMware")
+                                {
+                                    <span>VMware accredited training centre</span>
+                                }
+                                else
+                                {
+                                    <span>   @faqVendor Learning Partner</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    @if (SimilarCourseList.Count > 0)
+                    {
+                        <div class="card">
+                            <div class="card-header" id="headingOne13">
+
+                                <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#collapse13" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                    What courses are similar to
+                                </button>
+
+                            </div>
+                            <div id="collapse13" class="collapse" aria-bs-labelledby="headingOne13" data-bs-parent="#accordionExample">
+                                <div class="card-body">
+                                    <ul>
+                                        <li>@SimilarCourseList.Where(x => x.CourseId1 != Model.CourseId).Select(x => x.CourseNameFirst).FirstOrDefault()</li>
+                                        @*<li>@SimilarCourseList.Where(x => x.CourseId2 != Model.CourseId).Select(x => x.CourseNameSecond).FirstOrDefault()</li>*@
+                                    </ul>
+
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @foreach (var item in Model.AutoFQAList)
+                    {
+                        var _count = Count++;
+
+                        if (item.QuestionId == 3 && item.Cost != null)
+                        {
+                            string _Price = "";
+
+                            <div class="card">
+                                <div class="card-header" id="headingOne@(_count)">
+                                    <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="@MvcHtmlString.Create("#collapse" + @_count)" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                        
+                                        @item.Question
+                                    </button>
+                                </div>
+                                <div id="@MvcHtmlString.Create("collapse" + @_count)" class="collapse" aria-bs-labelledby="headingOne@(_count)" data-bs-parent="#accordionExample">
+                                    <div class="card-body">
+                                        The cost is
+                                        <span>
+                                            @if (item.CurrencyId != null)
+                                            {
+                                                if (item.CurrencyId == 1)
+                                                {
+
+                                                    string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                    Price = Price + ".";
+                                                    <ins style='text-decoration: none!important;'>@Price.Replace("₹", "₹ ").Trim()</ins>
+                                                    _Price = Price.Replace("₹", "₹ ").Trim();
+                                                }
+                                                else if (item.CurrencyId == 2)
+                                                {
+                                                    string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                    Price = Price + ".";
+                                                    <ins style='text-decoration: none!important;'>@Price.Replace("₹", "USD ").Trim()</ins>
+                                                    _Price = Price.Replace("₹", "USD ").Trim();
+                                                }
+                                                else
+                                                {
+                                                    string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                    Price = Price + ".";
+                                                    <ins style='text-decoration: none!important;'>@Price.Replace("₹", "GBP ").Trim()</ins>
+                                                    _Price = Price.Replace("₹", "GBP ").Trim();
+                                                }
+                                            }
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            var obj = new Koenig.Web.Models.FaqQusAns
+                            {
+                                Question = item.Question,
+                                Answer = _Price
+                            };
+                            CourseFaqList.Add(obj);
+
+
+                        }
+                        else if (item.QuestionId == 1)
+                        {
+                            <div class="card">
+                                <div class="card-header" id="headingOne@(_count)">
+                                    <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="@MvcHtmlString.Create("#collapse" + @_count)" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                        
+                                        @*@item.Question*@
+                                        Which other courses do you offer in&nbsp;  <a href="@Url.Action("Details","Course",new {courseUrl= @item.TechnologyUrl.Replace(".aspx","")})">@item.Answer</a>?
+                                    </button>
+                                </div>
+                                <div id="@MvcHtmlString.Create("collapse" + @_count)" class="collapse" aria-bs-labelledby="headingOne@(_count)" data-bs-parent="#accordionExample">
+                                    <div class="card-body">
+                                        <p id="pid" class="column-list">
+                                            @*@MvcHtmlString.Create(@item.Answer)*@
+
+                                            @*We offer <a href="@Url.Action("Details","Course",new {courseUrl= @item.TechnologyUrl.Replace(".aspx","")})">@item.Answer</a>.*@
+                                            We offer below courses:
+
+                                            @foreach (var item1 in item.CourseListByTech)
+                                            {
+                                                <br />
+                                                if (item1.cType.ToLower() == "co")
+                                                {
+                                                    <a href='@Url.Action("Details", "Course", new { courseUrl = item1.CourseURL.Replace(".aspx", "") })'> @item1.CName</a>
+
+                                                }
+                                                else
+                                                {
+                                                    <a href='@Url.Action("Details", "Course", new { courseUrl = item1.CourseURL.Replace(".aspx", "") })'> @item1.CName</a>
+                                                }
+
+                                            }
+                                        </p>
+                                        <div id="loadingdiv_fqa" style="text-align:left;display:none;margin-bottom:20px;">
+                                            <img src="~/img/ajax-loader.gif" />
+                                        </div>
+                                        <input type="button" class="btn btn-primary" value="View More" id="btnviewmore" onclick="viewmore1();" />
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (item.QuestionId == 2)
+                        {
+                            <div class="card">
+                                <div class="card-header" id="headingOne@(_count)">
+                                    <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="@MvcHtmlString.Create("#collapse" + @_count)" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                        
+                                        @*@item.Question*@
+                                        Which courses are recommended before/after this course?
+                                    </button>
+                                </div>
+                                <div id="@MvcHtmlString.Create("collapse" + @_count)" class="collapse" aria-bs-labelledby="headingOne@(_count)" data-bs-parent="#accordionExample">
+                                    <div class="card-body column-list">
+                                        <a href="@Url.Action("Details","Course",new {courseUrl= @item.BeforeCourseURL.Replace(".aspx","")})">@item.BeforeName is recommended before.</a>
+                                        <a href="@Url.Action("Details","Course",new {courseUrl= @item.AfterCourseURL.Replace(".aspx","")})">@item.AfterName is recommended after.</a>
+                                        @*@MvcHtmlString.Create(@item.Answer)*@
+                                    </div>
+                                </div>
+                            </div>
+
+                            var obj = new Koenig.Web.Models.FaqQusAns
+                            {
+                                Question = "Which courses are recommended before/after this course?",
+                                Answer = "<a href='" + item.BeforeCourseURL.Replace(".aspx", "") + "'>" + item.BeforeName + " is recommended before.</a><br /><a href='" + item.AfterCourseURL.Replace(".aspx", "") + ">" + item.AfterName + " is recommended after.</a>",
+                            };
+                            CourseFaqList.Add(obj);
+
+                        }
+                        else if (item.QuestionId == 4 && item.Cost != null)
+                        {
+                            string _Price = "";
+
+                            <div class="card">
+                                <div class="card-header" id="headingOne@(_count)">
+
+                                    <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="@MvcHtmlString.Create("#collapse" + @_count)" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                        
+                                        @item.Question
+                                    </button>
+
+                                </div>
+                                <div id="@MvcHtmlString.Create("collapse" + @_count)" class="collapse" aria-bs-labelledby="headingOne@(_count)" data-bs-parent="#accordionExample">
+                                    <div class="card-body">
+                                        Fee can be included at an extra cost of
+                                        <span>
+                                            @if (item.CurrencyId != null)
+                                            {
+                                                if (item.CurrencyId == 1)
+                                                {
+
+                                                    string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                    Price = Price + ".";
+                                                    <ins style='text-decoration: none!important;'>@Price.Replace("₹", "₹ ").Trim()</ins>
+                                                    _Price = Price.Replace("₹", "₹ ").Trim();
+                                                }
+                                                else if (item.CurrencyId == 2)
+                                                {
+                                                    string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                    Price = Price + ".";
+                                                    <ins style='text-decoration: none!important;'>@Price.Replace("₹", "USD ").Trim()</ins>
+                                                    _Price = Price.Replace("₹", "USD ").Trim();
+                                                }
+                                                else
+                                                {
+                                                    string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                    Price = Price + ".";
+                                                    <ins style='text-decoration: none!important;'>@Price.Replace("₹", "GBP ").Trim()</ins>
+                                                    _Price = Price.Replace("₹", "GBP ").Trim();
+                                                }
+                                            }
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            var obj = new Koenig.Web.Models.FaqQusAns
+                            {
+                                Question = item.Question,
+                                Answer = _Price
+                            };
+                            CourseFaqList.Add(obj);
+
+
+                        }
+                    }
+                    @foreach (var item in Model.FaqQusAnsList)
+                    {
+                        var count1 = Count++;
+
+                        <div class="card">
+                            <div class="card-header" id="headingOne@(count1)">
+
+                                <button type="button" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="@MvcHtmlString.Create("#collapse"+@item.QuestionId)" onclick="commonLOG('FAQ link Clicked Via LET Enquiry', 'FAQ link Clicked Via LET Enquiry', 'LET ENQUIRY');">
+                                    
+                                    @Html.Raw(@item.Question.Replace("<p>", "").Replace("</p>", ""))
+                                </button>
+
+                            </div>
+                            <div id="@MvcHtmlString.Create("collapse"+@item.QuestionId)" class="collapse" aria-bs-labelledby="headingOne@(count1)" data-bs-parent="#accordionExample">
+                                <div class="card-body">
+                                    @MvcHtmlString.Create(@item.Answer)
+                                </div>
+                            </div>
+                        </div>
+                        var obj = new Koenig.Web.Models.FaqQusAns
+                        {
+                            Question = item.Question,
+                            Answer = item.Answer
+                        };
+                        CourseFaqList.Add(obj);
+
+                    }
+                </div>
+            </div>
+            TempData["CourseFaqList"] = CourseFaqList;
+        }
+    </div>
+</div>
+
+<script>
+    var pageindex = 2;
+    var NoMoredata = false;
+    function viewmore1() {
+        $("#loadingdiv_fqa").show();
+        $.post("@Url.Action("CoustListByTech","Course")", { "pageindex": pageindex,"TECHID": @Model.TECHID ,"country": "@Model.country","CId":@Model.CourseId },
+            function (data) {
+                pageindex = pageindex + 1;
+                NoMoredata = data.NoMoredata;
+                $("#pid").append(data.HTMLString);
+                $("#loadingdiv_fqa").hide();
+                if (NoMoredata) {
+                    $("#loadingdiv_fqa").hide();
+                    $("#btnviewmore").hide();
+                }
+            }
+        );
+    }
+</script>

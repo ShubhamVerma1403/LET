@@ -1,0 +1,124 @@
+﻿@model Koenig.Web.Models.EnquireModel
+@using CaptchaMvc.HtmlHelpers
+@using (Ajax.BeginForm("BottomEnquiry", "Widget", new AjaxOptions
+{
+    HttpMethod = "Post",
+    InsertionMode = InsertionMode.Replace,
+    UpdateTargetId = "updatearea",
+    OnSuccess = "OnBottamEnqSuccess"
+}))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Country, new { Value = Model.Country, @id = "hfCountry" })
+    @Html.HiddenFor(m => m.City, new { Value = Model.City, @id = "hfCity" })
+    @Html.HiddenFor(m => m.FormId, new { Value = 9 })
+    <div class="form-row" id="updatearea">
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @placeholder = "Email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @placeholder = "Phone" })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiry" })
+            @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.DropDownListFor(x => x.CityId, SelectHelper.ListCity(), "Select Your Nearest City", new { @class = "form-control", @id = "CityEnquiry" })
+            @Html.ValidationMessageFor(m => m.CityId, "", new { @class = "text-danger", @id = "ValCityEnquiry" })
+        </div>
+
+        <div class="form-group col-md-6 mb-2">
+            @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @placeholder = "Enter Remark" })
+        </div>
+
+        <div class="form-group col-md-6 cap-div mb-2">
+            @Html.Captcha(4)
+        </div>
+
+        <div class="form-group col-md-6">
+            <p style="color:red;"> @ViewBag.ErrMessage</p>
+            <button type="submit" class="btn btn-warning mb-0 pt-1 pb-1 pl-4 pr-4">Submit </button>
+        </div>
+
+    </div>
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        hideOnLoad(); // add this line
+        //alert('Hi');
+        $('#CityEnquiry').hide();
+        // alert('Hi');
+        $('#CountryEnquiry').change(function () {
+            var value = $(this).val();
+            $("#hfCountry").val($("#CountryEnquiry option:selected").text());
+            //alert($('#hfCountry').val())
+            if (value == '93') {
+                $('#CityEnquiry option:eq(0)').attr('selected', 'selected');
+                $('#CityEnquiry').show();
+                $('#ValCityEnquiry').show();
+            } else if (value != '93') {
+                $('#CityEnquiry').hide();
+                $('#ValCityEnquiry').hide();
+            } else {
+                hideOnLoad();
+            }
+        });
+
+        $('#CityEnquiry').change(function () {
+            $("#hfCity").val($("#CityEnquiry option:selected").text());
+        });
+    });
+
+    function hideOnLoad() {
+
+        $('#CityEnquiry').hide();
+        $('#ValCityEnquiry').hide();
+        if ($('#CountryEnquiry').val() == '93') {
+            $('#CityEnquiry').show();
+            $('#ValCityEnquiry').show();
+        }
+        else {
+            $('#CityEnquiry').val('1');
+        }
+
+    }
+
+</script>
+
+<script type="text/javascript">
+
+      function OnBottamEnqSuccess(response)
+      {
+          if (response.IsStatus)
+          {
+              if (response.IsStatus) {
+                  window.location.href = '@Url.Action("Thankyou", "Home")';
+             }
+          } else {
+              bootbox.alert("Your request already submitted. Please try again after 2 hours.")
+          }
+    }
+
+    function validateForm()
+      {
+         $.validator.unobtrusive.parse('form');
+      }
+
+
+</script>
+

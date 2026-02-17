@@ -1,0 +1,37 @@
+﻿@model List<Koenig.Web.Models.GroupTrainingAssignmentModel>
+@if (Model != null && Model.Count > 0)
+{
+    foreach (var item in Model)
+    {
+        <div class="row">
+            <div class="col-lg-12" style="text-align:center">
+                <b class="display-block w-100">
+                    @MvcHtmlString.Create(string.Format("{0} {1}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), "GTR"))
+                </b>
+                @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone))
+
+                @if (!string.IsNullOrEmpty(item.StartTime) && !string.IsNullOrEmpty(item.EndTime))
+                {
+                    TimeSpan time = Convert.ToDateTime(item.EndTime) - Convert.ToDateTime(item.StartTime);
+                    <div class="w-100" style="margin-left:1%;">
+                        @if (item.ToatlHour == "04:00")
+                        {
+                            <span>
+                                (4 Hours/Day)
+                            </span>
+                        }
+                        else
+                        { <span>
+                                (8 Hours/Day)
+                            </span>
+
+                        }
+                    </div>
+
+                }
+
+                <hr />
+            </div>
+        </div>
+    }
+}

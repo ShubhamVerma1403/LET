@@ -1,0 +1,490 @@
+﻿@model Koenig.Microsoft.Models.CourseViewModel
+@{
+    ViewBag.Title = Model.CourseName;
+    Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+}
+
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+<script src="//code.jquery.com/jquery-1.10.2.js"></script>
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+<script type="text/javascript" src='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.0.3/js/bootstrap.min.js'></script>
+
+@if (Model.CourseId != 0)
+{
+    <div class="row">
+        <div class="col-lg-1">&nbsp;</div>
+        <div class="col-lg-10">
+            <div style="width:100%;padding:2px 15px 4px 15px;background-color:#008DD1;">
+                <h3 style="color: #fff;font-weight: 400;line-height: 24px;margin-bottom: 5px;margin-top:0px;">@Model.CourseName</h3>
+            </div>
+        </div>
+        <div class="col-lg-1">&nbsp;</div>
+    </div>
+    <div class="row">
+        <div class="col-lg-1">&nbsp;</div>
+        <div class="col-lg-10">
+            <div style="float:left;width:100%">
+                <div style="float:left">
+                    <h3>Overview</h3>
+                </div>
+                <div style="float:right">
+                    <a href="#" style="margin-top:10px;" data-toggle="tooltip" title="Register Now" class="btn btn-primary btnRegistered" cName='@Model.CourseName' cId="@Model.CourseId">
+                        Register Now  @*<i class="fa fa-pencil-square-o" aria-hidden="true"></i>*@
+                    </a>
+                    @*<br />*@
+                    <a href="#" data-toggle="tooltip" title="Register Now" class="btn btn-primary btnPrivateRegistered" pName='@Model.CourseName' pId="@Model.CourseId">
+                        Book Private Event
+                    </a>
+                </div>
+            </div>
+            <br />
+            @MvcHtmlString.Create(@Model.CourseIntro)
+        </div>
+        <div class="col-lg-1">&nbsp;</div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+        <div class="col-lg-1">&nbsp;</div>
+        <div class="col-lg-10">
+            <table class="table table-condensed table-striped table-responsive table-bordered">
+                <thead>
+                    <tr style="background-color:#39494d;color:#fff;font-size:14px">
+                        <th>Course Details</th>
+                        @*<th>Course Duration</th>
+                            <th>Fees</th>*@
+                        <th>Schedule</th>
+                    </tr>
+                </thead>
+                <tbody class="tbl-body" id="tablejobs">
+                    @*@foreach (var item in Model.DateFees)
+                        {*@
+                    <tr>
+                        <td style="width:60%;text-align:left">
+                            @if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+                            {
+                                <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", Model.UploadFilePath))' target="_blank">
+                                    <span class="glyphicon glyphicon-download-alt" title="Course Content"></span>Course Contents
+                                </a>
+                            }
+                            <br />
+                            @if (Model.StDuration == 1)
+                            {
+                                <b>Duration : </b>@MvcHtmlString.Create(string.Format("{0} {1}", Model.StDuration, "day"))
+                            }
+                            else
+                            {
+                                <b>Duration : </b> @MvcHtmlString.Create(string.Format("{0} {1}", Model.StDuration, "days"))
+                            }
+                            <br />
+                            <b>Fee :</b>
+                            @if (Model.IndiaFee == 0)
+                            {
+                                @MvcHtmlString.Create(string.Format(Indian, "<del>{0:C0}</del>&nbsp;&nbsp;{1}", Model.OldIndiaFee, "Complimentary Training"))
+                            }
+                            else
+                            {
+                                @MvcHtmlString.Create(string.Format(Indian, "<del>{0:C0}</del>&nbsp;&nbsp;<ins>{1:C0}</ins>", Model.OldIndiaFee, Model.IndiaFee))
+                            }
+                        </td>
+                        <td style="width:40%;text-align:left">
+                            @foreach (var item2 in Model.DateFees.Select(x => x.Month).Distinct())
+                            {
+                                <div style="float:left;margin:0 5px 0 5px;">
+                                    @MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString())) <br />
+
+                                    @foreach (var item3 in Model.DateFees)
+                                    {
+                                        if (item2 == item3.Month && item3.Location != "Dubai")
+                                        {
+                                            if (item3.StartDate == item3.EndDate)
+                                            {
+                                                @MvcHtmlString.Create(string.Format("{0}  ({1})", item3.StartDate.ToString("dd"), item3.Location))
+                                            }
+                                            else
+                                            {
+                                                @MvcHtmlString.Create(string.Format("{0}-{1}  ({2})", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd"), item3.Location))
+                                            }
+                                            <br />
+                                        }
+                                    }
+                                </div>
+                            }
+
+                        </td>
+                    </tr>
+                    @*}*@
+                </tbody>
+            </table>
+        </div>
+        <div class="col-lg-1">&nbsp;</div>
+    </div>
+    <div class="row">
+        <div class="col-lg-1">&nbsp;</div>
+        <div class="col-lg-10">
+            @if (!string.IsNullOrEmpty(Model.CoursePreRequisites))
+            {
+                <h5> Course Prerequisites </h5><br />
+                @MvcHtmlString.Create(@Model.CoursePreRequisites)
+                <br /><br />
+            }
+            @MvcHtmlString.Create(@Model.CouseAudience)
+        </div>
+        <div class="col-lg-1">&nbsp;</div>
+    </div>
+}
+else
+{
+    <div class="row" style="margin-top:10px;">
+        <div class="col-lg-1">&nbsp;</div>
+        <div class="col-lg-10"><h2 style="text-align:center;">Page not fount</h2></div>
+        <div class="col-lg-1">&nbsp;</div>
+    </div>
+}
+
+
+<div class="modal" id="BookPrivateForm">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="row">
+                    <div class="col-lg-9">
+                        <h4 class="modal-title">Book Private Events Form</h4>
+                    </div>
+                    <div class="col-lg-3">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.Hidden("PCourseId")
+                @Html.Hidden("Type", "India")
+                <div class="row">
+                    <div class="col-lg-12">
+                        <label id="PCourseName" class=""></label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("PName", null, new { @class = "form-control", @placeholder = "Name" })
+                            @Html.ValidationMessage("PName", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("PCompany", null, new { @class = "form-control", @placeholder = "Company" })
+                            @Html.ValidationMessage("PCompany", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("PEmail", null, new { @class = "form-control", @placeholder = "Email" })
+                            @Html.ValidationMessage("PEmail", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("PPhone", null, new { @class = "form-control", @placeholder = "Phone" })
+                            @Html.ValidationMessage("PPhone", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("PCity", null, new { @class = "form-control", @placeholder = "City" })
+                            @Html.ValidationMessage("PCity", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("PDate", null, new { @class = "form-control", @placeholder = "Date" })
+                            @Html.ValidationMessage("PDate", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" id="btnPrivateSunmit">Submit</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPrivatePopupClose">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="RegistrationForm">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="row">
+                    <div class="col-lg-9">
+                        <h4 class="modal-title">Registration Form</h4>
+                    </div>
+                    <div class="col-lg-3">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                @Html.Hidden("CourseId")
+                <div class="row">
+                    <div class="col-lg-12">
+                        <label id="CourseName" class=""></label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("Name", null, new { @class = "form-control", @placeholder = "Name" })
+                            @Html.ValidationMessage("Name", new { @class = "text-danger" })
+                            @*<label id="ErrorName" class="text-danger"></label>*@
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("CompanyName", null, new { @class = "form-control", @placeholder = "Company Name" })
+                            @Html.ValidationMessage("CompanyName", new { @class = "text-danger" })
+                            @*<label id="ErrorName" class="text-danger"></label>*@
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("Email", null, new { @class = "form-control", @placeholder = "Email" })
+                            @Html.ValidationMessage("Email", new { @class = "text-danger" })
+                            @*<label id="ErrorEmail" class="text-danger"></label>*@
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.TextBox("PhoneNo", null, new { @class = "form-control", @placeholder = "Phone No", @maxlength = 10 })
+                            @Html.ValidationMessage("PhoneNo", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.DropDownList("Location", new SelectList("Key", "Value"), "Select Location", new { @class = "form-control" })
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="form-group">
+                            @Html.DropDownList("DateRange", new SelectList(string.Empty), "Select Date", new { @class = "form-control" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" id="btnSunmit">Submit</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal" id="btnPopupClose">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+      var PrivateEventBookEmailUrl = '@Url.Action("SendPrivateRegistEmail", "Home")';
+</script>
+
+<script src="@Url.Content("~/Scripts/App/PrivateEventRegistration.js")"></script>
+
+
+<script>
+    $(function () {
+
+        $(".btnRegistered").click(function (e) {
+            e.preventDefault()
+            $('#CourseName').val('');
+            var courseId = $(this).attr("cId");
+            var desc = $(this).attr("cName");
+            $('#CourseId').val(courseId);
+            $('#CourseName').text(desc);
+
+            //$("#Location").append($("<option></option>").attr("value", '').text("")));
+            $("#Location").html('');
+            $("#Location").append($("<option></option>").attr("value", '').text("Select Location"));
+            $.get('/Home/GetLocationBtCourseId/', { courseId: courseId }, function (data) {
+                $.each(data, function (index, item) {
+                    $("#Location").append($("<option> </option>").attr("value", item.Value)
+                        .text(item.Value));
+                });
+            });
+
+            $("#DateRange").html('');
+            $("#DateRange").append($("<option></option>").attr("value", '').text("Select Date"));
+            $.get('/Home/GetDateRangeBtCourseId/', { courseId: courseId }, function (data) {
+                $.each(data, function (index, item) {
+                    $("#DateRange").append($("<option> </option>").attr("value", item.Value)
+                        .text(item.Value));
+                });
+            });
+
+            $("#RegistrationForm").draggable({
+                handle: ".modal-header"
+            });
+            $("#RegistrationForm").show();
+        });
+
+        $(".close").click(function () {
+            $('#Name').next('span').text('Please enter Name').hide();
+            $('#Email').next('span').text('Please enter Email').hide();
+            $('#CompanyName').next('span').text('Please enter Company Name').hide();
+            $('#PhoneNo').next('span').hide();
+            $("#RegistrationForm").hide();
+        });
+        $("#btnPopupClose").click(function () {
+            $('#Name').next('span').text('Please enter Name').hide();
+            $('#Email').next('span').text('Please enter Email').hide();
+            $('#CompanyName').next('span').text('Please enter Company Name').hide();
+            $('#PhoneNo').next('span').hide();
+            $("#RegistrationForm").hide();
+        });
+
+        $('#PhoneNo').keypress(function (e) {
+            NumericOnly(e);
+        });
+        $("#btnSunmit").click(function () {
+            if (!ValidateUser()) {
+                return false;
+            }
+            else {
+                var model = new Object();
+                model.courseName = $("#CourseName").text();
+                model.name = $("#Name").val();
+                model.companyName = $("#CompanyName").val();
+                model.email = $("#Email").val();
+                model.phoneNo = $("#PhoneNo").val();
+                model.location = $("#Location").find("option:selected").text();
+                model.dateRange = $("#DateRange").find("option:selected").text();
+                // alert(location);
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Home/SendEmail",
+                    data: JSON.stringify({ model }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+                        if (response != null) {
+                            alert("Thanks for registration.");
+                            $("#Name").val('');
+                            $("#CompanyName").val('');
+                            $("#Email").val('');
+                            $("#PhoneNo").val('');
+                            $("#RegistrationForm").hide();
+                        } else {
+                            alert("Something went wrong");
+                        }
+                    },
+                    failure: function (response) {
+                        alert(response.responseText);
+                    },
+                    error: function (response) {
+                        alert(response.responseText);
+                    }
+                });
+
+            }
+
+        });
+
+    });
+</script>
+
+<script type="text/javascript">
+    $("#Location").change(function () {
+        var Location = $('option:selected', $(this)).text();
+        var courseId = $('#CourseId').val();
+        $("#DateRange").html('');
+        $("#DateRange").append($("<option></option>").attr("value", '').text("Select Date"));
+        $.get('/Home/GetDateRangeBtCourseIdandLocation/', { courseId: courseId, location: Location }, function (data) {
+            $.each(data, function (index, item) {
+                $("#DateRange").append($("<option> </option>").attr("value", item.Value)
+                    .text(item.Value));
+            });
+        });
+    });
+
+
+    function ValidateUser() {
+        //event = event || window.event || event.srcElement;
+        var return_val = true;
+        if ($('#Name').val().trim() == '') {
+            $('#Name').next('span').text('Please enter Name').show();
+            return_val = false;
+        } else {
+            $('#Name').next('span').hide();
+        }
+        if ($('#CompanyName').val().trim() == '') {
+            $('#CompanyName').next('span').text('Please enter Company Name').show();
+            return_val = false;
+        } else {
+            $('#CompanyName').next('span').hide();
+        }
+        if ($('#Email').val().trim() == '') {
+            $('#Email').next('span').text('Please enter Email').show();
+            return_val = false;
+        } else {
+            $('#Email').next('span').hide();
+            if (fnValidateEmail($('#Email').val().trim()) == false) {
+                $('#Email').next('span').text('Please enter valid Email').show();
+                return_val = false;
+            } else {
+                $('#Email').next('span').text('Please enter Email').hide();
+            }
+        }
+        if ($('#PhoneNo').val().trim() == '') {
+            $('#PhoneNo').next('span').text('Please enter Phone no').show();
+            return_val = false;
+        } else {
+            $('#PhoneNo').next('span').hide();
+        }
+        //if (!return_val) {
+        //    event.preventDefault();
+        //}
+        return return_val;
+    }
+
+    function fnValidateEmail(email) {
+        var expr = /^([\w-\.]+@@([\w-]+\.)+[\w-]{2,4})?$/;
+        return expr.test(email);
+    };
+
+    function NumericOnly(e) {
+        var regex = new RegExp("^[0-9]+$");
+        var str = String.fromCharCode(!e.charCode ? e.which : e.charCode);
+        if (regex.test(str)) {
+            return true;
+        }
+        e.preventDefault();
+        return false;
+    };
+</script>

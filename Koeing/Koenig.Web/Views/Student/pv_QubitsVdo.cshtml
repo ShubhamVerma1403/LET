@@ -1,0 +1,109 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+
+<style>
+      
+    div.content {
+        margin-left: 200px;
+        padding: 1px 16px;
+        height: 520px;
+
+    } 
+
+    @@media screen and (max-width: 700px) {    
+        div.content {
+            margin-left: 0;
+        }
+    }
+
+   
+</style>
+
+<!--<div class="sidebar">-->
+@*<a name="qvdoact" class="active" lnk="https://rms.koenig-solutions.com/Sync_data/QubitsVideos/329297_10470_AZ-040T00_ Automating Administration with PowerShell.mp4">Question 1</a>
+    <a name="qvdoact" value="https://rms.koenig-solutions.com/Sync_data/QubitsVideos/300778_10470_AZ-040T00_ Automating Administration with PowerShell.mp4">Question 2</a>
+    <a name="qvdoact" lnk="https://rms.koenig-solutions.com/Sync_data/QubitsVideos/300769_10470_AZ-040T00_ Automating Administration with PowerShell.mp4">Question 3</a>
+    <a name="qvdoact" lnk="https://rms.koenig-solutions.com/Sync_data/QubitsVideos/300766_10470_AZ-040T00_ Automating Administration with PowerShell.mp4">Question 4</a>
+    <a name="qvdoact"  lnk="https://rms.koenig-solutions.com/Sync_data/QubitsVideos/300764_10470_AZ-040T00_ Automating Administration with PowerShell.mp4">Question 5</a>*@
+@*<a name="qvdoact" onclick="chQVdo(this)" lnk="https://rms.koenig-solutions.com/Sync_data/QubitsVideos/300763_10470_AZ-040T00_ Automating Administration with PowerShell.mp4">Question 6</a>*@
+
+<!--</div>-->
+
+<div class="content">
+    @if(Model.videoplayerModel!=null && Model.videoplayerModel.VideoUrls.Count()>0)
+    {
+       <video id="myVideo" width="50%" height="100%" autoplay controls></video>
+    }
+    else
+    {
+        <label>No Video Found</label>
+    }
+</div>
+
+
+<script>
+
+        var videoSources = @Html.Raw(Json.Encode(Model.videoplayerModel.VideoUrls));
+
+        var videoIndex = 0;
+        var videoElement = document.getElementById('myVideo');
+
+        function playNextVideo() {
+            if (videoIndex >= videoSources.length) {
+                videoIndex = 0; // Reset index to replay videos
+            }
+
+            var nextSource = videoSources[videoIndex];
+            videoElement.src = nextSource;
+            videoElement.play();
+
+            videoIndex++;
+
+            videoElement.addEventListener('ended', playNextVideo);
+        }
+
+        playNextVideo();
+</script>
+
+<script>
+
+    $(".closeQv").click(function () {        
+        var videoElement = document.getElementById('myVideo');
+        videoElement.src = "";
+        
+    });
+
+</script>
+
+@*<script>
+  
+
+
+    $(".qvdoact").on("click", function () {
+        debugger;
+        var dataId = $(this).attr("lnk");
+        debugger;
+        alert("The data-id of clicked item is: " + dataId);
+    });
+
+</script>
+
+
+<script type='text/javascript'>
+    var count = 1;
+    var player = document.getElementById('myVideo');
+    var mp4Vid = document.getElementById('mp4Source');
+    player.addEventListener('ended', myHandler, false);
+
+    function myHandler(e) {
+
+        if (!e) {
+            e = window.event;
+        }
+        count++;
+        $(mp4Vid).attr('src', "video/video" + count + ".mp4");
+        player.load();
+        player.play();
+    }
+
+</script>*@

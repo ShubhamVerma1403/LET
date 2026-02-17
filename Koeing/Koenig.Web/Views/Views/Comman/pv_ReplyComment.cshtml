@@ -1,0 +1,37 @@
+﻿@model Koenig.Web.Models.clsReplyCommentModel
+@using (Ajax.BeginForm("PostTechCallCommentReply", "Comman",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "_OnreCommentSuccess"
+                   }, new { id = "commentform" }))
+{
+    <div class="row">
+        <div class="col-md-12">
+            @Html.AntiForgeryToken()            
+            @Html.HiddenFor(x => x.QuestionId)
+            <div>
+                @Html.TextAreaFor(m => m.Comment, new { @class = "form-control inputcomment", @autocomplete = "off", @placeholder = "Hey... say something!" })
+                @Html.ValidationMessageFor(m => m.Comment, "", new { @class = "text-danger" })
+
+            </div>
+
+        </div>
+
+    </div>
+    <div class="row" style="margin-top:15px;text-align:center">
+        <div class="col-md-12">
+
+            <input type="submit" value="Add Comment" class="btn btn-primary">
+        </div>
+    </div>
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+
+<script>
+    function _OnreCommentSuccess() {
+        $("#webiclose").click();
+        bootbox.alert("Comment add successfully!")
+    }
+</script>
+

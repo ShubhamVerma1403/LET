@@ -1,0 +1,2052 @@
+﻿@model Koenig.Web.Models.CourseDetailViewModel
+@using System.Text.RegularExpressions
+@using Koenig.Web.Models;
+@{
+
+    System.Globalization.TextInfo textInfo1 = new System.Globalization.CultureInfo("en-US", false).TextInfo;
+
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeyword;
+
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeyword;
+    ViewBag.NewCourseURL = @Model.CourseURL;
+    ViewBag.NewCourseName = @Model.CourseName;
+    ViewBag.NewOnlinefee = @Model.Online_fee;
+    ViewBag.og_image_path = @Model.og_image_path;
+
+
+
+    string _Price = string.Empty;
+    string Currency = string.Empty;
+    Koenig.Web.Utility.CustomCookies.PageName = @Model.CourseName;
+    Koenig.Web.Utility.CustomCookies.Url = @Model.CourseURL;
+    //<------------------------------------>//
+
+    Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+
+    var StartDate = System.DateTime.Now.AddDays(0).ToString("yyyy-MM-dd");
+    var EndDate = System.DateTime.Now.AddDays(2).ToString("yyyy-MM-dd");
+
+    var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.CourseName;
+    ViewBag.Sdescription = Model.MetaDescription;
+    ViewBag.SURL = "https://www.koenig-solutions.com/" + Model.CourseURL;
+
+
+    string examCode = string.IsNullOrEmpty(Model.ExamCode) == true ? "" : "/" + Model.ExamCode;
+    string courseCode = string.IsNullOrEmpty(Model.CourseCode) == true ? "" : "/" + Model.CourseCode;
+    Model.CourseCode = string.IsNullOrEmpty(Model.CourseCode) ? "" : Model.CourseCode;
+    var _MetaKeyword = Model.MetaKeyword == null ? null : Model.MetaKeyword.Split(',');
+    string H2 = string.Empty;
+    string H3 = string.Empty;
+
+    string ContinentName = Convert.ToString(ViewBag.Continent);
+    string WebPhone = "";
+    string WebWhatAppNo = "";
+    ViewBag.IsNoIndexNofollow = Model.IsNoIndexNofollow;
+    ViewBag.VendorId = Model.VendorId;
+    decimal perday = (decimal)10000 * Model.StDuration.GetValueOrDefault();
+    string OneOeOnePrice = "0";
+
+
+    string PriceDisplay = "";
+    decimal _Fee3 = 0;
+    string StartDay = "Sunday";
+
+    string Infographic = "";
+    TempData["PageType"] = "Course";
+    ViewBag.Duration = Model.StDuration.GetValueOrDefault();
+    string ExamInclude = "";
+}
+@if (Model.BeforeAfterList != null && Model.BeforeAfterList.Count > 0)
+{
+    Infographic = Model.BeforeAfterList.Select(x => x.Infographic).FirstOrDefault();
+}
+
+@if (Session["StartDay"] != null)
+{
+    StartDay = Session["StartDay"].ToString();
+    if (string.IsNullOrEmpty(StartDay))
+    {
+        StartDay = "Sunday";
+    }
+
+}
+
+@{
+    string[] Carr = { "india", "mexico", "africa", "nepal", "canada" };
+}
+@if (Model.BaseAutoFeeForSS3 != null)
+{
+    TempData["DomInt"] = Model.BaseAutoFeeForSS3.Show_domestic_or_international;
+}
+
+@if (Model.CurrenyWithDisplyFromSS3 != null && Model.CurrenyWithDisplyFromSS3.Display_Fee_From_SS3)
+{
+    ViewBag.FlagFeeFromSS3 = Model.CurrenyWithDisplyFromSS3.Display_Fee_From_SS3;
+}
+@if (Model.AutoFeeForSS3 != null && Model.CurrenyWithDisplyFromSS3 != null && Model.CurrenyWithDisplyFromSS3.Display_Fee_From_SS3)
+{
+    if (Model.CurrenyWithDisplyFromSS3 != null)
+    {
+        Model.Currency = Model.CurrenyWithDisplyFromSS3.Currency;
+        Model.CurrencyId = Model.CurrenyWithDisplyFromSS3.Currency;
+
+        if (Model.AutoFeeForSS3.Show_domestic_or_international == "Domestic")
+        {
+            ViewBag.Online_GT_fee = Model.AutoFeeForSS3.Ps_Fee_Domestic_GT;
+            ViewBag.Online_1_On_1_fee = Model.AutoFeeForSS3.Ps_Fee_1On1_Domestic;
+            ViewBag.BaseOnline_GT_fee = Model.BaseAutoFeeForSS3.Ps_Fee_Domestic_GT;
+            ViewBag.BaseILO_Fee_1On1 = Model.BaseAutoFeeForSS3.Ps_Fee_1On1_Domestic;
+            _Fee3 = Model.AutoFeeForSS3.Ps_Fee_Domestic_GT;
+
+            ViewBag.Price = _Fee3.ToString();
+            ViewBag.Currency = Model.CurrencyId;
+            Currency = Model.CurrencyId;
+            ExamInclude = Model.AutoFeeForSS3.ExamInclude;
+
+        }
+        else
+        {
+            ViewBag.Online_GT_fee = Model.AutoFeeForSS3.ILO_Fee_GT;
+            ViewBag.Online_1_On_1_fee = Model.AutoFeeForSS3.ILO_Fee_1On1;
+            ViewBag.BaseOnline_GT_fee = Model.BaseAutoFeeForSS3.ILO_Fee_GT;
+            ViewBag.BaseILO_Fee_1On1 = Model.BaseAutoFeeForSS3.ILO_Fee_1On1;
+            _Fee3 = Model.AutoFeeForSS3.ILO_Fee_GT;
+            ViewBag.Price = _Fee3.ToString();
+            ViewBag.Currency = Model.CurrencyId;
+            Currency = Model.CurrencyId;
+            ExamInclude = Model.AutoFeeForSS3.ExamInclude;
+        }
+
+    }
+
+}
+
+@{
+    TempData["NewTitle"] = Model.CourseName;
+    TempData["NewMetaDescription"] = Model.MetaDescription;
+    TempData["Currency"] = Currency;
+    TempData["Price"] = _Fee3;
+}
+
+
+@if (Model.CourseBreadCrumbs != null && Model.CourseBreadCrumbs.Count > 0)
+{
+    ViewBag.VendorNeme = Model.CourseBreadCrumbs[0].name;
+    ViewBag.VendorUrl = Model.CourseBreadCrumbs[0].url;
+}
+
+@if (_MetaKeyword != null)
+{
+    if (_MetaKeyword.Length == 1)
+    {
+        H2 = _MetaKeyword[0];
+        _MetaKeyword = _MetaKeyword.Where(x => x != H2).Distinct().Take(1).ToArray();
+        H3 = string.Join(",", _MetaKeyword);
+    }
+    else
+    {
+        H2 = _MetaKeyword[0];
+        _MetaKeyword = _MetaKeyword.Where(x => x != H2).Distinct().Take(1).ToArray();
+        H3 = string.Join(",", _MetaKeyword);
+
+    }
+}
+
+
+
+
+@{
+    List<Koenig.Web.Models.SEOCalendorModel> calendorList = new List<Koenig.Web.Models.SEOCalendorModel>();
+
+}
+
+
+@if (ContinentName.ToLower() == "asia" && Model.country.ToLower() == "india")
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+91 80950 73333 (24x7)";
+}
+else if (ContinentName.ToLower().Contains("europe"))
+{
+    WebWhatAppNo = "+447786378779";
+
+    WebPhone = "London +447786378779";
+}
+else if (ContinentName.ToLower().Contains("oceania"))
+{
+    WebWhatAppNo = "+61478075980";
+    WebPhone = "Sydney +61290995670";
+
+}
+else if (ContinentName.ToLower().Contains("north america"))
+{
+    WebWhatAppNo = "+1(604)8251567";
+    WebPhone = "USA/Canada +1(604)8251567";
+
+}
+else if (Model.country.ToLower() == "dubai".ToLower())
+{
+    WebWhatAppNo = "+971-523732348";
+    WebPhone = "Dubai +1(604)8251567";
+}
+else if (ContinentName.ToLower().Contains("Middle East".ToLower()))
+{
+    WebWhatAppNo = "+971-523732348";
+    WebPhone = "Dubai +1(604)8251567";
+
+}
+else
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+91 80950 73333 (24x7)";
+}
+
+@section BreadCrumb
+{
+
+    @foreach (var CourseBread in Model.CourseBreadCrumbs)
+    {
+        <li class="breadcrumb-item">
+            <a href="@CourseBread.url">@CourseBread.name</a>
+        </li>
+    }
+    <li class="breadcrumb-item">
+        <a href="@Model.CourseURL">@Model.CourseName</a>
+    </li>
+}
+<input type="hidden" id="_CurrencyId" value="@Model.CurrencyId" />
+<input type="hidden" id="Show_domestic_or_international" value="@Model.AutoFeeForSS3.Show_domestic_or_international" />
+
+<style>
+    .CoStudent {
+        cursor: pointer;
+        float: right;
+        margin-right: 22%;
+    }
+
+    .GTR {
+        cursor: pointer;
+    }
+
+    .col-lg-6 > a > h1 > span {
+        font-size: 10px;
+        color: #333;
+        width: 5px;
+        margin-right: 10px;
+        height: 35px;
+        float: left;
+        background-color: #fff;
+    }
+
+    .col-lg-6 > a > h1 {
+        margin-bottom: 0;
+        justify-content: left;
+        display: flex;
+        align-items: center;
+        font-size: 15px;
+    }
+
+    .col-lg-6 > span {
+        display: inline-block;
+    }
+
+    .col-lg-6 > a {
+        align-items: center;
+        padding: 10px 10px 10px 0;
+        display: block;
+        /*min-height: 65px;*/
+        color: #333333;
+        border: 1px solid #ccc;
+        margin: 10px;
+        border-radius: 5px;
+        box-shadow: 1px 0px 2px -1px rgb(0 0 0 / 53%);
+        -webkit-box-shadow: 1px 0px 2px -1px rgb(0 0 0 / 53%);
+        -moz-box-shadow: 1px 0px 2px -1px rgba(0,0,0,0.53);
+    }
+
+        .col-lg-6 > a:hover {
+            border: 1px solid #019ab3;
+            text-decoration: none;
+        }
+
+    b.recom {
+        font-weight: normal;
+        margin-left: 15px;
+    }
+</style>
+
+
+
+<div class="row">
+    <div class="col-lg-12">
+        @if (string.IsNullOrEmpty(Model.Heading))
+        {
+            if (Model.CourseName.Contains(Model.VendorName))
+            {
+                if (Model.CourseName.Contains(Model.CourseCode))
+                {
+                    if (Model.CourseCode == Model.ExamCode)
+                    {
+                        <h1 class="main-heading">
+                            @string.Concat(Model.CourseName)
+
+                            @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                            {
+                                <span>Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                            }
+                        </h1>
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrEmpty(Model.ExamCode) && Model.CourseName.Contains(Model.ExamCode))
+                        {
+                            <h1 class="main-heading">
+                                @string.Concat(Model.CourseName)
+
+                                @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                                {
+                                    <span>Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                                }
+                            </h1>
+                        }
+                        else
+                        {
+                            <h1 class="main-heading">
+                                @string.Concat(Model.CourseName, examCode)
+                                @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                                {
+                                    <span>Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                                }
+                            </h1>
+
+                        }
+                    }
+                }
+                else
+                {
+                    <h1 class="main-heading">
+                        @string.Concat(Model.CourseName, courseCode, examCode)
+                        @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                        {
+                            <span style="color: white;float: right;padding-right: 1%;">Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                        }
+                    </h1>
+                }
+            }
+            else
+            {
+                if (Model.CourseName.Contains(Model.CourseCode))
+                {
+                    if (Model.CourseCode == Model.ExamCode)
+                    {
+                        <h1 class="main-heading">
+                            @string.Concat(Model.VendorName, "/", Model.CourseName)
+                            @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                            {
+                                <span>Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                            }
+                        </h1>
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrEmpty(Model.ExamCode) && Model.CourseName.Contains(Model.ExamCode))
+                        {
+                            <h1 class="main-heading">
+                                @string.Concat(Model.VendorName, "/", Model.CourseName)
+                                @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                                {
+                                    <span>Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                                }
+                            </h1>
+                        }
+                        else
+                        {
+                            <h1 class="main-heading">
+                                @string.Concat(Model.VendorName, "/", Model.CourseName, examCode)
+                                @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                                {
+                                    <span>Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                                }
+                            </h1>
+                        }
+
+                    }
+                }
+                else
+                {
+                    <h1 class="main-heading">
+                        @string.Concat(Model.VendorName, "/", Model.CourseName, courseCode, examCode)
+                        @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                        {
+                            <span>Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                        }
+                    </h1>
+                }
+            }
+        }
+        else
+        {
+            <h1 class="main-heading">
+                @Model.Heading
+                @if (Model.ExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date)
+                {
+                    <span>Expires On @Model.ExpiryDate.GetValueOrDefault().ToString("dd-MMM-yyyy")</span>
+                }
+            </h1>
+        }
+
+
+
+        <div class="nav scroll-nav" id="main-nav">
+            <a class="nav-link nav-item" href="#overviewc">Overview</a>
+            <a class="nav-link nav-item" href="#schedulec">Schedule &amp; Fees</a>
+            <a class="nav-link nav-item" href="#benefitsc">Course Benefits</a>
+            <a class="nav-link nav-item" href="#student-feedback">Student Feedback</a>
+            <a class="nav-link nav-item" href="#faqc">FAQ</a>
+
+            @if (Model.CourseModuleList != null && Model.CourseModuleList.Count > 0)
+            {
+                <a class="nav-link nav-item" href="#CourseModules">Course Modules</a>
+            }
+        </div>
+
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="">
+
+            <section id="overviewc">
+                <div class="row">
+                    <div class="col-lg-12">
+
+
+                        @if (string.IsNullOrEmpty(H2))
+                        {
+                            <h2 style="font-size: 1.10rem;" class="mt-4">
+                                @Model.CourseName  Certification Training Course Overview
+                            </h2>
+                        }
+                        else
+                        {
+                            <h2 style="font-size: 1.10rem;" class="mt-4">@textInfo1.ToTitleCase(H2) Overview</h2>
+                        }
+
+
+
+                        @if (!string.IsNullOrEmpty(Model.NewVersionCourseName) && !string.IsNullOrEmpty(Model.NewVersionCourseURL))
+                        {
+                            <div class="col-lg-12 mb-4">
+                                New version <a href="/@Model.NewVersionCourseURL">@Model.NewVersionCourseName</a> is now available.
+                            </div>
+                        }
+
+
+                        <div class="clearfix" />
+                        <div class="col-lg-12 px-0">
+
+                            <div class="ven-cour-logo exam-pass" id="div_logo">
+
+                                @if (!string.IsNullOrEmpty(Model.CertificateLink))
+                                {
+                                    string logopath = "";
+                                    if (!string.IsNullOrEmpty(Model.LogoPath))
+                                    {
+                                        logopath = Model.LogoPath.Split('/').LastOrDefault();
+                                    }
+                                    <a href="@Model.CertificateLink" target="_blank">
+                                        <img height="100" width="100" src="@Url.Content("~/img/vendor_logo/"+logopath)">
+                                    </a>
+
+                                }
+                                else if (!string.IsNullOrEmpty(Model.CertificateLogo))
+                                {
+                                    string logopath = "";
+                                    if (!string.IsNullOrEmpty(Model.LogoPath))
+                                    {
+                                        logopath = Model.LogoPath.Split('/').LastOrDefault();
+                                    }
+                                    var path = "";
+
+                                    path = string.Concat("https://rms.koenig-solutions.com", Model.CertificateLogo.Replace("~", ""));
+                                    <a href="@path" target="_blank">
+                                        <img height="100" width="100" src="@Url.Content("~/img/vendor_logo/"+logopath)">
+                                    </a>
+                                }
+                                else
+                                {
+                                    string logopath = "";
+                                    if (!string.IsNullOrEmpty(Model.LogoPath))
+                                    {
+                                        logopath = Model.LogoPath.Split('/').LastOrDefault();
+                                    }
+                                    var vUrl = Model.CourseBreadCrumbs.Select(x => x.url).FirstOrDefault();
+                                    <a href="@vUrl" target="_blank">
+                                        <img height="100" width="100" src="@Url.Content("~/img/vendor_logo/"+logopath)">
+                                    </a>
+                                }
+
+                            </div>
+
+                            @MvcHtmlString.Create(@Model.CourseIntro)
+
+                        </div>
+                        @if (Model.TECHID == 72)
+                        {
+                            <div class="row justify-content-center mb-3" style="text-align: -webkit-center;">
+                                <div class="col-md-12 center">
+                                    @if (Request.Browser.IsMobileDevice)
+                                    {
+                                        <a href="/itil-service-management-training-certifications-courses"><img class="img-fluid deskUse" src="~/images/itildextop.png"></a>
+                                    }
+                                    else
+                                    {<a href="/itil-service-management-training-certifications-courses"><img class="img-fluid mobUse" src="~/images/itilmobile.png"></a>
+
+                                    }
+
+
+                                </div>
+                            </div>
+                        }
+
+
+                    </div>
+                    @if (Model.VendorId != 7)
+                    {
+
+                        <div class="col-md-12">
+
+                            <div class=" usps-image-btn">
+                                @if (Request.Browser.IsMobileDevice)
+                                {
+                                    if (Model.IsShowFree)
+                                    {
+                                        <figure id="projectsvg1" class="mobUse">
+                                            <svg version="1.1" xmlns="" xmlns:xlink="" viewBox="0 0 614 347" preserveAspectRatio="xMinYMin meet">
+                                                <image width="614" height="347" xlink:href="~/images/koenig-new-usp_mob1.jpg" onclick="msgShow()">
+                                                </image>
+                                                <g class="hover_group" opacity="0">
+                                                    <a xlink:href="https://www.koenig-solutions.com/one-on-one-training">
+                                                        <rect x="1" y="1" opacity="0.2" fill="#FFFFFF" width="290" height="160"></rect>
+                                                    </a>
+                                                </g>
+
+                                            </svg>
+                                        </figure>
+                                        <script>
+                                            function msgClose() {
+                                                $(".flyout-hover-area").hide();
+
+                                            }
+                                            function msgShow() {
+                                                $(".flyout-hover-area").show();
+
+                                            }
+                                        </script>
+                                        <style>
+                                            .flyout {
+                                                /* display: none;*/
+                                                color: #fff;
+                                                position: absolute;
+                                                border: 1px solid #eee;
+                                                border-radius: 5px;
+                                                padding: 5px 26px 5px 5px;
+                                                top: -75px;
+                                                z-index: 500;
+                                                right: 5%;
+                                                background-color: #007bff;
+                                                min-width: 280px;
+                                            }
+
+
+                                                .flyout > p {
+                                                    font-size: 11px;
+                                                    padding: 0;
+                                                    margin: 0;
+                                                    text-align: left;
+                                                    color: #fff !important;
+                                                }
+
+                                            .flyout-hover-area {
+                                                display: none;
+                                                position: absolute;
+                                                padding: 12.5% 22.3% 0 0;
+                                                top: 0;
+                                                right: 6%;
+                                                cursor: pointer;
+                                            }
+
+                                            .flyout .close-btn {
+                                                position: absolute;
+                                                font-size: 20px;
+                                                color: #fff;
+                                                right: 0;
+                                                top: -4px;
+                                                width: 17px;
+                                            }
+
+                                            .flyout-hover-area:hover .flyout {
+                                                display: block;
+                                            }
+
+                                            .flyout .video-link {
+                                                text-decoration: underline;
+                                            }
+
+                                                .flyout .video-link:hover {
+                                                    color: #c1c1c1;
+                                                }
+
+                                            @@media(max-width: 768px) {
+                                                .flyout-hover-area {
+                                                    padding: 24.5% 41.3% 0 0;
+                                                    top: auto;
+                                                    right: 8%;
+                                                    bottom: 0;
+                                                }
+                                            }
+                                        </style>
+
+                                        <div class="flyout-hover-area">
+                                            <div class="flyout hidden">
+                                                <span class="close-btn" onclick="msgClose()">&times;</span>
+                                                <p>
+                                                    <b>
+                                                        <span>&#8226; </span> <span class="video-link" data-toggle="modal" data-target="#myModal">View video</span><br />
+                                                        <span>&#8226; </span> The course will be free if we are not able to start within 7 days of booking.<br />
+                                                        <span>&#8226; </span> Only applicable for courses on which this logo appears.
+                                                    </b>
+
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                    }
+                                    else
+                                    {
+
+                                        <figure id="projectsvg1" class="mobUse">
+                                            <svg version="1.1" xmlns="" xmlns:xlink="" viewBox="0 0 614 347" preserveAspectRatio="xMinYMin meet">
+
+                                                <image width="614" height="347" xlink:href="~/images/koenig-new-usp_mob.jpg">
+                                                </image>
+                                                <g class="hover_group" opacity="0">
+                                                    <a xlink:href="https://www.koenig-solutions.com/one-on-one-training">
+                                                        <rect x="1" y="1" opacity="0.2" fill="#FFFFFF" width="290" height="160"></rect>
+                                                    </a>
+                                                </g>
+
+                                            </svg>
+                                        </figure>
+                                    }
+                                }
+                                else
+                                {
+                                    if (Model.IsShowFree)
+                                    {
+                                        <figure id="projectsvg" class="deskUse">
+                                            <svg version="1.1" xmlns="" xmlns:xlink="" viewBox="0 0 1110 160" preserveAspectRatio="xMinYMin meet">
+
+                                                <image width="1110" height="160" xlink:href="~/images/koenig-new-usp1.jpg">
+                                                </image>
+                                                <g class="hover_group" opacity="0">
+                                                    <a xlink:href="https://www.koenig-solutions.com/one-on-one-training">
+                                                        <rect x="1" y="1" opacity="0.2" fill="#FFFFFF" width="275" height="332.8"></rect>
+                                                    </a>
+                                                </g>
+
+                                            </svg>
+                                        </figure>
+
+
+                                        <style>
+                                            .flyout {
+                                                display: none;
+                                                color: #fff;
+                                                position: absolute;
+                                                border: 1px solid #eee;
+                                                border-radius: 5px;
+                                                padding: 5px;
+                                                top: -75px;
+                                                z-index: 500;
+                                                right: 5%;
+                                                background-color: #007bff;
+                                                min-width: 280px;
+                                            }
+
+
+                                                .flyout > p {
+                                                    font-size: 11px;
+                                                    padding: 0;
+                                                    margin: 0;
+                                                    text-align: left;
+                                                    color: #fff !important;
+                                                }
+
+                                            .flyout-hover-area {
+                                                position: absolute;
+                                                padding: 12.5% 22.3% 0 0;
+                                                top: 0;
+                                                right: 6%;
+                                                cursor: pointer;
+                                            }
+
+                                                .flyout-hover-area:hover .flyout {
+                                                    display: block;
+                                                }
+
+                                            .flyout .video-link {
+                                                text-decoration: underline;
+                                            }
+
+                                                .flyout .video-link:hover {
+                                                    color: #c1c1c1;
+                                                }
+
+                                            @@media(max-width: 768px) {
+                                                .flyout-hover-area {
+                                                    padding: 24.5% 41.3% 0 0;
+                                                    top: auto;
+                                                    right: 8%;
+                                                    bottom: 0;
+                                                }
+                                            }
+                                        </style>
+
+                                        <div class="flyout-hover-area">
+                                            <div class="flyout hidden">
+                                                <p>
+                                                    <b>
+                                                        <span>&#8226; </span> <span class="video-link" data-toggle="modal" data-target="#myModal">View video</span><br />
+                                                        <span>&#8226; </span> The course will be free if we are not able to start within 7 days of booking.<br />
+                                                        <span>&#8226; </span> Only applicable for courses on which this logo appears.
+                                                    </b>
+
+                                                </p>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <figure id="projectsvg" class="deskUse">
+                                            <svg version="1.1" xmlns="" xmlns:xlink="" viewBox="0 0 1110 160" preserveAspectRatio="xMinYMin meet">
+                                                <image width="1110" height="160" xlink:href="~/images/koenig-new-usp.jpg">
+                                                </image>
+                                                <g class="hover_group" opacity="0">
+                                                    <a xlink:href="https://www.koenig-solutions.com/one-on-one-training">
+                                                        <rect x="1" y="1" opacity="0.2" fill="#FFFFFF" width="275" height="332.8"></rect>
+                                                    </a>
+                                                </g>
+                                            </svg>
+                                        </figure>
+                                    }
+                                }
+
+
+
+                            </div>
+
+                        </div>
+
+                    }
+
+                    @* <!-- USP video Modal --> *@
+                    <div class="modal fade video-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    <h4 class="modal-title" id="myModalLabel">USP Video</h4>
+                                </div>
+                                <div class="modal-body p-0">
+                                    <div class="embed-responsive embed-responsive-16by9">
+                                        <iframe id="video" class="embed-responsive-item" src="https://www.youtube.com/embed/cMCKiVQ-z2I" title="Koenig intro" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    @* <!-- USP video Modal --> *@
+
+                    @if (!string.IsNullOrWhiteSpace(Model.ExamCode))
+                    {
+                        <div class="col-lg-12 mt-3 px-0">
+                            <span style="font-weight:bold;"> This course prepares you for Exam <span id="ExamCode">@Model.ExamCode.</span></span>
+                            @if (Model.QuestionCount >= 20)
+                            {
+                                <span> Test your current knowledge on </span> <a rel="nofollow" href="https://www.qubits42.com/Random_test?c_id=@Model.CourseId&paper_set=0" target="_blank"> Qubits42</a>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+                        {
+                            <div class="col-lg-12 mt-3">
+                                @if (Model.QuestionCount >= 20)
+                                {
+                                    <span> Test your current knowledge on </span> <a rel="nofollow" href="https://www.qubits42.com/Random_test?c_id=@Model.CourseId&paper_set=0" target="_blank"> Qubits42</a>
+                                }
+                            </div>
+                        }
+                    }
+
+                </div>
+
+            </section>
+
+
+            <section id="schedulec">
+                @if (Request.Browser.IsMobileDevice)
+                {
+                    <div class="row mt-2">
+                        <div class="col-lg-12">
+                            <ul class="list-group list-group-horizontal desktop-center mb-3">
+                                <li class="list-group-item">
+                                    <i class="fa fa-check" aria-hidden="true"></i>
+                                    <a href="javascript:void(0);" data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()" style="color:white!important">Get Quote</a>
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check" aria-hidden="true"></i>
+                                    <a href="mailto:info@koenig-solutions.com" style="color:white!important">info@koenig-solutions.com</a>
+                                </li>
+                                @*<li class="list-group-item">
+                                    <i class="fa fa-check" aria-hidden="true"></i>
+                                    <a href="tel:+918095073333" style="color:#ffffff;"> @WebPhone </a>
+
+
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fa fa-check" aria-hidden="true"></i>
+                                    <a rel="nofollow" href="https://api.whatsapp.com/send?phone=@WebWhatAppNo" target="_blank" style="color:white!important">
+                                        <img width="15" height="15" class="whatsap-icon" src="/images/whatsapp.svg">@WebWhatAppNo
+                                    </a>
+                                </li>*@
+                            </ul>
+                        </div>
+                    </div>
+                }
+
+
+                @if (string.IsNullOrEmpty(Model.Heading))
+                {
+                    <h3 style="font-size: 1rem;" class="mt-3">
+                        @Model.CourseName @*Course schedule & Prices*@
+                        @if (Model.StDuration == null)
+                        {
+                            <span> On Request</span>
+                        }
+                        else if (Model.StDuration == 0)
+                        {
+
+                            <span> (8 Hours)</span>
+                        }
+                        else if (Model.StDuration > 0)
+                        {
+
+                            <span> (@(Model.StDuration * 8) Hours)</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+                        {
+                            string _UploadFilePath = Model.UploadFilePath.Split('/').LastOrDefault();
+                            <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                                <img src="~/images/download-blue.png" alt="" title="Download Course Content" /> Download Course Contents
+                            </a>
+                        }
+                    </h3>
+
+                }
+                else
+                {
+                    <h3 style="font-size: 1rem;" class="mt-3">
+                        @Model.Heading @*Course schedule & Prices*@
+                        @if (Model.StDuration == 0)
+                        {
+                            <span>(Duration : 8 Hours)</span>
+                        }
+                        else if (Model.StDuration > 0)
+                        {
+
+                            <span>(Duration : @(Model.StDuration * 8) Hours)</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+                        {
+                            string _UploadFilePath = Model.UploadFilePath.Split('/').LastOrDefault();
+
+                            <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                                <img src="~/images/download-blue.png" alt="" title="Download Course Content" /> Download Course Contents
+                            </a>
+                        }
+                    </h3>
+
+                }
+
+                <table class="table table-condensed table-striped table-bordered">
+                    <tbody class="tbl-body" id="tablejobs">
+
+                        @if (Model.CurrenyWithDisplyFromSS3 != null && Model.CurrenyWithDisplyFromSS3.Display_Fee_From_SS3)
+                        {
+
+                            ViewBag.CourseId = Model.CourseId;
+                            ViewBag.stDuration = Model.StDuration;
+                            try
+                            {
+                                @Html.Action("GetGroupTrainingDate", "Course", new { CourseId = Model.CourseId, country = Model.country, VendorId = Model.VendorId, stDuration = Model.StDuration, FlagFeeFromSS3 = ViewBag.FlagFeeFromSS3, Online_GT_fee = ViewBag.Online_GT_fee, Online_1_On_1_fee = ViewBag.Online_1_On_1_fee, PSFeeAsPerFormula = Model.PSFeeAsPerFormula, BaseOnline_GT_fee = ViewBag.BaseOnline_GT_fee, BaseILO_Fee_1On1 = ViewBag.BaseILO_Fee_1On1, Cname = Model.CourseName, MetaDescription = Model.MetaDescription, CurrencyId = Model.CurrencyId, ExamInclude = ExamInclude,ViewName= "New_pv_GroupTrainingAssignmentAB.cshtml" })
+
+                            }
+                            catch (Exception ex)
+                            {
+
+
+                            }
+
+                        <tbody class="dw-100 trainig-table-footer">
+                            <tr class="tr1 dw-100" style="background-color: rgba(0,0,0,.05);">
+                                <td class="dw-100" colspan="2" style="padding: 10px!important; border:unset!important;">
+                                    @if (ContinentName.ToLower().Contains("middle east") || ContinentName.ToLower().Contains("africa"))
+                                    {
+                                        string indFee = "On Request";
+                                        string DubiFee = "On Request";
+                                        string TTFee = "On Request";
+
+                                        if (Model.AutoFeeForSS3 != null && Model.AutoFeeForSS3.ILTIndiaUSD > 0)
+                                        {
+                                            indFee = Model.Currency + " " + Model.AutoFeeForSS3.ILTIndiaUSD.ToString("N2").Split('.').FirstOrDefault();
+                                        }
+                                        if (Model.AutoFeeForSS3 != null && Model.AutoFeeForSS3.ILTIDubaiUSD > 0)
+                                        {
+                                            DubiFee = Model.Currency + " " + Model.AutoFeeForSS3.ILTIDubaiUSD.ToString("N2").Split('.').FirstOrDefault();
+                                        }
+                                        if (Model.AutoFeeForSS3 != null && Model.AutoFeeForSS3.ILTIDubaiUSD > 0)
+                                        {
+                                            TTFee = Model.Currency + " " + Model.AutoFeeForSS3.TTFee.ToString("N2").Split('.').FirstOrDefault();
+                                        }
+
+                                        @*<div class="row text-center">
+                                                <div class="col-sm-3" style="padding: 0 0 0 4%;">Classroom Training</div>
+                                                <div class="col-sm-4">India (Delhi, Bengaluru, Goa, Chennai) @indFee</div>
+                                                <div class="col-sm-4">Dubai @DubiFee <a href="/training-plus">Training + Tourism @TTFee</a></div>
+                                            </div>*@
+
+
+                                        <div class="row text-center">
+                                            <div class="col-sm-2">Classroom Training</div>
+                                            <div class="col-sm-4" style="padding: 0 0 0 6%;">India (Delhi, Bengaluru, Goa, Chennai) @indFee</div>
+                                            <div class="col-sm-3" style="padding: 0 0 0 5%;">Dubai @DubiFee</div>
+                                            <div class="col-sm-3"><a href="/training-plus">Training + Tourism @TTFee</a></div>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                            <tr class="tr1 dw-100" style="background-color: rgba(0,0,0,.05);">
+                                <td class="dw-100" colspan="2" style="    padding: 10px!important; border:unset!important; text-align:center!important;">
+
+
+                                    <input type="hidden" id="_ChangePrice" value="@Model.Currency" />
+                                    <button type="button" class="btn btn-warning" onclick="bookNowAB();">Book Now</button>
+                                    @if (!Model.country.Equals("india") && !ContinentName.ToLower().Equals("africa"))
+                                    {
+                                        <button type="button" class="btn btn-warning" onclick="openRequestTrialClass(@Model.CourseId,'@Model.country','co','ILO');">Request a Demo</button>
+                                    }
+
+                                </td>
+                            </tr>
+                        </tbody>
+                    }
+                    @*else
+                        {
+
+                            <tr class="tr1">
+                                <td style="text-align:left; vertical-align:middle;" id="flc">
+                                    <div>Live Virtual Classroom</div>
+
+                                    <br />
+                                    @if (!string.IsNullOrWhiteSpace(Model.Online_fee) && Model.Online_fee.ToLower() != "On Request".ToLower())
+                                    {
+
+                                        Model.Online_fee = Model.Online_fee.Replace(Model.CurrencyId, "").Trim();
+                                        <input type="hidden" id="_ChangePrice" value="@Model.Online_fee.Replace("INR", "₹").Replace("(Includes Taxes)", "").Replace("(Only for Delivery In India)", "").Replace("IncludesExam", "").Replace(",", "").Replace(" ", "")" />
+                                        <b>Fee : </b>
+
+
+                                        @Html.DropDownListFor(x => x.CurrencyId, Enumerable.Empty<SelectListItem>(), new { @onchange = "ChangeCurrency(this)" })
+
+                                        <span id="ChangePrice">@MvcHtmlString.Create(Model.Online_fee.Replace("INR", "₹"))</span><span>&nbsp;</span>
+                                        if (!Model.IsFreelancer)
+                                        {
+                                            <button type="button" class="btn btn-warning btn-sm" onclick="openBuyNow(@Model.CourseId,'@Model.country','co','ILO');">Buy Now</button>
+                                        }
+                                        <br />
+                                    }
+                                    else
+                                    {
+                                        <b>Fee : </b> <span>On Request</span>
+                                        <br />
+                                    }
+                                    <div style="margin-top:5px;">
+                                        <b>9 AM - 5 PM <psan id="spTimeZone"></psan> (Flexible Time Slots for 4 hours option)</b>
+
+                                    </div><br />
+                                    <br />
+                                    <button type="button" class="btn btn-warning btn-sm" onclick="openVendorPopupSchdule(@Model.CourseId,'@Model.country','co','ILO');">Check Availability</button>
+                                    @if (!Model.IsFreelancer)
+                                    {<br />
+                                        <br />
+                                        if (!Model.country.Equals("india") && !ContinentName.ToLower().Equals("africa"))
+                                        {
+                                            <button type="button" class="btn btn-warning btn-sm" onclick="openRequestTrialClass(@Model.CourseId,'@Model.country','co','ILO');">Request a Demo</button>
+                                        }
+                                    }
+                                    <br />
+                                    <br />
+
+                                    @if (Model.VendorId == 1)
+                                    {
+                                        if (!string.IsNullOrEmpty(Model.Online_fee) && Model.Online_fee.Contains("Includes Exam"))
+                                        {
+                                            <label id="lblAddprice" style="display:none"><span id="Addprice"></span> for Exam Certified Value</label>
+                                        }
+                                    }
+                                </td>
+                                <td id="_OnlineSchedule" style="width:70%;text-align:left;vertical-align: top!important;" class="td1">
+                                    @Html.Action("GetOnlineSchedule", "Course", new { CourseId = Model.CourseId, country = @Model.country, Duration = Model.StDuration, VendorId = Model.VendorId })
+                                </td>
+                            </tr>
+
+                        }*@
+
+                    @*@if (Model.VendorId != 7)
+                        {
+                            if (!string.IsNullOrWhiteSpace(Model.Online_fee) && Model.Online_fee.ToLower() != "On Request".ToLower())
+                            {
+                                if (ContinentName.ToLower().Contains("middle east") || ContinentName.ToLower() == "africa")
+                                {
+                                    <tr>
+                                        <td colspan="2">
+                                            <br>
+                                            <h3 style="text-align:center"><b><a href="javascript:void(0);" onclick="fnGetILTCourseFee()">Classroom training is available in  select Cities</a><br><br><span id="spnIlt" style="display:none;">Dates as per mutual Convenience</span></b></h3>
+                                            <div id="ILTTr"></div>
+                                        </td>
+                                    </tr>
+                                }
+
+                            }
+                        }*@
+
+                        @if (Model.country.ToLower() == "india" && Model.VendorId == 10)
+                        {
+                            <tr style="display:none">
+                                <td style="width:50%;text-align:left; vertical-align:middle;">
+
+                                    @if (Model.VendorId == 4)
+                                    {
+                                        <div>Classroom Training<span style="color:red;"></span></div>
+                                    }
+                                    else
+                                    {
+                                        <div>Classroom Training<span style="color:red;"></span> (Available: London, Dubai, India, Sydney, Vancouver)</div>
+                                    }
+
+
+                                    @if (@Model.Formated_fee != null)
+                                    {
+                                        <b>Duration : </b>
+
+
+                                        if (Model.StDuration == null)
+                                        {
+                                            <span>On Request</span>
+                                        }
+
+                                        else if (Model.StDuration == 0)
+                                        {
+                                            <span> @Model.StDuration Day</span>
+                                        }
+                                        else if (Model.StDuration == 1)
+                                        {
+                                            <span> 1 Day</span>
+                                        }
+                                        else if (Model.StDuration != 1)
+                                        {
+                                            <span> @Model.StDuration Days</span>
+                                        }
+                                        <br />
+                                    }
+                                    else
+                                    {
+                                        <b>Duration : </b> <span>On Request</span><br />
+                                    }
+                                    <b>Fee : </b> <span>On Request</span>
+                                    <br />
+                                    <button type="button" style="display:none!important;" class="btn btn-warning btn-sm" onclick="openVendorPopupSchdule(@Model.CourseId,'@Model.country','co','ILT');">Check Availability of Seat</button>
+
+
+                                </td>
+                                <td style="width:50%;text-align:left">
+
+                                    <span>On Request</span>
+
+                                </td>
+                            </tr>
+                        }
+                        else if (Model.VendorId != 10)
+                        {
+                            <tr style="display:none">
+                                <td style="width:50%;text-align:left; vertical-align:middle;">
+
+                                    @if (Model.VendorId == 4)
+                                    {
+                                        <div>Classroom Training<span style="color:red;"></span></div>
+                                    }
+                                    else
+                                    {
+                                        <div>Classroom Training<span style="color:red;"></span> (Available: London, Dubai, India, Sydney, Vancouver)</div>
+                                    }
+
+
+                                    @if (@Model.Formated_fee != null)
+                                    {
+                                        <b>Duration : </b>
+
+
+                                        if (Model.StDuration == null)
+                                        {
+                                            <span>On Request</span>
+                                        }
+
+                                        else if (Model.StDuration == 0)
+                                        {
+                                            <span> @Model.StDuration Day</span>
+                                        }
+                                        else if (Model.StDuration == 1)
+                                        {
+                                            <span> 1 Day</span>
+                                        }
+                                        else if (Model.StDuration != 1)
+                                        {
+                                            <span> @Model.StDuration Days</span>
+                                        }
+                                        <br />
+                                    }
+                                    else
+                                    {
+                                        <b>Duration : </b> <span>On Request</span><br />
+                                    }
+
+                                    <b>Fee : </b> <span>On Request</span>
+                                    <br />
+                                    <button type="button" style="display:none!important;" class="btn btn-warning btn-sm" onclick="openVendorPopupSchdule(@Model.CourseId,'@Model.country','co','ILT');">Check Availability of Seat</button>
+
+
+                                </td>
+                                <td style="width:50%;text-align:left">
+
+
+                                    <span>On Request</span>
+
+                                </td>
+                            </tr>
+                        }
+                        <tbody class="dw-100 trainig-table-footer">
+
+                            <tr style="text-align:center!important" class="course-table-special dw-100">
+                                <td class="dw-100" colspan="2">
+                                    <a href="@Url.Action("Details","Course",new {courseUrl="flexi",Prmflexi=Model.CourseName })" class="buy-flexi">Buy Flexi For Only $99 (Online Training  Re-imagined)</a>
+
+                                </td>
+                            </tr>
+
+
+                        </tbody>
+                        @if (Model.country == "india")
+                        {
+                            <tfoot class="trainig-table-footer">
+                                <tr>
+                                    <td colspan="2" style="text-align:center;">
+                                        <span style="color:#e44848">*</span> Prices applicable only for Indian residents with residency proof. 18% GST additional.
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        }
+                    </table>
+
+                    @if (Request.Browser.IsMobileDevice)
+                    {
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <ul class="list-group list-group-horizontal desktop-center mb-3">
+                                    <li class="list-group-item">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                        <a href="javascript:void(0);" data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()" style="color:white!important">Get Quote</a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                        <a href="mailto:info@koenig-solutions.com" style="color:white!important">info@koenig-solutions.com</a>
+                                    </li>
+                                    @*<li class="list-group-item">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                        @WebPhone
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                        <a rel="nofollow" href="https://api.whatsapp.com/send?phone=@WebWhatAppNo" target="_blank" style="color:white!important">
+                                            <img width="15" height="15" class="whatsap-icon" src="/images/whatsapp.svg">@WebWhatAppNo
+                                        </a>
+                                    </li>*@
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                </section>
+
+
+
+                @if (!string.IsNullOrEmpty(Model.NewVersionCourseName) || (Model.BeforeAfterList != null && Model.BeforeAfterList.Count > 0) || (Model.RealatedCourselist != null && Model.RealatedCourselist.Count > 0))
+                {
+
+                    <div class="w-100 my-2" id="customersbought">
+                        <h2 class="bluebg-heading">
+                            Customers who bought this course also bought
+                        </h2>
+                        <div class="row">
+                            @if (Model.BeforeAfterList != null && Model.BeforeAfterList.Count > 0)
+                            {
+
+                                foreach (var item in Model.BeforeAfterList)
+                                {<div class="col-lg-6">
+                                        <a href="@Url.Action("Details", "Course", new { courseUrl = @item.BeforeCourseURL.Replace(".aspx", "") })">
+                                            <span></span>@item.BeforeName
+                                            @*<b class="recom">is recommended before.</b>*@
+                                            <span>is recommended before.</span>
+                                        </a>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <a href="@Url.Action("Details", "Course", new { courseUrl = @item.AfterCourseURL.Replace(".aspx", "") })">
+                                            @*<span></span>&nbsp;@item.AfterName <b class="recom">is recommended after.</b>*@
+                                            <span></span>&nbsp;@item.AfterName <span>is recommended after.</span>
+                                        </a>
+                                    </div>
+
+                                }
+
+                            }
+
+                            @if (!string.IsNullOrEmpty(Model.NewVersionCourseName) && !string.IsNullOrEmpty(Model.NewVersionCourseURL))
+                            {
+                                <div class="col-lg-6 mb-4">
+                                    <a href="/@Model.NewVersionCourseURL"><span></span>&nbsp;@Model.NewVersionCourseName</a>
+                                </div>
+                            }
+
+                            @if (Model.RealatedCourselist != null && Model.RealatedCourselist.Count > 0)
+                            {
+
+                                foreach (var item in Model.RealatedCourselist)
+                                {
+                                    <div class="col-lg-6">
+                                        <a href="/@item.RelatedUrl"><span></span>&nbsp;@item.RelatedCourseName</a>
+                                    </div>
+
+
+                                }
+
+                            }
+                        </div>
+
+                    </div>
+                    @*<div class="w-100 my-2">
+                            <label><b>10% discount on 2nd course:</b></label>
+                        </div>*@
+                }
+
+                @if (!string.IsNullOrEmpty(Infographic))
+                {
+                    <div class="w-100 my-2">
+                        <div class="row">
+                            <div class="col-lg-12" style="text-align:center">
+                                <img loading="lazy" src="https://rms.koenig-solutions.com/Sync_data/Infographic/@Infographic" style="width: 100%;height: 100%" />
+                            </div>
+                        </div>
+                    </div>
+                }
+
+
+                @if (!string.IsNullOrEmpty(Model.UploadFilePath))
+                {
+                    <div class="w-100 my-2">
+                        @if (Model.CourseModuleList != null && Model.CourseModuleList.Count > 0)
+                        {
+
+                            int CM = 0;
+                            <h2>
+                                Course Modules
+                            </h2>
+                            <div class="bs-example" id="CourseModules">
+                                <div class="accordion" id="accordion">
+                                    @{int i = 0;}
+                                    @foreach (var item in Model.CourseModuleList.OrderBy(x => x.ChapterSequenceNumber).ToList())
+                                    {
+                                        if (i == 0)
+                                        {
+                                            <div class="card card-header" style="margin-bottom:10px;border:1px!important;background:#ebf1f8;">
+                                                <a id="heading@(CM)" class="mb-0 accordion-toggle display-block" style="font-size:14px!important"
+                                                   onclick="collapse(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(CM)">
+                                                    <i class="fa fa-minus" style="margin-left:1%;margin-right:1%;"></i>
+                                                    @Html.Raw(@item.ChapterName)
+                                                </a>
+
+
+                                                <div id="collapseOne@(CM)" class="panel-collapse collapse in show">
+
+                                                    <ul class="p-3 pl-5 mb-0">
+                                                        @foreach (var item1 in item.TopicList)
+                                                        {
+                                                            if (!string.IsNullOrEmpty(item1.Topic))
+                                                            {
+
+                                                                <li>
+                                                                    @Html.Raw(item1.Topic)
+                                                                </li>
+                                                            }
+                                                            else
+                                                            {
+                                                                <li>
+                                                                    @*Topic details are not available.*@
+                                                                    Details are not available.
+                                                                </li>
+                                                            }
+
+                                                        }
+                                                    </ul>
+
+                                                </div>
+
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="card card-header" style="margin-bottom:10px;border:1px!important;background:#ebf1f8;">
+
+                                                <a id="heading@(CM)" style="font-size:14px!important" class="mb-0 accordion-toggle display-block" onclick="collapse(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(CM)">
+                                                    <i class="fa fa-plus" style="margin-left:1%;margin-right:1%;"></i>
+                                                    @Html.Raw(@item.ChapterName)
+                                                </a>
+
+
+
+                                                <div id="collapseOne@(CM)" class="panel-collapse collapse in">
+
+                                                    <ul class="p-3 pl-5 mb-0">
+                                                        @foreach (var item1 in item.TopicList)
+                                                        {
+                                                            if (!string.IsNullOrEmpty(item1.Topic))
+                                                            {
+
+                                                                <li>
+                                                                    @Html.Raw(item1.Topic)
+                                                                </li>
+                                                            }
+                                                            else
+                                                            {
+                                                                <li>
+                                                                    @*Topic details are not available.*@
+                                                                    Details are not available.
+                                                                </li>
+                                                            }
+
+                                                        }
+                                                    </ul>
+
+                                                </div>
+
+                                            </div>
+                                        }
+                                        CM++;
+                                        i++;
+                                    }
+
+                                    @if (Model.UploadFilePath != null)
+                                    {
+                                        string _UploadFilePath = Model.UploadFilePath.Split('/').LastOrDefault();
+
+                                        <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com/CourseContent/custom/", _UploadFilePath))' target="_blank">
+                                            <i class="fa fa-download" aria-hidden="true"></i>
+                                            Download Course Contents
+                                        </a>
+                                    }
+
+                                </div>
+                            </div>
+
+                        }
+                        else
+                        {
+                            if (Request.Browser.IsMobileDevice)
+                            {
+                                <canvas id="the-canvas" style="width:100%"></canvas>
+                                <div>
+                                    <button id="prev" class="btn btn-primary">Previous</button>
+                                    <button id="next" class="btn btn-primary">Next</button>
+                                    &nbsp; &nbsp;
+                                    <span>Page: <span id="page_num"></span> / <span id="page_count"></span></span>
+                                </div>
+                            }
+                            else
+                            {
+
+
+                                <div id="_iframe">
+                                    @Html.Action("GetPDf", "Course", new { Id = Model.UploadFilePath })
+                                </div>
+                            }
+                        }
+                    </div>
+
+                }
+                <a class="my-3 d-block" href="@Url.Action("Details","Course",new {courseUrl="training-plus" })">
+                    <img src="~/img/tt-banner-ico.png" class="w-100" alt="" />
+                </a>
+                <h3 class="mt-4">
+                    Request More Information
+                </h3>
+                <div class="enq-right enq-popup mb-4" id="frmeeq">
+                    @Html.Action("GetNewButtomEnquery", "Course", new { Country = Model.country })
+                </div>
+
+
+                <section id="benefitsc">
+
+                    @if (!string.IsNullOrEmpty(Model.CoursePreRequisites))
+                    {
+                        <h5 class=""> Course Prerequisites </h5>
+                        <div class="mb-3">
+
+                            @MvcHtmlString.Create(@Model.CoursePreRequisites)
+                        </div>
+                    }
+                    else
+                    {
+                        <h5> Course Prerequisites </h5>
+                        <ul class="mb-4">
+
+                            <li>Basic Computer Knowledge.</li>
+                        </ul>
+
+                    }
+                    @MvcHtmlString.Create(@Model.CouseAudience)
+
+
+                </section>
+
+                <section id="student-feedback">
+
+                    <div id="div-Feedback">
+                        @*@Html.Action("GetCourseFeedback", "Home", new { CourseId = Model.CourseId, Type = "Course", country = Model.country })*@
+                        @{
+
+                            var Feedbackmodel = Model.ClientFeedBack;
+                            ViewBag.Country = Model.country;
+                            if (Feedbackmodel != null)
+                            {
+
+                                var feed = Feedbackmodel.Where(x => x.TextAnswer.Length > 50).FirstOrDefault();
+                                if (feed != null)
+                                {
+                                    ViewBag.ReviewerName = feed.StudentName;
+                                    ViewBag.ReviewerFeedback = feed.TextAnswer.Replace("A2.", "").Replace("A1.", "").Replace("A3.", "").Replace("<i>", "").Replace("</i>", "");
+                                }
+                            }
+
+                        }
+
+                        @* @Html.Action("ClientFeedBack", "Course", new { CourseId = Model.CourseId, country = Model.country }) *@
+
+                    </div>
+
+                </section>
+                <div id="div-job"></div>
+                @Html.Action("GetCoursesAssociatedTech", "Course", new { CourseId = Model.CourseId, VendorId = Model.VendorId })
+
+                <section id="faqc" class="mt-4">
+                    <div id="_faqc">
+                        @Html.Action("GetNewCourseFAQ", "Course", new { CourseId = Model.CourseId, country = Model.country })
+
+
+                    </div>
+                </section>
+
+                @if (Model.WebinarTable != null && Model.WebinarTable.Count > 0)
+                {
+                    <div class="w-100 my-2"></div>
+                    <section id="WebinarTable">
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <h3>Join Free Webinars </h3>
+                                <div class="container">
+                                    <div class="row" id="accordion" role="tablist" aria-multiselectable="true">
+                                        @foreach (var item in Model.WebinarTable)
+                                        {
+                                            var CurrentDate = DateTime.Now;
+                                            var Convertdatetime = ((Koenig.Web.Controllers.CourseController)this.ViewContext.Controller).GetConvertedTime(item.Date.GetValueOrDefault(), item.Time, item.TimeZone, Model.country);
+                                            var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+                                            var date = new DateTime(item.Date.GetValueOrDefault().Year, item.Date.GetValueOrDefault().Month, item.Date.GetValueOrDefault().Day, Convertime.Hour, Convertime.Minute, Convertime.Second);
+                                            <div class="col-md-4 bg-shade2">
+                                                <div class="text-c">
+
+                                                    <a class="" onclick="toggleTag(this)" data-toggle="collapse" data-parent="#accordion" href="#collapseOne@(item.WebinarID)" aria-expanded="false" aria-controls="collapseThree">
+                                                        <i class='fa fa-caret-down colsp'></i>
+                                                        <b>  @item.Topic</b>
+                                                    </a>
+
+
+                                                    <div id="collapseOne@(item.WebinarID)" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+                                                        <div class="panel-body">
+                                                            <b>
+                                                                @Html.Raw(item.WebsiteHtml)
+                                                            </b>
+                                                        </div>
+                                                    </div>
+                                                    <p>
+                                                        <span style="color: #ff0000;">
+                                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                                        </span>
+                                                    </p>
+                                                    <div class="dur">
+                                                        <b>Duration:</b><span>
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@Decimal.ToInt32(item.Duration ?? 0) Hours</span>
+                                                            }
+
+                                                        </span>
+                                                    </div>
+                                                    <div class="btnJoin">
+                                                        @if (!string.IsNullOrEmpty(@item.WebinarUrl))
+                                                        {
+                                                            if (item.Date.GetValueOrDefault().Date == CurrentDate.Date)
+                                                            {
+                                                                <a href="@item.WebinarUrl" target="_blank">
+                                                                    Click to Join
+                                                                </a>
+                                                            }
+                                                        }
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID)">Register Now !</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        }
+
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+                }
+            </div>
+        </div>
+        <div class="w-100">&nbsp;</div>
+
+        <style>
+            .sidebar-item {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                /* Position the items */
+            }
+
+            .make-me-sticky {
+                position: -webkit-sticky;
+                position: sticky;
+                top: 45px;
+                padding: 0 15px;
+            }
+
+            @@media screen and (min-width: 480px) {
+
+                .course-table-special > td {
+                    border: none;
+                }
+
+                .course-table-special p {
+                    margin-bottom: 0px;
+                }
+
+                .course-table-special-left-td p {
+                    padding-left: 39px;
+                }
+
+                .course-table-special-right-td p {
+                    padding-right: 148px;
+                }
+            }
+
+            @@media screen and (max-width: 540px) {
+                .course-table-special .row {
+                    display: block;
+                }
+
+                    .course-table-special .row .col {
+                        padding-top: 5px;
+                        padding-bottom: 5px;
+                    }
+            }
+        </style>
+
+        <div class="col-md-3">
+
+            <div class="sidebar-item">
+                <div class="make-me-sticky" id="frmEnquery">
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal fade" id="webinorRegistraion" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Webinar Registration</h5>
+                    <button type="button" id="webiclose" class="close" data-dismiss="modal" aria-label="Close" onclick="closeWebReg()">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" id="_webinorRegistraion">
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialog-edit" style="display: none"></div>
+    <div id="led-dialog" style="display: none"></div>
+    <div id="dialog-edit-vender" style="display: none"></div>
+    <input type="hidden" id="_VId" value="@Model.VendorId" />
+    <input type="hidden" id="_CId" value="@Model.CourseId" />
+    <script>
+     var BookYourUrl = '@Url.Action("BookYourSet", "Course",new {id=Model.CourseId})';
+    var TrialClass_Url = "@Url.Action("RequestTrialClassILO", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType"})";
+    var BuyNow_Url = "@Url.Action("BuyNow", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration=Model.StDuration,Amount="AmountVal"})";
+    var ScheduleBookYourSet_Url = "@Url.Action("ScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Course",Amount="AmountVal",VendorId="VendorIdVal"})";
+      var TrainnerAvailable_Url = "@Url.Action("TrainnerAvailable", "Course", new {courseId=Model.CourseId,country="indiaa",type="co",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal"})";
+    var GroupBookYourSet_Url = "@Url.Action("GroupTrainingBookYourSet", "Course", new {courseId=Model.CourseId,Duration=Model.StDuration,country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Course",Amount="AmountVal"})";
+    var Thankyou_Url = '@Url.Action("Thankyou", "Home")';
+    var OneOnOneBuyNow_Url = "@Url.Action("BookNow", "Course", new {courseId=Model.CourseId,country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration=Model.StDuration,Amount="AmountVal"})";
+    var OneOnOneBuyNowAB_Url = "@Url.Action("BookNowAB", "Course", new {courseId=Model.CourseId,country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration=Model.StDuration,Amount="AmountVal"})";
+    var GroupTrainigBuyNow_Url = "@Url.Action("GroupTrainigBuyNow", "Course", new {courseId=Model.CourseId,country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration=Model.StDuration,Amount="AmountVal"})";
+    var Venue_Url = '@Url.Action("GetVenue","Course")';
+    var _CourseId = '@Model.CourseId';
+    var _Country = '@Model.country';
+    var _Price = '@_Price';
+     var _Currency = '@Currency';
+    var _MetaDescription = '@Model.MetaDescription';
+    var _CourseNames = '@Model.CourseName';
+    var _Duration = '@Model.StDuration';
+    var _OneOeOnePrice = '@OneOeOnePrice';
+    var PriceDisplay = '@PriceDisplay';
+    var _VendorId = '@Model.VendorId';
+    var StartDay = '@StartDay';
+    </script>
+    <script data-cookieconsent="ignore" src="~/Scripts/jquery.validate.min.js" defer></script>
+    <script data-cookieconsent="ignore" src="~/Scripts/jquery.validate.unobtrusive.min.js" defer></script>
+    <script data-cookieconsent="ignore" src="~/Scripts/jquery.unobtrusive-ajax.min.js" defer></script>
+    <script data-cookieconsent="ignore" src="~/AppJs/CourseJs_v7.js" defer></script>
+    <script data-cookieconsent="ignore" src="~/AppJs/BuyNowJs.js" defer></script>
+    <script data-cookieconsent="ignore" src="~/AppJs/OneOnOne.js" defer></script>
+
+
+
+    @if (Model.CourseModuleList == null)
+    {
+        if (Request.Browser.IsMobileDevice)
+        {
+            <script src="//mozilla.github.io/pdf.js/build/pdf.js"></script>
+            <script src="@Url.Content(" ~ /Scripts/App/pdfjs/pdf.js")"></script>
+        }
+    }
+
+
+    <div id="VenueDetail">
+        <div id="tblVenueDetail">
+        </div>
+    </div>
+
+
+
+    <style>
+
+        #myBtn {
+            background: none !important;
+            border: none;
+            padding: 0 !important;
+            /*optional*/
+            font-family: arial, sans-serif;
+            /*input has OS specific font-family*/
+            color: #069;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        #myBtn_myBtn {
+            background: none !important;
+            border: none;
+            padding: 0 !important;
+            /*optional*/
+            font-family: arial, sans-serif;
+            /*input has OS specific font-family*/
+            color: #069;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+
+    @if (Model.CourseModuleList == null)
+    {
+        if (!string.IsNullOrEmpty(Model.UploadFilePath))
+        {
+            <script>
+
+    var $window = $(window), scrollLock = true;
+    $window.scroll(function (event) {
+
+        var req = '@Request.Browser.IsMobileDevice';
+        var file = '@Convert.ToString(Model.UploadFilePath)';
+        var extention= '@Convert.ToString(Model.UploadFilePath).Split('.').Select(x => x).LastOrDefault()';
+
+        if (file !== "") {
+            if (scrollLock) {
+                if (req == "True" && extention=="pdf") {
+                    var url_pdf = "https://www.koenig-solutions.com/" + file;
+
+                     pdfjsLib.getDocument(url_pdf).promise.then(function (pdfDoc_) {
+
+    pdfDoc = pdfDoc_;
+    document.getElementById('page_count').textContent = pdfDoc.numPages;
+
+    // Initial/first page rendering
+    renderPage(pageNum);
+            });
+
+
+                }
+                scrollLock = false;
+            }
+        }
+    });
+
+
+            </script>
+        }
+    }
+    <script>
+        var pageindex = 2;
+        var NoMoredata = false;
+
+        function viewmore() {
+            $("#loadingdiv_fqa").show();
+            $.post("@Url.Action("CoustListByTech","Course")", { "pageindex": pageindex,"TECHID": @Model.TECHID ,"country": "@Model.country","CId":@Model.CourseId },
+                        function (data) {
+                            pageindex = pageindex + 1;
+                            NoMoredata = data.NoMoredata;
+                            $("#pid").append(data.HTMLString);
+                            $("#loadingdiv_fqa").hide();
+                            if (NoMoredata) {
+                                $("#loadingdiv_fqa").hide();
+                                $("#btnviewmore").hide();
+                            }
+                        }
+                        );
+        }
+
+        function ChangeCurrency(input) {
+
+
+            $.get("@Url.Action("ChangeCurrency","Course")", {CourseId:@Model.CourseId,Currency:$(input).val(),Country:"@Model.country",Amount:"@OneOeOnePrice",fromCurrency:"@Model.CurrencyId"}, function (data) {
+                if (data) {
+                    
+                    var pric = data.Price.replace($(input).val(), "").replace("₹","");//.trim();
+                    //$("#ChangePrice").html(pric);
+                    $("#ChangePrice").html(data.PricePay);
+                    $("#_ChangePrice").val(data.PricePay);
+                    if ($("#ChangePrice_One_One").length > 0) {
+                        $("#ChangePrice_One_One").html(data.OneOnePricePay);
+                        $("#spnAmount").html(data.OneOnePricePay);
+                        $("#spnCurency").html($(input).val());
+                        $("#spnCurency1").html($(input).val());
+                        $("#spngtPrice").html(data.PricePay);
+                        $("#spngtcurrency").html($(input).val());
+                        $("#btnaddexamcost").text("Add Exam");
+
+                    }
+                    if ($("#spngtPrice").length > 0) {
+                        $("#spngtPrice").html(data.PricePay);
+                        $("#spnAmount").html(data.PricePay);
+                    }
+
+                }
+                GetUSDPriceCurrency($(input).val());
+            })
+        }
+
+        function GetUSDPriceCurrency(input) {
+            if ($('#Addprice').length) {
+                $.get("@Url.Action("GetCurrencyProce","Course")", {Currency: input, Country: "@Model.country" }, function (data) {
+                    if (data) {
+                        $("#lblAddprice").show();
+                        $("#Addprice").html(data.price_String);
+
+                    }
+                })
+            }
+        }
+
+    </script>
+
+    <script>
+        function collapse(input) {
+
+
+            if ($(input).children('.fa-minus').length) {
+                $(input).children('.fa-minus').addClass("fa-plus");
+                $(input).children('.fa-plus').removeClass("fa-minus");
+            } else {
+                $(input).children('.fa-plus').addClass("fa-minus");
+                $(input).children('.fa-minus').removeClass("fa-plus");
+            }
+
+        }
+
+
+    </script>
+
+    <style>
+    .video-modal .modal-header {
+    color: rgb(255, 255, 255);
+    padding: 13px 15px !important;
+    background: rgb(0, 141, 209) !important;
+    border: none;
+    flex-direction: row-reverse;
+}
+
+.video-modal .modal-title {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+    text-align: left;
+}
+
+.video-modal .modal-header .close {
+    color: #fff;
+    padding: 0 6px 9px 6px;
+    margin: -3px 0 -8px 0;
+    opacity: 1;
+    cursor: pointer;
+}
+
+.video-modal .modal-header .close:active, .video-modal .modal-header .close:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.video-modal .modal-title {
+    font-size: 18px;
+    margin: 0;
+        font-family: Montserrat,sans-serif;
+}
+.embed-responsive {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+}
+.embed-responsive .embed-responsive-item, .embed-responsive embed, .embed-responsive iframe, .embed-responsive object, .embed-responsive video {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+.embed-responsive-16by9::before {
+    padding-top: 56.25%;
+    content: "";
+    display: block;
+}
+    .form-control {
+        height: calc(2.25rem + 2px);
+    }
+
+    h2.content-heading {
+        margin-bottom: 20px;
+    }
+
+    .bg-shade2 {
+        border: 2px solid #dddddd;
+        background-color: #b7e9f7;
+        margin: 0 10px 10px 0;
+        @* max-width: 32%;
+        min-height: 190px; *@
+        padding: 15px;
+        border-radius: 4px;
+    }
+
+    .text-c {
+        color: #000000;
+        text-align: center;
+        padding: 0 15px;
+    }
+
+    .bg-shade2 h4.heading {
+        font-weight: normal;
+        font-size: 18px;
+    }
+
+    .btnJoin {
+        position: absolute;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin a {
+            background-color: #4caf50;
+            border: none;
+            border-radius: 2px;
+            color: #ffffff !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin a:hover {
+                background-color: #e0a800;
+            }
+
+
+
+    .btnJoin1 {
+        margin-top: 26%;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin1 a {
+            background-color: #4caf50;
+            border: none;
+            border-radius: 2px;
+            color: #ffffff !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin1 a:hover {
+                background-color: #e0a800;
+            }
+
+    .dur {
+        height: 70px;
+    }
+
+    .colsp {
+        position: absolute;
+        right: 12px;
+        top: 26px;
+        font-size: 30px !important;
+        color: #007bff;
+        margin-top: -13px;
+    }
+
+    .text-c a {
+        color: #000000;
+    }
+    @@media only screen and (min-device-width:320px) and (max-device-width:560px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+
+        .main-heading > h3 a {
+            float: left;
+            width: 100%;
+        }
+    }
+
+
+
+
+    @@media (max-device-width :768px) {
+        .bg-shade2 {
+            max-width: 98%;
+        }
+
+        .main-heading h3 {
+            float: left;
+            height: auto;
+            width: 100%;
+        }
+    }
+
+
+    @@media only screen and (min-device-width:960px) and (max-device-width:1199px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :1023px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :990px) {
+        .bg-shade2 {
+            max-width: 48%;
+        }
+
+        .col-md-4 {
+            flex: 0 0 48%;
+        }
+    }
+    </style>

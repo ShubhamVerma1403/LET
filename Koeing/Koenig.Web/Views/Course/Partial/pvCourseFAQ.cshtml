@@ -1,0 +1,1147 @@
+﻿@model Koenig.Web.Models.CourseDetailViewModel
+@using Koenig.Web.Models;
+@{
+
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+    string OfficialCoursewar = Convert.ToString(ViewBag.faqOfficialCoursewar);
+    string faqVendor = Convert.ToString(ViewBag.faqVendor);
+    int IsAuthorized = Convert.ToInt32(ViewBag.IsAuthorized);
+    string ExamInclude = Convert.ToString(ViewBag.ExamInclude);
+    string faqCourseName = Convert.ToString(ViewBag.faqCourseName);
+    int faqQubitsTest = Convert.ToInt32(ViewBag.faqQubitsTest);
+    string ExamCode = Convert.ToString(ViewBag.ExamCode);
+    int VendorId = Convert.ToInt32(ViewBag.VendorId);
+    int faqRemoteLabs = Convert.ToInt32(ViewBag.faqRemoteLabs);
+    int Duration = Convert.ToInt32(ViewBag.Duration);
+    List<Koenig.Web.Models.FaqQusAns> CourseFaqList = new List<Koenig.Web.Models.FaqQusAns>();
+    List<SimilarCourseModel> SimilarCourseList = new List<SimilarCourseModel>();
+
+
+}
+@if (Model.similarCourse != null && !string.IsNullOrEmpty(Model.similarCourse.CourseNameFirst))
+{
+    SimilarCourseList.Add(new SimilarCourseModel { CourseId1 = Model.similarCourse.CourseId1, CourseNameFirst = Model.similarCourse.CourseNameFirst, ExplanationText = Model.similarCourse.ExplanationText });
+    SimilarCourseList.Add(new SimilarCourseModel { CourseId1 = Model.similarCourse.CourseId2, CourseNameFirst = Model.similarCourse.CourseNameSecond, ExplanationText = Model.similarCourse.ExplanationText });
+
+}
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <div>
+            <h3>FAQ's</h3>
+        </div>
+        <hr />
+        <div class="bs-example" @(Model.FaqQusAnsList.Count() == 0 ? "style=margin-bottom:24px" : "")>
+            <div class="accordion" id="accordionExample">
+
+
+                @if (Model.LinkAutoFAQList != null && Model.LinkAutoFAQList.Count > 0)
+                {
+                    //int c = 1;
+
+
+                    foreach (var item in Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("General")).ToList())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="FAQId@(item.Id)">
+                                <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapseFAQId@(item.Id)">
+                                    <i class="fa fa-plus"></i> @Html.Raw(item.Question)
+                                </button>
+
+                            </div>
+                            <div id="collapseFAQId@(item.Id)" class="f1 collapse" aria-labelledby="headingOneFAQId@(item.Id)" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    @Html.Raw(item.Answer)
+                                </div>
+                            </div>
+                        </div>
+                        //c++;
+                    }
+
+                }
+
+                @if (Model.FaqQusAnsList != null && Model.AutoFQAList.Count > 0)
+                {
+
+
+
+                    if (Model.country.ToLower() != "india".ToLower())
+                    {
+                        if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("Is GST/ VAT applicable on the published fee")).Any())
+                        {
+                            <div class="card">
+                                <div class="card-header" id="headingOne0" onclick="FAQClickTrack(this,'General')">
+                                    <button type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                                        <i class="fa fa-plus"></i>
+                                        Is GST/ VAT applicable on the published fee?
+                                    </button>
+                                </div>
+                                <div id="collapse0" class="f1 collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                    @if (Model.country.ToLower() == "united kingdom".ToLower() || Model.country.ToLower() == "australia".ToLower() || Model.country.ToLower() == "united states".ToLower() || Model.country.ToLower() == "canada".ToLower() || Model.country.ToLower() == "united arab emirates".ToLower())
+                                    {
+                                        <div class="card-body">
+                                            Yes, fee excludes local taxes.
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="card-body">
+                                            No, the published fee includes all applicable taxes.
+                                        </div>
+
+                                    }
+                                </div>
+                            </div>
+
+                            var obj = new Koenig.Web.Models.FaqQusAns
+                            {
+                                Question = "Is GST/ VAT applicable on the published fee?",
+                                Answer = " No, the published fee includes all applicable taxes."
+                            };
+
+                            CourseFaqList.Add(obj);
+                        }
+                    }
+                    int Count = 1;
+                    if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("Do you also offer career")).Any())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="headingOne11123">
+
+                                <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse11123">
+                                    <i class="fa fa-plus"></i>Do you also offer career/ course guidance?
+                                </button>
+
+                            </div>
+                            <div id="collapse11123" class="f1 collapse" aria-labelledby="headingOne11123" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    Yes, we do.
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+
+                    if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("What does the fee include")).Any())
+                    {
+                        <div class="card">
+                            <div class="card-header adwaf aw" id="headingOne11">
+
+                                <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse11">
+                                    <i class="fa fa-plus"></i>What does the fee include?
+                                </button>
+
+                            </div>
+                            <div id="collapse11" class="f1 collapse" aria-labelledby="headingOne11" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    The Fee includes:
+                                    <ul>
+                                        <li>@(!string.IsNullOrEmpty(OfficialCoursewar) ? "Official courseware" : "Courseware")</li>
+                                        @if (faqQubitsTest > 0)
+                                        {
+                                            <li>Testing Via Qubits</li>
+                                        }
+                                        @if (faqRemoteLabs > 0)
+                                        {
+                                            <li>Remote Labs </li>
+                                        }
+                                    </ul>
+
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    if (IsAuthorized == 1)
+                    {
+                        if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("Is Koenig Solutions an accredited training provider to deliver")).Any())
+                        {
+
+                            <div class="card">
+                                <div class="card-header" id="headingOne12">
+
+                                    <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse12">
+                                        <i class="fa fa-plus"></i>Is Koenig Solutions an accredited training provider to deliver @faqCourseName?
+                                    </button>
+
+                                </div>
+                                <div id="collapse12" class="f1 collapse" aria-labelledby="headingOne12" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        Yes, Koenig Solutions is a
+                                        @if (faqVendor == "Microsoft")
+                                        {
+                                        <span>Microsoft Gold Learning Partner</span>
+                                        }
+                                        else if (faqVendor == "VMware")
+                                        {
+                                            <span>VMware accredited training centre</span>
+                                        }
+                                        else
+                                        {
+                                            <span>   @faqVendor Learning Partner</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("What is the difference between Group Training and 1-on-1")).Any())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="headingOne111">
+
+                                <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse111">
+                                    <i class="fa fa-plus"></i>What is the difference between Group Training and 1-on-1?
+                                </button>
+
+                            </div>
+                            <div id="collapse111" class="f1 collapse" aria-labelledby="headingOne111" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    Schedule for Group Training is decided by Koenig. Schedule for 1-on-1 is decided by you.
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("What is the advantage of 1-on-1 if there can be other students")).Any())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="headingOne112">
+
+                                <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse112">
+                                    <i class="fa fa-plus"></i>What is the advantage of 1-on-1 if there can be other students?
+                                </button>
+
+                            </div>
+                            <div id="collapse112" class="f1 collapse" aria-labelledby="headingOne112" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    In 1-on-1 you can select your own schedule, other students can be merged but you select the schedule. Choose 1-on-1 if published schedule do not meet your requirement. If you also want a private session, opt for 1-on-1 Public.
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    if (VendorId == 39 && (!string.IsNullOrEmpty(ExamCode) || !string.IsNullOrEmpty(ExamInclude)))
+                    {
+                        if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("Where can I take the exam")).Any())
+                        {
+                            <div class="card">
+                                <div class="card-header" id="headingOne1000">
+                                    <button onclick="FAQClickTrack(this)" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse1000">
+                                        <i class="fa fa-plus"></i> Where can I take the exam?
+                                    </button>
+
+                                </div>
+                                <div id="collapse1000" class="f1 collapse" aria-labelledby="headingOne1000" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        <a href="https://wsr.pearsonvue.com/testtaker/registration/SelectTestCenterProximity/ISC2?conversationId=820306" target="_blank">https://wsr.pearsonvue.com/testtaker/registration/SelectTestCenterProximity/ISC2?conversationId=820306</a>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+
+
+
+                    if (Duration > 2)
+                    {
+                        if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("What is the difference between Ultra-fast Track and normally")).Any())
+                        {
+                            <div class="card">
+                                <div class="card-header" id="headingOne113">
+
+                                    <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse113">
+                                        <i class="fa fa-plus"></i>What is the difference between Ultra-fast Track and normally @(8 * Duration) hours class. is it the same course content?
+                                    </button>
+
+                                </div>
+                                <div id="collapse113" class="f1 collapse" aria-labelledby="headingOne113" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        Yes.
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("Is price of the exam included in the fee")).Any())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="headingOne114">
+
+                                <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse114">
+                                    <i class="fa fa-plus"></i>Is price of the exam included in the fee?
+                                </button>
+
+                            </div>
+                            @if (!string.IsNullOrEmpty(ExamInclude))
+                            {
+
+                                <div id="collapse114" class="f1 collapse" aria-labelledby="headingOne114" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        Yes, it is included.
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div id="collapse114" class="f1 collapse" aria-labelledby="headingOne114" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        No, it is not included.
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    if (SimilarCourseList.Count > 0)
+                    {
+                        if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("What courses are similar to")).Any())
+                        {
+                            <div class="card">
+                                <div class="card-header" id="headingOne13">
+
+                                    <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse13">
+                                        <i class="fa fa-plus"></i>What courses are similar to
+                                    </button>
+
+                                </div>
+                                <div id="collapse13" class="f1 collapse" aria-labelledby="headingOne13" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        <ul>
+                                            <li>@SimilarCourseList.Where(x => x.CourseId1 != Model.CourseId).Select(x => x.CourseNameFirst).FirstOrDefault()</li>
+
+                                        </ul>
+
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    foreach (var item in Model.AutoFQAList)
+                    {
+                        var _count = Count++;
+
+                        if (item.QuestionId == 3 && item.Cost != null)
+                        {
+                            string _Price = "";
+                            if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains(item.Question)).Any())
+                            {
+                                <div class="card">
+                                    <div class="card-header" id="headingOne@(_count)">
+
+                                        <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @_count)">
+                                            <i class="fa fa-plus"></i>
+                                            @item.Question
+                                        </button>
+
+                                    </div>
+                                    <div id="@MvcHtmlString.Create("collapse" + @_count)" class="f1 collapse" aria-labelledby="headingOne@(_count)" data-parent="#accordionExample">
+                                        <div class="card-body">
+                                            The cost is
+                                            <span>
+                                                @if (item.CurrencyId != null)
+                                                {
+                                                    if (item.CurrencyId == 1)
+                                                    {
+
+                                                        string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                        Price = Price + ".";
+                                                        <ins style='text-decoration: none!important;'>@Price.Replace("₹", "₹ ").Trim()</ins>
+                                                        _Price = Price.Replace("₹", "₹ ").Trim();
+                                                    }
+                                                    else if (item.CurrencyId == 2)
+                                                    {
+                                                        string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                        Price = Price + ".";
+                                                        <ins style='text-decoration: none!important;'>@Price.Replace("₹", "USD ").Trim()</ins>
+                                                        _Price = Price.Replace("₹", "USD ").Trim();
+                                                    }
+                                                    else
+                                                    {
+                                                        string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                        Price = Price + ".";
+                                                        <ins style='text-decoration: none!important;'>@Price.Replace("₹", "GBP ").Trim()</ins>
+                                                        _Price = Price.Replace("₹", "GBP ").Trim();
+                                                    }
+                                                }
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                var obj = new Koenig.Web.Models.FaqQusAns
+                                {
+                                    Question = item.Question,
+                                    Answer = _Price
+                                };
+                                CourseFaqList.Add(obj);
+                            }
+
+                        }
+                        else if (item.QuestionId == 1)
+                        {
+                            if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("Which other courses do you offer in")).Any())
+                            {
+
+                                <div class="card">
+                                    <div class="card-header" id="headingOne@(_count)">
+                                        <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @_count)">
+                                            <i class="fa fa-plus"></i>
+
+                                            Which other courses do you offer in <a href="@Url.Action("Details", "Course", new { courseUrl = @item.TechnologyUrl.Replace(".aspx", "") })">@item.Answer</a>?
+                                        </button>
+                                    </div>
+                                    <div id="@MvcHtmlString.Create("collapse" + @_count)" class="f1 collapse" aria-labelledby="headingOne@(_count)" data-parent="#accordionExample">
+                                        <div class="card-body">
+                                            <p id="pid" class="column-list">
+                                                @*@MvcHtmlString.Create(@item.Answer)*@
+
+                                                @*We offer <a href="@Url.Action("Details","Course",new {courseUrl= @item.TechnologyUrl.Replace(".aspx","")})">@item.Answer</a>.*@
+                                                We offer below courses:
+
+                                                @foreach (var item1 in item.CourseListByTech)
+                                                {
+                                                    if (item1.cType.ToLower() == "co")
+                                                    {
+                                                        <a href='@Url.Action("Details", "Course", new { courseUrl = item1.CourseURL.Replace(".aspx", "") })'> @item1.CName</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href='@Url.Action("Details", "Course", new { courseUrl = item1.CourseURL.Replace(".aspx", "") })'> @item1.CName</a>
+                                                    }
+                                                }
+                                            </p>
+                                            <div id="loadingdiv_fqa" style="text-align:left;display:none;margin-bottom:20px;">
+                                                <img src="~/img/ajax-loader.gif" />
+                                            </div>
+                                            <input type="button" class="btn btn-primary" value="View More" id="btnviewmore" onclick="viewmore();" />
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else if (item.QuestionId == 2)
+                        {
+                            if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains("Which courses are recommended before/after this course")).Any())
+                            {
+                                <div class="card">
+                                    <div class="card-header" id="headingOne@(_count)">
+                                        <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @_count)">
+                                            <i class="fa fa-plus"></i>
+
+                                            Which courses are recommended before/after this course?
+                                        </button>
+                                    </div>
+                                    <div id="@MvcHtmlString.Create("collapse" + @_count)" class="f1 collapse" aria-labelledby="headingOne@(_count)" data-parent="#accordionExample">
+                                        <div class="card-body column-list">
+                                            <a href="@Url.Action("Details", "Course", new { courseUrl = @item.BeforeCourseURL.Replace(".aspx", "") })">@item.BeforeName is recommended before.</a>
+                                            <a href="@Url.Action("Details", "Course", new { courseUrl = @item.AfterCourseURL.Replace(".aspx", "") })">@item.AfterName is recommended after.</a>
+                                            @*@MvcHtmlString.Create(@item.Answer)*@
+                                        </div>
+                                    </div>
+                                </div>
+
+                                var obj = new Koenig.Web.Models.FaqQusAns
+                                {
+                                    Question = "Which courses are recommended before/after this course?",
+                                    Answer = "<a href='" + item.BeforeCourseURL.Replace(".aspx", "") + "'>" + item.BeforeName + " is recommended before.</a><br /><a href='" + item.AfterCourseURL.Replace(".aspx", "") + ">" + item.AfterName + " is recommended after.</a>",
+                                };
+                                CourseFaqList.Add(obj);
+                            }
+                        }
+                        else if (item.QuestionId == 4 && item.Cost != null)
+                        {
+                            string _Price = "";
+                            if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains(item.Question)).Any())
+                            {
+                                <div class="card">
+                                    <div class="card-header" id="headingOne@(_count)">
+
+                                        <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @_count)">
+                                            <i class="fa fa-plus"></i>
+                                            @item.Question
+                                        </button>
+
+                                    </div>
+                                    <div id="@MvcHtmlString.Create("collapse" + @_count)" class="f1 collapse" aria-labelledby="headingOne@(_count)" data-parent="#accordionExample">
+                                        <div class="card-body">
+                                            Fee can be included at an extra cost of
+                                            <span>
+                                                @if (item.CurrencyId != null)
+                                                {
+                                                    if (item.CurrencyId == 1)
+                                                    {
+
+                                                        string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                        Price = Price + ".";
+                                                        <ins style='text-decoration: none!important;'>@Price.Replace("₹", "₹ ").Trim()</ins>
+                                                        _Price = Price.Replace("₹", "₹ ").Trim();
+                                                    }
+                                                    else if (item.CurrencyId == 2)
+                                                    {
+                                                        string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                        Price = Price + ".";
+                                                        <ins style='text-decoration: none!important;'>@Price.Replace("₹", "USD ").Trim()</ins>
+                                                        _Price = Price.Replace("₹", "USD ").Trim();
+                                                    }
+                                                    else
+                                                    {
+                                                        string Price = string.Format(Indian, "{0:C0}", item.Cost);
+                                                        Price = Price + ".";
+                                                        <ins style='text-decoration: none!important;'>@Price.Replace("₹", "GBP ").Trim()</ins>
+                                                        _Price = Price.Replace("₹", "GBP ").Trim();
+                                                    }
+                                                }
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                var obj = new Koenig.Web.Models.FaqQusAns
+                                {
+                                    Question = item.Question,
+                                    Answer = _Price
+                                };
+                                CourseFaqList.Add(obj);
+
+                            }
+                        }
+                    }
+                    foreach (var item in Model.FaqQusAnsList)
+                    {
+                        var count1 = Count++;
+                        if (!Model.LinkAutoFAQList.Where(x => x.Question.Contains(item.Question)).Any())
+                        {
+                            <div class="card">
+                                <div class="card-header" id="headingOne@(count1)">
+
+                                    <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse" + @item.QuestionId)">
+                                        <i class="fa fa-plus"></i>
+                                        @Html.Raw(@item.Question.Replace("<p>", "").Replace("</p>", ""))
+                                    </button>
+
+                                </div>
+                                <div id="@MvcHtmlString.Create("collapse" + @item.QuestionId)" class="f1 collapse" aria-labelledby="headingOne@(count1)" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        @MvcHtmlString.Create(@item.Answer)
+                                    </div>
+                                </div>
+                            </div>
+                            var obj = new Koenig.Web.Models.FaqQusAns
+                            {
+                                Question = item.Question,
+                                Answer = item.Answer
+                            };
+                            CourseFaqList.Add(obj);
+                        }
+                    }
+
+                    TempData["CourseFaqList"] = CourseFaqList;
+                }
+
+
+                @if (Model.LinkAutoFAQList == null || Model.LinkAutoFAQList.Count == 0)
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne1001">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse1001">
+                                <i class="fa fa-plus"></i> What is the difference both 1-on-1 Public and 1-on-1 Private.?
+                            </button>
+
+                        </div>
+                        <div id="collapse1001" class="f1 collapse" aria-labelledby="headingOne1001" data-parent="#accordionExample">
+                            <div class="card-body">
+                                In both, you choose the schedule. In public, other participants can join, Private other participants want to join.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" id="headingOne1003">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse1003">
+                                <i class="fa fa-plus"></i> Is there Hands-on training?
+                            </button>
+
+                        </div>
+                        <div id="collapse1003" class="f1 collapse" aria-labelledby="headingOne1003" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, course requiring practical include hands-on labs.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne1004">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse1004">
+                                <i class="fa fa-plus"></i> How can we pay? Do you have a payment link?
+                            </button>
+
+                        </div>
+                        <div id="collapse1004" class="f1 collapse" aria-labelledby="headingOne1004" data-parent="#accordionExample">
+                            <div class="card-body">
+                                You can buy online from the page by clicking on "<a href="javascript:void();" onclick="bookNowAB();">Buy Now</a>". You can view alternate payment method on <a href="/payment-methods">payment</a> options page.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne1005">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse1005">
+                                <i class="fa fa-plus"></i> Can I pay from website?
+                            </button>
+
+                        </div>
+                        <div id="collapse1005" class="f1 collapse" aria-labelledby="headingOne1005" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, you can pay from the course page and flexi page.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" id="headingOne113">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse113">
+                                <i class="fa fa-plus"></i> Is this website Secure?
+                            </button>
+
+                        </div>
+                        <div id="collapse113" class="f1 collapse" aria-labelledby="headingOne113" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, the site is secure by utilizing Secure Sockets Layer (SSL) Technology. SSL technology enables the encryption of sensitive
+                                information during online transactions. We use the highest assurance SSL/TLS certificate, which ensures that no unauthorized
+                                person can get to your sensitive payment data over the web.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne114">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse114">
+                                <i class="fa fa-plus"></i> Is my information secure?
+                            </button>
+
+                        </div>
+                        <div id="collapse114" class="f1 collapse" aria-labelledby="headingOne114" data-parent="#accordionExample">
+                            <div class="card-body">
+                                We use the best standards in Internet security. Any data retained is not shared with third parties.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne115">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse115">
+                                <i class="fa fa-plus"></i> Once I made my payment online, can I cancel it?
+                            </button>
+
+                        </div>
+                        <div id="collapse115" class="f1 collapse" aria-labelledby="headingOne115" data-parent="#accordionExample">
+                            <div class="card-body">
+                                You can request a refund if you do not wish to enroll in the course.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne116">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse116">
+                                <i class="fa fa-plus"></i>  How do I get a copy of my payment?
+                            </button>
+
+                        </div>
+                        <div id="collapse116" class="f1 collapse" aria-labelledby="headingOne116" data-parent="#accordionExample">
+                            <div class="card-body">
+                                To receive an acknowledgment of your online payment, you should have a valid email address. At the point when you enter your name,
+                                Visa, and other data, you have the option of entering your email address. Would it be a good idea for you to decide to enter your
+                                email address, confirmation of your payment will be emailed to you.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne117">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse117">
+                                <i class="fa fa-plus"></i>  How will I know that my payment has been accepted?
+                            </button>
+                        </div>
+                        <div id="collapse117" class="f1 collapse" aria-labelledby="headingOne117" data-parent="#accordionExample">
+                            <div class="card-body">
+                                After you submit your payment, you will land on the payment confirmation screen.
+                                It contains your payment confirmation message. You will likewise get a confirmation email after your transaction is submitted.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne118">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse118">
+                                <i class="fa fa-plus"></i> What types of credit cards are accepted?
+                            </button>
+                        </div>
+                        <div id="collapse118" class="f1 collapse" aria-labelledby="headingOne118" data-parent="#accordionExample">
+                            <div class="card-body">
+                                We do accept all major credit cards from Visa, Mastercard, American Express, and Discover.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne119">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse119">
+                                <i class="fa fa-plus"></i>  How long does it take for a credit card transaction to process if I pay online?
+                            </button>
+                        </div>
+                        <div id="collapse119" class="f1 collapse" aria-labelledby="headingOne119" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Credit card transactions normally take 48 hours to settle. Approval is given right away; however,
+                                it takes 48 hours for the money to be moved.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne120">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse120">
+                                <i class="fa fa-plus"></i> Can I use more than one payment method per transaction?
+                            </button>
+                        </div>
+                        <div id="collapse120" class="f1 collapse" aria-labelledby="headingOne120" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, we do accept partial payments, you may use one payment method for part of the transaction and another payment method
+                                for other parts of the transaction.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne121">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse121">
+                                <i class="fa fa-plus"></i> Can I still send in a paper check?
+                            </button>
+                        </div>
+                        <div id="collapse121" class="f1 collapse" aria-labelledby="headingOne121" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, if we have an office in your city.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" id="headingOne122">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse122">
+                                <i class="fa fa-plus"></i> Do you offer corporate training?
+                            </button>
+                        </div>
+                        <div id="collapse122" class="f1 collapse" aria-labelledby="headingOne122" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, we do offer corporate training
+                                <a href="@Url.Action("Details","Course",new {courseUrl="corporate-it-training-certification-courses-online" })">More details</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne123">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse123">
+                                <i class="fa fa-plus"></i> Do you accept purchase orders?
+                            </button>
+                        </div>
+                        <div id="collapse123" class="f1 collapse" aria-labelledby="headingOne123" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, we do.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne124">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse124">
+                                <i class="fa fa-plus"></i> Are weekend classes available?
+                            </button>
+                        </div>
+                        <div id="collapse124" class="f1 collapse" aria-labelledby="headingOne124" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, we also offer weekend classes.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne125">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse125">
+                                <i class="fa fa-plus"></i>Do I have to bring my laptop?
+                            </button>
+                        </div>
+                        <div id="collapse125" class="f1 collapse" aria-labelledby="headingOne125" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, Koenig follows a BYOL(Bring Your Own Laptop) policy.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne126">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse126">
+                                <i class="fa fa-plus"></i>Do I have to go through the course material before I come to class?
+                            </button>
+                        </div>
+                        <div id="collapse126" class="f1 collapse" aria-labelledby="headingOne126" data-parent="#accordionExample">
+                            <div class="card-body">
+                                It is recommended but not mandatory. Being acquainted with the basic course material will enable you and the trainer to
+                                move at a desired pace during classes.
+                                You can access courseware for most vendors.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne127">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse127">
+                                <i class="fa fa-plus"></i>I received an email from "koenigindia@gmail.com". Is this Koenig's official email id?
+                            </button>
+                        </div>
+                        <div id="collapse127" class="f1 collapse" aria-labelledby="headingOne127" data-parent="#accordionExample">
+                            <div class="card-body">
+                                @Html.Encode("Yes, this is our official email address which we use if a recipient is not able to receive emails from our @koenig-solutions.com email address.")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" id="headingOne128">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse128">
+                                <i class="fa fa-plus"></i>Is there any Installments/EMI option available regarding the course payment?
+                            </button>
+                        </div>
+                        <div id="collapse128" class="f1 collapse" aria-labelledby="headingOne128" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Buy-Now. Pay-Later option is available using credit card in USA and India only.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne129">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse129">
+                                <i class="fa fa-plus"></i>How will I receive the certificate after attending the course?
+                            </button>
+                        </div>
+                        <div id="collapse129" class="f1 collapse" aria-labelledby="headingOne129" data-parent="#accordionExample">
+                            <div class="card-body">
+                                You will receive the digital certificate post training completion via learning enhancement tool after registration.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne130">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse130">
+                                <i class="fa fa-plus"></i>Can I see trainers profile before the training?
+                            </button>
+                        </div>
+                        <div id="collapse130" class="f1 collapse" aria-labelledby="headingOne130" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes you can.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne131">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse131">
+                                <i class="fa fa-plus"></i>Do you provide self-paced videos?
+                            </button>
+                        </div>
+                        <div id="collapse131" class="f1 collapse" aria-labelledby="headingOne131" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, we do. For details go to <a href="https://www.koenig-solutions.com/flexi">flexi</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne132">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse132">
+                                <i class="fa fa-plus"></i>What payment options are available?
+                            </button>
+                        </div>
+                        <div id="collapse132" class="f1 collapse" aria-labelledby="headingOne132" data-parent="#accordionExample">
+                            <div class="card-body">
+                                You can pay through debit/credit card or bank wire transfer.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne133">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse133">
+                                <i class="fa fa-plus"></i>Where are your Training centers?
+                            </button>
+                        </div>
+                        <div id="collapse133" class="f1 collapse" aria-labelledby="headingOne133" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Dubai, Goa, Delhi, Bangalore.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne134">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse134">
+                                <i class="fa fa-plus"></i> Can I request for a demo class before Registering?
+                            </button>
+                        </div>
+                        <div id="collapse134" class="f1 collapse" aria-labelledby="headingOne134" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes you can request your customer success manager for the same.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne135">
+                            <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse135">
+                                <i class="fa fa-plus"></i> Is there a Money Back Guarantee?
+                            </button>
+                        </div>
+                        <div id="collapse135" class="f1 collapse" aria-labelledby="headingOne135" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes of course. 100% refund if training not upto your satisfaction.
+                            </div>
+                        </div>
+                    </div>
+                }
+
+
+                <h2 class="content-heading">Prices & Payments</h2>
+                @if (Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("Prices")).Any())
+                {
+                    foreach (var item in Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("Prices")).ToList())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="FAQId@(item.Id)">
+                                <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapseFAQId@(item.Id)">
+                                    <i class="fa fa-plus"></i> @Html.Raw(item.Question)
+                                </button>
+
+                            </div>
+                            <div id="collapseFAQId@(item.Id)" class="f1 collapse" aria-labelledby="headingOneFAQId@(item.Id)" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    @Html.Raw(item.Answer)
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+
+
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne136">
+                            <button onclick="FAQClickTrack(this,'Prices & Payments')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse136">
+                                <i class="fa fa-plus"></i> I am an entitled to claim tax rebate for training expenses. Can I get an invoice for Associated expenses including travel related costs?
+                            </button>
+                        </div>
+                        <div id="collapse136" class="f1 collapse" aria-labelledby="headingOne136" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes of course.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne137">
+                            <button onclick="FAQClickTrack(this,'Prices & Payments')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse137">
+                                <i class="fa fa-plus"></i>  Are you open during Christmas, New Year, Ramadan, Other holidays?
+                            </button>
+                        </div>
+                        <div id="collapse137" class="f1 collapse" aria-labelledby="headingOne137" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, We are
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                <h2 class="content-heading mt-4">Travel and Visa</h2>
+                @if (Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("Travel")).Any())
+                {
+                    foreach (var item in Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("Travel")).ToList())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="FAQId@(item.Id)">
+                                <button onclick="FAQClickTrack(this,'General')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapseFAQId@(item.Id)">
+                                    <i class="fa fa-plus"></i> @Html.Raw(item.Question)
+                                </button>
+
+                            </div>
+                            <div id="collapseFAQId@(item.Id)" class="f1 collapse" aria-labelledby="headingOneFAQId@(item.Id)" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    @Html.Raw(item.Answer)
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne138">
+                            <button onclick="FAQClickTrack(this,'Travel and Visa')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse138">
+                                <i class="fa fa-plus"></i>   Do you provide visa assistance?
+                            </button>
+                        </div>
+                        <div id="collapse138" class="f1 collapse" aria-labelledby="headingOne138" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes we do after your registration for course.
+                            </div>
+                        </div>
+                    </div>
+                }
+
+
+                <h2 class="content-heading mt-4">Food and Beverages</h2>
+                @if (Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("Food")).Any())
+                {
+                    foreach (var item in Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("Food")).ToList())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="FAQId@(item.Id)">
+                                <button onclick="FAQClickTrack(this,'Food and Beverages')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapseFAQId@(item.Id)">
+                                    <i class="fa fa-plus"></i> @Html.Raw(item.Question)
+                                </button>
+
+                            </div>
+                            <div id="collapseFAQId@(item.Id)" class="f1 collapse" aria-labelledby="headingOneFAQId@(item.Id)" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    @Html.Raw(item.Answer)
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne138">
+                            <button onclick="FAQClickTrack(this,'Food and Beverages')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse138">
+                                <i class="fa fa-plus"></i>  Is Halal food available in India?
+                            </button>
+                        </div>
+                        <div id="collapse138" class="f1 collapse" aria-labelledby="headingOne138" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes.
+                            </div>
+                        </div>
+                    </div>
+                }
+
+
+                <h2 class="content-heading mt-4">Others</h2>
+                @if (Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("Others")).Any())
+                {
+                    foreach (var item in Model.LinkAutoFAQList.Where(x => x.FAQType.Contains("Others")).ToList())
+                    {
+                        <div class="card">
+                            <div class="card-header" id="FAQId@(item.Id)">
+                                <button onclick="FAQClickTrack(this,'Others')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapseFAQId@(item.Id)">
+                                    <i class="fa fa-plus"></i> @Html.Raw(item.Question)
+                                </button>
+
+                            </div>
+                            <div id="collapseFAQId@(item.Id)" class="f1 collapse" aria-labelledby="headingOneFAQId@(item.Id)" data-parent="#accordionExample">
+                                <div class="card-body">
+                                    @Html.Raw(item.Answer)
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne139">
+                            <button onclick="FAQClickTrack(this,'Others')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse139">
+                                <i class="fa fa-plus"></i> What is the genesis of the name of your company - Koenig?
+                            </button>
+                        </div>
+                        <div id="collapse139" class="f1 collapse" aria-labelledby="headingOne139" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Says our CEO- <br />
+                                “It is an interesting story and dates back half a century.
+                                My father started a manufacturing business in India in the 1960's
+                                for import substitute electromechanical components such as microswitches.
+                                German and Japanese goods were held in high esteem so he named his company
+                                Essen Deinki (Essen is a well known industrial town in Germany and Deinki
+                                is Japanese for electric company). His products were very good quality and
+                                the fact that they sounded German and Japanese also helped. He did quite well.
+                                In 1970s he branched out into electronic products and again looked for a German name.
+                                This time he chose Koenig, and Koenig Electronics was born. In 1990s after graduating from college I
+                                was looking for a name for my company and Koenig Solutions sounded just right. Initially
+                                we had marketed under the brand of Digital Equipment Corporation but DEC went out of business and we switched
+                                to the Koenig name. Koenig is difficult to pronounce and marketeers said it is not a good choice for a B2C brand.
+                                But it has proven lucky for us.” – Says Rohit Aggarwal (Founder and CEO - Koenig Solutions)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne140">
+                            <button onclick="FAQClickTrack(this,'Others')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse140">
+                                <i class="fa fa-plus"></i>  I am worried about the communication skills of the trainers. Do they speak good English?
+                            </button>
+                        </div>
+                        <div id="collapse140" class="f1 collapse" aria-labelledby="headingOne140" data-parent="#accordionExample">
+                            <div class="card-body">
+                                All our trainers are fluent in English . Majority of our customers are from outside India and our trainers speak in
+                                a neutral accent which is easily understandable by students from all nationalities.
+                                Our money back guarantee also stands for accent of the trainer.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne142">
+                            <button onclick="FAQClickTrack(this,'Others')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse142">
+                                <i class="fa fa-plus"></i> What other benefits can I avail when visiting Koenig?
+                            </button>
+                        </div>
+                        <div id="collapse142" class="f1 collapse" aria-labelledby="headingOne142" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Medical services in India are at par with the world and are a fraction of costs in Europe and USA. A number of our
+                                students have scheduled cosmetic, dental and ocular procedures during their stay in India. We can provide advice about this, on request.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header" id="headingOne141">
+                            <button onclick="FAQClickTrack(this,'Others')" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse141">
+                                <i class="fa fa-plus"></i> We want to train 4 people and would like them in a class to themselves. Is it possible?
+                            </button>
+                        </div>
+                        <div id="collapse141" class="f1 collapse" aria-labelledby="headingOne141" data-parent="#accordionExample">
+                            <div class="card-body">
+                                Yes, if you send 4 participants, we can offer an exclusive training for them which can be started from Any Date™ suitable for you.
+                            </div>
+                        </div>
+                    </div>
+
+                }
+
+
+
+
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@*<script>
+        //$(document).ready(function () {
+        window.onload = function () {
+            // Add minus icon for collapse element which is open by default
+            //$(".f1.show").each(function () {
+            //    $(this).prev(".card-header").find(".fa").addClass("fa-minus").removeClass("fa-plus");
+            //});
+
+            //// Toggle plus minus icon on show hide of collapse element
+            //$(".f1").on('show.bs.collapse', function () {
+            //    $(this).prev(".card-header").find(".fa").removeClass("fa-plus").addClass("fa-minus");
+            //}).on('hide.bs.collapse', function () {
+            //    $(this).prev(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus");
+            //});
+            $(".card-header").click(function () {
+                debugger;
+                $(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus")
+                $(this).find(".fa").removeClass("fa-plus").addClass("fa-minus");
+            })
+
+
+        }
+        //});
+    </script>*@

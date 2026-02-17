@@ -1,0 +1,101 @@
+﻿@model Koenig.Web.Models.MSBizEnquireModel
+@{
+    //var CountryList = SelectHelper.ListCountry();
+    //var CountryId = CountryList.Where(x => x.Text.ToLower() == Model.Country.ToLower()).Select(x => x.Value).FirstOrDefault();
+    //if (!string.IsNullOrEmpty(CountryId))
+    //{
+
+    //    Model.CountryId = Convert.ToInt32(CountryId);
+    //}
+
+    List<SelectListItem> items = new List<SelectListItem>();
+    items.Add(new SelectListItem { Text = "Sales Consultant", Value = "Sales Consultant" });
+    items.Add(new SelectListItem { Text = "Customer Service Consultant", Value = "Customer Service Consultant" });
+    //items.Add(new SelectListItem { Text = "Finance Functional Consultant", Value = "Finance Functional Consultant" });
+    //items.Add(new SelectListItem { Text = "Supply Chain Management, Manufacturing", Value = "Supply Chain Management, Manufacturing" });
+    //items.Add(new SelectListItem { Text = "Supply Chain Management", Value = "Supply Chain Management" });
+}
+@using (Html.BeginForm("PostMSBusinessEnquery", "Comman", FormMethod.Post, new { id = "mbUpdateForm" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="container">
+        <div class="form-row">
+
+            <div class="form-group col-lg-12">
+                @Html.DropDownListFor(x => x.TrackName, items, "Select Track", new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.TrackName, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group col-lg-12">
+
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            @*<div class="form-group col-lg-12">
+                @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+            </div>*@
+            <div class="form-group col-lg-12">
+
+                @Html.TextBoxFor(m => m.CompanyName, new { @class = "form-control", @autocomplete = "off", @placeholder = "Company Name" })
+                @Html.ValidationMessageFor(m => m.CompanyName, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+                @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off" })
+                @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+
+                <button type="submit" id="btnformsubmit" class="btn btn-warning btn-block">Submit</button>
+                <a href="javascript:void()" id="btnsubmitloder" class="btn btn-primary btn-block" style="color:white!important;display:none;">Processing <i class="fa fa-spinner fa-spin" style="color:white!important"></i></a>
+            </div>
+        </div>
+    </div>
+
+
+
+}
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $("#mbUpdateForm").submit(function (e) {
+            var form = $("#mbUpdateForm");
+            form.validate();
+            if (form.valid()) {
+                $("#btnformsubmit").hide();
+                $("#btnsubmitloder").show();
+            }
+
+        });
+
+
+    });
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+
+</script>
+
+

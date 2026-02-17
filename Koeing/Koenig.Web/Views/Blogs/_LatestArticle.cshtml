@@ -1,0 +1,93 @@
+﻿
+
+@model List<Koenig.Web.Models.BlogCategoryModel>
+
+@{
+    var imageBaseUrl = "https://rms.koenig-solutions.com/Sync_data/CCE_Logo/";
+}
+
+<div class="td-ss-main-content td_block_template_1">
+    <div class="td-block-title-wrap">
+        <h4 class="block-title td-block-title">
+            <span class="td-pulldown-size">
+                LATEST
+                ARTICLES
+            </span>
+        </h4>
+    </div>
+
+    @foreach (var lst in Model)
+    {
+        <div class="td_module_10 td_module_wrap td-animation-stack">
+            <div class="td-module-thumb">
+                <a  href="@Url.Action("BlogDetails", "Blogs", new { courseUrl =lst.Url.Replace(".aspx", "")})"
+                    class="td-image-wrap "
+                   title="@lst.Title">
+                    <img class="entry-thumb"
+                         src="@imageBaseUrl/@lst.ImageLUrl"
+                         alt=""
+                         title="@lst.Title"
+                         data-type="image_tag"
+                         data-img-url="@imageBaseUrl/@lst.ImageLUrl"
+                         width="218" height="150" />
+                </a>
+            </div>
+            <div class="item-details">
+                <h3 class="entry-title td-module-title">
+                    <a href="@Url.Action("BlogDetails", "Blogs", new { courseUrl = lst.Url.Replace(".aspx", "")})"
+                       
+                       title="@lst.Title">
+                        @lst.Heading
+                    </a>
+                </h3>
+                <div class="td-module-meta-info">
+                    <a  href="@Url.Action("CategoryDetails", "Blogs", new { categoryName =lst.BlogCategoryUrl.Replace(".aspx", "")})"
+                       class="td-post-category">@lst.CategoryName</a>
+                    <span class="entry-review-stars">
+                        @if (lst.Id % 2 == 0)
+                        {
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star-o"></i>
+                        }
+                        else
+                        {
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                        }
+                    </span>
+                    @*<span class="td-module-comments">
+                        <a href="#">0</a>
+                    </span>*@
+                </div>
+                <div class="td-excerpt">
+                    @lst.MetaDescription
+                </div>
+            </div>
+
+
+
+        </div>
+
+    }
+
+    @*<div class="page-nav td-pb-padding-side">
+        <span class="current">1</span><a href="#" class="page" title="2">2</a>
+        <a href="#" class="page" title="3">3</a><span class="extend">...</span>
+        <a href="#" class="last" title="7">7</a><a href="#">
+            <i class="td-icon-menu-right"></i>
+        </a><span class="pages">Page 1 of 1</span>
+        <div class="clearfix"></div>
+    </div>*@
+
+
+</div>
+
+
+
+

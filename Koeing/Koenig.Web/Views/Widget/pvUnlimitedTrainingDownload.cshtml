@@ -1,0 +1,208 @@
+﻿@model List<Koenig.Web.Models.UnlimitedTrainingModel>
+@using Koenig.Web.Helpers;
+
+@{
+    var countryName = Model.Select(x => x.Country).FirstOrDefault();
+    // var Zone = SelectHelper.GetZoneByIdbyCountryName(countryName);
+    var TimeZoneAbbreviation = Model.Select(x => x.TimeZone).FirstOrDefault();
+}
+
+<html>
+<head>
+    <style>
+        table {
+            font-family: arial, sans-serif;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        td, th {
+            /*border: 1px solid #dddddd;*/
+            text-align: left;
+            padding: 8px;
+        }
+
+        tr:nth-child(even) {
+            /*background-color: #dddddd;*/
+        }
+
+        .table1 {
+            font-family: arial, sans-serif;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+            .table1 td, th {
+                border: 1px solid #f9f3f3;
+                text-align: left;
+                padding: 8px;
+            }
+
+            .table1 tr:nth-child(even) {
+                background-color: #f9f3f3;
+            }
+    </style>
+
+</head>
+<body>
+    @*@{
+        string imgurlbg = "https://www.koenig-solutions.com/img/watermark.jpg";
+    }*@
+
+    <div>
+        <div style="text-align:justify;width:95%;padding-left:50px;padding-top:20px;">
+
+            <table>
+                <tr style="color: #fff;font-size: 20px; font-weight: 500; height:50px; line-height: 24px; background: #008DD1 !important;    padding: 10px 20px;    margin-bottom: 20px;">
+                    <th style="text-align:center;font-size: 22px;">F-ILO (Flexible Instructor Led Online Training)</th>
+                </tr>
+                <tr style="height:10px!important;"><td></td></tr>
+                <tr style="color: #008dd1;font-size: 18px; font-weight: 500; line-height: 24px;padding: 10px 20px;margin-bottom: 20px;">
+                    <td>
+                        <h2 style="font-size: 21px;">Hassle-Free Year-Long Learning</h2>
+                        <h2 style="font-size: 21px;">Unlimited Training-One Price</h2>
+                        <h3 style="font-size: 19px;">Guaranteed 50 new classes to choose from every week</h3>
+                        <ul style="color: black!important; margin-bottom:10px;">
+                            <li>Training from Microsoft, Cisco, AWS, VMware, Oracle, Citrix and many more</li>
+                            <li>Online and Classroom</li>
+                            <li>All time zones available</li>
+                            <li>Option to order a special class</li>
+                            <li>Classroom training in Sydney/London/Dubai/Vancouver/India(Post Covid)</li>
+                        </ul>
+
+                        <div style="color: black!important;margin-bottom:10px;">
+                            Silver Pass-$4,999 including courseware credit of $1000.
+                        </div>
+                        <br />
+                        <div style="color: black!important;margin-bottom:10px;">
+                            Gold Pass - $9999 with four private classes and courseware credit of $1000.
+                        </div>
+                        <br />
+                        <div style="color: black!important;margin-bottom:10px;">
+                            All vendor not  available for all countries - will be specified in formal quote by you and manager contact now for more details:
+                            <br />
+                            <br />
+
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <br />
+
+                        <table class="table1" id="tbldata">
+                            <thead>
+                                <tr>
+                                    <th>Courses</th>
+                                    <th style="width: 13%!important;">Courseware Cost</th>
+                                    <th>Duration</th>
+                                    <th style="width:60%!important;text-align:center">Available Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trow">
+                                @foreach (var item in Model)
+                                {
+
+
+                                    var datelist = item.DateList.Where(x => x.StartDate != null && x.EndDate != null).OrderBy(x => x.StartDate).Select(x => new { StartDate = x.StartDate.GetValueOrDefault().ToString("dd-MMM-yyyy"), EndDate = x.EndDate.GetValueOrDefault().ToString("dd-MMM-yyyy"), x.StartTime, x.EndTime, x.ToatlHour }).Distinct().ToList();
+                                    var _datelist = datelist.Select(x => new { x.StartDate, x.EndDate, x.StartTime, x.EndTime, x.ToatlHour }).ToList().Distinct().ToList();
+                                    var StartDatelist = _datelist.Select(x => new { StartDate = x.StartDate }).ToList();
+                                    var EndDatelist = _datelist.Select(x => new { EndDate = x.EndDate }).ToList();
+                                    var TimeList = _datelist.Select(x => new { x.StartTime, x.EndTime, x.ToatlHour }).ToList();
+                                    int Chk = _datelist.Count;
+
+                                    string StartDate = string.Empty;
+                                    string EndDate = string.Empty;
+                                    string VirtualStartDate = string.Empty;
+                                    string VirtualEndDate = string.Empty;
+                                    string VirtualTime = string.Empty;
+
+
+                                    <tr>
+                                        <td>@item.CName</td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.PS_Fee))
+                                            {
+                                                var PS_Fee = item.PS_Fee.Split('-').Length > 1 ? Convert.ToInt32(item.PS_Fee.Split('-')[1].Replace(",", "").Trim()) : 0;
+                                                if (PS_Fee > 0)
+                                                {
+                                                    @Html.Raw(item.PS_Fee.Replace("INR", "₹").Replace("-", " "))
+                                                }
+                                                else
+                                                {
+                                                    @Html.Raw("Included in Subscription")
+                                                }
+                                            }
+
+
+                                        </td>
+                                        <td>
+                                            @item.StDuration
+                                        </td>
+
+                                        <td style="padding:0!important;">
+
+                                            @if (_datelist.Count > 0)
+                                            {<table class="table" style="margin:0!important;">
+    <tr>
+
+        <th style="width: 11%!important;">Start Date</th>
+        <th style="width: 11%!important;">End Date</th>
+        <th style="width: 20%!important;">Time</th>
+        <th style="width: 10%!important;">Time Duration</th>
+    </tr>
+    @foreach (var item1 in _datelist)
+    {
+        DateTime time1 = Convert.ToDateTime(item1.StartTime);
+        DateTime time2 = Convert.ToDateTime(item1.EndTime);
+        var time3 = string.Concat(time1.ToString("hh:mm tt"), "-", time2.ToString("hh:mm tt"), " " + TimeZoneAbbreviation);
+        DateTime time4 = Convert.ToDateTime(item1.ToatlHour);
+        <tr class="tr-inside-ut">
+            <td>@item1.StartDate</td>
+            <td>@item1.EndDate</td>
+            <td>
+                @time3
+            </td>
+            <td class="last-td-inside-ut-table">
+                @if (time4.Hour == 4)
+                {
+                    <span>@(item.StDuration * 2) Days for 4 Hours/Day</span>
+                }
+                else if (time4.Hour == 8)
+                {
+                    if (@item.StDuration == 1)
+                    {
+                        <span>@item.StDuration Day for 8 Hours/Day</span>}
+                    else
+                    {<span>@item.StDuration Days for 8 Hours/Day</span>
+
+                }
+            }
+            else
+            {
+                <span>@item.StDuration Days for 8 Hours/Day</span>
+            }
+
+            </td>
+        </tr>
+    }
+</table>
+                                            }
+                                            
+                                        </td>
+                                    </tr>
+
+                                }
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+
+        </div>
+    </div>
+</body>
+</html>
+
+

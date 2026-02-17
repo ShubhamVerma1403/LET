@@ -1,0 +1,38 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+<div class="row">
+    @{ int s = 0; }
+    @if (Model != null)
+    {
+    if (Model.ILORecordingList.Count > 0)
+    {
+        foreach (var item in Model.ILORecordingList.OrderBy(x => x.Sequence))
+        {
+            s++;
+            <div class="row">
+                <div class="col-6 col-sm-6 col-xs-12" style="margin:5px;">
+                    @*<a target="_blank" href="@item.URL">@item.URL Click here..</a>*@
+                    <a target="_blank" href="@item.URL">
+                        @if (!String.IsNullOrEmpty(item.RecordingName))
+                        {
+                            <span>@item.RecordingName</span>
+                        }
+                        else
+                        {
+                            <span>Day @s.ToString()</span>
+                        }
+
+                        @if (!string.IsNullOrEmpty(item.Description))
+                        {
+                            <span>
+                                @string.Concat(" - " + item.Description.ToString())
+                            </span>
+                        }
+                    </a>
+                </div>
+            </div>
+        }
+
+    }
+    }
+</div>

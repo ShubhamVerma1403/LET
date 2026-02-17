@@ -1,0 +1,346 @@
+﻿@model Koenig.Web.Models.CourseDetailViewModel
+@{
+    //List<Koenig.Web.Models.SEOCalendorModel> calendorList = new List<Koenig.Web.Models.SEOCalendorModel>();
+    List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+    int CountDays(DayOfWeek day, DateTime start, DateTime end)
+    {
+        TimeSpan ts = end - start;                       // Total duration
+        int count1 = (int)Math.Floor(ts.TotalDays / 7);   // Number of whole weeks
+        int remainder = (int)(ts.TotalDays % 7);         // Number of remaining days
+        int sinceLastDay = (int)(end.DayOfWeek - day);   // Number of days since last [day]
+        if (sinceLastDay < 0) sinceLastDay += 7;         // Adjust for negative days since last [day]
+
+        // If the days in excess of an even week are greater than or equal to the number days since the last [day], then count this one, too.
+        if (remainder >= sinceLastDay) count1++;
+        return count1;
+    }
+}
+
+@{int count = 1;}
+
+@if (Model.VendorId == 7)
+{
+
+    foreach (var item2 in Model.SsTable3.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct())
+    {
+        var coun1 = Model.SsTable3.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct().ToList().Count;
+
+        string border = "border-right: 2px solid #39494d;";
+        if (coun1 == 1)
+        {
+            border = string.Empty;
+
+        }
+        else if (coun1 == count)
+        {
+            border = string.Empty;
+        }
+        else
+        {
+            border = "border-right: 2px solid #39494d;";
+
+        }
+        count++;
+        if (Request.Browser.IsMobileDevice)
+        {
+            border = string.Empty;
+
+        }
+
+
+
+        @*<div style="float:left;margin:0 5px 0 5px;">*@
+        <div class="div_1 course-class">
+            <h6>@MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString()))</h6>
+            @*<div class="row">
+                    <div class="col-12">
+                        8 Hours/Day
+                    </div>
+
+                </div>*@
+
+            <div class="row">
+                <div class="col-12">
+                    @foreach (var item3 in Model.SsTable3.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                    {
+
+                        if (item2 == item3.Month)
+                        {
+
+
+
+                            if (item3.Location != "Dubai" && item3.StartDate.DayOfWeek == DayOfWeek.Sunday)
+                            {
+                                continue;
+                            }
+
+                            if (item3.EndDate == null)
+                            {
+                                @MvcHtmlString.Create(string.Format("{0}", item3.StartDate.ToString("dd")))
+                            }
+                            else
+                            {
+
+                                if (item3.StartDate == item3.EndDate)
+                                {
+                                    @MvcHtmlString.Create(string.Format("{0}", item3.StartDate.ToString("dd")))
+                                    Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item3.StartDate, EndDate = item3.StartDate };
+                                    DateSheduleList.Add(obj);
+                                }
+                                else
+                                {
+
+                                    if (item3.StartDate.Month == item3.EndDate.GetValueOrDefault().Month)
+                                    {
+
+                                        @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.GetValueOrDefault().ToString("dd")))
+                                    }
+                                    else
+                                    {
+                                        @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd MMM"), item3.EndDate.GetValueOrDefault().ToString("dd MMM")))
+                                    }
+                                    Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item3.StartDate, EndDate = item3.EndDate.GetValueOrDefault() };
+                                    DateSheduleList.Add(obj);
+                                }
+                            }
+                            <br />
+
+                        }
+                    }
+                </div>
+
+            </div>
+
+
+
+
+
+
+        </div>
+
+        TempData["CourseShedule"] = DateSheduleList;
+    }
+}
+else
+{
+    foreach (var item2 in Model.SsTable1.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct())
+    {
+        var coun1 = Model.SsTable1.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Select(x => x.Month).Distinct().ToList().Count;
+
+        string border = "border-right: 2px solid #39494d;";
+        if (coun1 == 1)
+        {
+            border = string.Empty;
+
+        }
+        else if (coun1 == count)
+        {
+            border = string.Empty;
+        }
+        else
+        {
+            border = "border-right: 2px solid #39494d;";
+
+        }
+        count++;
+        if (Request.Browser.IsMobileDevice)
+        {
+            border = string.Empty;
+
+        }
+
+
+
+        @*<div style="float:left;margin:0 5px 0 5px;">*@
+        <div class="div_1 course-class">
+            <h6>@MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString()))</h6>
+            <div class="row">
+                <div class="col-6">
+                    8 Hours/Day
+                </div>
+                <div class="col-6">
+                    <a href="javascript:void(0)" onclick="CoursealertPopup()">4 Hours/Day</a>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-6">
+                    @foreach (var item3 in Model.SsTable1.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                    {
+
+                        if (item2 == item3.Month)
+                        {
+                            if (item3.Location != "Dubai" && item3.StartDate.DayOfWeek == DayOfWeek.Sunday)
+                            {
+                                continue;
+                            }
+
+
+                            if (item3.StartDate == item3.EndDate)
+                            {
+
+
+                                @MvcHtmlString.Create(string.Format("{0}", item3.StartDate.ToString("dd")))
+                                Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item3.StartDate, EndDate = item3.StartDate };
+                                DateSheduleList.Add(obj);
+                            }
+                            else
+                            {
+
+                                @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd")))
+                                Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item3.StartDate, EndDate = item3.EndDate };
+                                DateSheduleList.Add(obj);
+                            }
+                            <br />
+
+                        }
+                    }
+                </div>
+                <div class="col-6">
+                    @foreach (var item3 in Model.SsTable1.Where(y => y.Location.ToLower() != "weekend" && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.StartDate }).Select(g => g.First()).ToList())
+                    {
+
+                        //string diff2 = (item3.EndDate - item3.StartDate).TotalDays.ToString();
+
+                        //int sdu = 0;
+                        //int.TryParse(diff2, out sdu);
+                        //Model.StDuration = (sdu + 1);
+
+                        if (item2 == item3.Month)
+                        {
+                            if (item3.Location != "Dubai" && item3.StartDate.DayOfWeek == DayOfWeek.Sunday)
+                            {
+                                continue;
+                            }
+
+                            if (item3.StartDate == item3.EndDate)
+                            {
+
+
+                                //int Duration = 2;
+                                var endDate = item3.StartDate.AddDays(1);
+                                var _CountSunday = CountDays(DayOfWeek.Sunday, item3.StartDate, endDate);
+                                var _CountSaturday = CountDays(DayOfWeek.Saturday, item3.StartDate, endDate);
+                                if (item3.StartDate.DayOfWeek == DayOfWeek.Sunday)
+                                {
+                                    _CountSunday = 0;
+                                }
+                                if (item3.StartDate.DayOfWeek == DayOfWeek.Saturday)
+                                {
+                                    _CountSaturday = 0;
+                                }
+
+                                item3.EndDate = endDate.AddDays((_CountSunday + _CountSaturday));
+
+                                if (item3.StartDate.Month == item3.EndDate.Month)
+                                {
+
+                                    @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd")))
+                                }
+                                else
+                                {
+                                    @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd MMM"), item3.EndDate.ToString("dd MMM")))
+                                }
+                            }
+                            else
+                            {
+
+                                var Duration = Convert.ToDouble(Model.StDuration * 2);
+                                var endDate = item3.StartDate.AddDays(Duration);
+                                var _CountSunday = CountDays(DayOfWeek.Sunday, item3.StartDate, endDate);
+                                var _CountSaturday = CountDays(DayOfWeek.Saturday, item3.StartDate, endDate);
+                                if (item3.StartDate.DayOfWeek == DayOfWeek.Sunday)
+                                {
+                                    _CountSunday = _CountSunday > 0 ? _CountSunday - 1 : _CountSunday;
+                                }
+                                if (item3.StartDate.DayOfWeek == DayOfWeek.Saturday)
+                                {
+                                    _CountSaturday = _CountSaturday > 0 ? _CountSaturday - 1 : _CountSaturday;
+                                }
+
+                                item3.EndDate = endDate.AddDays(((_CountSunday + _CountSaturday) - 1));
+
+                                if (item3.StartDate.Month == item3.EndDate.Month)
+                                {
+
+                                    @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd")))
+                                }
+                                else
+                                {
+                                    @MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd MMM"), item3.EndDate.ToString("dd MMM")))
+                                }
+
+                                @*@MvcHtmlString.Create(string.Format("{0}-{1}", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd")))*@
+                            }
+                            <br />
+
+                        }
+                    }
+                </div>
+            </div>
+
+
+
+
+
+
+        </div>
+
+        TempData["CourseShedule"] = DateSheduleList;
+    }
+}
+<div class="clearfix"></div>
+@if (Model.WeekEndDate.Count() > 0)
+{
+    <div style="float:left;margin:0 5px 0 5px;">
+        @foreach (var item in Model.WeekEndDate.OrderBy(y => y.StartDate).GroupBy(u => u.Lot))
+        {
+            <b style="color:#008dd1;font-style:italic">WeekEnd-</b>
+            foreach (var t3 in item.Distinct().GroupBy(v => v.Lot).ToList())
+            {
+                foreach (var item2 in t3)
+                {
+                    @MvcHtmlString.Create(string.Format("{0} ", item2.StartDate.ToString("dd-MMM")))
+                }
+
+                <br />
+            }
+            @*@MvcHtmlString.Create(string.Format("Weekend {0}", item.StartDate.ToString("dd"), item.EndDate.ToString("dd")))*@
+        }
+
+    </div>
+}
+@if (Model.SsTable1 == null || Model.SsTable1.Count == 0)
+{
+    <div class="row">
+        <div class="col-12" style="text-align:center;margin-top:10%;">
+            On Request
+        </div>
+
+    </div>
+    <script>
+        $(function () {
+            $("#_OnlineSchedule").show();
+        })
+    </script>
+}
+
+@*@if (Model.SsTable1 != null && Model.SsTable1.Count > 0)
+    {
+
+        <script>
+            $(function () {
+                $("#_OnlineSchedule").show();
+            })
+        </script>
+    }
+    else
+    {
+        <script>
+            $(function () {
+
+                $("#flc").attr("colspan", 2);
+            })
+        </script>
+    }
+*@

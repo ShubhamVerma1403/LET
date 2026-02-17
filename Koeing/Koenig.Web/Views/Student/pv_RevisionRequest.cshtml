@@ -1,0 +1,380 @@
+@model Koenig.Web.Models.StudentModel
+
+@{
+    ViewBag.Title = "Revision Request";
+    Layout = "~/Views/Shared/_LayoutStudentLogin1.cshtml";
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+<input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+<input type="hidden" id="hdnClientId" value="@Model.ClientId" />
+<input type="hidden" id="EmpId" value="@Model.StudentAssignment.TrainerEmpId" />
+<input type="hidden" id="Country" value="@Model.clientCountry" />
+<input type="hidden" id="CName" value="@Model.StudentAssignment.CName" />
+<input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+<input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+
+<style>
+    body {
+        background-color: #F0FAFF
+    }
+    .rchsmain {
+        width: 40%;
+        display: block;
+        margin: auto;
+        background-color: #fff;
+        border-radius: 20px;
+        padding: 20px;
+        text-align: center;
+        margin-top: 20px;
+    }
+        .rchsmain h2 {
+            font-size: 32px;
+        }
+        .rchsmain label {
+            text-align: left;
+            width: 100%;
+        }
+        .rchsmain input, .rchsmain select {
+            height: 48px;
+            border-radius: 4px;
+            width: 100%;
+            border: 1px solid #DEDEDE;
+        }
+        .blueWeb {
+            background-color: #0694D1;
+            border: 1px solid #0694D1;
+            border-radius: 50px;
+            cursor: pointer;
+            position: relative;
+            padding: 12px 60px;
+            color: #fff;
+            font-size: 18px;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        .blueWeb:hover  {
+            color: #fff;
+            background-color: #093148;
+        }
+    .submitedClass{
+        padding: 20px;
+        border-radius: 10px;
+        background-color: #fff;
+        position:absolute;
+        top: 50%;
+        left: 50%;
+        transform:translate(-50%, -50%);
+    }
+
+    @@media(max-width: 700px) {
+        .rchsmain {
+                width: 95%;
+            }
+                .rchsmain h2 {
+                    font-size: 22px;
+                }
+            }
+</style>
+
+<div id="faLoader" style="display:none; text-align:center; padding-top:200px;">
+    <i class="fa fa-spinner fa-spin fa-3x text-primary"></i>
+
+</div>
+<div id="RevRequest-Container" style="display:none;">
+    <div class="rchsmain">
+        <div class="bg-primary-subtle text-dark p-3 rounded-top" style="background-color: #F0FAFF;">
+            <h4 class="mb-0">Revision Request</h4>
+        </div>
+        <div style="margin-top:20px;">
+            <div style="font-size: 16px; margin-bottom: 20px;">
+                @if (!string.IsNullOrEmpty(Model.StudentAssignment.StdName))
+                {
+                    <div style="margin-bottom: 8px;">
+                        <strong>Name:</strong> <span id="clientNameText">@Model.StudentAssignment.StdName</span>
+                    </div>
+                }
+                <div>
+                    <strong>Course:</strong> <span id="courseNameText">@Model.StudentAssignment.CName</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <label for="RevisionRequestDatePicker">Select Date:</label>
+                    <input type="text" id="RevisionRequestDatePicker" class="form-control" placeholder="Select a date" autocomplete="off">
+                </div>
+                <div class="col-md-12">
+                    <label for="timeZoneList" style="margin-top: 20px;">Select Time Zone:</label>
+                    <select id="timeZoneList" class="form-control"></select>
+                </div>
+                <div class="col-md-12" style="margin-top: 20px; margin-bottom: 20px;">
+                    <button class="blueWeb" onclick="SaveRevisionClass()">Submit the Request</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="Submitted" style="display:none;" class="submitedClass">
+    <label id="txtReqSub">Request Submitted Successfully !!!</label>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+
+try{
+        console.log(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model)))
+}catch{}
+        if ('@Model.error' != null && '@Model.error.Trim()' != "") {
+            $("#txtReqSub").text('@Model.error');
+            $("#RevRequest-Container").hide();
+            $("#Submitted").show();
+        }
+            else if ('@Model.StudentAssignment.IsRevisionRequested' == 'true' || '@Model.StudentAssignment.IsRevisionRequested' == 'True') {
+                $("#txtReqSub").text("Request already Submitted !!");
+                $("#RevRequest-Container").hide();
+                $("#Submitted").show();
+            }
+            else {
+                RequestRevision('@Model.StudentAssignment.TrainerEmpId', '@Model.ClientId', '@Model.StudentAssignment.TrainerBatchId', '@Model.clientCountry');
+
+                $("#Submitted").hide();
+            }
+        });
+
+        function ShowLoader() {
+            $("#faLoader").show();
+            $("#RevRequest-Container").hide();
+        }
+
+        function HideLoader() {
+            $("#faLoader").hide();
+            $("#RevRequest-Container").show();
+    }
+
+    //function ShowLoader() {
+    //    $.LoadingOverlay("show", {
+    //        image: "",
+    //        fontawesome: "fa fa-refresh fa-spin",
+    //        fontawesomeColor: "#468ac4"
+    //    });
+    //}
+    //function HideLoader() {
+    //    $.LoadingOverlay("hide");
+    //}
+
+        function RequestRevision(empId, stdid, assignmentId, country) {
+            $("#faLoader").show();
+            $.ajax({
+                type: 'POST',
+                url: '/Account/RevisionRequestv1',
+                data: { empId: empId, stdid: stdid, assignmentId: assignmentId, country: country },
+                success: function (data) {
+                    $("#RevRequest-Container").show();
+                    $("#faLoader").hide();
+                    debugger
+                    if (data.status == "not found") {
+                        $("#RevRequest-Container").hide();
+                        $("#txtReqSub").text("Revision class cannot be scheduled !!");
+                        $("#Submitted").show();
+
+                    }
+                    else {
+                        let disabledDates = data.DateList.map(function (dateString) {
+                            let timestamp = parseInt(dateString.match(/\d+/)[0], 10);
+                            return $.datepicker.formatDate('mm/dd/yy', new Date(timestamp));
+                        });
+
+                        $('#RevisionRequestDatePicker').datepicker({
+                            format: "mm/dd/yyyy",
+                            startDate: new Date(),
+                            endDate: new Date(new Date().setMonth(new Date().getMonth() + 3)),
+                            beforeShowDay: function (date) {
+                                let string = $.datepicker.formatDate('mm/dd/yy', date);
+                                let currentDate = new Date();
+                                currentDate.setDate(currentDate.getDate() + 5);
+                                let endDate = new Date();
+                                endDate.setMonth(endDate.getMonth() + 3);
+                                endDate = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 0);
+
+                                if (date < currentDate || date > endDate) {
+                                    return [false, 'disabled-date', 'Out of range'];
+                                }
+                                return [disabledDates.indexOf(string) === -1, 'event'];
+                            }
+                        });
+
+                        var $dropdown = $('#timeZoneList');
+                        $.each(data.timezonelist, function (index, item) {
+                            var $option = $('<option></option>').val(item.Value).text(item.Text);
+                            if (item.Selected) $option.attr('selected', 'selected');
+                            $dropdown.append($option);
+                        });
+                    }
+                },
+                error: function () {
+                    $("#faLoader").hide();
+                    $("#RevRequest-Container").hide();
+                    $("#Submitted").hide();
+                    bootbox.alert("Something went wrong! Please try again");
+                }
+            });
+
+            commonLOG("Request for Revision via Email", "Request for Revision via Email", "Request for Revision via Email");
+        }
+
+
+    function commonLOG(TrackerType, Activity, remark) {
+        remark = remark + " - LET New UI";
+
+        var LoginType = 'STUDENT';
+
+        $.ajax({
+            url: '/Account/LOG_C/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "', 'clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','TrackerType': '" + TrackerType + "','Activity':'" + Activity + "' ,'LoginType':'" + LoginType + "' ,'remark':'" + remark + "' }",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+    }
+
+ function SaveRevisionClass() {
+
+     var selectedDate = $('#RevisionRequestDatePicker').val();
+     var selectedTimeZoneId = $('#timeZoneList').val();
+     var selectedTimeZone = $('#timeZoneList option:selected').text();
+
+     if (!selectedDate) {
+         alert('Please select a date.');
+         return;
+     }
+
+     if (!selectedTimeZone) {
+         alert('Please select a time zone.');
+         return;
+     }
+
+     $("#RevisionRequestCls").click();
+
+     console.log('Selected Date:', selectedDate);
+     console.log('Selected Time Zone:', selectedTimeZone);
+
+     var type = '1';
+   //type = '0';
+
+     ShowLoader();
+     $.ajax(
+         {
+             type: 'POST',
+             url: '/Account/BookRevisionClass',
+             data: {
+                 trainerId: $("#EmpId").val(),
+                 clientId: $('#hdnClientId').val(),
+                 assignmentId: $('#hdnTrainerBatchId').val(),
+                 requestedDate: selectedDate,
+                 timeZoneId: selectedTimeZoneId.toString()
+                 ,email: '@Model.StudentAssignment.StdEmail',
+                 csmEmail: '@Model.StudentAssignment.CCEmail',
+                 traineEmail: '@Model.StudentAssignment.TrainerEmail',
+                 courseName: '@Model.StudentAssignment.CName',
+                 type: type
+             },
+             beforeSend: function () {
+                 var confirmed = confirm("Do you want to continue?");
+                 if (!confirmed) {
+                     HideLoader();
+                     return false;
+                 }
+                 return true;
+             },
+             complete: function () {
+
+             },
+             success: function (data) {
+                 debugger
+                 HideLoader();
+                 if (type == '0') {
+                     //bootbox.alert("Thank you! A calendar invite has been emailed to you.");
+                     $("#RevRequest-Container").hide();
+                     $("#txtReqSub").text("Thank you! A calendar invite has been emailed to you.");
+                     $("#Submitted").show();
+                     commonLOG("Request for Revision submitted", "Request for Revision submitted", "Request for Revision submitted");
+                 }
+                 else if (data.status == "success" && data.MeetingData != null) {
+
+                   //  bootbox.alert("Thank you! A calendar invite has been emailed to you.");
+                     $("#RevRequest-Container").hide();
+                     $("#txtReqSub").text("Thank you! A calendar invite has been emailed to you.");
+                     $("#Submitted").show();
+                     commonLOG("Request for Revision submitted", "Request for Revision submitted", "Request for Revision submitted");
+
+                     console.log(data);
+                     // Pending code for sending email
+                     SendRevisionClassCOnfirmationMail(data.MeetingData.MeetingLink, data.MeetingData.MeetingId, data.date, data.timeZone)
+                 }
+                 else {
+                     bootbox.alert("Something went wrong !!!! Please try again");
+                 }
+
+             },
+             error: function (xhr, status, error) {
+                 HideLoader();
+             }
+
+         })
+
+ };
+
+ function SendRevisionClassCOnfirmationMail(meetingLink,meetingId, date,timeZone) {
+   // SendRevisionClassConfirmation(string trainerEmail, string assignmentId, string MeetingLink, string MeetingId, string stdId, string timeZone, string CSMEmail, string RequestedDate)
+     $.ajax(
+     {
+         type: 'POST',
+             url: '/Account/SendRevisionClassConfirmation',
+             data: {
+                 trainerEmail: '@Model.StudentAssignment.TrainerEmail',
+                 assignmentId: '@Model.StudentAssignment.TrainerBatchId',
+                 MeetingLink: meetingLink,
+                 MeetingId: meetingId,
+                 stdId:'@Model.ClientId',
+                 timeZone: timeZone,
+                 CSMEmail: '@Model.StudentAssignment.CCEmail',
+                 requestedDate: date,
+                 courseId : '@Model.StudentAssignment.CourseId'
+             },
+         beforeSend: function () {
+
+         },
+         complete: function () {
+
+         },
+         success: function (data) {
+
+             console.log(data);
+
+         },
+         error: function (xhr, status, error) {
+             HideLoader();
+         }
+
+     })
+}
+
+</script>
+

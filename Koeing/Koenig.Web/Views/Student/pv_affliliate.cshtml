@@ -1,0 +1,231 @@
+﻿
+@model Koenig.Web.Models.StudentModel
+
+@{
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    // var currentReferals = _unitOfWork.KoenigDB.vw_client_referal.Where(w => w.referred_by_id == Model.StudentAssignment.ClientId).Select(s => new { s.referred_to_name, s.cashback, s.debits, s.type, s.creation_date }).OrderBy(o => o.creation_date).ToList();
+    var currentReferals = _unitOfWork.KoenigDB.vw_client_referal.Where(w => w.referred_by_id == Model.ClientId).Select(s => new { s.referred_to_name, s.cashback, s.debits, s.type, s.creation_date }).OrderBy(o => o.creation_date).ToList();
+
+    //var clientCountry = _unitOfWork.KoenigDB.MST_STUDENTDETAILS.Where(x => x.StdId == Model.StudentAssignment.ClientId).FirstOrDefault();
+    var clientCountry = _unitOfWork.KoenigDB.MST_STUDENTDETAILS.Where(x => x.StdId == Model.ClientId).FirstOrDefault();
+    var countryList = new SelectList(_unitOfWork.KoenigDB.MST_COUNTRY.ToList(), "CountryName", "CountryName", clientCountry.Country);
+}
+
+@if (Model.IsEnquiryLogin == true || Model.StudentAssignment.Mode == "21")  // block for flexi
+{
+
+}
+else
+{
+    if (Model.StudentAssignment.is_affliate_required.GetValueOrDefault())
+    {
+
+        <div class="panel panel-default">
+            <div class="panel-heading text-center">
+                Refer & Earn Rewards<a href="" data-toggle="modal" data-target="#earnHere" data-backdrop="static" data-keyboard="false"> (Earn Here)</a>
+            </div>
+
+            <div class="modal fade" id="earnHere" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                            <h5 class="modal-title">Earn Here</h5>
+                        </div>
+                        <div class="modal-body">
+                            @{
+                                var earnHere = _unitOfWork.KoenigDB.Mst_StaticEMail.Where(o => o.Id == 174).Select(s => new { s.HtmlContent }).FirstOrDefault();
+                                @MvcHtmlString.Create(earnHere.HtmlContent.ToString())
+                            }
+                        </div>
+                        <div class="modal-footer" id="f1">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <div class="panel-group">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">Status Of Current Referrals <a href="#" data-toggle="modal" data-target="#addReferencePopup"> (Add Reference)</a></div>
+                        <div class="panel-body">
+                            @if (currentReferals.Count > 0)
+                            {
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Email</th>
+                                            <th>Status</th>
+                                            <th>Your Payout</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var cr in currentReferals)
+                                        {
+                                            if (cr.type == 0)
+                                            {
+                                                <tr>
+                                                    <td>@cr.referred_to_name</td>
+                                                    @if (cr.cashback != "0")
+                                                    {
+                                                        <td>Registered</td>
+                                                        <td>@cr.cashback</td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>Not Registered</td>
+                                                        <td>-</td>
+                                                    }
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                            else
+                            {
+                                <div class="text-center">Awaiting your first Referral</div>
+                            }
+
+                        </div>
+                    </div>
+                    @{
+                        int check = 0;
+                    }
+                    @foreach (var cr in currentReferals)
+                    {
+                        if (cr.type == 0 && cr.cashback != "0")
+                        {
+                            check = 1;
+                            break;
+                        }
+                        else if (cr.type == 1)
+                        {
+                            check = 0;
+                            break;
+                        }
+                    }
+
+                    @if (check == 1)
+                    {
+                        <div class="panel panel-default">
+                            <div class="panel-heading">Statement Of Account</div>
+                            <div class="panel-body">
+                                @if (currentReferals.Count > 0)
+                                {
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Remarks</th>
+                                                <th>Credit</th>
+                                                <th>Debit</th>
+                                                <th>Balance</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var cr in currentReferals)
+                                            {
+
+                                                double balance = 0;
+                                                <tr>
+                                                    @if (cr.type == 0 && cr.cashback != "0")
+                                                    {
+                                                        <td>@Convert.ToDateTime(cr.creation_date).ToString("dd MMM yyy")</td>
+                                                        <td>@cr.referred_to_name Received</td>
+                                                        <td>@cr.cashback</td>
+                                                        <td>-</td>
+                                                        balance = balance + Convert.ToInt16(cr.cashback.Split(' ')[1].ToString());
+                                                        <td>@cr.cashback.Split(' ')[0].ToString() @balance</td>
+                                                    }
+                                                    else if (cr.type == 1)
+                                                    {
+                                                        <td>@Convert.ToDateTime(cr.creation_date).ToString("dd MMM yyy")</td>
+                                                        <td>Payout Sent</td>
+                                                        <td>-</td>
+                                                        <td>@cr.debits</td>
+                                                        balance = balance - Convert.ToInt16(cr.debits.Split(' ')[1].ToString());
+                                                        <td>@cr.debits.Split(' ')[0].ToString() @balance</td>
+                                                    }
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <div class="text-center">No Record Found</div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+
+
+        using (Ajax.BeginForm("SubmitReference", "Student",
+                          new AjaxOptions
+                          {
+                              OnSuccess = "ReferenceSaved",
+                              OnFailure = "ReferenceThrownException",
+                              HttpMethod = "Post",
+                              OnBegin = "ShowLoader",
+                              OnComplete = "HideLoader",
+                              InsertionMode = InsertionMode.Replace,
+                          }
+                          )
+             )
+        {
+            <div class="modal fade" id="addReferencePopup" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                            <h5 class="modal-title">Add Reference</h5>
+                        </div>
+                        <div class="modal-body">
+                            @Html.AntiForgeryToken()
+                            <div class="row">
+                                <div class="col-md-4 form-group">
+                                    <label>Name</label>
+                                    <input type="text" required name="rname" id="rname" class="form-control" />
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label>Email</label>
+                                    <input type="email" required id="remail" name="remail" class="form-control" />
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label>Phone</label>
+                                    <input type="text" required id="rphone" name="rphone" class="form-control" />
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label>Country</label>
+                                    @Html.DropDownList("rcountry", (IEnumerable<SelectListItem>)countryList, new { @class = "form-control", @id = "rcountry" })
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label>Course Interested In</label>
+                                    <input type="text" required id="rinterestedCourse" name="rinterestedCourse" class="form-control" />
+                                </div>
+                                <div class="col-md-4 form-group">
+                                    <label>&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary form-control" id="btnReference">Submit Reference</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer" id="f1">
+                            <button type="button" onclick="clear()" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        </div>
+                        <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                            <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    }
+}

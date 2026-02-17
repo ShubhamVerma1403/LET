@@ -1,0 +1,739 @@
+@model Koenig.Web.Models.StudentModel
+@{
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var timeZoneAbbreviation = "";
+    var TimeZone = "India Standard Time";
+    var totalDuration = 0.0;
+    var isFreelancerDisplay = false;
+    var i = 0;
+    var dates = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Date, s.StHour, s.StMinute, s.EndHour, s.EndMinute, s.Duration, s.LeaveForDay, s.Reason }).AsQueryable().Distinct().OrderBy(o => o.Date).ToList();
+    var isTitleShow = false;
+    var lastDateRec = dates.OrderBy(Dt => Dt.Date.Value).ToList().Last();
+    var trainingDate = "";
+    if (Model.StudentAssignment.SCID == 361960)
+    {
+        Model.StudentAssignment.TimeZone = "India Standard Time";
+    }
+    var ExpiryDate = DateTime.Now;
+    var expiryDateModel = new Koenig.Web.Models.ILORecordingModel();//Model.ILORecordingList.FirstOrDefault(item => item.OneDriveCreateDate.Value.Date == DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null));
+    var showExpiry = false;
+
+    var showExtendBtn = 0;
+    try
+    {
+
+
+        var firstDateRec = dates.FirstOrDefault();
+        var lastDate = dates.LastOrDefault();
+        if (firstDateRec != null && lastDateRec != null)
+        {
+            isFreelancerDisplay = (firstDateRec.Date.Value.Date) <= DateTimeOffset.UtcNow.Date && (lastDate.Date.Value.Date) >= DateTimeOffset.UtcNow.Date;
+        }
+    }
+    catch { }
+
+    foreach (var s in dates)
+    {
+        try
+        {
+            totalDuration = totalDuration + Convert.ToDouble(s.Duration);
+        }
+        catch
+        {
+        }
+    }
+}
+<style>
+    .formattedDate1 {
+        position: absolute;
+        bottom: 5px;
+        font-size: 14px !important;
+        font-weight: 500;
+        line-height: 18.32px;
+        text-align: center;
+        color: #0694D1;
+        width: 100%;
+        left: 0;
+    }
+
+    .CourseMaterialsHeadingPadding {
+        padding: 15.4px 14px !important;
+    }
+
+    .VD-card {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        border: 1px solid #E8E8E8;
+        box-shadow: 0px 6px 8px 4px #EDEDED40;
+        width: 100%;
+        text-align: center;
+        margin-bottom: 30px;
+        height: 90%;
+    }
+
+    .VD-card-title {
+        font-family: GTWalsheimPro-Medium;
+        font-weight: 500;
+        font-size: 28px;
+        line-height: 42px;
+        text-align: center;
+        color: #22262A;
+    }
+
+        .VD-card-title svg {
+            margin-right: 8px;
+            color: #22262A;
+            font-size: 28px;
+        }
+
+    .countryNm {
+        font-family: GTWalsheimPro-Medium;
+        font-weight: 500;
+        font-size: 28px;
+        line-height: 42px;
+        color: #22262A;
+        text-align: center;
+    }
+
+
+    .VD-info {
+        color: #7A8C96;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center
+    }
+
+        .VD-info svg {
+            margin-right: 8px;
+            color: #7A8C96;
+        }
+
+        .VD-info a {
+            color: #0694D1;
+            font-weight: 400;
+            font-size: 20px;
+            line-height: 48px;
+            text-align: center;
+            text-decoration: underline;
+            text-decoration-style: solid;
+            text-decoration-thickness: 0%;
+        }
+
+            .VD-info a:hover {
+                text-decoration: underline;
+            }
+
+    .KOENIGDMCCtxt {
+        font-weight: 400;
+        font-size: 24px;
+        line-height: 48px;
+        text-align: center;
+        color: #22262A;
+    }
+
+    .attStatus {
+        position: absolute;
+        bottom: -15px;
+    }
+
+        .attStatus p {
+            font-size: 12px !important;
+        }
+
+    @@media(max-width: 769px) {
+        .bottom-button-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .OtherInformationBtn {
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .VD-info {
+            font-size: 14px;
+        }
+
+        .VD-card-title {
+            font-size: 18px;
+            line-height: 25px;
+        }
+
+            .VD-card-title svg {
+                font-size: 18px;
+            }
+
+        .countryNm {
+            font-size: 18px;
+            line-height: 25px;
+        }
+
+        .KOENIGDMCCtxt {
+            font-weight: 400;
+            font-size: 18px;
+            line-height: 25px;
+        }
+    }
+</style>
+
+
+@if (Model != null)
+{
+
+    <div style="display:none;" id="ILT-detail1">
+
+    </div>
+
+
+
+
+    <div class="MeetingtabPanel" id="ILT-detail">
+        <div class="row p-0">
+            <div class="col-md-12 p-0">
+                <div class="classrecordings">
+                    <p id="recTitile">Class Recordings</p>
+                    <div class="classrecordingsIcon">
+                        <img src="~/assets/newimages/userFile.png" alt="userFile" width="31" height="31" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row p-0">
+            <div class="col-md-12">
+                @if (Model.scType == 2)
+                {
+                    <div class="RecordingCardMain">
+                        <span style="color: #fa525e;">On meetings chat window you will have link to mark your attendance as per schedule, you can mark from there as well.</span>
+                    </div>
+                }
+
+                <div class="RecordingCardMain">
+
+                    @foreach (var s in dates)
+                    {
+                        try
+                        {
+                            var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(s.StHour.ToString() + ":" + s.StMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            var EnDt = s.EndHour >= 24 ? (s.EndHour - 24) : s.EndHour;
+                            var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(EnDt + ":" + s.EndMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+
+                            // Calculate session time window in IST for recording matching
+                            var sessionStartIST = s.Date.Value.Date.AddHours(Convert.ToDouble(s.StHour)).AddMinutes(Convert.ToDouble(s.StMinute)).AddHours(-1);
+                            var crossesMidnight = s.EndHour >= 24 || EnDt < s.StHour;
+                            var sessionEndIST = crossesMidnight
+                                ? s.Date.Value.Date.AddDays(1).AddHours(Convert.ToDouble(EnDt)).AddMinutes(Convert.ToDouble(s.EndMinute)).AddHours(1)
+                                : s.Date.Value.Date.AddHours(Convert.ToDouble(s.EndHour)).AddMinutes(Convert.ToDouble(s.EndMinute)).AddHours(1);
+                            showExpiry = false;
+                            if (Model.StudentAssignment.TimeZone == "Eastern Standard Time")
+                            {
+                                timeZoneAbbreviation = "EST";
+                            }
+                            else if (Model.StudentAssignment.TimeZone == "US Eastern Standard Time")
+                            {
+                                timeZoneAbbreviation = "EST";
+                            }
+                            else if (Model.StudentAssignment.SCID == 363812)
+                            {
+                                timeZoneAbbreviation = "PHT";
+                            }
+                            else
+                            {
+
+                                timeZoneAbbreviation = SelectHelper.GetStandardName(Model.StudentAssignment.TimeZone + " | " + Model.StudentAssignment.SCID);
+                            }
+
+                            TimeZone = Model.StudentAssignment.TimeZone;
+
+                            trainingDate = scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy");
+
+                            var attendance = Model.StudentAssignment.stdAttendance.Where(h => h.AttendanceDate.Date == Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy"))).FirstOrDefault();
+
+                            <div class="RecCardInnerDiv">
+                                <div class="RecDatetimeMain">
+                                    <div class="RecDate">
+                                        <p class="formattedDate" data-date="@trainingDate"></p>
+
+                                        <!-- <p>@trainingDate</p> -->
+                                        @if (DateTime.Now.Date <= DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null))
+                                        {
+                                            <b>
+                                                @scheduleStart.newtime.ToString().Substring(0, 5) to @scheduleEnd.newtime.ToString().Substring(0, 5) @timeZoneAbbreviation.ToString()
+                                            </b>
+                                        }
+                                    </div>
+                                    <div class="RecUser">
+                                        <div class="RecUserIcon">
+                                            <i class="fa-solid fa-user"></i>
+                                        </div>
+
+                                        @if (DateTime.Now.Date >= DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null))
+                                        {
+                                            if (attendance != null)
+                                            {
+                                                if (attendance.IsPresent == 1)
+                                                {
+                                                    <div class="RecCheckCrossIcon">
+                                                        <i class="fa-solid fa-check"></i>
+                                                    </div>
+                                                    <div class="attStatus">
+                                                        <p style="color: #36CE01 !important">Present</p>
+                                                    </div>
+
+                                                }
+                                                else
+                                                {
+                                                    <div class="RecCheckCrossIcon" style="background-color: #FA1313; ">
+                                                        <i class="fa-solid fa-x"></i>
+                                                    </div>
+                                                    <div class="attStatus">
+                                                        <p style="color: #FA1313 !important ">Absent</p>
+                                                    </div>
+                                                }
+                                            }
+                                        }
+                                        else
+                                        {
+
+                                        }
+                                    </div>
+                                </div>
+                                <div class="RecViewBtnDiv">
+                                    @if (DateTime.Now.Date > DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null)
+                                                        || (DateTime.Now.Date == DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null) &&
+                                                        Model.ILORecordingList.Any(item => item.OneDriveCreateDate.HasValue && item.OneDriveCreateDate.Value.Date == DateTime.Now.Date)))
+                                    {
+                                        if ((Model.StudentAssignment.IsRecordingProhibited == true)
+                                            //|| Model.vendorId == 4 || Model.vendorId == 5 || Model.vendorId == 32 || Model.vendorId == 3
+                                            //|| Model.vendorId == 2 || (Model.vendorId == 85 && Model.StudentAssignment.StartDate > Convert.ToDateTime("2024-11-25"))
+                                            //|| (Model.vendorId == 8 && Model.StudentAssignment.StartDate > Convert.ToDateTime("2024-05-15").Date)
+                                            && Model.StudentAssignment.TrainerBatchId != 120340 && Model.StudentAssignment.SCID != 274806 && Model.StudentAssignment.SCID != 286650
+                                            && Model.StudentAssignment.TrainerBatchId != 120338 && Model.StudentAssignment.SCID != 174898 && Model.StudentAssignment.SCID != 174671 && Model.StudentAssignment.TrainerBatchId != 161971 && Model.StudentAssignment.TrainerBatchId != 177133
+                                            && Model.StudentAssignment.TrainerBatchId != 153328 && Model.StudentAssignment.TrainerBatchId != 161979 && Model.StudentAssignment.TrainerBatchId != 161980 && Model.StudentAssignment.TrainerBatchId != 179018 && Model.StudentAssignment.SCID != 274160
+                                            && Model.StudentAssignment.TrainerBatchId != 178551 && Model.StudentAssignment.TrainerBatchId != 191762 && Model.StudentAssignment.TrainerBatchId != 202900 && Model.StudentAssignment.TrainerBatchId != 202001
+                                            && Model.StudentAssignment.SCID != 360312 && Model.StudentAssignment.SCID != 360315 && Model.StudentAssignment.TrainerBatchId != 208647
+                                            && Model.StudentAssignment.TrainerBatchId != 209423 && Model.StudentAssignment.SCID != 363298 && Model.StudentAssignment.SCID != 367915 && Model.StudentAssignment.TrainerBatchId != 225075 && Model.StudentAssignment.SCID != 380949)
+                                        {
+
+                                        }
+                                        else if ((Model.RecordingType == 2 || Model.StudentAssignment.SCID == 172684) && (Model.StudentAssignment.SCID != 184420)
+                                            && Model.StudentAssignment.TrainerBatchId != 153328 && Model.StudentAssignment.SCID != 360312 && Model.StudentAssignment.SCID != 360315
+                                            && Model.StudentAssignment.SCID != 197648 && Model.StudentAssignment.SCID != 274806 && Model.StudentAssignment.TrainerBatchId != 183567 && Model.StudentAssignment.SCID != 286650
+                                            && Model.StudentAssignment.TrainerBatchId != 202001 && Model.StudentAssignment.TrainerBatchId != 209423 && Model.StudentAssignment.SCID != 284776
+                                            && Model.StudentAssignment.SCID != 362853 && Model.StudentAssignment.SCID != 362536 && Model.StudentAssignment.SCID != 363298 && Model.StudentAssignment.SCID != 367915 && Model.StudentAssignment.SCID != 380949)
+                                        {
+
+                                        }
+                                        else if (Model.ILORecordingList != null && Model.ILORecordingList.Count > 0)
+                                        {
+                                            isTitleShow = true;
+                                            long[] ScIds = { 287002, 287003, 287004, 287006, 287007, 287008, 287012, 287102, 287106, 287107, 287108, 287109, 287111, 287112, 287115,
+                                                              287116, 288202, 288204, 360495,363881,362962, 363886,362963, 362966, 362965,363188 ,364624, 364626,364676 ,364973 ,
+                                                              364678 ,364675, 364679 , 364680, 365849, 365844,365845, 365846, 365851, 365847 , 365934 , 365932,365848,369555, 372131
+                                            ,373021,372132 ,372133,372134,372128, 372129,373909,376029 ,376030, 376031, 376032, 376033, 373446, 377667 ,
+                                                377663, 377667, 377664, 377665, 377668, 377669,380066,380069 ,380067,380599,381791 , 381914 , 381782 , 381790,381784
+                                                ,381786 , 381787 ,381788,381551, 381552, 381553, 381554, 381555, 381556, 381558, 381559, 381561, 381560, 381669,383385};
+
+                                            var is30Days = ScIds.Contains(Model.StudentAssignment.SCID);
+
+                                            long[] SCIDs45Days = { 360501, 360504, 360505, 360506, 360507, 360508, 360512, 360514, 360517, 360519 };
+                                            var is45Days = SCIDs45Days.Contains(Model.StudentAssignment.SCID);
+
+                                            long[] SCIDs60Days = { 364974 };
+                                            var is60Days = SCIDs60Days.Contains(Model.StudentAssignment.SCID);
+
+                                            //expiryDateModel = Model.ILORecordingList.FirstOrDefault(item => item.OneDriveCreateDate.Value.Date == DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null));
+                                            expiryDateModel = Model.ILORecordingList.FirstOrDefault(item => item.OneDriveCreateDate.Value >= sessionStartIST && item.OneDriveCreateDate.Value < sessionEndIST);
+
+                                            foreach (var item in Model.ILORecordingList)
+                                            {
+                                                DateTime? maxEntryDate = Model.StudentAssignment.EndDate;
+                                                try
+                                                {
+                                                    maxEntryDate = Model.ILORecordingList.Max(e => e.EntryDateTime);
+                                                }
+                                                catch { }
+
+                                                if (item.OneDriveCreateDate.Value >= sessionStartIST && item.OneDriveCreateDate.Value < sessionEndIST)
+                                                {
+
+                                                    if (item.LinkExpiryDate.GetValueOrDefault().Date.AddDays(-70) < DateTime.Now.Date && item.LinkExpiryDate.GetValueOrDefault().Date >= DateTime.Now.Date && Model.scType != 2)
+                                                    {
+                                                        showExtendBtn = 1;
+                                                    }
+
+                                                    showExpiry = true;
+                                                    var maxDate = maxEntryDate > Model.StudentAssignment.EndDate ? maxEntryDate : Model.StudentAssignment.EndDate;
+                                                    ExpiryDate = Model.scType == 2 ?
+                                                                         Model.StudentAssignment.TrainerBatchId == 191955 ? new DateTime(2024, 6, 30) :
+                                                                         (((Model.StudentAssignment.TrainerBatchId == 189902 || Model.StudentAssignment.TrainerBatchId == 188853 ||
+                                                                         Model.StudentAssignment.SCID == 279476 || Model.StudentAssignment.SCID == 279144 ||
+                                                                         Model.StudentAssignment.SCID == 279145 || Model.StudentAssignment.SCID == 279155 ||
+                                                                         Model.StudentAssignment.SCID == 279158 || Model.StudentAssignment.SCID == 279165 ||
+                                                                         Model.StudentAssignment.SCID == 279168 || Model.StudentAssignment.SCID == 279522 ||
+                                                                         Model.StudentAssignment.SCID == 279521 || Model.StudentAssignment.SCID == 279527 ||
+                                                                         Model.StudentAssignment.SCID == 279572 || Model.StudentAssignment.SCID == 279574 ||
+                                                                         Model.StudentAssignment.SCID == 279573 || Model.StudentAssignment.SCID == 279575 ||
+                                                                         Model.StudentAssignment.SCID == 280048 || Model.StudentAssignment.SCID == 280049 ||
+                                                                         Model.StudentAssignment.SCID == 280050 || Model.StudentAssignment.SCID == 280052 ||
+                                                                         Model.StudentAssignment.SCID == 280053)
+                                                                         ? new DateTime(2024, 6, 27)
+                                                                         : is30Days ? maxDate.GetValueOrDefault().Date.AddDays(30) :
+                                                                         is45Days ? maxDate.GetValueOrDefault().Date.AddDays(45) :
+                                                                         is60Days ? maxDate.GetValueOrDefault().Date.AddDays(60) : maxDate.GetValueOrDefault().Date.AddDays(15)))
+                                                                         : item.LinkExpiryDate.GetValueOrDefault();
+
+                                                    var isGSI = ExpiryDate < DateTime.Now.Date;
+                                                    // var urlLink = Model.StudentAssignment.StartDate >= new DateTime(2024, 5, 20) && isGSI && Model.scType == 2 ? "javascript:void(0)" : item.URL;
+                                                    var urlLink = isGSI ? "javascript:void(0)" : item.URL;
+                                                    var targetAttribute = urlLink != "javascript:void(0)" ? "target=\"_blank\"" : "";
+
+
+                                                    <a class="RecViewBtn" @Html.Raw(targetAttribute) href="@urlLink" onclick="commonLOG('Recording Link clicked','Recording Link clicked','Recording: '+  '@item.URL')">View Recording</a>
+
+                                                }
+
+
+                                            }
+
+
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <button onclick="window.location.href='@Model.StudentAssignment.MittingLink'" style="margin-left:0px;" target="_blank" class="RecViewBtn">Join Meeting</button>
+                                    }
+                                </div>
+
+                                @if (DateTime.Now.Date == DateTime.ParseExact(trainingDate, "dd-MMM-yyyy", null) && Model.scType == 2)
+                                {
+                                    <div style="margin-top: 5px;justify-content: center;display: flex;">
+                                        <a target="_blank" href="https://rms-new.netlify.app/third_party?batch_header=@Model.StudentAssignment.TrainerBatchId" onclick="commonLOG('Mark Attendance Link clicked','Mark Attendance Link clicked','Recording: '+  'https://rms-new.netlify.app/third_party?batch_header=@Model.StudentAssignment.TrainerBatchId')">
+                                        Mark Attendance
+                                        </a>
+                                    </div>
+                                }
+
+                                <div>
+                                    @if (showExpiry && isTitleShow && expiryDateModel != null && expiryDateModel.LinkExpiryDate != null)
+                                    {
+                                        if (expiryDateModel.LinkExpiryDate.GetValueOrDefault().Date > DateTime.Now.Date && (Model.scType != 2 || (Model.scType == 2 && Model.StudentAssignment.StartDate < new DateTime(2024, 5, 20))))
+                                        {
+
+                                            <p class="formattedDate1 ">(Expiry Date: <span class="formattedDate" data-date="@expiryDateModel.LinkExpiryDate.GetValueOrDefault()">@expiryDateModel.LinkExpiryDate.GetValueOrDefault().ToString("dd MMM yyyy")</span>)</p>
+                                        }
+                                        else if (Model.StudentAssignment.StartDate >= new DateTime(2024, 5, 20) && ExpiryDate >= DateTime.Now.Date && Model.scType == 2)
+                                        {
+
+                                            <p class="formattedDate1 ">(Expiry Date: <span class=" formattedDate" data-date="@ExpiryDate">@ExpiryDate.ToString("dd MMM yyyy")</span>)</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="formattedDate1">(Expired) </p>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        }
+                        catch
+                        {
+                            var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse((s.StHour == null ? "00" : s.StHour.ToString()) + ":" + (s.StMinute == null ? "00" : s.StMinute.ToString())), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            var EnDt = s.EndHour >= 24 ? (s.EndHour - 24) : s.EndHour;
+                            var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(EnDt + ":" + (s.EndMinute == null ? "00" : s.EndMinute.ToString())), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                            timeZoneAbbreviation = SelectHelper.GetStandardName("India Standard Time");
+                            TimeZone = "India Standard Time";
+                            trainingDate = scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy");
+
+                        }
+                    }
+
+
+                </div>
+
+                @if (isTitleShow && Model.scType == 2)
+                {<div style="text-align:center;">
+                        <label><b>Please Note:</b> As per Revised Microsoft policy we are not allowed to extend the recordings</label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+
+}
+<script>
+    document.querySelectorAll('.RecViewBtnDiv').forEach(element => {
+        element.style.justifyContent =
+            element.scrollWidth > element.clientWidth ? 'flex-start' : 'center';
+    });
+</script>
+
+<script>
+    if ('@isFreelancerDisplay' == 'True' && $(".statusHide").is(":visible")) {
+       $('.trainerDiv').show();
+    }
+
+    if ('@isTitleShow' == 'True' || '@isTitleShow' == 'true') {
+        $("#recTitile").show();
+        $(".classrecordings").show();
+    }
+    else {
+        $("#recTitile").hide();
+        $(".classrecordings").hide();
+    }
+
+   $(document).ready(function() {
+    $('.formattedDate').each(function() {
+        var rawDate = $(this).data('date'); // Get the raw date from data attribute
+
+
+        var date = new Date(rawDate);
+
+
+        var day = date.getDate();
+        var month = date.toLocaleString('default', { month: 'short' }); // Short month name, e.g., "Oct"
+        var year = date.getFullYear();
+
+
+        function getDaySuffix(day) {
+            if (day % 10 === 1 && day !== 11) return 'st';
+            if (day % 10 === 2 && day !== 12) return 'nd';
+            if (day % 10 === 3 && day !== 13) return 'rd';
+            return 'th';
+        }
+
+
+        var formattedDate = day + getDaySuffix(day) + " " + month + " " + year;
+
+
+        $(this).text(formattedDate);
+    });
+
+       try {
+
+
+           if ( $(".afterTrainingShow").hasClass("currentActive")) {
+               var ILORecordingList = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.ILORecordingList));
+               var $courseMaterialsBtns = $(".CourseMaterialsBtns");
+               var $courseMaterialsValididty = $(".CourseMaterialsHeading1");
+               var s = 0;
+               $(".CourseMaterialsBtns").html('');
+               $(".CourseMaterialsHeading1").html('');
+               var f = false;
+               var previous = "";
+               var next = "Day 1";
+               var instruction = "";
+               var html = "";
+
+               if (
+                   ('@Model.StudentAssignment.IsRecordingProhibited' === 'True'
+                      // || [4, 5, 32, 3, 2].includes(@Model.StudentAssignment.VendorId) ||
+                      // (@Model.StudentAssignment.VendorId === 8 &&
+                   // new Date('@Model.StudentAssignment.StartDate') > new Date("2024-05-15"))
+                          ) &&
+                   ![120340, 120338, 161971, 177133, 153328, 161979, 161980, 179018, 178551, 191762, 202900, 202001,209423].includes(@Model.StudentAssignment.TrainerBatchId) &&
+                   ![274806, 174898, 174671, 274160, 360312, 360315, 286650, 363298, 367915, 380949].includes(@Model.StudentAssignment.SCID)
+
+               ) {
+                   //$(".AfterTrainingRec").show();
+                   //$courseMaterialsBtns.append(`
+                   //    <div>
+                   //        <span>Recordings not available due to Vendor policy restrictions. If you need the same please use a software like Camtasia at your end</span>
+
+                   //    </div>
+                   //`);
+                   //console.log("Recordings not available due to Vendor policy restrictions. If you need the same please use a software like Camtasia at your end");
+               }
+
+               else if (
+                   (@Model.RecordingType === 2 || @Model.StudentAssignment.SCID === 172684) &&
+                   ![184420, 197648, 274806, 284776, 363298, 367915, 380949].includes(@Model.StudentAssignment.SCID,) &&
+                       @Model.StudentAssignment.TrainerBatchId !== 153328 &&
+                       @Model.StudentAssignment.TrainerBatchId !== 183567 && @Model.StudentAssignment.TrainerBatchId != 209423
+               ) {
+
+                   console.log("Alternate conditions met but no links to add.");
+               }
+               else if (ILORecordingList && ILORecordingList.length > 0) {
+
+                   $(".AfterTrainingRec").show();
+                   var dayLabel = "Day 1";
+
+                   var ScIds = [287002, 287003, 287004, 287006, 287007, 287008, 287012, 287102, 287106, 287107, 287108, 287109, 287111, 287112, 287115, 287116, 288202, 288204,
+                       360495, 363881, 362962, 363886, 362963, 362966, 362965, 363188, 364624, 364626, 364676, 364973, 364678, 364675, 364679, 364680
+                       , 365849, 365844, 365845, 365846, 365851, 365847, 365934, 365932, 365848, 369555, 372131
+                       , 373021, 372132, 372133, 372134, 372128, 372129, 373909, 376029, 376030, 376031, 376032, 376033, 373446, 377667, 377663,
+                       377667, 377664, 377665, 377668, 377669, 380066, 380069, 380067, 380599, 381791, 381914, 381782, 381790, 381784, 381786, 381787, 381788,
+                       381551, 381552, 381553, 381554, 381555, 381556, 381558, 381559, 381561, 381560, 381669, 383385];
+                   var is30Days = ScIds.includes(@Model.StudentAssignment.SCID);
+
+                   var SCIDs45Days = [360501, 360504, 360505, 360506, 360507, 360508, 360512, 360514, 360517, 360519];
+                   var is45Days = SCIDs45Days.includes(@Model.StudentAssignment.SCID);
+
+                   var SCIDs60Days = [364974 ];
+                   var is60Days = SCIDs60Days.includes(@Model.StudentAssignment.SCID);
+
+                   ILORecordingList.forEach((item, index) => {
+
+                       var maxEntryDate =new Date('@Model.StudentAssignment.EndDate');
+;
+
+                       try {
+                           const entryDates = ILORecordingList.map(e => new Date(e.EntryDateTime));
+
+                           if (entryDates.length > 0) {
+                               maxEntryDate = new Date(Math.max(...entryDates));
+                           }
+                       } catch (error) {
+                           console.error("Error calculating maxEntryDate:", error);
+                       }
+
+                       var maxDate = maxEntryDate > new Date('@Model.StudentAssignment.EndDate') ? maxEntryDate : new Date('@Model.StudentAssignment.EndDate');
+                       var ExpiryDate = @Model.scType == 2
+                           ? @Model.StudentAssignment.TrainerBatchId == 191955
+                               ? new Date(2024, 5, 30)
+                               : ([
+                                   189902, 188853, 279476, 279144, 279145, 279155,
+                                   279158, 279165, 279168, 279522, 279521, 279527,
+                                   279572, 279574, 279573, 279575, 280048, 280049,
+                                   280050, 280052, 280053
+                               ].includes(@Model.StudentAssignment.SCID)
+                                   ? new Date(2024, 5, 27)
+                                   : is30Days
+                                       ? new Date(maxDate.setDate(maxDate.getDate() + 30))
+                                       : is45Days
+                                           ? new Date(maxDate.setDate(maxDate.getDate() + 45))
+                                           :
+                                           is60Days ?
+                                               new Date(maxDate.setDate(maxDate.getDate() + 60))
+                                           :new Date(maxDate.setDate(maxDate.getDate() + 15))
+                               )
+                           : item.LinkExpiryDate || null;
+
+                            var scType = @Model.scType;
+                            var scid = @Model.StudentAssignment.SCID;
+                            var startDate = new Date('@Model.StudentAssignment.StartDate');
+                            var referenceDate = new Date(2024, 5, 20);
+                       var GSINote = "<label><b>Please Note:</b> As per Revised Microsoft policy we are not allowed to extend the recordings.</label>"
+                       if (@Model.ILORecordingList.Count > 0 && scid != 273125 && (scType != 2 || (scType == 2 && startDate < referenceDate))) {
+
+                           instruction = "<div class='CourseMaterialsHeading CourseMaterialsHeadingPadding'><label>Class recordings will be accessible for 90 days</label></div>";
+                           if (@showExtendBtn == 1) {
+                               instruction = `<div class='CourseMaterialsHeading CourseMaterialsHeadingPadding'>
+                               <label style='margin-bottom:10px;'>Class recordings will be accessible for 90 days. Would you like to extend the recording?</label>
+                                <a id='dateExtend' style="margin-left: 0px !important;" class='certificateBtn'>Click here</a></div > `;
+                           }
+
+                        }
+
+
+                       else if (@Model.scType == 2 && new Date('@Model.StudentAssignment.StartDate') >= new Date(2024, 5, 20) ) {
+                           if (is30Days) {
+                               instruction = "<div class='CourseMaterialsHeading CourseMaterialsHeadingPadding'><label>Class recordings will be accessible for only 30 days.</label>" + GSINote+"</div > ";
+                           }
+                           else if (is45Days) {
+                               instruction = "<div class='CourseMaterialsHeading CourseMaterialsHeadingPadding'><label>Class recordings will be accessible for only 45 days.</label>" + GSINote +"</div>";
+                           }
+                           else {
+                               instruction = "<div class='CourseMaterialsHeading CourseMaterialsHeadingPadding'><label>Class recordings will be accessible for only 15 days.</label>" + GSINote +"</div>";
+                           }
+                       }
+
+
+                       var isGSI = ExpiryDate < new Date().setHours(0, 0, 0, 0);
+                       @*var urlLink = new Date('@Model.StudentAssignment.StartDate') >= new Date(2024, 4, 20) && isGSI && @Model.scType === 2
+                           ? "javascript:void(0)"
+                           : item.URL;*@
+
+                       var urlLink = isGSI
+                           ? "javascript:void(0)"
+                           : item.URL;
+                       var targetAttribute = urlLink !== "javascript:void(0)" ? 'target="_blank"' : "";
+
+
+                       if (item.DayNumber != previous && item.IsDateMatch) {
+                           s++;
+                           next = item.DayNumber;
+                           dayLabel = item.DayNumber;
+
+
+                       }
+                       else if (item.DayNumber == previous && item.IsDateMatch) {
+                           next = item.DayNumber;
+                           dayLabel = item.DayNumber;
+                       }
+                       else {
+                           dayLabel = next;
+                       }
+
+                       html = html + `<div>
+                                        <span>${dayLabel}</span>
+                                        <a ${targetAttribute} class="btn btn-change-course" href="${urlLink}" onclick="commonLOG('Recording Link clicked', 'Recording Link clicked', 'Recording: ${item.URL}')">
+                                            View Recording
+                                        </a>
+                                        </div>`
+                //       $courseMaterialsBtns.append(`
+                //            <div>
+                //                <span>${dayLabel}</span>
+                //                <a ${targetAttribute} class="btn btn-change-course" href="${urlLink}" onclick="commonLOG('Recording Link clicked', 'Recording Link clicked', 'Recording: ${item.URL}')">
+                //    View Recording
+                //</a>
+                //            </div>
+                //        `);
+                       previous = item.DayNumber;
+
+
+                   });
+               }
+               $courseMaterialsValididty.append(instruction);
+               $courseMaterialsBtns.append(html);
+
+           }
+       } catch { }
+
+
+       $(function () {
+           $("#dateExtend").click(function () {
+               $.ajax(
+                   {
+                       type: 'POST',
+                       url: '/StudentDetail/DateExtend',
+                       data: { assignmentId: $('#hdnTrainerBatchId').val(), stdid: $('#hdnClientId').val(), SCId: $("#hdnScid").val(), isFlexi: false }, //input parameters to action
+
+                       beforeSend: function () {
+                           return confirm("Do you want to continue?");
+                       },
+                       complete: function () {
+
+                       },
+                       success: function (data) {
+                           //commonLOG('Phone Updat8ed Via LET Student Login', 'Phone Updat8ed Via LET Student Login', 'LET STUDENT LOGIN');
+                           if (data.status == "Success") {
+                               //bootbox.alert("Updated Successfully !!!!");
+                               GetMeetingSchedule(true);
+                           }
+                           else {
+                               bootbox.alert("Something went wrong !!!! Please try again");
+                                                         }
+                           //location.reload();
+                       },
+                       error: function (xhr, status, error) {
+                       }
+
+                   })
+               commonLOG("Recordings extension clicked", "Recordings extension clicked", "Recordings extension clicked");
+
+
+
+           });
+
+       });
+
+});
+</script>
+

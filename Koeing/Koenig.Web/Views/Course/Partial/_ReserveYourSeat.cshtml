@@ -1,0 +1,89 @@
+﻿@model Koenig.Web.Models.ReserveSetModel
+
+
+
+@using (Ajax.BeginForm("BookYourSet", "Course",
+                   new AjaxOptions
+                   {
+                       OnSuccess = "OnSuccess",
+                       OnBegin = "validateForm"
+
+                   }))
+{
+    <div class="container">
+        @Html.AntiForgeryToken()
+        @*@Html.Hidden("CourseId")*@
+        @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+        @Html.HiddenFor(m => m.CourseId, new { Value = Model.CourseId })
+        @Html.HiddenFor(m => m.Type, new { Value = Model.Type })
+        @Html.HiddenFor(m => m.TrainingType, new { Value = Model.TrainingType })
+
+
+        <div class="form-group  mb-2">
+            @*<label>Course</label>*@
+            @Model.CourseName
+        </div>
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @placeholder = "Name" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @*@Html.DropDownListFor(m => m.DateRange, new SelectList(Model.DateList, "DateVal", "DateVal"), "Select date", new { @class = "form-control" })*@
+
+
+
+            @foreach (var m in Model.DateList)
+            {
+
+                @*@Html.RadioButton(m => m.DateRange, m.DateVal,true, new { @id = m.DateVal })
+            @Html.Label(m.DateVal, new { @for = m.DateVal })<br />*@
+
+                @Html.RadioButtonFor(l => l.DateRange, m.DateVal)@MvcHtmlString.Create("&nbsp;") @m.DateVal<br />
+            }
+            @Html.ValidationMessageFor(m => m.DateRange, "", new { @class = "text-danger" })
+            <br />
+        </div>
+        <div class="form-group">
+            @*@Html.TextBoxFor(m => m.Country, new { @class = "form-control", @placeholder = "Country" })*@
+            @Html.DropDownListFor(x => x.Country, SelectHelper.ListCountry(), "--Select Country--", new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.Country, "", new { @class = "text-danger" })
+
+            @*Select User: @Html.DropDownListFor(x => x.Country, new SelectList(SelectHelper.ListCountry(), "Value", "Text"), "Select Country")<br /><br />*@
+        </div>
+
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @placeholder = "Contact Number", @maxlength = 15 })
+            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @placeholder = "Enter your Email Id" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit</button>
+}
+@*<script src="~/Scripts/jquery-1.10.2.min.js"></script>*@
+@*<script src="~/Scripts/jquery-ui-1.12.1.min.js"></script>*@
+@*<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>*@
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+@*<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>*@
+
+<script type="text/javascript">
+    function OnSuccess(response) {
+        //alert('test');
+        //var message = "PaymentUrl: " + response.PaymentUrl;
+        //alert(message);
+
+        window.location.href = response.PaymentUrl;
+    }
+
+    function validateForm() {
+         $.validator.unobtrusive.parse('form');
+      //  return $('form').validate().form();
+    }
+
+</script>

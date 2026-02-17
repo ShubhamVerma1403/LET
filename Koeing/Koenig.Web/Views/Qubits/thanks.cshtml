@@ -1,0 +1,223 @@
+﻿@model Koenig.Web.Models.QubitsThanksModel
+@{
+    Layout = "~/Views/Shared/_LayoutAllCourses.cshtml";
+    //ViewBag.Title = Model.Select(x => x.CName).FirstOrDefault() + " Assessment Mock Test | Koenig";
+    //int paperSet = Convert.ToInt32(ViewBag.PaperSet);
+    //int no = Convert.ToInt32(ViewBag.no);
+    //int cid = Convert.ToInt32(ViewBag.cid);
+    //string CName = Model.Select(x => x.CName).FirstOrDefault();
+    //int StId = ViewBag.StId;
+
+}
+@section BreadCrumb
+{
+
+    <li class="breadcrumb-item">
+        <a href="#">Thanks</a>
+    </li>
+}
+
+<style>
+    .green.small.button.start-test {
+        display: block;
+        background-color: #21ba45;
+        color: #fff;
+        border: 4px solid #11872d;
+        margin: 40px auto !important;
+        font-size: 30px;
+        line-height: 32px;
+        border-radius: 20px;
+        text-align: center;
+        padding: 20px;
+        text-shadow: 0 1px 1px #444;
+        box-shadow: inset 8px 7px 28px rgb(49 49 49 / 40%), inset -2px -2px 2px rgb(0 0 0 / 40%);
+    }
+
+    .top-stick {
+        text-align: center !important;
+        position: sticky;
+        top: 0px;
+        z-index: 99;
+    }
+
+    .second-stic {
+        position: sticky;
+        top: 42px;
+        z-index: 99;
+    }
+
+    @@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap');
+
+    .print-questions {
+        font-size: 16px;
+    }
+
+    body, .countdown {
+        font-family: 'Roboto', sans-serif !important;
+    }
+
+    .main-heading h1 {
+        font-weight: 700;
+    }
+
+    .que {
+        font-size: 17px;
+        color: black;
+    }
+
+    h6 {
+        font-size: 18px;
+        font-weight: 700;
+    }
+</style>
+<div class="main-heading top-stick" style="text-align:center !important;">
+    <h1>Test Result</h1>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="head_tab">
+            <div id="divData" class="py-4">
+                <div class="row">
+                    <div class="col-12 text-center mb-3 pl-0">
+                        <strong>Course:</strong>
+                        <strong>@Model.ResultData.FirstOrDefault().CName</strong>
+                    </div>
+                    <div class="col-12 text-center mb-3 pl-0">
+                        <strong>Test Taken On:</strong>
+                        <strong>@Model.ResultData.FirstOrDefault().Date</strong>
+                    </div>
+                    <div class="col-12 text-center mb-3 pl-0">
+                        <strong>Total Question:</strong>
+                        <strong>@Model.ResultData.FirstOrDefault().TotalQuestionAttempts</strong>
+                    </div>
+                    <div class="col-12 text-center mb-3 pl-0">
+                        <strong>Total Question Attempts:</strong>
+                        <strong>@Model.ResultData.FirstOrDefault().questionattemped</strong>
+                    </div>
+                    <div class="col-12 text-center mb-3 pl-0">
+                        <strong>Correct Answer:</strong>
+                        <strong>@Model.ResultData.FirstOrDefault().CorrectAnswer</strong>
+                    </div>
+                    <div class="col-12 text-center mb-3 pl-0">
+                        <strong>Incorrect Answer:</strong>
+                        <strong>@Model.ResultData.FirstOrDefault().IncorrectAnswer</strong>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+@{ int count = 0;}
+
+@if (Model != null && Model.ResultDataDetail.Count > 0)
+{
+
+    foreach (var _Model in Model.ResultDataDetail)
+    {
+
+        var ansStr = _Model.AllAnswer.Replace("__*$__", "^").Split('^');
+
+        <div class="que_box">
+            <div class="row top_strip text-center">
+                <div class="col-12">
+                    <h6 class="mb-0">
+                        Question @(++count)
+                    </h6>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <p class="p-3 mb-0 text-justify text-center">
+                        @_Model.Question
+
+                    </p>
+                </div>
+
+                <div class="col-md-12">
+                    <div>
+                        @if (_Model.IsWordleQuestion != null)
+                        {
+                            <div class="option px-3 mt-2">
+                                <div class="pb-2" style="place-self: center;">
+                                    <span class="mr-3">Your Answer : <span>@ViewBag.ans</span></span>
+                                </div>
+                            </div>
+                            <div class="option px-3 mt-2">
+                                <div class="pb-2" style="place-self: center; color:#28a745!important">
+                                    <span class="mr-3">Correct Answer: @_Model.CorrectAnswer.Replace("*$", "") </span>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            foreach (var item in ansStr)
+                            {
+                                string st = _Model.YourAttampted.Replace("*$", "").Replace(" ", "").Trim().ToLower();
+                                string st1 = item.Replace("__#&0", "").Replace("__#&1", "").Replace(" ", "").Trim().ToLower();
+
+                                if (item.Contains("__#&1"))
+                                {
+                                    <div class="option px-3 mt-2">
+                                        <div class="pb-2" style="place-self: center;color:#28a745">
+                                            <span class="mr-3">@item.Replace("__#&0", "").Replace("__#&1", "").Trim()</span>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    if (st == st1)
+                                    {
+                                        <div class="option px-3 mt-2">
+                                            <div class="pb-2" style="place-self: center;color:red">
+                                                <span class="mr-3">@item.Replace("__#&0", "").Replace("__#&1", "").Trim()</span>
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {<div class="option px-3 mt-2">
+
+
+                                            <div class="pb-2" style="place-self: center;">
+
+
+                                                <span class="mr-3">@item.Replace("__#&0", "").Replace("__#&1", "").Trim()</span>
+
+
+                                            </div>
+
+
+                                        </div>
+
+                                    }
+                                }
+                            }
+
+
+
+                        }
+                        @if (_Model.AnswerStatus.Trim() == "Incorrect" && !string.IsNullOrEmpty(_Model.ChapterName))
+                        {
+                        <div class="option px-3 mt-2 text-danger">
+                            <div class="pb-2" style="text-align: center;">
+                                <img src="~/assets/img/cross-mark-emoji.png" />  Please refer - @Html.Raw(_Model.ChapterName);
+                            </div>
+                        </div>
+                        }
+                        else if (_Model.AnswerStatus.Trim() == "Correct")
+                        {
+                        <div class="option px-3 mt-2 text-danger">
+                            <div class="pb-2" style="text-align: center;">
+                                <img src="~/assets/img/checkmark.png" />
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+}

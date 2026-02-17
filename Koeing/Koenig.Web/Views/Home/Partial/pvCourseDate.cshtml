@@ -1,0 +1,205 @@
+﻿@model  List<Koenig.Web.Models.GroupTrainingAssignmentModel>
+@{
+    string country = Convert.ToString(ViewBag.country);
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").Distinct().ToList();
+    var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+    var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+    List<Koenig.Web.Models.GroupTrainingListAssignmentModel>
+    GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+    List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+    List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+
+    if (NotTentative != null && NotTentative.Count() > 0)
+    {
+        foreach (var item1 in NotTentative)
+        {
+            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+            {
+                CId = item1.CId,
+                StartDate = item1.StartDate,
+                EndDate = item1.EndDate,
+                StartTime = item1.StartTime,
+                EndTime = item1.EndTime,
+                ToatlHour = item1.ToatlHour,
+                SCStatus = item1.SCStatus,
+                TrainerBatchId = item1.TrainerBatchId,
+                TimeZone = item1.TimeZone
+            };
+
+            if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+            {
+                GroupTrainingList.Add(_item);
+            }
+            else if (country.ToLower() != "canada" && country.ToLower() != "united states")
+            {
+                GroupTrainingList.Add(_item);
+            }
+        }
+    }
+    if (Tentative != null && Tentative.Count() > 0)
+    {
+        var date = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+        foreach (var item1 in Tentative.Where(x => !date.Contains(x.StartDate)).ToList())
+        {
+
+
+            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+            {
+                CId = item1.CId,
+                StartDate = item1.StartDate,
+                EndDate = item1.EndDate,
+                StartTime = item1.StartTime,
+                EndTime = item1.EndTime,
+                ToatlHour = item1.ToatlHour,
+                SCStatus = item1.SCStatus,
+                TrainerBatchId = item1.TrainerBatchId,
+                TimeZone = item1.TimeZone
+            };
+            if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+            {
+                GroupTrainingList.Add(_item);
+            }
+            else if (country.ToLower() == "canada" && country.ToLower() == "united states")
+            {
+                GroupTrainingList.Add(_item);
+            }
+
+
+
+
+        }
+    }
+    if (ScheduleDate != null && ScheduleDate.Count() > 0)
+    {
+
+        foreach (var item1 in ScheduleDate)
+        {
+
+            var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+
+            var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+
+            foreach (var item2 in _Month)
+            {
+
+
+                var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+
+                foreach (var item in Sedule)
+                {
+
+                    var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                    {
+                        CId = item.CId,
+                        StartDate = item.StartDate,
+                        EndDate = item.EndDate,
+                        StartTime = "09:00 AM",
+                        EndTime = " 05:00 PM",
+                        ToatlHour = "08:00",
+                        SCStatus = item.SCStatus,
+                        TrainerBatchId = item.TrainerBatchId,
+                        TimeZone = item.TimeZone
+                    };
+                    GroupTrainingList.Add(_item);
+
+
+                }
+
+
+
+            }
+
+        }
+    }
+
+    <div class="row">
+        <div class="col-12">
+            @*<b>Following classes are guaranteed to run for <span id="scname"></span>:</b>
+                <br />
+                <br />
+                <b>Register Your Student Now:</b>*@
+            <b>Public Classes:</b>
+        </div>
+
+    </div>
+    <br />
+    <div class="row">
+        <div class="col-2"></div>
+        <div class="col-8">
+            <div class="row div_1 course-class">
+                @foreach (var item in GroupTrainingList.OrderBy(x => x.StartDate).ToList().Distinct().ToList())
+                {
+                    <div class="col-6">
+                        <div class="w-100" style="text-align: center;margin-left:1%;">
+                            @if (item.StartDate == item.EndDate)
+                            {
+                                string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+                                <b class="w-100 display-block">
+                                    <input type="radio" name="rdoGroupTraining" value="@DateShedule"   onclick="rdoval(this)"/>
+                                    @MvcHtmlString.Create(string.Format("{0} {1}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), (item.SCStatus == "NotTentative" ? "GTR" : "")))
+
+                                    @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone))
+                                </b>
+                            }
+                            else
+                            {
+                                if (item.StartDate.GetValueOrDefault().Month == item.EndDate.GetValueOrDefault().Month)
+                                {
+                                    string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+                                    <b class="w-100 display-block">
+                                        <input type="radio" name="rdoGroupTraining" value="@DateShedule"   onclick="rdoval(this)"/>
+                                        @MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), (item.SCStatus == "NotTentative" ? "<span class='gtc'>GTR</span>" : "")))
+
+                                        @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone))
+                                    </b>
+                                }
+                                else
+                                {
+                                    string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone);
+
+
+                                    <b class="w-100 display-block">
+                                        <input type="radio" name="rdoGroupTraining" value="@DateShedule" onclick="rdoval(this)"  />
+                                        @MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), (item.SCStatus == "NotTentative" ? "<span class='gtc'>GTR</span>" : "")))
+
+                                        @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone))
+                                    </b>
+                                }
+                            }
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.StartTime) && !string.IsNullOrEmpty(item.EndTime))
+                        {
+                            if (Convert.ToDateTime(item.StartTime) >= Convert.ToDateTime("08:30 AM") && Convert.ToDateTime("08:30 PM") >= Convert.ToDateTime(item.EndTime))
+                            {
+                                <div class="w-100" style="text-align: center;margin-left:1%;">
+                                    @if (item.ToatlHour == "04:00")
+                                    {
+                                        <span>
+                                            (4 Hours/Day)
+                                        </span>
+                                    }
+                                    else
+                                    { <span>
+                                            (8 Hours/Day)
+                                        </span>
+
+                                    }
+                                </div>
+                            }
+                        }
+                        <hr>
+                    </div>
+
+                }
+            </div>
+        </div>
+        <div class="col-2"></div>
+    </div>
+}

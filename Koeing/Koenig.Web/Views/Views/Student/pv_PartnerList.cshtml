@@ -1,0 +1,65 @@
+﻿
+@{
+    // var List = (List<SelectListItem>)ViewBag.PartnerList;
+}
+
+<style>
+    .drpPopup {
+        padding: 7px;
+    }
+</style>
+<div class="col-md-6">
+    <label></label>
+    @Html.DropDownList("SpocList", null, new { @class = "form-select primary-clr-text select-prop drpPopup mb-3" })
+</div>
+<div class="col-md-6">
+    <label> </label>
+    @Html.DropDownList("PartnerList", null, new { @class = "form-select primary-clr-text select-prop drpPopup mb-3" })
+</div>
+
+<script>
+
+    $('#SpocList').on('change', function () {
+
+        var Selvalue = $(this).val();
+        var select = $('#PartnerList')[0];
+        
+        if (Selvalue == "-1") {
+            debugger;
+            for (var i = 0; i < select.length; i++) {
+                var option = select.options[i];
+                $("#PartnerList option[value='" + option.value + "']").css('display', 'block');//.show();               
+
+            }
+        }
+        else {
+
+            for (var i = 0; i < select.length; i++) {
+                var option = select.options[i];
+                $("#PartnerList option[value='" + option.value + "']").css('display', 'block');//.show();               
+
+            }
+
+
+            for (var i = 0; i < select.length; i++) {
+                var option = select.options[i];              
+                
+                if (option.text.toLowerCase().indexOf(Selvalue.toLowerCase()) != -1) {
+                    
+                    $("#PartnerList option[value='" + option.value + "']").css('display', 'block');//.show();
+                }
+                else {
+                    
+                    $("#PartnerList option[value='" + option.value + "']").css('display', 'none');//.hide();
+                }
+
+            }
+        }
+
+    });
+
+
+    
+</script>
+
+

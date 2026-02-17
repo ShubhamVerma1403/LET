@@ -1,0 +1,1288 @@
+﻿@model  List<Koenig.Web.Models.GroupTrainingAssignmentModel>
+@{
+    int Id = Convert.ToInt16(ViewBag.CourseId);
+    int Duration = Convert.ToInt16(ViewBag.Duration);
+    var Re = Convert.ToString(Request.Browser.IsMobileDevice);
+    var _Browser = Request.Browser.Browser;
+    bool IsFourHoursShow = Convert.ToInt16(ViewBag.IsFourHoursShow);
+
+}
+<div class="div_1 course-class" style="">
+
+    <div class="row">
+
+        <div class="col-sm-12 col-md-7" style="border-right-style: groove;">
+            <b>1-on-1 Training <span class="spn1" style="display:none">(<span id="spnCurency"></span> <span id="spnAmount"></span>)</span></b>
+
+            <div class="form-group">
+
+                @if (IsFourHoursShow)
+                {
+                    <div class="row" style="flex-wrap: unset!important;">
+                        <div class="col-6">
+                            @Html.RadioButton("OneOnOne", "1", true, new { @onchange = "clrDate();crlmodate2();" })
+                            <b>4 Hours</b>
+                        </div>
+                        <div class="col-6">
+                            @Html.RadioButton("OneOnOne", "2", new { @onchange = "clrDate();crlmodate2();" })
+                            <b>8 Hours</b>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row" style="flex-wrap: unset!important;">                       
+                        <div class="col-6">
+                            @Html.RadioButton("OneOnOne", "2", true, new { @onchange = "clrDate();crlmodate2();" })
+                            <b>8 Hours</b>
+                        </div>
+                    </div>
+                }
+
+                <div class="row" style="flex-wrap: unset!important;">
+                    <div class="col-6">
+                        @Html.RadioButton("OneOnOneWeekDayWeekEnd", "1", true, new { @onchange = "clrDate();crlmodate1();" })
+                        <b>Week Days</b>
+                    </div>
+                    @if (Duration > 2)
+                    {
+                        <div class="col-6">
+
+                            @Html.RadioButton("OneOnOneWeekDayWeekEnddisabled", "2", new { @onclick = "fnOnchnage(this);" })
+                            <b>Week End</b>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-6">
+                            @Html.RadioButton("OneOnOneWeekDayWeekEnd", "2", new { @onchange = "clrDate();crlmodate1();" })
+                            <b>Week End</b>
+                        </div>
+                    }
+                </div>
+            </div>
+            <br />
+            <div id="datepicker_t"></div>
+            <br />
+            <div class="row">
+                <div class="col-12">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div id="rectangleGreen"></div><div style="margin-top: -16px;padding-left: 11px;">Available</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div id="rectangleRed"></div><div style="margin-top: -16px;padding-left: 11px;">Not Available</div>
+                        </div>
+                        <div class="col-md-5">
+                            <div id="rectangleBook"></div><div style="margin-top: -16px;padding-left: 11px;">Booked By You</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="w-100">&nbsp;</div>
+            <div class="row">
+                <div class="col-md-9">
+                    <p>
+                        Start Time : <span class="slider-time">At any time</span>
+                    </p>
+                    <div class="sliders_step1">
+
+                        <div class="slidecontainer">
+                            <div id="leftbox">12 AM</div>
+                            <div id="middlebox">
+                                @if (_Browser.ToLower() == "InternetExplorer".ToLower())
+                                {
+                                    <input type="range" style="margin-top: -11px!important;" multiple min="0" max="1440" value="50" id="myRange" step="30">
+
+                                }
+                                else
+                                {
+                                    <input type="range" multiple min="0" max="1440" value="50" class="slider" id="myRange" step="30">
+                                }
+
+                            </div>
+                            <div id="rightbox">12 PM</div>
+                        </div>
+                    </div>
+                    @*@Html.HiddenFor(x => x.Time)
+                        @Html.ValidationMessageFor(m => m.Time, "", new { @class = "text-danger" })*@
+                    <input type="hidden" id="Time" />
+                    <span class="text-danger" id="_Time"></span>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group" style="padding-top: 4px;">
+                        <br />
+                        @*@Html.DropDownListFor(x => x.ZoneId, Model.ddlTimeZone, "Select Time Zone", new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.ZoneId, "", new { @class = "text-danger" })*@
+                    </div>
+                </div>
+            </div>
+            <div class="w-100">&nbsp;</div>
+            <div class="row">
+                <div class="col-12">
+                    <label id="lblGTDateRange"></label>
+                </div>
+            </div>
+            <style>
+                .slidecontainer {
+                    width: 100%;
+                }
+
+                .slider {
+                    -webkit-appearance: none;
+                    width: 100%;
+                    height: 15px;
+                    border-radius: 5px;
+                    background: #d3d3d3;
+                    outline: none;
+                    opacity: 0.7;
+                    -webkit-transition: .2s;
+                    transition: opacity .2s;
+                }
+
+                    .slider:hover {
+                        opacity: 1;
+                    }
+
+                    .slider::-webkit-slider-thumb {
+                        -webkit-appearance: none;
+                        appearance: none;
+                        width: 25px;
+                        height: 25px;
+                        border-radius: 50%;
+                        background: #4CAF50;
+                        cursor: pointer;
+                    }
+
+                    .slider::-moz-range-thumb {
+                        width: 25px;
+                        height: 25px;
+                        border-radius: 50%;
+                        background: #4CAF50;
+                        cursor: pointer;
+                    }
+
+                .stripe-button-el {
+                    display: none !important;
+                }
+
+
+                #leftbox {
+                    float: left;
+                    /*background:Red;*/
+                    width: 12%;
+                    /*height:280px;*/
+                }
+
+                #middlebox {
+                    float: left;
+                    /*background:Green;*/
+                    width: 76%;
+                    /*height:280px;*/
+                }
+
+                #rightbox {
+                    float: right;
+                    /*background:blue;*/
+                    width: 12%;
+                    /*height:280px;*/
+                }
+
+                input[type=range]::-ms-tooltip {
+                    display: none;
+                }
+            </style>
+            @*<div id='calendar-container'>
+                    <div id='calendar'></div>
+                </div>*@
+
+        </div>
+        @if (Model != null && Model.Count > 0)
+        {
+
+            var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").ToList();
+            var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+            var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+            List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+            List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+            string Month2 = "";
+
+            <div class="col-sm-12 col-md-5">
+                <b>Group Training <span class="spn1" style="display:none">(<span id="spngtcurrency"></span> <span id="spngtPrice"></span>)</span></b>
+                <br />
+                <br />
+                @if (NotTentative != null && NotTentative.Count() > 0)
+                {
+                    foreach (var item1 in NotTentative)
+                    {
+                        GroupTrainingList.AddRange(item1.GroupTrainingList);
+                        string Time = "";
+                        int Count = 0;
+                        List<string> arr = new List<string>();
+                        List<string> arr2 = new List<string>();
+                        var _Month = item1.GroupTrainingList.Select(x => x.Month).Distinct();
+                        foreach (var item2 in _Month)
+                        {
+                            int Count2 = 0;
+                            var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                            foreach (var item in Sedule)
+                            {
+                                Count2++;
+                                if (item2 == item.Month)
+                                {
+                                    if (Count2 == Sedule.Count)
+                                    {
+                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                        Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                    }
+                                    else
+                                    {
+                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                    }
+
+                                    if (Count == 0)
+                                    {
+                                        DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                        DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                        Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                    }
+                                    Count++;
+                                }
+                            }
+
+
+                        }
+                        string joined = string.Join(",", arr);
+                        string rdo = string.Join(",", arr2) + "_" + Time;
+                        Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                        {
+                            DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Green1'><b>GTR</b></span></span><br />" + Time,
+                            Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                            MonthDate = Convert.ToDateTime(Month2),
+                            Date = rdo
+                        };
+                        SortGroupTrainingList.Add(obj);
+                    }
+                }
+                @if (Tentative != null && Tentative.Count() > 0)
+                {
+
+                    foreach (var item1 in Tentative)
+                    {
+                        var _GroupTrainingList = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+                        string Time = "";
+                        int Count = 0;
+                        List<string> arr = new List<string>();
+                        List<string> arr2 = new List<string>();
+                        var Mo = GroupTrainingList.Select(x => x.Month).Distinct().ToList();
+                        var _Month = item1.GroupTrainingList.Where(x => !Mo.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+                        GroupTrainingList.AddRange(item1.GroupTrainingList);
+                        foreach (var item2 in _Month)
+                        {
+                            int Count2 = 0;
+                            var Sedule = item1.GroupTrainingList.Where(x => x.Month == item2).ToList();
+                            foreach (var item in Sedule)
+                            {
+                                Count2++;
+                                if (item2 == item.Month)
+                                {
+                                    if (Count2 == Sedule.Count)
+                                    {
+                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                        Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                    }
+                                    else
+                                    {
+                                        arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                        arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                    }
+
+                                    if (Count == 0)
+                                    {
+                                        DateTime time1 = Convert.ToDateTime(item.StartTime);
+                                        DateTime time2 = Convert.ToDateTime(item.EndTime);
+                                        Time = string.Concat(time1.ToString("hh:mm tt"), " - ", time2.ToString("hh:mm tt"), " " + item.TimeZone);
+                                    }
+                                    Count++;
+
+
+                                }
+                            }
+
+
+                        }
+                        if (arr.Count > 0)
+                        {
+                            string joined = string.Join(",", arr);
+                            string rdo = string.Join(",", arr2) + "_" + Time;
+                            Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                            {
+                                DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Purple1'><b>Non GTR</b></span></span><br />" + Time,
+                                Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                MonthDate = Convert.ToDateTime(Month2),
+                                Date = rdo
+                            };
+                            SortGroupTrainingList.Add(obj);
+                        }
+
+
+                    }
+                }
+                @if (ScheduleDate != null && ScheduleDate.Count() > 0)
+                {
+                    foreach (var item1 in ScheduleDate)
+                    {
+
+                        var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+                        string Time = "";
+                        var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct();
+
+
+
+                        foreach (var item2 in _Month)
+                        {
+                            int Count2 = 0;
+
+                            var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+
+                            foreach (var item in Sedule)
+                            {
+                                List<string> arr = new List<string>();
+                                List<string> arr2 = new List<string>();
+                                Time = "09:00 AM - 05:00 PM " + Sedule.Select(x => x.TimeZone).FirstOrDefault();
+                                Count2++;
+                                //arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + item.StartDate.GetValueOrDefault().ToString("MMM"));
+
+                                TimeSpan ts = item.EndDate.GetValueOrDefault() - item.StartDate.GetValueOrDefault();
+                                var Day = ts.TotalDays;
+                                if (Duration > 1)
+                                {
+                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd"));
+                                    var Month1 = item.StartDate.GetValueOrDefault().ToString("MMM");
+                                    arr2.Add(item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy"));
+                                    Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                    if (Day == (Duration - 1))
+                                    {
+                                        int j = 0;
+                                        for (int i = 1; i <= Day; i++)
+                                        {
+                                            if (i == Day)
+                                            {
+                                                var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                arr.Add(Endadte.ToString("dd") + " " + "<span class='blue1'>" + Endadte.ToString("MMM") + "</span>");
+                                                Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                                arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                            }
+                                            else
+                                            {
+                                                var Endadte = item.StartDate.GetValueOrDefault().AddDays(i);
+                                                var Endadte1 = item.StartDate.GetValueOrDefault().AddDays((i + 1));
+                                                if (Month1 == Endadte1.ToString("MMM"))
+                                                {
+                                                    if (j == 8)
+                                                    {
+                                                        arr.Add(" " + Endadte.ToString("dd"));
+                                                        arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                        j = 0;
+                                                    }
+                                                    else
+                                                    {
+                                                        if (Endadte.ToString("dd") == "01")
+                                                        {
+                                                            arr.Add(" " + Endadte.ToString("dd"));
+                                                            arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                        }
+                                                        else
+                                                        {
+                                                            arr.Add(Endadte.ToString("dd"));
+                                                            arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    arr.Add(" " + Endadte.ToString("dd") + " <span class='blue1'>" + Month1 + "</span>");
+                                                    Month1 = Endadte1.ToString("MMM");
+                                                    arr2.Add(Endadte.ToString("MM/dd/yyyy"));
+                                                }
+                                            }
+
+                                            j++;
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    arr.Add(item.StartDate.GetValueOrDefault().ToString("dd") + " " + "<span class='blue1'>" + item.StartDate.GetValueOrDefault().ToString("MMM") + "</span>");
+                                    Month2 = item.StartDate.GetValueOrDefault().ToString("MM/dd/yyyy");
+                                    arr2.Add(Month2);
+
+                                }
+
+                                if (arr.Count > 0)
+                                {
+                                    string joined = string.Join(",", arr);
+                                    string rdo = string.Join(",", arr2) + "_" + Time;
+
+                                    Koenig.Web.Models.SortGroupTrainingListAssignmentModel obj = new Koenig.Web.Models.SortGroupTrainingListAssignmentModel()
+                                    {
+                                        DateRange = "<b>" + joined + "</b><span>&nbsp;<span class='Purple1'><b>Non GTR</b></span></span><br />" + Time,
+                                        Month = Convert.ToDateTime(Month2).ToString("MMM"),
+                                        MonthDate = Convert.ToDateTime(Month2),
+                                        Date = rdo
+                                    };
+                                    SortGroupTrainingList.Add(obj);
+                                }
+
+                            }
+
+
+
+                        }
+
+
+
+                        @*</div>
+                            </div>*@
+                    }
+                }
+                @foreach (var item in SortGroupTrainingList.OrderBy(x => x.MonthDate).ToList())
+                {
+                    <div class="row" style="text-align: left;margin-left:1%;">
+                        <div class="col-12">
+                            <input type="radio" name="rdoGroupTraining" onchange="clrMoDate()" value="@item.Date" />
+                            @Html.Raw(item.DateRange)
+                        </div>
+
+                    </div>
+                    <hr />
+                }
+
+                @*<div class="col-12">
+                        <button type="button" class="btn btn-warning btn-sm" onclick="GroupTrainingBuyNow(_Country,'co','ILO');">Buy Now</button>
+                    </div>*@
+            </div>
+        }
+    </div>
+    <div class="w-100">&nbsp;</div>
+
+
+
+</div>
+
+<div class="clearfix"></div>
+<style>
+
+
+    .event a {
+        /*background-color: #70e670 !important;*/
+        background-color: green ;
+        /* background-color: #007bff !important;*/
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .event2 a {
+        background-color: red !important;
+        background-image: none !important;
+        color: #ffffff !important;
+        background: red !important;
+    }
+
+    .ui-datepicker {
+        width: unset !important;
+    }
+
+    #rectangleGreen {
+        width: 10px;
+        height: 10px;
+        background: green;
+    }
+
+    #rectangleRed {
+        width: 10px;
+        height: 10px;
+        background: red;
+    }
+
+
+
+    #rectangleBook {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .rectangleperpal {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .Green1 {
+        color: green;
+    }
+
+    .Green {
+        fill: green;
+    }
+
+
+    .Purple1 {
+        color: #800080;
+    }
+
+    .blue1 {
+        color: #007bff;
+    }
+
+    .Purple {
+        fill: #800080;
+    }
+
+    .Selected_Date a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .ui-datepicker td span, .ui-datepicker td a {
+        text-align: center;
+    }
+
+
+    table.ui-datepicker-calendar tbody tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead th {
+        border-bottom: 0;
+    }
+
+    .ui-datepicker table {
+        font-size: 12px;
+        font-family: Arial;
+    }
+
+    #datepicker_t {
+        width: 100%;
+    }
+
+    .ui-datepicker > .ui-widget-header {
+        background: #007bff !important;
+        color: #ffffff;
+    }
+
+    .ui-datepicker-prev > span.ui-icon {
+        background: url(../../../images/prev1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-next > span.ui-icon {
+        background: url(../../../images/next1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-prev-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-datepicker-next-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-state-hover {
+        border: 0 !important;
+    }
+</style>
+<script>
+
+    var _dates = fnGetAvailableTrainer();
+    var VendorSelectedDate = [];
+    var _vendorSelectedDate = "";
+    var defaultDate = null;
+    $(document).ready(function () {
+           VendorSelectedDate = [];
+     _vendorSelectedDate = "";
+    var today = new Date();
+        var tomorrow = new Date();
+        var NextMonth = new Date();
+
+         var tomorrow1 = new Date();
+        tomorrow1.setDate(today.getDate() + 62);
+
+        defaultDate= tomorrow;
+        if (today.getDate() >= 26) {
+            var nexrMonthDate = NextMonth.setMonth(tomorrow.getMonth() + 1, 1);
+            defaultDate =new Date(nexrMonthDate);
+        }
+
+        $("#datepicker_t").datepicker({
+            defaultDate: defaultDate,
+            changeMonth: false,
+            changeYear: false,
+            minDate: tomorrow,
+            maxDate: tomorrow1,
+            numberOfMonths:'@Re'=='False'?2:1,
+            beforeShowDay: highlightDays,
+            onSelect: function (dateText, el) {
+
+                if ($("input[name=OneOnOne]").is(":checked") == false) {
+                    bootbox.alert("Please select training Type");
+                    VendorSelectedDate = [];
+                    return false;
+                }
+                if ($("input[name=OneOnOneWeekDayWeekEnd]").is(":checked") == false) {
+                    bootbox.alert("Please select training Type");
+                    VendorSelectedDate = [];
+                    return false;
+                }
+
+                var day = el.selectedDay,
+                    mon = el.selectedMonth,
+                    year = el.selectedYear;
+                var el2 = $(el.dpDiv).find('[data-year="' + year + '"][data-month="' + mon + '"]').filter(function () {
+                    return $(this).find('a').text().trim() == day;
+                });
+
+                if ($(el2[0]).hasClass("event2") == false) {
+
+                    if ($("input[name=OneOnOneWeekDayWeekEnd]:checked").val() == 1) {
+
+                      var new_Duration = 0;
+                        if ($("input[name=OneOnOne]:checked").val() == 1) {
+                            new_Duration = (Number($("#DurationPerDay").val()) * 2) - 1;
+
+                                } else {
+                                    new_Duration = Number($("#DurationPerDay").val()) - 1;
+                                }
+                    if (VendorSelectedDate.length == 0) {
+                        if (_dates.indexOf(conertDT(dateText)) != -1) {
+                            if (_vendorSelectedDate != dateText) {
+                                VendorSelectedDate.push(fn_Vendor_1_On_1_Date_Add(dateText,0));
+                                _vendorSelectedDate = dateText;
+                                if (new_Duration > 0) {
+                                    fullDate = dateText;
+                                    for (i = 1; i <= new_Duration; i++) {
+
+                                        var _fullDate = fullDate;
+                                        for (var i2 = i; i2 < 30; i2++) {
+                                            var newdt = fn_Vendor_1_On_1_Date_Add(_fullDate, i2);
+                                            if (CheckDate(newdt)) {
+                                                _fullDate = newdt;
+                                                break;
+                                            } else {
+                                                 _fullDate = newdt;
+                                            }
+                                        }
+
+                                        if (VendorSelectedDate.indexOf(conertDT(_fullDate)) == -1) {
+                                            VendorSelectedDate.push(_fullDate);
+                                        }
+
+                                        fullDate = _fullDate;
+                                    }
+                                }
+                            } else {
+                                _vendorSelectedDate = "";
+                            }
+
+                        }
+                     } else {
+                        if (VendorSelectedDate.indexOf(conertDT(dateText)) == -1) {
+                            if (new_Duration != VendorSelectedDate.length - 1) {
+                                var d1 = dateText;;
+                                var d2 = "";
+                                var l1 = true;
+
+                                while (l1) {
+
+
+                                    for (var k = 0; k < 31; k++) {
+                                    var newdt = fn_Vendor_1_On_1_Date_Add(d1, k);
+                                    if (CheckDate(newdt)) {
+                                        d2 = newdt;
+                                        if (VendorSelectedDate.indexOf(conertDT(d2)) == -1) {
+                                            break;
+                                        }
+                                            } else {
+                                                 d2 = newdt;
+                                            }
+                                    }
+                                    if (VendorSelectedDate.indexOf(conertDT(d2)) == -1) {
+                                        VendorSelectedDate.push(d2);
+                                        l1 = false;
+                                    }
+
+                                d1 = d2;
+
+                                }
+
+
+                            } else {
+                                bootbox.alert("Please unchecked the selected date as per duration.");
+                            }
+                    } else {
+                      var SelectedDatev_1 =VendorSelectedDate.filter(function (dd) {
+                    return dd != dateText;
+                        });
+                        VendorSelectedDate = SelectedDatev_1;
+                    }
+                }
+
+
+                    }
+                    else {
+
+                        var new_Duration = 0;
+                                    if ($("input[name=OneOnOne]:checked").val() == 1) {
+                                        new_Duration = (Number($("#DurationPerDay").val()) * 2) - 1;
+
+                                    } else {
+                                        new_Duration = Number($("#DurationPerDay").val()) - 1;
+                                    }
+                        if (VendorSelectedDate.length == 0) {
+                            if (_dates.indexOf(conertDT(dateText)) != -1) {
+                                if (_vendorSelectedDate != dateText) {
+
+                                    var NewDate1 = fn_Vendor_1_On_1_AddWeekEndDate(dateText, 0);
+                                    VendorSelectedDate.push(NewDate1);
+
+                                    for (i = 1; i <= new_Duration; i++) {
+                                        var _fullDate = NewDate1;
+                                        for (var i2 = i; i2 < 30; i2++) {
+                                            var newdt = fn_Vendor_1_On_1_AddWeekEndDate(_fullDate, i2);
+                                            if (CheckDate(newdt)) {
+                                                _fullDate = newdt;
+                                                break;
+                                            } else {
+                                                _fullDate = newdt;
+                                            }
+                                        }
+                                        VendorSelectedDate.push(_fullDate);
+                                        NewDate1 = _fullDate;
+                                    }
+
+                                }
+
+                            }
+                        } else {
+                            if (VendorSelectedDate.indexOf(conertDT(dateText)) == -1) {
+                                if (new_Duration != VendorSelectedDate.length - 1) {
+                                    var NewDate1 = fn_Vendor_1_On_1_AddWeekEndDate(dateText, 0);
+                                    if (VendorSelectedDate.indexOf(conertDT(NewDate1)) == -1) {
+                                        VendorSelectedDate.push(NewDate1);
+                                    } else {
+                                        bootbox.alert("Please unchecked the selected date as per duration.");
+                                    }
+                                } else {
+                                    bootbox.alert("Please unchecked the selected date as per duration.");
+                                }
+                            } else {
+                                 var SelectedDatev_1 =VendorSelectedDate.filter(function (dd) {
+                    return dd != dateText;
+                        });
+                        VendorSelectedDate = SelectedDatev_1;
+                            }
+                        }
+
+
+                    }
+                }
+                fn_Vendor_1_On_1_GetDatetype();
+
+            }
+        });
+    })
+
+    function CheckDate(date) {
+        if (_dates.indexOf(conertDT(date)) != -1) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+    function fn_Vendor_1_On_1_GetDatetype() {
+
+
+    if ($("#ZoneId").val() == "") {
+        bootbox.alert("Please select time zone.")
+        return false;
+    }
+
+    let Strval = "";
+    let StrvalSpan = "";
+    let fromTime = $(".slider-time").html();
+    fromTime = fromTime.replace(/ /g, "").toLocaleLowerCase();
+    var ToTime;
+    let _Duration = $("#Duration").val();
+    if ($("input[name=OneOnOne]:checked").val() == 1) {
+         ToTime = _ToTime(4);
+        //_Duration = _Duration * 2;
+        //Strval = "<b>" + $("#DateRange").val() + "</b>" + " " + fromTime + " To " + ToTime + " " + $("#ZoneId option:selected").text();
+
+        //// StrvalSpan = "Date: " + Strval;
+
+        //if ($("input[name=TrainingWeekDateType]:checked").val() == 1) {
+        //    for (var i = 0; i < _Duration; i++) {
+        //        var _date = fn_1_On_1_AddDate(i);
+        //        StrvalSpan += "<br/><span>Date: <b>" + _date + "</b>" + " " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+        //    }
+        //} else {
+        //    for (var i = 0; i < _Duration; i++) {
+        //        var _date = AddWeekEndDate(i);
+        //        StrvalSpan += "<br/><span>Date: <b>" + _date + "</b>" + " " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+        //    }
+        //}
+
+
+
+    }
+    if ($("input[name=OneOnOne]:checked").val() == 2) {
+
+         ToTime = _ToTime(8);
+        //Strval = "<b>" + $("#DateRange").val() + "</b>" + " " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text();
+        //if ($("input[name=TrainingWeekDateType]:checked").val() == 1) {
+        //    for (var i = 0; i < _Duration; i++) {
+        //        var _date = fn_1_On_1_AddDate(i);
+        //        StrvalSpan += "<br/><span>Date: <b>" + _date + "</b>" + " " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+        //    }
+        //} else {
+        //    for (var i = 0; i < _Duration; i++) {
+        //        var _date = AddWeekEndDate(i);
+        //        StrvalSpan += "<br/><span>Date: <b>" + _date + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+        //    }
+        //}
+    }
+
+    StrvalSpan = "";
+        for (var i = 0; i < SelectedDate.length; i++) {
+
+        var d1 = getFormattedDateVendor_2(SelectedDate[i]);
+        StrvalSpan += "<br/><span>Date: <b>" + d1 + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+    }
+
+    if (typeof ($("input[name=OneOnOne]:checked").val()) != "undefined" && $("#DateRange").val() != "") {
+        $("#_Sheduleid").show();
+    }
+    $("#spnTime").html(StrvalSpan);
+    $("#TrainingSheduleDate").val(StrvalSpan);
+}
+
+  function getFormattedDateVendor_2(date) {
+    date = new Date(date);
+    let year = date.getFullYear().toString().substr(-2);
+    var m = (1 + date.getMonth()).toString();
+    var d = date.getDate().toString();
+    let month = ("0" + m).slice(-2);
+    let day = ("0" + d).slice(-2);
+    month = date.toLocaleString('default', { month: 'short' })
+    //return month + '/' + day + '/' + year;
+    return day + '-' + month + '-' + year;
+}
+
+function fn_Vendor_1_On_1_GetWeekDate(date) {
+    date = new Date(date)
+    $("#_DateRange").val(getVendorFormattedDate(date))
+}
+
+function fn_Vendor_1_On_1_AddDate(IncVal) {
+    IncVal = IncVal == 0 ? 0 : 1;
+    let date = new Date($("#_DateRange").val());
+    date = date.setDate(date.getDate() + IncVal);
+    date = new Date(date);
+    var dd = getVendorFormattedDate(date);
+    $("#_DateRange").val(dd)
+    return dd;
+}
+
+
+function fn_Vendor_1_On_1_Date_Add(date, IncVal) {
+
+    IncVal = IncVal == 0 ? 0 : 1;
+    let newdate = new Date(date);
+
+    newdate = newdate.setDate(newdate.getDate() + IncVal);
+    newdate = new Date(newdate);
+    var _day = newdate.getDay();
+    if (_day == 0) {
+        newdate = newdate.setDate(newdate.getDate() + 1);
+        newdate = new Date(newdate);
+    }
+    if (_day == 6) {
+        newdate = newdate.setDate(newdate.getDate() + 2);
+        newdate = new Date(newdate);
+    }
+    var dd = getVendorFormattedDate(newdate);
+    return dd;
+}
+
+function fn_Vendor_1_On_1_GetDatetype_Slider() {
+
+    fn_1_On_1_GetWeekDate($("#DateRange").val());
+    fn_1_On_1_GetDatetype();
+}
+
+
+function fn_Vendor_1_On_1_GetDatetype_2() {
+
+    fn_1_On_1_GetWeekDate($("#DateRange").val());
+    fn_1_On_1_GetDatetype();
+}
+function fn_Vendor_1_On_1_GetDatetype_8() {
+
+    fn_1_On_1_GetWeekDate($("#DateRange").val());
+    fn_1_On_1_GetDatetype();
+}
+function fn_Vendor_1_On_1_AddWeekEndDate(_date, IncVal) {
+
+    IncVal = IncVal == 0 ? 0 : 1;
+    let date = new Date(_date);
+    date = date.setDate(date.getDate() + IncVal);
+
+    date = new Date(date);
+    var _day = date.getDay();
+
+    if (_day == 1) {
+        date = date.setDate(date.getDate() + 5);
+        date = new Date(date);
+    }
+    if (_day == 2) {
+        date = date.setDate(date.getDate() + 4);
+        date = new Date(date);
+    }
+    if (_day == 3) {
+        date = date.setDate(date.getDate() + 3);
+        date = new Date(date);
+    }
+    if (_day == 4) {
+        date = date.setDate(date.getDate() + 2);
+        date = new Date(date);
+    }
+    if (_day == 5) {
+        date = date.setDate(date.getDate() + 1);
+        date = new Date(date);
+    }
+
+    var dd = getVendorFormattedDate(date);
+    //$("#_DateRange").val(dd)
+    return dd;
+    //  return getFormattedDate(date);
+}
+
+function clrDate() {
+    VendorSelectedDate = [];
+    _VendorSelectedDate = "";
+    $(".Selected_Date").addClass("event")
+    $(".event").removeClass("Selected_Date")
+    $(".event").attr("title", "Available")
+
+}
+    function clrMoDate() {
+
+        $("input:radio[name='OneOnOne']").each(function (i) {
+       this.checked = false;
+        });
+        $("input:radio[name='OneOnOneWeekDayWeekEnd']").each(function(i) {
+       this.checked = false;
+        });
+        clrDate();
+        StrvalSpan = "";
+         var VendorGroupTrainingdate = $("input[name='rdoGroupTraining']:checked").val();
+         var _GroupTrainingdate = VendorGroupTrainingdate.split('_')[0];
+                            var _GroupTrainingTime = VendorGroupTrainingdate.split('_')[1];
+                            var _GroupTrainingdate = _GroupTrainingdate.split(',');
+                            for (var i = 0; i < _GroupTrainingdate.length; i++) {
+                                var d1 = getFormattedDateVendor_2(_GroupTrainingdate[i]);
+                                StrvalSpan += "<br/><span>Date: <b>" + d1 + "</b> " + _GroupTrainingTime.split('-')[0] + " to " + _GroupTrainingTime.split('-')[1] +"</span>";
+                            }
+
+                            $("#lblGTDateRange").html(StrvalSpan);
+
+    }
+    function crlmodate1() {
+        if ($("input:radio[name='OneOnOne']").is(":checked")==false) {
+            $("input[name=OneOnOne][value='1']").prop("checked",true);
+
+            $("input:radio[name='rdoGroupTraining']").each(function(i) {
+       this.checked = false;
+            })
+            $("#lblGTDateRange").html("");
+        }
+        $("#Type").val("1-on-1");
+         $("#Fee").val( $("#OneOnOnePrice").val());
+    }
+    function crlmodate2() {
+         $("input:radio[name='rdoGroupTraining']").each(function(i) {
+       this.checked = false;
+            })
+        $("#lblGTDateRange").html("");
+        $("#Type").val("GTR");
+         $("#Fee").val( $("#Amount").val());
+    }
+
+function getVendorFormattedDate(date) {
+    let year = date.getFullYear();
+    var m = (1 + date.getMonth()).toString();
+    var d = date.getDate().toString();
+    let month = ("0" + m).slice(-2);
+    let day = ("0" + d).slice(-2);
+    return month + '/' + day + '/' + year;
+}
+    function conertDT(dt) {
+
+        var today = new Date(dt);
+var dd = today.getDate();
+
+var mm = today.getMonth()+1;
+var yyyy = today.getFullYear();
+if(dd<10)
+{
+    dd='0'+dd;
+}
+
+if(mm<10)
+{
+    mm='0'+mm;
+}
+        today = mm + '/' + dd + '/' + yyyy;
+
+        return today;
+    }
+    function highlightDays(date) {
+      //if (date.getDate() == 25 || date.getDate() == 26 || date.getDate() == 27 || date.getDate() == 28 || date.getDate() == 29 ||date.getDate() == 30 ||date.getDate() == 31 ) {
+      //      return [false, ''];
+      //  }
+
+        for (var i = 0; i < _dates.length; i++) {
+            if (VendorSelectedDate.length > 0) {
+                if (VendorSelectedDate.indexOf(conertDT(date)) != -1) {
+                //if (new Date(SelectedDate[i]).toString() == date.toString()) {
+                        return [true, "Selected_Date", 'Booked By You'];
+                }
+                else if (new Date(_dates[i]).toString() == date.toString()) {
+                    // return [true, 'highlight','Trainer Avialble'];
+                    return [true, "event", 'Available'];
+                }
+
+            } else {
+                if (new Date(_dates[i]).toString() == date.toString()) {
+                    // return [true, 'highlight','Trainer Avialble'];
+                    return [true, "event", 'Available'];
+                }
+            }
+
+        }
+         return [true, "event2", 'Not Available'];
+
+}
+    function fnGetAvailableTrainer() {
+        var trianer = [];
+        $.ajax(
+        {
+            type: 'POST',
+            url: '/Course/GetAvailableTrainer',
+                data: { Id: @Id},
+                async: false,
+                success: function (data) {
+
+                    $.each(data, function (index, value) {
+                       // var data = { "title": value.title, "start": value.start };
+
+                        trianer.push(value.start);
+
+                             });
+
+            }
+            , error: function (data) {
+                console.log(data)
+
+            }
+        });
+
+       return trianer;
+    }
+
+
+function VendorTimeFormat(value) {
+
+    var hours1 = Math.floor(value / 60);
+    var minutes1 = value - (hours1 * 60);
+    if (hours1.length == 1) hours1 = '0' + hours1;
+    if (minutes1.length == 1) minutes1 = '0' + minutes1;
+    if (minutes1 == 0) minutes1 = '00';
+    if (hours1 >= 12) {
+        if (hours1 == 12) {
+            hours1 = hours1;
+            minutes1 = minutes1 + " PM";
+        } else {
+            hours1 = hours1 - 12;
+            minutes1 = minutes1 + " PM";
+        }
+    } else {
+        hours1 = hours1;
+        minutes1 = minutes1 + " AM";
+    }
+    if (hours1 == 0) {
+        hours1 = 12;
+        minutes1 = minutes1;
+    }
+    return hours1 + ':' + minutes1;
+}
+
+
+</script>
+
+@if (_Browser.ToLower() == "InternetExplorer".ToLower())
+{
+    <script>
+        $(function () {
+            var dt = new Date();
+            $("#myRange").val(9 * 60);
+            var val = $("#myRange").val();
+            $('.slider-time').html(VendorTimeFormat(val));
+            $("#Time").val($('.slider-time').html());
+            $("#myRange").change(function () {
+                $('.slider-time').html(TimeFormat(this.value));
+                var time = $('.slider-time').html();
+                $("#Time").val(time);
+                fn_Vendor_1_On_1_GetDatetype();
+
+            });
+        })
+
+    </script>
+}
+else
+{
+    <script>
+        $(function () {
+
+            var dt = new Date();
+            $("#myRange").val(9 * 60);
+            var val = $("#myRange").val();
+            $('.slider-time').html(VendorTimeFormat(val));
+            $("#Time").val($('.slider-time').html());
+            var slider = document.getElementById("myRange");
+            slider.oninput = function () {
+
+                $('.slider-time').html(VendorTimeFormat(this.value));
+                var time = $('.slider-time').html();
+                $("#Time").val(time);
+                fn_Vendor_1_On_1_GetDatetype();
+            }
+
+        })
+    </script>
+
+}
+
+
+
+
+<script>
+
+    function fn_Vendor_1_On_1_GetDatetype() {
+
+
+        //if ($("#ZoneId").val() == "") {
+        //    bootbox.alert("Please select time zone.")
+        //    return false;
+        //}
+
+        if ($("input[name=OneOnOne]").is(":checked") == false) {
+            bootbox.alert("Please select training Type");
+            return false;
+        }
+        if ($("input[name=OneOnOneWeekDayWeekEnd]").is(":checked") == false) {
+            bootbox.alert("Please select training Type");
+            return false;
+        }
+        if (VendorSelectedDate.length == 0) {
+            bootbox.alert("Please select date.");
+            return false;
+        }
+
+        let StrvalSpan = "";
+        let fromTime = $(".slider-time").html();
+        fromTime = fromTime.replace(/ /g, "").toLocaleLowerCase();
+        var ToTime;
+
+        if ($("input[name=OneOnOne]:checked").val() == 1) {
+            ToTime = _VendorToTime(4);
+        }
+        if ($("input[name=OneOnOne]:checked").val() == 2) {
+            ToTime = _VendorToTime(8);
+        }
+
+        StrvalSpan = "";
+
+        for (var i = 0; i < VendorSelectedDate.length; i++) {
+            var d1 = getFormattedDateVendor_2(VendorSelectedDate[i]);
+            StrvalSpan += "<br/><span>Date: <b>" + d1 + "</b> " + fromTime + " to " + ToTime + " " + $("#ZoneId option:selected").text() + "</span>";
+        }
+
+        $("#lblGTDateRange").html(StrvalSpan);
+        $("#DateRange").val(StrvalSpan);
+    }
+
+
+    function _VendorToTime(input) {
+
+        var myDate = "";
+        if ($(".slider-time").html() == "12:00 PM") {
+            var _time = "23:59:59";
+            //myDate = new Date($("#DateRange").val() + " " + _time);
+            myDate = new Date("12/22/2020" + " " + _time);
+        } else {
+            //myDate = new Date($("#DateRange").val() + " " + $(".slider-time").html());
+            myDate = new Date("12/22/2020" + " " + $(".slider-time").html());
+        }
+
+        var result = new Date(myDate.setHours(myDate.getHours() + input));
+        //var ampm = (result.getHours() >= 12) ? "PM" : "AM";
+        var ampm = (result.getHours() >= 12) ? "pm" : "am";
+        var hours = (result.getHours() >= 12) ? result.getHours() - 12 : result.getHours();
+        //return zeroPad(hours, 2) + ':' + zeroPad(result.getMinutes(), 2) + ' ' + ampm;
+
+        if (hours == 0) {
+            hours = 12;
+        }
+
+        var mnt = result.getMinutes();
+
+        if (mnt == 59) {
+            mnt = 0;
+            hours = hours + 1;
+        }
+
+        //return zeroPad(hours, 2) + ':' + zeroPad(result.getMinutes(), 2) + ampm;
+        return VendorzeroPad(hours, 2) + ':' + VendorzeroPad(mnt, 2) + ampm;
+
+    }
+
+
+
+    function VendorzeroPad(num, places) {
+        var zero = places - num.toString().length + 1;
+        return Array(+(zero > 0 && zero)).join("0") + num;
+    }
+    function fnOnchnage(input) {
+        $(input).prop("checked", false)
+        bootbox.alert("4-Hour option only for weekdays");
+    }
+</script>

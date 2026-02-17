@@ -1,0 +1,151 @@
+﻿@model List<Koenig.Web.Models.AllCourseModel>
+@{
+    string DownloadImage = Server.MapPath("~/images/download.png");
+    string imageFilePath = Server.MapPath("~/img/bg.png");
+}
+
+
+
+<!doctype html>
+<html>
+<head>
+
+    <title>Calender</title>
+    <style>
+        body {
+            font-family: arial;
+            font-size: 14px;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        .maincal {
+            width: 800px;
+            margin: 0 auto;
+        }
+
+        h4 {
+            margin: 0 auto;
+        }
+
+        table.setPed tr td {
+            padding: 0px 10px;
+        }
+
+        tr.bordercl {
+            border-collapse: collapse;
+            background-image: url("@imageFilePath");
+        }
+
+        .bordercl h3 a {
+            font-size: 19px;
+            text-decoration: underline;
+            color: #000000;
+        }
+
+            .bordercl h3 a:hover {
+                text-decoration: none;
+            }
+
+        .bordercl p {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+            .bordercl p a {
+                font-size: 15px;
+                font-weight: bold;
+                color: #000000;
+            }
+
+                .bordercl p a:hover {
+                    text-decoration: none;
+                }
+        table, tr, td,th {
+            border: 1px solid #0077B1;
+        }
+
+            tr.noBorder td {
+                border: 0;
+            }
+    </style>
+
+</head>
+
+<body>
+
+
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tbody>
+             
+            <tr>
+                <td colspan="2" align="center" valign="middle">
+                    <h2>Training Calendar</h2>
+                   
+                </td>
+                <td align="right" valign="middle"><img src="http://eeds.in/Images/logok.png" width="158" height="55" alt="" /></td>
+            </tr>
+         
+
+
+            <tr align="center" valign="top">
+                <td height="35" colspan="3">
+                    <table class="setPed" width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <thead>
+                            <tr>
+                                <th>Sr.No.</th>
+                                <th>Courses/Certifications</th>
+                                <th>Exam Code</th>
+                                <th>Course Contents</th>
+                                <th>Duration</th>
+                                <th>More Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int count = 0;
+                            }
+                            @foreach (var _Model in Model)
+                            {
+                                <tr>
+                                    <th>@(++count)</th>
+                                    <td>@Html.Raw(_Model.CoursesCertifications)</td>
+                                    <td>@_Model.ExamCode</td>
+                                    <td style="text-align:center">
+
+                                        @{string[] ListUploadFilePath = _Model.FileCourseContents.Split('#');}
+
+                                        @foreach (string Uploaditem in ListUploadFilePath)
+                                        {
+                                            <a style="text-decoration:none" href='https://koenig-solutions.com/CourseContent/custom/@Uploaditem.'
+                                               target="_blank">
+                                                <img src="@DownloadImage" />
+                                            </a>
+
+                                        }
+                                    </td>
+
+                                    <td>@_Model.Duration</td>
+                                    <td><a href="https://www.koenig-solutions.com/@_Model.CourseUrl">More Detail</a></td>
+                                </tr>
+                            }
+
+
+
+
+
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+
+
+        </tbody>
+    </table>
+
+
+
+</body>
+</html>

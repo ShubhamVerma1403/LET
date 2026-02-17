@@ -1,0 +1,3890 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    DateTime CurrentDate = DateTime.Now;
+    var teamsChatSummary = !string.IsNullOrEmpty(Model.TeamsChatSummary) ? Model.TeamsChatSummary.Replace("\n", "\\n") : "";
+
+    string url = string.Empty;
+    if (Model.StudentAssignment.ClientId > 0 && Model.StudentAssignment.SCID > 0 && Model.StudentAssignment.CourseId > 0)
+    {
+        string parameter = "Id=" + Model.StudentAssignment.ClientId + "&SCID=" + Model.StudentAssignment.SCID + "&CID=" + Model.StudentAssignment.CourseId + "&AID=" + Model.StudentAssignment.TrainerBatchId + "";
+        url = EnDeFile.EnDec.EncryptRoleId(parameter);
+    }
+
+    string invoiceNoEnc = string.Empty;
+    if (!String.IsNullOrEmpty(Model.StudentAssignment.invoiceNo))
+    {
+        invoiceNoEnc = EnDeFile.EnDec.EncryptRoleId(Model.StudentAssignment.invoiceNo);
+    }
+
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var vendorId = Model.vendorId;
+    var examCodes = _unitOfWork.KoenigDB.usp_buy_exam(Model.StudentAssignment.CourseId, Model.StudentAssignment.ClientId).ToList();
+
+    var dates = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Date, s.StHour, s.StMinute, s.EndHour, s.EndMinute, s.Duration }).AsQueryable().Distinct().OrderBy(o => o.Date).ToList();
+    var totalDuration = 0.0;
+    var isPPT = false;
+    var totalDuration1 = TimeSpan.Zero;
+    foreach (var s in dates)
+    {
+        try
+        {
+            if (s.Duration.HasValue)
+            {
+                int hours = (int)Math.Floor(s.Duration.Value);
+                int minutes = (int)((s.Duration.Value - hours) * 100); // Convert 0.30 to 30 minutes
+
+                TimeSpan duration = new TimeSpan(hours, minutes, 0);
+
+                totalDuration1 = totalDuration1.Add(duration);
+            }
+        }
+        catch
+        {
+        }
+    }
+
+    totalDuration = totalDuration1.TotalHours;
+
+
+
+    var tp = string.IsNullOrEmpty(Model.StudentAssignment.KoeFBTaken) ? "No".ToString() : Model.StudentAssignment.KoeFBTaken;
+
+    var timeZoneAbbreviation = SelectHelper.GetStandardName(Model.StudentAssignment.TimeZone);
+    var TimeZone = "India Standard Time";
+    try
+    {
+        TimeZone = Model.StudentAssignment.TimeZone;
+    }
+    catch
+    {
+        TimeZone = "India Standard Time";
+    }
+    var showMeetingsSection = false;
+    try
+    {
+        showMeetingsSection = Model.StudentAssignment.StartDate.Value.Date.AddDays(-4) >= DateTime.Now.Date;
+    }
+    catch { showMeetingsSection = false; }
+
+    //showMeetingsSection = true;
+}
+
+
+<style>
+
+    .cui-ctl, .cui-ctl-iconContainer14 {
+        display: none !important;
+    }
+
+    .ui-autocomplete {
+        position: absolute;
+        z-index: 999999999999999 !important;
+        cursor: default;
+        padding: 0;
+        margin-top: 2px;
+        list-style: none;
+        background-color: #ffffff;
+        border: 1px solid #ccc;
+        -webkit-border-radius: 5px;
+        -moz-border-radius: 5px;
+        border-radius: 5px;
+        -webkit-box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        -moz-box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+
+        .ui-autocomplete > li {
+            padding: 3px 20px;
+        }
+
+            .ui-autocomplete > li.ui-state-focus {
+                background-color: #DDD;
+            }
+
+    .ui-helper-hidden-accessible {
+        display: none;
+    }
+
+    .bottom-button-container {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        /*width: max-content;*/
+        margin-top: 20px;
+    }
+
+        .bottom-button-container button,
+        .bottom-button-container a.grey-btn {
+            flex: 1;
+            margin: 5px; /* You can adjust the margin value as per your preference */
+            text-align: center;
+            /*text-decoration: none;
+            color: #fff;
+            padding: 10px;*/ /* Adjust padding as needed */
+            /*border: none;*/
+            border-radius: 5px; /* Optional: adds rounded corners */
+        }
+
+    .margin-class {
+        margin-top: 0px !important;
+    }
+    /*.bottom-button-container button:hover,
+            .bottom-button-container a.grey-btn:hover {
+                background-color: #555;*/ /* Change background color on hover */
+    /*}*/
+</style>
+
+
+
+<style>
+    /* #ListItem {
+        background: no-repeat;
+        border: none;
+        outline: none;
+        color: black;
+    }*/
+
+    .certificateBtn {
+        font-family: GTWalsheimPro-Medium;
+        padding: 9.5px 20px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+        background-color: #0694D1;
+        color: #fff;
+        margin-left: 20px;
+        margin-top: 5px;
+        line-height: 27px;
+        text-decoration: none;
+    }
+
+        .certificateBtn:hover {
+            background-color: #093148;
+            border: none;
+            color :#fff;
+        }
+
+    .padding-5 {
+        padding: 5px;
+    }
+
+    .box {
+        width: 24%; /* Each box takes up 25% of the container's width */
+        display: inline-block;
+        text-align: center;
+        border: 1px solid black;
+        background: white;
+    }
+
+    .fa-check {
+        /* Add your FontAwesome styles here */
+        /* font-size: 24px;*/
+        color: green;
+    }
+
+
+    #modulesListPopup a {
+        text-decoration: none;
+    }
+
+    .content-mod {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        max-width: 50%;
+        width: 100%;
+        max-height: 100%;
+        overflow: auto;
+        text-align: left;
+        background-color: white;
+        box-sizing: border-box;
+        padding: 10px;
+        z-index: 100;
+    }
+
+    /*.modal {
+        z-index: 9999999;
+    }*/
+
+    .content-mod-outer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10000;
+        display: none;
+        background: rgba(0, 0, 0, 0.9);
+    }
+
+    .close-btn-module {
+        position: absolute;
+        right: 20px;
+        top: 15px;
+        /*background-color: black;
+        color: white;
+        border-radius: 50%;
+        padding: 4px;*/
+    }
+
+    .txtDecoNone1 {
+        text-decoration: none;
+    }
+
+    .upload-image-container {
+        display: flex;
+        justify-content: center;
+        background-color: #f0f0f0;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+        .upload-image-container img {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border: 1px solid #ccc;
+            margin: 0 10px;
+        }
+
+    .tab-chat {
+        padding: 10px 25px;
+        border: 1px solid #DEDEDE;
+        background-color: #fff;
+        color: #22262A;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s, color 0.3s;
+        margin-right: 25px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 500;
+        font-family: GTWalsheimPro-Medium !important;
+    }
+</style>
+
+
+<input type="hidden" id="hdnClientName" value="@Model.StudentAssignment.StdName" />
+<input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+<input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+<input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+<input type="hidden" id="hdnTimeZone" value="@Model.StudentAssignment.TimeZone" />
+<input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+<input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+<input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+<input type="hidden" id="hdnTrainerEmpId" value="@Model.StudentAssignment.TrainerEmpId" />
+<input type="hidden" id="hdnASDate" value="@Model.StudentAssignment.StartDate" />
+<input type="hidden" id="hdnAEDate" value="@Model.StudentAssignment.EndDate" />
+<input type="hidden" id="hdnMode" value="@Model.StudentAssignment.Mode" />
+<input type="hidden" id="hdnCUrl" value="@Model.courseUrl" />
+<input type="hidden" id="hdnTrainerEmailId" value="@Model.StudentAssignment.TrainerEmail" />
+<input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+<input type="hidden" id="hdnIsQubitsAvailable" value="@Model.IsQubitsAvailable.ToString()" />
+<input type="hidden" id="hdnScType" value="@Model.scType" />
+<input type="hidden" id="hdnTrainerType" value="@(!string.IsNullOrEmpty(Model.StudentAssignment.TrainerType) ? Model.StudentAssignment.TrainerType : Model.TrainerType)" />
+
+<input type="hidden" id="hdnPrePostTest" value="@Model.StudentAssignment.PrePostTest.ToString()" />
+<input type="hidden" id="hdnKoeFBTaken" value="@Model.StudentAssignment.KoeFBTaken" />
+<input type="hidden" id="hdnCCEEMail" value="@Model.StudentAssignment.CCEmail" />
+<input type="hidden" id="hdnIlomEmail" value="@Model.StudentAssignment.ILOManagerEmail" />
+<input type="hidden" id="hdnIsDVT" value="@Model.IsDVT" />
+<input type="hidden" id="hdnYC_TemplateId" value="@Model.TemplateId" />
+<input type="hidden" id="hdnYC_QTemplateId" value="@Model.QTemplateId" />
+<input type="hidden" id="hdnIsKoenigDc" value="@Model.StudentAssignment.IsKoenigDc.ToString()" />
+<input type="hidden" id="hdnIsLabDetailAvailable" value="@Model.IsLabDetailAvailable.ToString()" />
+<input type="hidden" id="hdnClientCountry" value="@Model.clientCountry.ToString()" />
+<input type="hidden" id="hdnClientPhone" value="@Model.clientPhone.ToString()" />
+<input type="hidden" id="uploadImageCount" value="0" />
+
+@{
+    if (Model.StudentAssignment.TimeZone == "Eastern Standard Time")
+    {
+        timeZoneAbbreviation = "EST";
+    }
+    else if (Model.StudentAssignment.TimeZone == "US Eastern Standard Time")
+    {
+        timeZoneAbbreviation = "EST";
+    }
+    else
+    {
+        timeZoneAbbreviation = SelectHelper.GetStandardName(Model.StudentAssignment.TimeZone);
+    }
+}
+
+
+
+
+
+<section class="bannrMain">
+    @Html.Partial("~/Views/Student/Pv_AssignmentBanner.cshtml", Model)
+</section>
+<div>
+
+    @Html.Partial("~/Views/Student/pv_PersonalizeTraining.cshtml", Model)
+</div>
+
+<section id="qubitsTabs">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-button activecstm" data-tab="meetinglinkDiv" onclick="commonLOG('Meeting Link Tab clicked','Meeting Link Tab clicked','Meeting Link Tab clicked')"> Meeting Links and Attendance </button>
+            <button class="tab-button" data-tab="QubitDv" onclick="commonLOG('Qubits Tab clicked','Qubits Tab clicked','Qubits Tab clicked')"> Qubits </button>
+            <button class="tab-button" data-tab="AddResDv" onclick="GetGHLContentv1();"> Additional Resources </button>
+            <button class="tab-button" data-tab="tab4" onclick="commonLOG('Other Infirmation Tab clicked','Other Information Tab clicked','Other Information Tab clicked')"> Other Information </button>
+            <button class="tab-button " data-tab="tab5" id="CBLabAccessTab" onclick="commonLOG('Coursebook Tab clicked','Coursebook Tab clicked','CourseBook Tab clicked')"> Coursebook & Lab Access </button>
+            <div class="tab-chat">
+                <a class="fab2" style="margin:0px !important;">
+                    <i class="fa-solid fa-message" style="margin:14px;"></i>
+                    <i class="fa-solid fa-xmark" style=" font-size: 32px !important; transition: .3s; margin-top: 12px; margin-left: 18px;"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="tab-content-container">
+
+            <div class="tab-content activecstm" id="meetinglinkDiv">
+                @*@Html.Partial("~/Views/Student/pv_MeetingLinkRecording.cshtml", Model)*@
+            </div>
+
+            <div class="tab-content" id="QubitDv">
+
+            </div>
+
+
+
+            <div class="tab-content" id="AddResDv">
+                <div class="AdditionalResourcesDiv">
+                </div>
+            </div>
+
+
+            <div class="tab-content" id="tab4">
+                @Html.Partial("~/Views/Student/pv_OtherInformation.cshtml", Model)
+            </div>
+
+            <div class="tab-content" id="tab5">
+                @Html.Partial("~/Views/Student/pv_CoursebookLabAccess.cshtml", Model)
+            </div>
+
+        </div>
+        <div class="tab-content-container" style="margin-top:50px; overflow-x:auto; overflow-y:hidden">
+
+            <div class="bottom-button-container">
+
+                @if (examCodes != null)
+                {
+                    if (examCodes.Count > 0)
+                    {
+                        if (DateTime.Now.Date >= Model.StudentAssignment.EndDate)
+                        {
+                            if (Model.scType == 1)  // ScType='ESI' display message
+                            {
+                                foreach (var c in examCodes)
+                                {
+                                    @*<div >*@
+                                    <a href="" class="OtherInformationBtn  " style="margin-top:0px;" data-bs-toggle="modal" data-bs-target="#popupESIExamVoucherDetails" data-bs-backdrop="static" data-bs-keyboard="false">Buy Exam (@c.Code)</a>
+                                    <div class="modal fade" id="popupESIExamVoucherDetails" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Information</h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Exam voucher will be shared directly from MS within 3 weeks
+                                                </div>
+                                                <div class="modal-footer" id="f1">
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                }
+                            }
+                            else
+                            {
+                                if (Model.StudentAssignment.IsExamWithSC == false)
+                                {
+                                    foreach (var c in examCodes)
+                                    {
+                                        @*<div >*@
+                                        <a href="" onclick="GetBuyExam_V2(@Model.StudentAssignment.CourseId,@c.ExamId, '@Model.StudentAssignment.CCEmail', '@Model.StudentAssignment.CCEName', '@Model.StudentAssignment.SCID')" class="OtherInformationBtn  " style="margin-top:0px;" data-bs-toggle="modal" data-bs-target="#buyexam" data-bs-backdrop="static" data-bs-keyboard="false">Buy Exam (@c.Code)</a>
+
+                                        @*<a href="" class="grey-btns" data-bs-toggle="modal" data-bs-target="#buyexam" data-bs-backdrop="static" data-bs-keyboard="false">Buy Exam (@c.Code)</a>*@
+                                        @*</div>*@
+                                    }
+
+                                }
+                            }
+                        }
+                    }
+                }
+
+
+                @*@if (vendorId == 1 || vendorId == 2 || vendorId == 3 || vendorId == 4
+        || vendorId == 32
+        || vendorId == 10
+        || vendorId == 54
+        || vendorId == 25
+        || vendorId == 14
+        || vendorId == 85
+        || vendorId == 58
+        || vendorId == 51
+        || vendorId == 19
+        )
+        {
+            <a href="" class="OtherInformationBtn" style="margin-top:0px;" data-bs-toggle="modal" data-bs-target="#popupExamDetails" data-bs-backdrop="static" data-bs-keyboard="false">How to book an Exam</a>
+        }*@
+
+
+
+                @if (new HashSet<int> { 1, 2, 32, 4, 39, 24, 17, 8, 25, 46, 38, 3, 53, 87 }.Contains(vendorId))
+                {
+                    <a href="" class="OtherInformationBtn" style="margin-top:0px;" data-bs-toggle="modal" data-bs-target="#popupExamDetails" data-bs-backdrop="static" data-bs-keyboard="false">How to book an Exam</a>
+
+                }
+
+
+
+                @if (Model.examonlyscs.Count > 0)
+                {
+                    <a href="" style="margin-top:0px;" onclick="GetExamOnlyCourses(@Model.StudentAssignment.ClientId)" class="OtherInformationBtn  " data-bs-toggle="modal" data-bs-target="#examOnlyScs" data-bs-backdrop="static" data-bs-keyboard="false">Exam Voucher</a>
+
+                    <div class="modal fade" id="examOnlyScs" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true" tabindex="-1">
+                    </div>
+                }
+
+
+                <a href="https://www.koenig-solutions.com/flexi" style="margin-top:0px;" onclick="commonLOG('Buy Flexi Clicked', 'Navigation from LET Student to Koenig Website (Buy Flexi)', 'Buy Flexi clicked')" target="_blank" class="OtherInformationBtn  " data-bs-keyboard="false">Buy other Flexi course</a>
+
+                @*<a href="https://www.koenig-solutions.com/qubits-test" style="margin-top:0px;" onclick="commonLOG('Buy Qubits Clicked', 'Navigation from LET Student to Koenig Website (Buy Qubits)', 'Buy Qubits clicked')" target="_blank" class="OtherInformationBtn  " data-bs-keyboard="false">Buy other course Qubits</a>*@
+
+                @*<a href="https://www.koenig-solutions.com/destination-training?a=live-online-classes" style="margin-top:0px;" onclick="commonLOG('Buy Another Course Clicked', 'Navigation from LET Student to Koenig Website (Buy Another Course)', 'Buy Another Course clicked')" target="_blank" class="OtherInformationBtn  " data-bs-keyboard="false">Buy Another Course</a>*@
+
+                @*<a data-bs-target="#popupSpecialReq" class="OtherInformationBtn" style="margin-top:0px;" onclick="commonLOG('Special Learning Request Button clicked','Special Learning Request Button clicked','LET Student')" data-bs-toggle="modal" data-bs-backdrop="static" data-bs-keyboard="false">Request Special Learning Suppport</a>*@
+
+
+                @{var path = Model.StudentAssignment.Mode == "1" ? "Science_Of_Learning-ILT.pdf" : Model.StudentAssignment.Mode == "2" ? "Science_Of_Learning-ILO.pdf" : "Science_Of_Learning.pdf"; }
+
+                <a onclick="showSOL()" style="@(!Model.StudentAssignment.IsAssignmentDownloaded ? "background:red;color:white;":"") margin-top:0px;" id="showSOLDiv" class="OtherInformationBtn  " href="https://rms.koenig-solutions.com//Sync_data//HR//staticEmailFiles/@Model.StudentAssignment.SOLPath" target="_blank">Important Instructions for Learners</a>
+
+                @if (!Model.StudentAssignment.IsRevisionRequested && (Model.scType != 2 && Model.StudentAssignment.TrainerEmail.Contains("koenig-solution")
+                    && Model.StudentAssignment.IsActiveTrainer &&
+                    (DateTime.Now.Date >= Model.StudentAssignment.EndDate.Value.Date || DateTime.Now.Date >= Model.StudentAssignment.StartDate.Value.Date.AddDays(3))))
+                {
+                    <a onclick="RequestRevision()" style=" margin-top:0px;" id="revRequest" class="OtherInformationBtn  ">Request for Revision</a>
+
+                }
+                <a href="https://www.koenig-solutions.com/customised-training?section=requestmoreinfo" target="_blank" onclick="commonLOG('Generate TOC Clicked', 'Generate TOC Clicked', 'Generate TOC clicked')" 
+                   style="margin-top:0px;" id="genTOC" class="OtherInformationBtn">Generate TOC for Custom Course</a>
+
+
+            </div>
+
+        </div>
+        <div class="modal fade" id="RevisionRequestModal" tabindex="-1" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalTitle">Select a Date</h5>
+                        <button id="RevisionRequestCls" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <label for="RevisionRequestDatePicker">Select Date:</label>
+                        <input type="text" id="RevisionRequestDatePicker" class="form-control" placeholder="Select a date" autocomplete="off">
+
+                        <label for="timeZoneList" style="margin-top: 10px;">Select Time Zone:</label>
+                        <select id="timeZoneList" class="form-control">
+                        </select>
+
+                    </div>
+                    <div class="modal-footer">
+
+                        <button type="button" class="btn btn-primary" onclick="SaveRevisionClass()">Save changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="modal fade" id="popupSpecialReq" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+            <div class="modal-dialog" style="max-width:650px;" role="document">
+                <div class="modal-content">
+                    <div class="modal-header" style="text-align:center !important">
+                        <div class="row w-100">
+                            <div class="col-11 d-flex align-items-center">
+                                <span id="exampleModalLabel">
+                                    Koenig Solutions promotes a fair and inclusive learning environment. If you have any special learning or exam requirements, please let us know. All shared information will remain strictly confidential.
+                                </span>
+                            </div>
+                            <div class="col-1 text-end">
+                                <button id="SuggestionRemarkClose" class="close" data-bs-dismiss="modal" style="font-size: 20px; background: transparent;">×</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <textarea rows="6" id="suggestionRemark" name="suggestionRemark" class="form-control" placeholder="Type here" ></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer"  style="justify-content: center; display: flex;">
+                        <button class="MCQBtn" onclick="SubmitSuggestionRequest()">Submit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="modal fade" id="popupExamDetails" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">How to book an exam</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;"></button>
+
+                    </div>
+                    <div class="modal-body" style="overflow: auto; max-height: 80vh; text-align: left">
+                        @{
+
+
+                            if (vendorId == 1)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[0].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 2)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[1].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 32)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[2].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 4)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[3].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 39)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[4].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 24)   // citrix
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[5].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 17)   // CWNP
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[6].HtmlContent.ToString())
+                            }
+
+                            else if (vendorId == 8)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[7].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 25)   // SCRUMstudy
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[8].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 46)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[9].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 38)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[10].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 3)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[11].HtmlContent.ToString())
+
+                            }
+                            else if (vendorId == 53)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[12].HtmlContent.ToString())
+                            }
+                            else if (vendorId == 87)
+                            {
+                                @MvcHtmlString.Create(Model.voucherProcess[13].HtmlContent.ToString())
+
+                            }
+
+                        }
+                    </div>
+                    <div class="modal-footer" id="f1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div class="modal fade" id="popupBuyCourse" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel">Select Course</h5>
+                        <button type="button" onclick="clear()" id="btnclose" class="close" data-bs-dismiss="modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <input type="text" id="txtCourseName" name="CourseName" class="form-control" autocomplete="on" />
+                                <input type="hidden" id="hfCourse" name="CourseId" />
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a class="btn btn-primary" onclick="buyAnotherCoursePageNavigate()">submit</a>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<div class="modal fade" id="popupFAQ" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>Frequently Asked Questions</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12 bg-light-blue" style="overflow:inherit;">
+                    <style>
+                        .accordion {
+                            background-color: #0793d1;
+                            color: white;
+                            cursor: pointer;
+                            padding: 9px;
+                            width: 100%;
+                            border: none;
+                            text-align: left;
+                            outline: none;
+                            font-size: 15px;
+                            transition: 0.4s;
+                        }
+
+                            .active, .accordion:hover {
+                                background-color: #0793d1;
+                            }
+
+                            .accordion:after {
+                                content: '\002B';
+                                color: #0793d1;
+                                font-weight: bold;
+                                float: right;
+                                margin-left: 5px;
+                            }
+
+                        .active:after {
+                            content: "\2212";
+                        }
+
+                        .panel {
+                            padding: 0 0px;
+                            background-color: white;
+                            max-height: 0;
+                            overflow: hidden;
+                            transition: max-height 0.2s ease-out;
+                            margin-bottom: 0px;
+                            max-height: 125px;
+                        }
+
+                        .card {
+                            padding: 10px;
+                            position: relative;
+                            display: -ms-flexbox;
+                            display: flex;
+                            -ms-flex-direction: column;
+                            flex-direction: column;
+                            min-width: 0;
+                            word-wrap: break-word;
+                            background-color: #fff;
+                            background-clip: border-box;
+                            border: 1px solid rgba(0,0,0,.125);
+                            border-radius: 0.25rem;
+                        }
+
+
+                        .cnt_acc {
+                            padding-top: 10px;
+                            padding-bottom: 10px;
+                            padding-left: 30px;
+                            font-size: 14px;
+                        }
+                    </style>
+
+                    @if (tp.ToUpper() != "NO")
+                    {
+
+                        <div class="col-12 col-sm-12 col-xs-12 card">
+                            <button class="accordion active">#1. How to get Course Book</button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc" style="max-height:auto;">
+                                    <ol>
+                                        <li>
+                                            Please see the "Course Ware" section.
+                                        </li>
+                                        <li>Follow instructions mentioned to redeem or access your Course Book.</li>
+                                        <li>Take help from Instructor in case of any challenge.</li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <button class="accordion active">#2. How to download certificate (after complete of class)</button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ol>
+                                        <li>
+                                            You have to score 40% in Qubits to download the certificate. Please ensure that you have scored.
+                                        </li>
+                                        <li>
+                                            You will see Download Certificate option in LET if you have scored more than 40%.
+                                        </li>
+                                        <li>
+                                            In case of any issue please write to Event Managers at EventManagers@koenig-solutions.com
+                                        </li>
+                                    </ol>
+
+                                </div>
+
+                            </div>
+
+                            <button class="accordion active">#3. How to Access Labs. </button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ol>
+                                        <li>
+                                            You will be able to see Lab details once you click on View Lab Details.
+                                        </li>
+                                        <li>
+                                            Follow instructions to connect your Lab.
+                                        </li>
+                                        <li>
+                                            In case of any Error coming please inform Instructor.
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <button class="accordion active">#4. How to Access Labs beyond your Training Time.</button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ol>
+                                        <li>
+                                            VM is switched on and off as per your log into LET.
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+
+
+                            <button class="accordion active">#5. How to view recording of Session</button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ol>
+                                        <li>
+                                            You will be able to see recordings in Class recording section on LET within 2 hours of session complete.
+                                        </li>
+                                        <li>
+                                            If any challenge write to Event Managers at EventManagers@koenig-solutions.com
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+
+
+
+                        <div class="col-12 col-sm-12 col-xs-12 card">
+                            <button class="accordion active">#1. How to get Course Book</button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ol>
+                                        <li>
+                                            Please see the "Course Ware" section.
+                                        </li>
+                                        <li>Follow instructions mentioned to redeem or access your Course Book.</li>
+                                        <li>Take help from Instructor in case of any challenge.</li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <button class="accordion active">#2. How to view recording of Session</button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ol>
+                                        <li>
+                                            You will be able to see recordings in Class recording section on LET within 2 hours of session complete.
+                                        </li>
+                                        <li>
+                                            If any challenge write to Event Managers at EventManagers@koenig-solutions.com
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <button class="accordion active">#3. How to Access Labs </button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ol>
+                                        <li>
+                                            You will be able to see Lab details once you click on View Lab Details.
+                                        </li>
+                                        <li>
+                                            Follow instructions to connect your Lab.
+                                        </li>
+                                        <li>
+                                            In case of any Error coming please inform Instructor.
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+
+                            <button class="accordion active">#4. How to Access Labs beyond your Training Time</button>
+                            <div class="panel">
+                                <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                    <ol>
+                                        <li>
+                                            VM is switched on and off as per your log into LET.
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+
+
+                            @if (Model.scType == 2)
+                            {
+                                <button class="accordion">#5. Skillable Labs</button>
+                                <div class="panel" style="max-height:140px;">
+                                    <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                        <ol style="margin-bottom: 0;">
+                                            <li>
+                                                Lab Validity
+                                                <ul style="margin-bottom: 0;">
+                                                    <li>The learner should enrol to the lab during the session and once enrolled lab is available for 180 days.</li>
+                                                </ul>
+                                            </li>
+                                            <li>
+                                                Access Attempts
+                                                <ul>
+                                                    <li>If the lab set up is a cloud sliced version, each module in the lab can be launched 10 times.</li>
+                                                    <li>If Azure pass is required, lab can be launched till the azure pass is exhausted.</li>
+                                                </ul>
+                                            </li>
+                                        </ol>
+                                    </div>
+
+                                </div>
+
+                                <button class="accordion">#6. How can I obtain information about exam vouchers</button>
+                                <div class="panel">
+                                    <div class="col-12 col-sm-12 col-xs-12 cnt_acc">
+                                        <ol>
+                                            <li>
+                                                Kindly check with your company's training coordinator.
+                                            </li>
+                                        </ol>
+                                    </div>
+                                </div>
+
+
+
+                            }
+
+                        </div>
+
+
+
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@using (Ajax.BeginForm("CourseOfInterestDetail", "StudentDetail",
+new AjaxOptions
+{
+    OnSuccess = "commonReq",
+    OnFailure = "commonFailure",
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+}))
+{
+    <div class="modal fade" id="popupIntendedCourseDetail" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Select course of intent to you</h5>
+                    <button type="button" onclick="clear()" id="btnclose" class="close" data-bs-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <input type="text" id="txtIntendedCourseName" name="IntendedCourseName" class="form-control" autocomplete="on" />
+                            <input type="hidden" id="hfIntendedCourse" name="IntendedCourseId" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@using (Ajax.BeginForm("FinalFeedbackSubmit", "StudentDetail",
+              new AjaxOptions
+              {
+                  OnSuccess = "ModuleListMailed",
+                  OnFailure = "ModuleListMailedException",
+                  HttpMethod = "Post",
+                  OnBegin = "ShowLoader",
+                  OnComplete = "HideLoader",
+                  InsertionMode = InsertionMode.Replace,
+              }
+              )
+              )
+{
+    <div class="modal fade" id="FinalFeedbackSubmitPopup" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header" style="padding:10px 0px 4px 16px;">
+                    <h6 class="modal-title">Final Feedback</h6>
+                    @*<h6 class="modal-title">Select module of greater interest to you.This Data will be shared with you trainer for an enhanced learning experience.</h6>*@
+                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 10px;margin-top: -10px;margin-right:12px;">&times;</button>
+                </div>
+                <div class="modal-body" style="max-height:100%;padding:0px;">
+                    <div class="row">
+                        <div class="col-12 col-sm-12 col-xs-12">
+
+                        </div>
+                        <div class="col-8 col-xs-4 col-xs-offset-4" style="padding-top: 15px;">
+                        </div>
+                        <div class="col-4 col-xs-4 col-xs-offset-4" style="padding-top: 15px;float:right;">
+                            <input type="hidden" name="module-trainer-email" value="@Model.StudentAssignment.TrainerEmail" />
+                            <input type="hidden" name="module-student-email" value="@Model.StudentAssignment.StdEmail" />
+                            <input type="hidden" name="module-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                            <input type="hidden" name="module-course-name" value="@Model.StudentAssignment.CName" />
+                            <input type="hidden" name="module-client-name" value="@Model.StudentAssignment.StdName" />
+                            <input type="hidden" name="module-client-id" value="@Model.StudentAssignment.ClientId" />
+                            <button type="submit" class="btn form-control text-white" style="background:#6466f1;width:150px;margin-right:30px;float:right;margin-bottom:10px;" id="btnSubmitAlternateEmail">Submit</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+    try {
+        $(".actual-chat").hide();
+        $(".tab-chat").click(function () {
+            $(".actual-chat").show();
+            $("#prime").click();
+        })
+
+
+        let currentStep = 1;
+        const sections = document.querySelectorAll('[id^="personlizd"]'); // Get all sections dynamically
+        const totalSteps = sections.length; // Count sections dynamically
+        const stepsContainer = document.querySelector('.stepsDiv ul'); // Step list container
+        const skipButton = document.querySelector('.MCQBtn.skipBtn');
+        const submitButton = document.querySelector('.MCQBtn.submitBtnPersonalizd');
+        const nextButton = document.querySelector('.MCQBtn.nextBtn');
+        const backButton = document.querySelector('.MCQBtn.backBtn');
+
+        // **Dynamically create steps**
+        stepsContainer.innerHTML = ''; // Clear existing steps
+        for (let i = 1; i <= totalSteps; i++) {
+            let li = document.createElement('li');
+            li.textContent = i;
+            li.id = `step${i}`;
+            if (i === 1) li.classList.add('activeStep'); // First step active
+            stepsContainer.appendChild(li);
+        }
+
+        const steps = document.querySelectorAll('.stepsDiv ul li'); // Get updated steps
+
+        function updateStep(stepChange) {
+            steps[currentStep - 1].classList.remove('activeStep');
+            if (stepChange > 0) {
+                steps[currentStep - 1].innerHTML = "<i class='fa-solid fa-check'></i>"; // Mark as completed
+            }
+            sections[currentStep - 1].style.display = 'none';
+
+            currentStep += stepChange;
+            steps[currentStep - 1].classList.add('activeStep');
+            steps[currentStep - 1].innerHTML = currentStep; // Show current step number
+            sections[currentStep - 1].style.display = 'block';
+
+            debugger
+            backButton.style.display = currentStep > 1 ? 'inline-block' : 'none';
+            skipButton.style.display = currentStep < totalSteps ? 'inline-block' : 'none';
+            nextButton.style.display = currentStep < totalSteps ? 'inline-block' : 'none';
+            submitButton.style.display = currentStep === totalSteps ? 'inline-block' : 'none';
+        }
+
+        // **Event Listeners**
+        nextButton.addEventListener('click', function () {
+            if (currentStep < totalSteps) updateStep(1);
+        });
+
+        skipButton.addEventListener('click', function () {
+            if (currentStep < totalSteps) updateStep(1);
+        });
+
+        backButton.addEventListener('click', function () {
+            if (currentStep > 1) updateStep(-1);
+        });
+
+    } catch (error) {
+        console.error(error);
+    }
+
+    
+//    try {
+//        let currentStep = 1; 
+    
+
+
+//    //let currentStep = 1;
+
+//    function updateStep(stepChange) {
+        
+//        const steps = document.querySelectorAll('.stepsDiv ul li');
+//        const sections = ['#personlizd1', '#personlizd2', '#personlizd3'];
+//        const skipButton = document.querySelector('.MCQBtn.skipBtn');
+//        const submitButton = document.querySelector('.MCQBtn.submitBtnPersonalizd'); // Added reference to submit button
+
+//        steps[currentStep - 1].classList.remove('activeStep');
+//        if (stepChange > 0) {
+//            steps[currentStep - 1].innerHTML = "<i class='fa-solid fa-check'></i>"; // Set icon on next
+//        }
+//        document.querySelector(sections[currentStep - 1]).style.display = 'none';
+//        currentStep += stepChange;
+//        steps[currentStep - 1].classList.add('activeStep');
+
+//        if (stepChange < 0) {
+//            steps[currentStep - 1].innerHTML = currentStep; // Restore number on "Back"
+//        } else {
+//            steps[currentStep - 1].innerHTML = currentStep; // Ensure the next step shows the correct number
+//        }
+//        document.querySelector(sections[currentStep - 1]).style.display = 'block';
+
+//        if (currentStep > 1) {
+//            skipButton.style.display = 'inline-block';
+//        }
+
+//        // Show or hide submit button based on current step
+//        if (currentStep === 3) {
+//            submitButton.style.display = 'inline-block'; // Show the submit button
+//            document.querySelector('.MCQBtn.nextBtn').style.display = 'none';
+//            document.querySelector('.MCQBtn.skipBtn').style.display = 'none';
+//        } else {
+//            submitButton.style.display = 'none';
+//        }
+//    }
+
+//    document.querySelector('.MCQBtn.nextBtn').addEventListener('click', function () {
+//        if (currentStep < 3) {
+//            updateStep(1);
+//            document.querySelector('.MCQBtn.backBtn').style.display = 'inline-block';
+//        }
+//    });
+
+//    document.querySelector('.MCQBtn.skipBtn').addEventListener('click', function () {
+//        if (currentStep < 3) {
+//            updateStep(1);
+//            document.querySelector('.MCQBtn.backBtn').style.display = 'inline-block';
+//        }
+//    });
+
+//    document.querySelector('.MCQBtn.backBtn').addEventListener('click', function () {
+//        if (currentStep > 1) {
+//            updateStep(-1);
+//            document.querySelector('.MCQBtn.nextBtn').style.display = 'inline-block';
+//        }
+//        if (currentStep === 1) {
+//            document.querySelector('.MCQBtn.backBtn').style.display = 'none';
+//        }
+//    });
+//} catch{}
+    //$("#tabBack").on("click", function () {
+    //    var collectTab = document.querySelectorAll(".que-ans .tab-content .tab");
+    //    var collectSteps = document.querySelectorAll(".que-ans .steps-circles .btn-circle");
+    //    for (var i = 0; i < collectTab.length; i++) {
+    //        var tabItem = collectTab[i];
+    //        var stepItem = collectSteps[i];
+    //        if (i == 0) {
+
+    //        }
+    //        else if (i == 1) {
+    //            if (tabItem.classList.contains('active')) {
+    //                tabItem.classList.remove('active');
+    //                stepItem.classList.remove('active');
+    //                var prevTabItem = collectTab[i - 1];
+    //                var prevStepItem = collectSteps[i - 1];
+    //                if (prevTabItem && prevStepItem) {
+    //                    prevTabItem.classList.add('active');
+    //                    prevStepItem.classList.add('active');
+    //                    $("#tabNext").show();
+    //                    $("#tabSkip").show();
+    //                }
+    //                $(this).css("visibility", "hidden");
+    //                break;
+    //            }
+    //        }
+    //        else {
+    //            if (tabItem.classList.contains('active')) {
+    //                tabItem.classList.remove('active');
+    //                stepItem.classList.remove('active');
+    //                var prevTabItem = collectTab[i - 1];
+    //                var prevStepItem = collectSteps[i - 1];
+    //                if (prevTabItem && prevStepItem) {
+    //                    prevTabItem.classList.add('active');
+    //                    prevStepItem.classList.add('active');
+    //                    $("#tabNext").show();
+    //                    $("#tabSkip").show();
+    //                    $("#btnSubmitAlternateEmail").hide();
+    //                }
+    //                $(this).css("visibility", "visible");
+
+    //                break;
+    //            }
+    //        }
+    //    }
+    //});
+    //$("#tabSkip").on("click", function () {
+    //    var collectTab = document.querySelectorAll(".que-ans .tab-content .tab");
+    //    var collectSteps = document.querySelectorAll(".que-ans .steps-circles .btn-circle");
+    //    for (var i = 0; i < collectTab.length; i++) {
+    //        var tabItem = collectTab[i];
+    //        var stepItem = collectSteps[i];
+    //        if (i == 0) {
+    //            $(this).show();
+    //            if (tabItem.classList.contains('active')) {
+    //                tabItem.classList.remove('active');
+    //                stepItem.classList.remove('active');
+    //                var nextTabItem = collectTab[i + 1];
+    //                var nextStepItem = collectSteps[i + 1];
+    //                var currStepItem = collectSteps[i];
+    //                if (nextTabItem && nextStepItem) {
+    //                    nextTabItem.classList.add('active');
+    //                    nextStepItem.classList.add('active');
+    //                    $("#tabBack").css("visibility", "visible");
+    //                } else {
+    //                    $("#tabBack").css("visibility", "hidden");
+    //                }
+
+    //                break;
+    //            }
+    //        }
+    //        else if (i == 1) {
+    //            if (tabItem.classList.contains('active')) {
+    //                tabItem.classList.remove('active');
+    //                stepItem.classList.remove('active');
+    //                var nextTabItem = collectTab[i + 1];
+    //                var nextStepItem = collectSteps[i + 1];
+    //                var currStepItem = collectSteps[i];
+    //                if (nextTabItem && nextStepItem) {
+    //                    nextTabItem.classList.add('active');
+    //                    nextStepItem.classList.add('active');
+    //                    $(this).hide();
+    //                    $("#tabNext").hide();
+    //                    $("#btnSubmitAlternateEmail").show();
+    //                }
+    //                $("#tabBack").css("visibility", "visible");
+    //                break;
+    //            }
+    //        }
+    //        else {
+
+    //        }
+    //    }
+    //});
+    //$("#tabNext").on("click", function () {
+    //    var collectTab = document.querySelectorAll(".que-ans .tab-content .tab");
+    //    var collectSteps = document.querySelectorAll(".que-ans .steps-circles .btn-circle");
+    //    for (var i = 0; i < collectTab.length; i++) {
+    //        var tabItem = collectTab[i];
+    //        var stepItem = collectSteps[i];
+    //        if (i == 0) {
+    //            $(this).show();
+    //            if (tabItem.classList.contains('active')) {
+    //                tabItem.classList.remove('active');
+    //                stepItem.classList.remove('active');
+    //                var nextTabItem = collectTab[i + 1];
+    //                var nextStepItem = collectSteps[i + 1];
+    //                var currStepItem = collectSteps[i];
+    //                if (nextTabItem && nextStepItem) {
+    //                    nextTabItem.classList.add('active');
+    //                    nextStepItem.classList.add('active');
+    //                    currStepItem.classList.add('completed');
+    //                    $("#tabBack").css("visibility", "visible");
+    //                } else {
+    //                    $("#tabBack").css("visibility", "hidden");
+    //                }
+
+    //                break;
+    //            }
+    //        }
+    //        else if (i == 1) {
+    //            if (tabItem.classList.contains('active')) {
+    //                tabItem.classList.remove('active');
+    //                stepItem.classList.remove('active');
+    //                var nextTabItem = collectTab[i + 1];
+    //                var nextStepItem = collectSteps[i + 1];
+    //                var currStepItem = collectSteps[i];
+    //                if (nextTabItem && nextStepItem) {
+    //                    nextTabItem.classList.add('active');
+    //                    nextStepItem.classList.add('active');
+    //                    currStepItem.classList.add('completed');
+    //                    $(this).hide();
+    //                    $("#tabSkip").hide();
+    //                    $("#btnSubmitAlternateEmail").show();
+    //                }
+    //                $("#tabBack").css("visibility", "visible");
+    //                break;
+    //            }
+    //        }
+    //        else {
+
+    //        }
+    //    }
+    //});
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelector('.MCQBtn.skipBtn').style.display = 'none';
+        document.querySelector('#personlizd2').style.display = 'none';
+        document.querySelector('#personlizd3').style.display = 'none';
+        document.querySelector('.MCQBtn.backBtn').style.display = 'none';
+        document.querySelector('.MCQBtn.submitBtnPersonalizd').style.display = 'none'; 
+    });
+
+</script>
+
+
+<script>
+
+    $(".oldLayout").css("display", "none");
+    $("#kcflexidropdown").hide();
+
+    function SubmitSuggestionRequest() {
+        var remark = document.getElementById("suggestionRemark").value;
+        if(remark == "" || remark == null){
+               bootbox.alert("Please enter your remarks !");
+            return;
+        }
+        ShowLoader(); 
+        commonLOG('Special Learning Suggestion submitted',remark,'LET Student');
+        setTimeout(function () {
+            HideLoader(); 
+             $(".close").click();
+             UpdateFeedbackPopup();
+        }, 2000); 
+       
+    }
+
+    //function OpenCorrectIncorrectAnsMainBg() {
+    //    document.getElementById('CorrectIncorrectAnsMainBg').style.display = "block";
+
+    //}
+    function CloseCorrectIncorrectAnsMainBg() {
+        document.getElementById('CorrectIncorrectAnsMainBg').style.display = "none";
+        document.getElementById('attempAnsModalBg').style.display = "none";
+    }
+
+
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.addEventListener('click', () => {
+            const tabContainer = button.closest('.tabs-container');
+            const tabNumber = button.dataset.tab;
+            tabContainer.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('activecstm');
+            });
+            tabContainer.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('activecstm');
+            });
+            button.classList.add('activecstm');
+            tabContainer.querySelector(`#${tabNumber}`).classList.add('activecstm');
+        });
+    });
+
+
+
+    function ShowMoreAc(descriptionId) {
+        const titlHght = document.getElementById('title_' + descriptionId);
+        const showMoreLessTextchange = document.getElementById('showMoreLessTextchange_' + descriptionId);
+
+        const mainHt = document.getElementById('mainHt_' + descriptionId);
+        const titleSpan = titlHght.querySelector('.AddintionalInfoTitle h2 span');
+
+
+        const fullText = titleSpan.dataset.fullText;
+        const truncatedText = fullText.length > 40 ? fullText.substring(0, 40) + '...' : fullText;
+
+
+        if (titlHght.style.height === '56px' || titlHght.style.height === '') {
+            titlHght.style.height = 'auto';
+            showMoreLessTextchange.innerHTML = 'Show Less <i class="fa-regular fa-circle-up"></i>';
+            mainHt.style.height = 'auto';
+            titleSpan.textContent = fullText;
+        } else {
+            titlHght.style.height = '56px';
+            showMoreLessTextchange.innerHTML = 'Show More <i class="fa-regular fa-circle-down"></i>';
+            mainHt.style.height = '207px';
+            titleSpan.textContent = truncatedText;
+        }
+    }
+
+ 
+
+// Function to toggle between "Show More" and "Show Less"
+//function showMoreLessLongQs(qId) {
+//    const element = document.getElementById("lngQst_" + qId);
+//    const button = element.parentNode.nextElementSibling; // Assuming button is next sibling
+
+//    const fullText = element.getAttribute('data-full-text');
+//    const isTruncated = element.dataset.truncated === "true";
+
+//    // Toggle between full and truncated text
+//    if (isTruncated) {
+//        element.textContent = fullText; // Show full text
+//        button.innerHTML = 'Show Less <i class="fa-solid fa-circle-up"></i>';
+//        element.dataset.truncated = "false"; // Update the toggle state
+//    } else {
+//        element.textContent = fullText.slice(0, 85) + '...'; // Show truncated text
+//        button.innerHTML = 'Show More <i class="fa-solid fa-circle-arrow-down"></i>';
+//        element.dataset.truncated = "true"; // Update the toggle state
+//    }
+//}
+
+    function showMoreLessLongQs(qId) {
+        const element = document.getElementById("lngQst_" + qId);
+        const button = element.parentNode.nextElementSibling; // Assuming button is next sibling
+
+        const fullText = element.getAttribute('data-full-text');
+        const isTruncated = element.dataset.truncated === "true";
+
+        // Log the lengths for debugging
+        console.log("Full text length:", fullText.length);
+        console.log("Current displayed text length:", element.textContent.length);
+
+        // Toggle between full and truncated text
+        if (isTruncated) {
+            element.textContent = fullText; // Show full text
+            console.log("Displaying full text:", fullText);
+            button.innerHTML = 'Show Less <i class="fa-solid fa-circle-up"></i>';
+            element.dataset.truncated = "false"; // Update the toggle state
+        } else {
+            const truncatedText = fullText.slice(0, 70) + '...'; // Adjusted for ellipsis
+            console.log("Displaying truncated text:", truncatedText, "Length:", truncatedText.length);
+            element.textContent = truncatedText;
+            button.innerHTML = 'Show More <i class="fa-solid fa-circle-arrow-down"></i>';
+            element.dataset.truncated = "true"; // Update the toggle state
+        }
+    }
+
+
+
+
+
+
+
+
+    function openLabAccessDetail() {
+        let LAInfo = document.getElementById('LabAccessInfo');
+        let ladtals = document.getElementById('LabAccessDetail');
+        if (ladtals.style.height === "auto") {
+            ladtals.style.height = "0px";
+        } else {
+            ladtals.style.height = "auto";
+            LAInfo.style.height = "0px";
+            LAInfo.style.border = "none";
+            LAInfo.style.padding = "0px";
+            LAInfo.style.marginBottom = "0px";
+            LAInfo.style.height = "0px";
+        }
+    }
+    function closeLabAccessDetail() {
+        document.getElementById('LabAccessDetail').style.height = "0px";
+    }
+
+    function LabAccessInfoShd(instructions) {
+        let ladtals = document.getElementById('LabAccessDetail');
+        let LAInfo = document.getElementById('LabAccessInfo');
+        let redemptionData = document.getElementById('redemptionData');
+
+        redemptionData.innerHTML = instructions;
+        if (LAInfo.style.height === "567px") {
+            LAInfo.style.border = "none";
+            LAInfo.style.padding = "0px";
+            LAInfo.style.marginBottom = "0px";
+            LAInfo.style.height = "0px";
+
+
+        } else {
+            LAInfo.style.height = "567px";
+            LAInfo.style.border = "1px solid #DEDEDE";
+            LAInfo.style.padding = "20px";
+            LAInfo.style.marginBottom = "15px";
+            ladtals.style.height = "0px";
+        }
+    }
+    function closeLabAccessInfo() {
+        document.getElementById('LabAccessInfo').style.height = "0px";
+        document.getElementById('LabAccessInfo').style.border = "none";
+        document.getElementById('LabAccessInfo').style.padding = "0px";
+        document.getElementById('LabAccessInfo').style.marginBottom = "0px";
+    }
+
+    function cbListDivShd() {
+        let cbListDiv = document.getElementById('cbListDiv');
+
+        if (cbListDiv.style.height === "273px") {
+            cbListDiv.style.height = "0px";
+
+
+        } else {
+            cbListDiv.style.height = "273px";
+
+        }
+    }
+
+    function LabAccHighlight() {
+        let brdrCls = document.getElementById('brdrCls');
+        brdrCls.classList.add('brdrCls');
+
+        let CBcode = document.getElementById('cbcode');
+        CBcode.classList.remove('brdrCls');
+
+        let tabButtons = document.querySelectorAll('.tab-button');
+        let tabContents = document.querySelectorAll('.tab-content');
+        tabButtons.forEach(button => button.classList.remove('activecstm'));
+        tabContents.forEach(content => content.classList.remove('activecstm'));
+        tabButtons[4].classList.add('activecstm');
+        document.getElementById('tab5').classList.add('activecstm');
+        document.getElementById('qubitsTabs').scrollIntoView({ behavior: 'smooth' });
+
+        setTimeout(() => {
+            brdrCls.classList.remove('brdrCls');
+        }, 5000);
+    }
+
+
+
+    function cbcodeheighlight() {
+        let CBcode = document.getElementById('cbcode');
+        CBcode.classList.add('brdrCls');
+
+        let brdrCls = document.getElementById('brdrCls');
+        brdrCls.classList.remove('brdrCls');
+
+        let tabButtons = document.querySelectorAll('.tab-button');
+        let tabContents = document.querySelectorAll('.tab-content');
+        tabButtons.forEach(button => button.classList.remove('activecstm'));
+        tabContents.forEach(content => content.classList.remove('activecstm'));
+        tabButtons[4].classList.add('activecstm');
+        document.getElementById('tab5').classList.add('activecstm');
+        document.getElementById('qubitsTabs').scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => {
+            CBcode.classList.remove('brdrCls');
+        }, 5000);
+    }
+
+    function AdditionalResourcesHilght() {
+        let tabButtons = document.querySelectorAll('.tab-button');
+        let tabContents = document.querySelectorAll('.tab-content');
+        tabButtons.forEach(button => button.classList.remove('activecstm'));
+        tabContents.forEach(content => content.classList.remove('activecstm'));
+        tabButtons[2].classList.add('activecstm');
+        document.getElementById('AddResDv').classList.add('activecstm');
+        document.getElementById('qubitsTabs').scrollIntoView({ behavior: 'smooth' });
+        GetGHLContentv1();
+
+    }
+
+    function ShowCourseDrop() {
+        var dropdown = document.getElementById("courseDropDown");
+        if (dropdown.style.display === "none") {
+            dropdown.style.display = "block";
+        } else {
+            dropdown.style.display = "none";
+        }
+    }
+
+    function selectCourse(element) {
+        var selectedCourseText = element.textContent.trim();
+        document.getElementById("selectedCourse").textContent = selectedCourseText;
+        document.getElementById("courseDropDown").style.display = "none";
+    }
+
+
+    
+
+
+    //function showSelectedCourseData() {
+    //    let showSelectedCrs = document.getElementById('showSelectedCrs');
+    //    let selectAllCheckBoxesContract = document.getElementById('selectAllCheckBoxesContract');
+    //    let totalCustomeQuestion = 0;
+    //    let totalQbtsNotAttempted = 0;
+    //    let isChecked = false;
+    //    const moduleCards = document.querySelectorAll('.moduleCard');
+    //    moduleCards.forEach(function (card) {
+    //        const checkbox = card.querySelector('.moduleCheckbox');
+    //        if (checkbox && checkbox.checked) {
+    //            isChecked = true;
+
+    //            const customeQuestionInput = card.querySelector('input[name="CustomeQuestion"]');
+    //            if (customeQuestionInput) {
+    //                totalCustomeQuestion += parseInt(customeQuestionInput.value || 0, 10);
+    //            }
+    //            const qbtsNotAttemptedInput = card.querySelector('.QbtsNotAttempted');
+    //            if (qbtsNotAttemptedInput) {
+    //                totalQbtsNotAttempted += parseInt(qbtsNotAttemptedInput.value || 0, 10);
+    //            }
+    //        }
+    //    });
+
+    //    $("#totalSelectedQtns").val(totalCustomeQuestion);
+    //    $("#editQtnsTotal").text(totalCustomeQuestion);
+    //    $("#TotalQtnsTestStart").text(totalCustomeQuestion);
+    //    $("#durationText").text(Math.floor(totalCustomeQuestion * 3));
+
+    //    console.log('Total CustomeQuestion:', totalCustomeQuestion);
+    //    console.log('Total QbtsNotAttempted:', totalQbtsNotAttempted);
+
+    //    if (isChecked) {
+    //        selectAllCheckBoxesContract.style.display = "block";
+    //    } else {
+    //        selectAllCheckBoxesContract.style.display = "none";
+    //    }
+    //}
+
+
+    
+
+    //function ChangeNumber(isIncrement, element) {
+    //    const container = element.closest('.nmbrQuestionIncDec');
+    //    const inputField = container.querySelector('input[name="CustomeQuestion"]');
+
+    //    let currentValue = parseInt(inputField.value, 10);
+    //    const min = parseInt(inputField.min, 10);
+    //    const max = parseInt(inputField.max, 10);
+
+    //    if (isIncrement && currentValue < max) {
+    //        currentValue += 1;
+    //    } else if (!isIncrement && currentValue > min) {
+    //        currentValue -= 1;
+    //    }
+    //    inputField.value = currentValue;
+    //    showSelectedCourseData();
+    //}
+
+
+ 
+
+    
+
+
+
+    function ShowDropFin() {
+        const dropdown = document.getElementById("courseFin");
+        if (dropdown.style.display === "none") {
+            dropdown.style.display = "block";
+        } else {
+            dropdown.style.display = "none";
+        }
+    }
+
+    function selectFinEle(element) {
+        const selectedCourseText = element.textContent.trim();
+        document.getElementById("selectedFin").textContent = selectedCourseText;
+        document.getElementById("courseFin").style.display = "none"; // Corrected here
+    }
+
+</script>
+
+
+
+<script>
+    //$("#projectDetailsDiv").hide();
+    $("#moduleListForm").submit(function (e) {
+        e.preventDefault();
+        var formData = new FormData($(this)[0]);
+
+        ShowLoader();
+        $.ajax({
+            url: $(this).attr("action"),
+            type: $(this).attr("method"),
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (data) {
+                debugger
+                HideLoader();
+                 $("#personalize-section").hide();
+ $("#personalize-submit").show();
+            },
+            error: function () {
+                HideLoader();
+                ModuleListMailedException();
+            }
+        });
+    });
+
+
+
+    $('#StyleLearningCheckedId').change(function () {
+        if ($(this).is(':checked')) {
+            $("#projectSpan").show();
+            $("#Module1Panel").css("max-height", "200px");
+            $('#uploadOption').prop('checked', true);
+            $('#pasteOption').prop('checked', false);
+            showUpload();
+
+        } else {
+            $("#projectSpan").hide();
+            $("#Module1Panel").css("max-height", "130px");
+            $('#uploadOption').prop('checked', false);
+            $('#pasteOption').prop('checked', false);
+        }
+    });
+
+    function toggleProjectDetails() {
+        var projectSpan = document.getElementById("projectSpan");
+        if (projectSpan.style.display === "none") {
+            projectSpan.style.display = "block";
+        } else {
+            projectSpan.style.display = "none";
+        }
+    }
+
+    function showUpload() {
+        document.getElementById("projectfileUpload").style.display = "block";
+        document.getElementById("dv-personalize-projectText").style.display = "none";
+    }
+
+    function showPaste() {
+        document.getElementById("projectfileUpload").style.display = "none";
+        document.getElementById("dv-personalize-projectText").style.display = "block";
+    }
+
+    //$('#projectSpan').click(function () {
+    //        $("#projectDetailsDiv").show();
+    //    });
+
+    $(".need-assistance-class").removeClass("display-none");
+    $("#request-more-info").hide();
+    $("#_fbAsst_tid").val($("#hdnTrainerEmpId").val());
+    $("#_fbAsst_aid").val($('#hdnTrainerBatchId').val());
+    $("#_fbAsst_clientId").val($('#hdnClientId').val());
+    $("#_fbAsst_clientEmail").val($('#hdnClientEmail').val());
+    $("#_fbAsst_cceEmail").val($('#hdnCCEEMail').val());
+    $("#_fbAsst_TrainerType").val($('#hdnTrainerType').val());
+    $("#_fbAsst_scid").val($('#hdnScid').val());
+    @*$(window).load(function () {
+
+        var StdEmail = "@Model.StudentAssignment.StdEmail";
+        var StdPwd = "@Model.StudentAssignment.StdPwd";
+        var url = "https://www.qubits42.com/dashboard?id=" + StdEmail+"&password="+StdPwd;
+        $("#qbtlinkId").attr("href", url);
+    })*@
+
+    function selectAllCheckboxes() {
+        var selectAllCheckbox = document.getElementById("selectAllPersonalize");
+        var checkboxes = document.querySelectorAll('.personalizeCheckbox');
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = selectAllCheckbox.checked;
+        });
+    }
+
+    try {
+        $("#pptDropdown").select2();
+
+        $('#pptDropdown').on('change', function () {
+            var selectedValue = $(this).val();
+            if (selectedValue !== 'select') {
+                openModal(selectedValue);
+                commonLOG('View Powerpoint presentation', 'View Powerpoint presentation Clicked', 'View Powerpoint presentation');
+                $(this).val('select').trigger('change.select2');
+            } else {
+                $(this).val('select').trigger('change.select2');
+            }
+        });
+
+        function openModal(selectedValue) {
+            var iframeSrc = "https://docs.google.com/gview?url=" + selectedValue + "&embedded=true";;
+            $('#pptIframe').attr('src', iframeSrc);
+            $('#pptLoad').modal('show');
+        }
+        function closepptModal() {
+            $('#pptIframe').attr('src', '');
+        }
+
+    } catch {}
+</script>
+
+
+<script>
+    function AlternateEmailSaved(response) {
+        if (response.status) {
+            $(".close").click();
+            $("#alternateName").val("");
+            $("#confirmAlternateName").val("");
+            $("#alternateEmail").val("");
+            $("#confirmAlternateEmail").val("");
+            bootbox.alert(response.message);
+        } else {
+            bootbox.alert(response.message);
+        }
+    }
+
+    function buyAnotherCoursePageNavigate() {
+
+        if ($('#hfCourse').val() != "") {
+            window.open("https://www.koenig-solutions.com/" + $('#hfCourse').val(), '_blank');
+        }
+        else {
+            alert("Kindly select course again !!!")
+        }
+    }
+
+</script>
+
+<script>
+    function ModuleListMailed(response) {
+        if (response.status) {
+            alert(response.message);
+            $(".close").click();
+            $("#vendorNamepopup").click();
+            
+        } else {
+            alert(response.message);
+            $(".close").click();
+            $("#vendorNamepopup").click();
+            
+        }
+    }
+
+    function ModuleListMailedException(response) {
+        if (response.status) {
+            $(".close").click();
+            $("#vendorNamepopup").click();
+            alert(response.message);
+        } else {
+            $(".close").click();
+            $("#vendorNamepopup").click();
+            alert(response.message);
+        }
+    }
+
+
+</script>
+
+<script>
+    function ModuleFeedbackMailed(response) {
+        if (response.status) {
+            $(".close").click();
+            bootbox.alert(response.message);
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+
+    function ModuleFeedbackMailedException(response) {
+        if (response.status) {
+            $(".close").click();
+            bootbox.alert(response.message);
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+
+
+
+    function OnFlexiBuySuccess(response) {
+        if (response.Status = 'Success') {
+            $(".close").click();
+            alert('Request Sent Successfully! ');
+            window.open("https://www.koenig-solutions.com/flexi/" + response.url, '_blank');
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+    function OnFlexiBuyFailure(response) {
+        if (response.status = 'Success') {
+            $(".close").click();
+            alert('Request Sent Successfully! ');
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+
+
+    function OnExamRequestSuccess(response) {
+
+        HideLoader();
+        if (response.Status == 'Success') {
+
+            if (response.Message == 'N') // req send
+            {
+                alert('Request Sent Successfully! ');
+            }
+            else if (response.Message == 'I')  // Issued
+            {
+
+                $('#IdReqEV').hide();
+                $('#IdReqEVDv').show();
+
+                $('#IdReqEVDv').html(response.Vno);
+                bootbox.alert('Voucher Issued Successfully !!!!');
+                // IdReqEV
+            }
+            else if (response.Message == 'E')  // Err
+            {
+                $('#IdReqEVDv').hide();
+                bootbox.alert('Something went wrong ! please try Again.');
+                // IdReqEV
+            }
+            else {
+                alert('Request Sent Successfully!');
+            }
+            $(".close").click();
+
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+    function OnExamRequestFailure(response) {
+        HideLoader();
+        if (response.Status = 'Success') {
+            if (response.Message = 'N') // req send
+            {
+                alert('Request Sent Successfully! ');
+            }
+            else if (response.Message = 'E')  // Err
+            {
+                // IdReqEV
+            }
+            else {
+
+            }
+            $(".close").click();
+        } else {
+            $(".close").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+</script>
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+<script>
+    function LabrequestAlert(date, date1) {
+        bootbox.alert("Can only be extended on " + date + " and  " + date1);
+    }
+</script>
+
+
+@* MO ON SL *@
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+
+<style>
+
+    .event a {
+        background-color: green;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .event2 a {
+        background-color: #0694d1 !important;
+        background-image: none !important;
+        color: white !important;
+        /*background: red !important;*/
+    }
+
+    .ui-datepicker {
+        width: unset !important;
+    }
+
+    #rectangleGreen {
+        width: 10px;
+        height: 10px;
+        background: green;
+    }
+
+    #rectangleRed {
+        width: 10px;
+        height: 10px;
+        background: red;
+    }
+
+    #rectangleBook {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .rectangleperpal {
+        width: 10px;
+        height: 10px;
+        background: blue;
+    }
+
+    .Green1 {
+        color: green;
+    }
+
+    .Green {
+        fill: green;
+    }
+
+
+    .Purple1 {
+        color: #800080;
+    }
+
+    .blue1 {
+        color: #007bff;
+    }
+
+    .Purple {
+        fill: #800080;
+    }
+
+    .Selected_Date a {
+        background-color: blue !important;
+        background-image: none !important;
+        color: #ffffff !important;
+    }
+
+    .ui-datepicker td span, .ui-datepicker td a {
+        text-align: center;
+    }
+
+
+    table.ui-datepicker-calendar tbody tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead tr:nth-of-type(odd) {
+        background-color: #ffffff;
+    }
+
+    table.ui-datepicker-calendar thead th {
+        border-bottom: 0;
+    }
+
+    .ui-datepicker table {
+        font-size: 12px;
+        font-family: Arial;
+    }
+
+    #datepicker_t, .custom-datepicker {
+        width: 100%;
+    }
+
+    #datepicker_t_CourseEnd {
+        width: 100%;
+    }
+
+
+    .ui-datepicker > .ui-widget-header {
+        background: #007bff !important;
+        color: #ffffff;
+    }
+
+    .ui-datepicker-prev > span.ui-icon {
+        background: url(../../../images/prev1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-next > span.ui-icon {
+        background: url(../../../images/next1.png) left 5px no-repeat !important;
+    }
+
+    .ui-datepicker-prev-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-datepicker-next-hover {
+        background: none !important;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .ui-state-hover {
+        border: 0 !important;
+    }
+
+    .styled-dropdown {
+        position: relative;
+        display: inline-block;
+        width: 250px;
+    }
+
+        .styled-dropdown select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .styled-dropdown::after {
+            content: '\25BC'; /* Unicode character for down arrow */
+            font-size: 12px;
+            color: #555;
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+        }
+</style>
+
+
+
+
+
+
+<script>
+     $("#openModal").show();
+    $(".LETVideo").show();
+    var newLink = '@Model.LETVideoURL';
+
+    if (newLink != null && newLink != "") {
+        $("#LetVideoLink").val(newLink);
+        $('#video-container iframe').remove();
+        var iframeCode = '<iframe id="yt-player" style="width:100%; height: 70vh;" src="' + newLink + '" title="How LET works" frameborder="0" allow="accelerometer; autoplay; clipboard - write; encrypted - media; gyroscope; picture -in -picture" allowfullscreen></iframe>';
+        $('#video-container').append(iframeCode);
+        //$("#yt-player").attr("src", newLink);
+        var myElement = document.getElementById("VideoDiv");
+        myElement.style.display = "block";
+    }
+
+
+    function isEmail(email) {
+        var regex = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+        return regex.test(email);
+    }
+
+    $(function () {
+        $('#Description').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+        $('#Email').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val() == "") {
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+    });
+</script>
+
+
+<script>
+
+    function togglePopup(id) {
+        $('#' + id).toggle();
+    }
+
+</script>
+
+
+
+<script>
+    $(function () {
+
+
+
+        $("#InsUpdatePhNo").click(function () {
+            var ph_code = $("#Ins_phCode").val();
+            var ph_no = $("#Ins_PhoneNo").val();
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/StudentUpdatePh',
+                    //data: {
+                    //    stdID_all: $('#hdnStdIdAll').val()
+                    //},
+                    data: { ph_code: ph_code, ph_no: ph_no, stdid: $('#hdnClientId').val() }, //input parameters to action
+
+                    beforeSend: function () {
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                    },
+                    success: function (data) {
+                        commonLOG('Phone Updat8ed Via LET Student Login', 'Phone Updat8ed Via LET Student Login', 'LET STUDENT LOGIN');
+                        bootbox.alert("Updated Successfully !!!!");
+                    },
+                    error: function (xhr, status, error) {
+                        //Handle failure here
+                    }
+
+                })
+
+
+
+        });
+        $("#InsDayMonth").click(function () {
+
+            var day = parseInt($("#Ins_Day").val());
+            var month = parseInt($("#Ins_Month").val());
+            var result = false;
+
+            if (day != "" && month <= 12 && month >= 1 && month != "" && day <= 31 && day >= 1) {
+                if (month % 2 != 0 && month <= 7) {
+                    result = day <= 31;
+                    console.log("if condition is true ", result, day, month);
+                }
+                else if (month % 2 == 0 && month > 7) {
+                    result = day <= 31;
+                    console.log("else condition is true ", result, day, month);
+                }
+                else {
+                    if (month == 2) {
+                        result = day <= 29
+                    }
+                    else {
+                        result = day <= 30;
+                    }
+                }
+            }
+            else {
+                result = false;
+            }
+
+            if (result == true) {
+                $.ajax(
+                    {
+                        type: 'POST',
+                        url: '/StudentDetail/StudentSubmitDayMonth',
+
+                        data: { day: day, month: month, stdid: $('#hdnClientId').val() },
+
+                        beforeSend: function () {
+                            $.LoadingOverlay("show", {
+                                image: "",
+                                fontawesome: "fa fa-refresh fa-spin",
+                                fontawesomeColor: "#468ac4"
+                            });
+                        },
+                        complete: function () {
+                            $.LoadingOverlay("hide");
+                        },
+                        success: function (data) {
+                            commonLOG('Birth day month Updat8ed Via LET Student Login', 'Birth day month Updat8ed Via LET Student Login', 'LET STUDENT LOGIN');
+                            bootbox.alert("Updated Successfully !!!!");
+                        },
+                        error: function (xhr, status, error) {
+                        }
+
+                    })
+            }
+            else {
+                bootbox.alert("Day and Month are not in correct format");
+            }
+        });
+    });
+</script>
+
+
+<script>
+
+    $(function () {
+        $('#QubitDv').html('');
+        $('#dvCourseDateTimeDetail').html('');
+        $('#QubitDvLoader').show();
+        $('#dvCourseDateTimeDetailLoader').show();
+
+
+        if ($('#dvlnkPostTest').length) {
+            $('#dvlnkPostTest').hide();
+        }
+        if ($('#dvlnkPreTest').length) {
+            $('#dvlnkPreTest').hide();
+        }
+
+
+
+
+        GetMeetingSchedule();
+
+       
+
+
+        GetQubitsData();
+        //$.ajax({
+        //    url: '/StudentDetail/CourseAvailableDateDetail/',
+        //    data: "{'id': '" + $('#hdnTrainerBatchId').val() + "','tz': '" + $('#hdnTimeZone').val() + "','stdid':'" + $('#hdnClientId').val() + "'}",
+        //    type: "POST",
+        //    async: true,
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+        //        $('#dvTrainingSchedule').html('');
+        //        $('#dvTrainingSchedule').html(data);
+        //    },
+        //    error: function (response) {
+        //        $('#dvTrainingSchedule').html('');
+        //    },
+        //    failure: function (response) {
+        //        $('#dvTrainingSchedule').html('');
+        //    }
+        //});
+
+        // $.ajax({
+        //     url: '/StudentDetail/GetQubitsFAQDetail/',
+        //     data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid': '" + $('#hdnScid').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','TEmail': '" + $('#hdnTrainerEmailId').val() + "','TEmpId': '" + $('#hdnTrainerEmpId').val() + "'}",
+        //     //dataType: "json",
+        //     type: "POST",
+        //     async: true,
+        //     contentType: "application/json; charset=utf-8",
+        //     success: function (data) {
+                
+        //         if (data.length > 0) {
+        //             $('#QubitSubjectiveDv').html('');
+        //             $('#QubitSubjectiveDv').html(data);
+        //         }
+        //     },
+        //     error: function (response) {
+        //     },
+        //     failure: function (response) {
+        //     }
+        // });
+
+
+        $('#dv-co-student-detail').hide();
+
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetCostudent',
+                data: { Id: $('#hdnTrainerBatchId').val() }, //input parameters to action
+                beforeSend: function () {
+
+                },
+                complete: function () {
+
+                },
+                success: function (data) {
+
+                    if (data == '') {
+                        $('#coMainDv').hide();
+                        $('.coStudentInfo_assig').html("");
+                        $('#dv-co-student-detail').hide();
+                    }
+                    else {
+                        $('#coMainDv').show();
+                        $('#dv-co-student-detail').show();
+                        $('#coStudentInfo_assig').html("");
+                        $('#coStudentInfo_assig_popupspan').html("");
+                        $('#coStudentInfo_assig').html(data);
+                        $('#coStudentInfo_assig_popupspan').html(data);
+
+                    }
+                }
+            });
+
+        $.ajax({
+            url: '/StudentDetail/GetCertificateDetail/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid': '" + $('#hdnScid').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','vendorId': '" + $('#hdnVendorId').val() + "','hdnIsQubitsAvailable': '" + $('#hdnIsQubitsAvailable').val() + "','scType': '" + $('#hdnScType').val() + "','cStart': '" + $('#hdnASDate').val() + "','eStart': '" + $('#hdnAEDate').val() + "','KoeFBTaken':'" + $('#hdnKoeFBTaken').val() + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+
+                if (data.length > 50) {
+                    $('#hd_dvCertificate').show();
+                    $('#dvCertificate').show();
+                    $('#dvCertificate1').html('');
+                    $('#dvCertificate1').html(data);
+                }
+                else {
+                    $('#hd_dvCertificate').hide();
+                }
+            },
+            error: function (response) {
+                $('#hd_dvCertificate').hide();
+                $('#dvCertificate1').hide();
+                $('#dvCertificate1').html('');
+            },
+            failure: function (response) {
+                $('#hd_dvCertificate').hide();
+                $('#dvCertificate1').hide();
+                $('#dvCertificate1').html('');
+            }
+
+        });
+       // preBindPersonalizeOpt();
+        $.ajax({
+            url: '/StudentDetail/BindIndustry/',
+            data: "{'stdid': '" + $('#hdnStdIdAll').val() + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#spnIndustry').html(data);
+                $("#IndustryDiv").show();
+                $("#IndustryDiv1").show();
+                $('#spnIndustry1').html(data);
+
+                $("#spnIndustry1").find(".IndustryList").attr("data-select2-id", "IndustryList1");
+                $(".IndustryList").each(function () {
+                    $(this).select2();
+                });
+
+                $("#spnIndustry1").find(".IndustryList").change(function () {
+                    var selectedOptionValue = $(this).val();
+                    IndustryChg(selectedOptionValue);
+                });
+
+                $("#spnIndustry1").find("#industry-update").remove()
+
+                $(".IndustryList").change(function () {
+                    var newValue = $(this).val();
+                    $(".IndustryList").not(this).val(newValue).trigger('change.select2');
+                });
+
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+
+        $.ajax({
+            url: '/StudentDetail/PreferedLanguage/',
+            data: "{'stdid': '" + $('#hdnStdIdAll').val() +  "','isAssignment':'" + true + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#spnPreferedLang').html(data);
+                
+                $("#LanguageDiv").show();
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+
+
+      
+        if ($('#hdnIsKoenigDc').val() == "True" && $('#hdnIsLabDetailAvailable').val() == "True") {
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/EnableVirtualMachine',
+                    async: true,
+                    data: "{'trainerbatchId': '" + $('#hdnTrainerBatchId').val() + "','ClientId': '" + $('#hdnClientId').val() + "'}",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+
+                    },
+                    error: function (response) {
+
+                    },
+                    failure: function (response) {
+
+                    }
+                });
+        }
+
+
+        $('#ghlContent').hide();
+
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetQmsDetail',
+                async: true,
+                data: "{'courseId': '" + $('#CourseId').val() + "', 'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','ClientId': '" + $('#hdnClientId').val() + "'}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    if (data.trim() == '') {
+                    }
+                    else {
+                        $('#ghlContent').show();
+                        $('#ghlContent').html(data);
+                    }
+                },
+                error: function (response) {
+
+                },
+                failure: function (response) {
+
+                }
+            });
+
+
+        if ($('#hdnMode').val() == "21" || $('#hdnMode').val() == "22" || $('#hdnMode').val() == "18") {
+            debugger;
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white-flexi-logo.svg');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/flexi');
+            $('#dvFAQopt').show();
+
+        }
+        else if ($('#hdnMode').val() == "-9999" || $('#hdnMode').val() == "-9998") {
+            $('#dvFAQopt').hide();
+        }
+        else {
+
+            $('#dvFAQopt').show();
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white_logo1.png');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/');
+        }
+
+        // alert($('#hdnClientId').val());
+        $('#lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val() + "</b>");
+        $('.lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val() + "</b>");
+
+    });
+
+    function GetMeetingSchedule(isRecording = false) {
+        ShowLoader();
+        $.ajax({
+            url: '/StudentDetail/CourseScheduleDetail/',
+            data: "{'id': '" + $('#hdnTrainerBatchId').val() + "','tz': '" + $('#hdnTimeZone').val() + "','stdid':'" + $('#hdnClientId').val() +  "','scid': '" + $('#hdnScid').val() + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                
+                GetILTDetails();
+                $('#meetinglinkDiv').html('');
+
+                $('#meetinglinkDiv').html(data);
+                if (isRecording) {
+                    UpdatePopup();
+                }
+            },
+            error: function (response) {
+                HideLoader();
+            },
+            failure: function (response) {
+            }
+        });
+    }
+
+    function GetILTDetails() {
+        if ($('#hdnIsDVT').val() == "0" && $('#hdnMode').val() == "1") {
+            $('#ILT_BYOL').removeClass('hidden');
+            $.ajax({
+                url: '/StudentDetail/GetILTDetail/',
+                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid': '" + $('#hdnScid').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','vendorId': '" + $('#hdnVendorId').val() + "','hdnIsQubitsAvailable': '" + $('#hdnIsQubitsAvailable').val() + "','scType': '" + $('#hdnScType').val() + "','cStart': '" + $('#hdnASDate').val() + "','eStart': '" + $('#hdnAEDate').val() + "','KoeFBTaken':'" + $('#hdnKoeFBTaken').val() + "'}",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    HideLoader();
+                    $('#dvCourseDateTimeDetailLoader').hide();
+                    $('#ILT-detail1').show();
+                    $('#ILT-detail1').html(data);
+                },
+                error: function (response) {
+                    HideLoader();
+                    $('#dvCourseDateTimeDetailLoader').hide();
+                    $('#ILT-detail1').hide();
+                    $('#ILT-detail1').html('');
+                },
+                failure: function (response) {
+                    HideLoader();
+                    $('#dvCourseDateTimeDetailLoader').hide();
+                    $('#ILT-detail1').hide();
+                    $('#ILT-detail1').html('');
+                }
+            });
+
+        }
+        else {
+            HideLoader();
+            $('#dvCourseDateTimeDetailLoader').hide();
+        }
+    }
+
+
+    function GetQubitsData() {
+        $('#QubitSubjectiveDv').html('');
+        $.ajax({
+            url: '/StudentDetail/GetQubitsDetail/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val().replace(/'/g, "") + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','cName': '" + $('#hdnCName').val().replace(/'/g, "") + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': '" + $('#hdnPrePostTest').val() + "'}",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                HideLoader();
+                $('#QubitDvLoader').hide();
+                $('#QubitDv').html('');
+                $('#QubitDv').html(data);
+                  GetQubitsLongAnswer();
+            },
+            error: function (response) {
+                $('#QubitDvLoader').hide();
+                $('#QubitDv').html('');
+            },
+            failure: function (response) {
+                $('#QubitDvLoader').hide();
+                $('#QubitDv').html('');
+            }
+        });
+    }
+
+    $(function () {
+
+        $("#txtCourseName").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '/StudentDetail/AutoCompleteCourseName1/',
+                    data: "{'prefix': '" + request.term + "'}",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+
+                        response($.map(data, function (item) {
+                            return { label: item.txt, value: item.txt, id: item.url };
+                        }))
+                    },
+                    error: function (response) {
+                        //  alert(response.responseText);
+                    },
+                    failure: function (response) {
+                        // alert(response.responseText);
+                    }
+                });
+            },
+            select: function (e, i) {
+                $("#hfCourse").val(i.item.id);
+                $("#txtCourseName").val(i.item.label);
+            },
+            minLength: 2
+        });
+
+
+        $("#txtIntendedCourseName").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '/StudentDetail/AutoCompleteCourseName1/',
+                    data: "{'prefix': '" + request.term + "'}",
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+
+                        response($.map(data, function (item) {
+                            return { label: item.txt, value: item.txt, id: item.url };
+                        }))
+                    },
+                    error: function (response) {
+                        //  alert(response.responseText);
+                    },
+                    failure: function (response) {
+                        // alert(response.responseText);
+                    }
+                });
+            },
+            select: function (e, i) {
+                $("#hfIntendedCourse").val(i.item.id);
+                $("#txtIntendedCourseName").val(i.item.label);
+            },
+            minLength: 2
+        });
+
+    });
+
+
+
+
+</script>
+
+@*LIVE*@
+
+@if (!string.IsNullOrEmpty(Model.StudentAssignment.TrainerEmail))
+{
+    <script>
+                var time_slots = [];
+                var _dates = fnGetAvailableTrainer();
+
+                var VendorSelectedDate = [];
+                var _vendorSelectedDate = "";
+                var defaultDate = null;
+                $(document).ready(function () {
+                       VendorSelectedDate = [];
+                 _vendorSelectedDate = "";
+                var today = new Date();
+                    var tomorrow = new Date();
+                    var NextMonth = new Date();
+
+                     var tomorrow1 = new Date();
+                    tomorrow1.setDate(today.getDate() + 62);
+
+                    defaultDate= tomorrow;
+                    if (today.getDate() >= 26) {
+                        var nexrMonthDate = NextMonth.setMonth(tomorrow.getMonth() + 1, 1);
+                        defaultDate =new Date(nexrMonthDate);
+                    }
+
+                    $("#datepicker_t").datepicker({
+                        defaultDate: defaultDate,
+                        changeMonth: false,
+                        changeYear: false,
+                        minDate: tomorrow,
+                        maxDate: tomorrow1,
+                        numberOfMonths:2,
+                        beforeShowDay: highlightDays,
+                    });
+
+
+                    $("#datepicker_t_CourseEnd").datepicker({
+                        defaultDate: defaultDate,
+                        changeMonth: false,
+                        changeYear: false,
+                        minDate: tomorrow,
+                        maxDate: tomorrow1,
+                        numberOfMonths: 2,
+                        beforeShowDay: highlightDays,
+                    });
+                    $("#popupFAQ .accordion").click(function () {
+                        $(this).toggleClass("active");
+                        var panel = $(this).next(".panel");
+                        if (panel.css("max-height") === "0px") {
+                            panel.css("max-height", panel[0].scrollHeight + "px");
+                        } else {
+                            panel.css("max-height", "0px");
+                        }
+                    });
+                    $("#popupFAQ .accordion").css("margin-bottom", "10px");
+
+                })
+
+                function CheckDate(date) {
+                    if (_dates.indexOf(conertDT(date)) != -1) {
+                        return true;
+                    }
+                    else {
+                        return false;
+                    }
+                }
+
+                    function conertDT(dt) {
+
+                        var today = new Date(dt);
+                        var dd = today.getDate();
+
+                        var mm = today.getMonth() + 1;
+                        var yyyy = today.getFullYear();
+                        if (dd < 10) {
+                            dd = '0' + dd;
+                        }
+
+                        if (mm < 10) {
+                            mm = '0' + mm;
+                        }
+                        today = mm + '/' + dd + '/' + yyyy;
+
+                        return today;
+                    }
+
+
+                function highlightDays(date) {
+                  //if (date.getDate() == 25 || date.getDate() == 26 || date.getDate() == 27 || date.getDate() == 28 || date.getDate() == 29 ||date.getDate() == 30 ||date.getDate() == 31 ) {
+                  //      return [false, ''];
+                    //  }
+
+                    for (var i = 0; i < _dates.length; i++) {
+                        if (VendorSelectedDate.length > 0) {
+                            if (VendorSelectedDate.indexOf(conertDT(date)) != -1) {
+                            //if (new Date(SelectedDate[i]).toString() == date.toString()) {
+                                    return [true, "Selected_Date", 'Booked By You'];
+                            }
+                            else if (new Date(_dates[i]).toString() == date.toString()) {
+                                // return [true, 'highlight','Trainer Avialble'];
+
+                                return [true, "event2", time_slots[i] + ' '+ '@timeZoneAbbreviation'];
+                            }
+
+                        } else {
+
+                            if (new Date(_dates[i]).toString() == date.toString()) {
+                                // return [true, 'highlight','Trainer Avialble'];
+
+                                return [true, "event2", time_slots[i]+' '+ '@timeZoneAbbreviation'];
+                            }
+                        }
+                    }
+                     return [true, "event", 'Available'];
+
+                    }
+
+
+                function fnGetAvailableTrainer() {
+                    var trianer = [];
+                    $.ajax(
+                    {
+                            type: 'POST',
+                            dataType: "json",
+                            url: '/Student/GetAvailableTrainer',
+                            data: { Id: @Model.StudentAssignment.TrainerBatchId,timezone:'@TimeZone'},
+                            success: function (data) {
+
+                                $.each(data, function (index, value) {
+                                    // var data = { "title": value.title, "start": value.start };
+                                    trianer.push(value.start);
+                                    time_slots.push(value.timeSlot);
+                                });
+                        }
+                        , error: function (data) {
+
+
+                        }
+                    });
+
+                   return trianer;
+                }
+
+                    $('#modulesListPopup').on('show', function () {
+                        $('.modal-body', this).css({ width: 'auto', height: 'auto', 'max-height': '100%' });
+                    });
+
+    </script>
+}
+
+@* LIVE END *@
+
+<script>
+    function mark1(el) {
+        el.style.border = "1px solid blue";
+        if (el.id == "SF_EMO4") {
+            $("#SF_EMO3").removeAttr("style");
+            $("#SF_EMO10").removeAttr("style");
+            $("#SF_EMO_SELECTED").val("SF_EMO4");
+        }
+        else if (el.id == "SF_EMO3") {
+            $("#SF_EMO4").removeAttr("style");
+            $("#SF_EMO10").removeAttr("style");
+            $("#SF_EMO_SELECTED").val("SF_EMO3");
+        }
+        else if (el.id == "SF_EMO10") {
+            $("#SF_EMO4").removeAttr("style");
+            $("#SF_EMO3").removeAttr("style");
+            $("#SF_EMO_SELECTED").val("SF_EMO10");
+        }
+        else {
+            $('#SF_EMO_SELECTED').val("0");
+        }
+    }
+
+    function mark2(el) {
+        el.style.border = "1px solid blue";
+        if (el.id == "SF_EMO4_1") {
+            $("#SF_EMO3_1").removeAttr("style");
+            $("#SF_EMO10_1").removeAttr("style");
+            $("#SF_EMO_SELECTED_1").val("SF_EMO4_1");
+        }
+        else if (el.id == "SF_EMO3_1") {
+            $("#SF_EMO4_1").removeAttr("style");
+            $("#SF_EMO10_1").removeAttr("style");
+            $("#SF_EMO_SELECTED_1").val("SF_EMO3_1");
+        }
+        else if (el.id == "SF_EMO10_1") {
+            $("#SF_EMO4_1").removeAttr("style");
+            $("#SF_EMO3_1").removeAttr("style");
+            $("#SF_EMO_SELECTED_1").val("SF_EMO10_1");
+        }
+        else {
+            $('#SF_EMO_SELECTED_1').val("0");
+        }
+    }
+
+    function GetGHLContent(courseId) {
+        $('#ghlContent').hide();
+        var ClientId = $('#hdnClientId').val();
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetQmsDetail',
+                data: { courseId: courseId, ClientId: ClientId }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.trim() == '') {
+
+                    }
+                    else {
+                        $('#ghlContent').show();
+                        $('#ghlContent').html(data);
+                    }
+                }
+            });
+    }
+
+
+    function GetGHLContentv1() {
+        delayedHandleShowMoreLess();
+        $('.AdditionalResourcesDiv').hide();
+
+        ShowLoader();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetQmsDetail',
+                async: true,
+                // data: { trainerbatchId: assignmentId, ClientId: ClientId }, //input parameters to action
+                data: "{'courseId': '" + $('#CourseId').val() + "', 'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','ClientId': '" + $('#hdnClientId').val() + "'}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    HideLoader();
+                    if (data.trim() == '') {
+                        //$("#addResSectionBtn").hide();
+                        //$("#AddResDv").hide();
+                        //    alert("No content found for the Course !!!!");
+                    }
+                    else {
+                        $('.AdditionalResourcesDiv').show();
+                        //$('#addResSectionBtn').show();
+                        //$('#AddResDv').show();
+                        $('.AdditionalResourcesDiv').html(data);
+                    }
+                },
+                error: function (response) {
+
+                },
+                failure: function (response) {
+
+                }
+            });
+
+            commonLOG('Additional Resources Tab clicked','Additional Resources Tab clicked','Additional Resources Tab clicked')
+    }
+
+
+    function getSelectedQubits(val,text) {
+
+        $('#QubitDv').html('');
+        $('#QubitDvLoader').show();
+
+        var hdnTrainerBatchId = val.split('|')[1];
+        var hdnClientEmail = "";
+        var hdnClientId = val.split('|')[2];
+        var CourseId = val.split('|')[0];
+        var hdnCName = "";
+        var hdnScid = "";
+        var hdnMode = val.split('|')[3];
+
+
+
+        $.ajax({
+            url: '/StudentDetail/GetQubitsDetail/',
+            data: "{'assignmentId': '" + hdnTrainerBatchId + "','email': '" + hdnClientEmail + "','clientId': '" + hdnClientId + "','courseId': '" + CourseId + "','cName': '" + hdnCName + "','scid': '" + hdnScid + "','mode': '" + hdnMode + "','PrePostFlag': '" + $('#hdnPrePostTest').val() + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $('#QubitDvLoader').hide();
+                $('#QubitDv').html('');
+                $('#QubitDv').html(data);
+
+                 
+                $("#selectedCourse").text(text);
+                $.ajax({
+                    url: '/StudentDetail/GetQubitsFAQDetail/',
+                    data: "{'assignmentId': '" + hdnTrainerBatchId + "','scid': '" + $('#hdnScid').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + CourseId + "','TEmail': '" + $('#hdnTrainerEmailId').val() + "','TEmpId': '" + $('#hdnTrainerEmpId').val() + "'}",
+                    //dataType: "json",
+                    type: "POST",
+                    async: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $('#LongAnswerMain').html('');
+                            $('#LongAnswerMain').html(data);
+                            if ($.trim(data).length > 0) {
+                                $("#LongAnswerBtn").show();
+                            }
+                        }
+                    },
+                    error: function (response) {
+                    },
+                    failure: function (response) {
+                    }
+                });
+            },
+            error: function (response) {
+                $('#QubitDvLoader').hide();
+                $('#QubitDv').html('');
+            },
+            failure: function (response) {
+                $('#QubitDvLoader').hide();
+                $('#QubitDv').html('');
+            }
+        });
+
+
+
+
+
+
+        // for Tracking
+        $.ajax({
+            url: '/StudentDetail/LOG_Activity/',
+            data: "{'assignmentId': '" + hdnTrainerBatchId + "','email': '" + hdnClientEmail + "','clientId': '" + hdnClientId + "','courseId': '" + CourseId + "','cName': '" + hdnCName + "','scid': '" + hdnScid + "','mode': '" + hdnMode + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+
+        });
+
+    }
+
+
+    function showSOL() {
+        $("#showSOLDiv").removeAttr("style");
+        // for Tracking
+        $.ajax({
+            url: '/StudentDetail/LOG_Activity_SOL/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','cName': '','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','TrackerType':'LET'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                //$('#dvScienceOfLearning').html('');
+                //$('#dvScienceOfLearning').html(data);
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+    }
+
+</script>
+
+<script>
+    var clear = () => {
+        //$("#extendLabday").val("");
+        $("#datepicker_Lab").val("");
+    }
+
+    var OnSuccess = (data) => {
+        $("#btnclose").click();
+        // $("#extendLabday").val("");
+        $("#datepicker_Lab").val("");
+        bootbox.alert(data);
+    }
+
+    var OnFailure = (data) => {
+        bootbox.alert(data);
+    }
+
+    $(document).ready(function () {
+        var endDate = new Date(@Model.StudentAssignment.EndDate.Value.Year,@Model.StudentAssignment.EndDate.Value.Month-1,@Model.StudentAssignment.EndDate.Value.Day);
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (endDate < today) {
+            var today = new Date();
+            var minDate = new Date();
+            minDate.setDate(today.getDate());
+
+            var maxDate = new Date();
+            maxDate.setDate(today.getDate() + 4);
+
+            $("#datepicker_Lab").datepicker({
+                defaultDate: minDate,
+                changeMonth: false,
+                changeYear: false,
+                minDate: minDate,
+                maxDate: maxDate,
+                //numberOfMonths: 1,
+                //beforeShowDay: highlightDays,
+                //onChangeMonthYear: function (year, month, inst) {
+                //
+                //},
+                onSelect: function (dateText, el) {
+                }
+            });
+
+        }
+        else {
+            var minDate = new Date();
+            minDate.setDate(today.getDate()+1);
+            var maxDate = new Date();
+            maxDate.setDate(today.getDate() + 5);
+
+            // LIVE
+            $("#datepicker_Lab").datepicker({
+                defaultDate: minDate,
+                changeMonth: false,
+                changeYear: false,
+                minDate: minDate,
+                maxDate: maxDate,
+                //numberOfMonths: 1,
+                //beforeShowDay: highlightDays,
+                //onChangeMonthYear: function (year, month, inst) {
+                //
+                //},
+                onSelect: function (dateText, el) {
+                }
+            });
+
+
+        }
+
+
+        if ($("#datepicker_Later").length) {
+            var today1 = new Date();
+            var minDate1 = new Date();
+            minDate1.setDate(today1.getDate() + 1);
+            var maxDate1 = new Date();
+            maxDate1.setDate(today1.getDate() + 700);
+
+            $("#datepicker_Later").datepicker({
+                defaultDate: minDate1,
+                changeMonth: false,
+                changeYear: false,
+                minDate: minDate1,
+                maxDate: maxDate1,
+                //numberOfMonths: 1,
+                //beforeShowDay: highlightDays,
+                //onChangeMonthYear: function (year, month, inst) {
+                //
+                //},
+                onSelect: function (dateText, el) {
+                }
+
+            });
+
+        }
+
+
+        if ($("#datepicker_Later_CourseEnd").length) {
+            var today1 = new Date();
+            var minDate1 = new Date();
+            minDate1.setDate(today1.getDate() + 1);
+            var maxDate1 = new Date();
+            maxDate1.setDate(today1.getDate() + 700);
+
+            $("#datepicker_Later_CourseEnd").datepicker({
+                defaultDate: minDate1,
+                changeMonth: false,
+                changeYear: false,
+                minDate: minDate1,
+                maxDate: maxDate1,
+                //numberOfMonths: 1,
+                //beforeShowDay: highlightDays,
+                //onChangeMonthYear: function (year, month, inst) {
+                //
+                //},
+                onSelect: function (dateText, el) {
+                }
+
+            });
+
+        }
+
+
+    });
+
+</script>
+
+
+<script>
+    function preBindPersonalizeOpt() {
+        commonLOG('Personalize Your Training popup open', 'Personalize Your Training popup open Via LET Student Login', 'LET STUDENT LOGIN');
+        $('#dv-personalize-pretest').hide();
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/BindIndustryList',
+                data: { stdid: $('#hdnClientId').val() },
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    
+                    let ele = document.getElementById('personalizeIndustry');
+                    let optionsHTML = '';
+
+                    for (let i = 0; i < data.length; i++) {
+                        let isSelected = data[i].Selected ? ' selected' : '';
+                        optionsHTML += '<option value="' + data[i].Value + '"' + isSelected + '>' + data[i].Text + '</option>';
+                    }
+
+                    ele.innerHTML = optionsHTML;
+                },
+                error: function (xhr, status, error) {
+                }
+            })
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/PreferredLang',
+                data: { stdid: $('#hdnClientId').val() },
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+
+                    let ele = document.getElementById('personalizeLang');
+                    let optionsHTML = '';
+
+                    for (let i = 0; i < data.length; i++) {
+                        let isSelected = data[i].Selected ? ' selected' : '';
+                        optionsHTML += '<option value="' + data[i].Value + '"' + isSelected + '>' + data[i].Text + '</option>';
+                    }
+
+                    ele.innerHTML = optionsHTML;
+                    $("#personalizeLang").select2();
+                },
+                error: function (xhr, status, error) {
+                }
+            })
+
+        //$.ajax({
+        //    url: '/StudentDetail/BindPreTestUrl',
+        //    data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "'}",
+        //    type: "POST",
+        //    async: true,
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+        //        if (data == "") {
+        //            $('#dv-personalize-pretest').hide();
+        //            $('#personalize-pretest').hide();
+        //        }
+        //        else {
+        //            $('#dv-personalize-pretest').show();
+        //            $('#personalize-pretest').show();
+        //            $('#personalize-pretest').attr('href', data)
+        //        }
+        //    },
+        //    error: function (response) {
+
+        //    },
+        //    failure: function (response) {
+
+        //    }
+        //});
+
+    }
+
+    function IndustryChg(opt) {
+
+        if (opt == "28") {
+            $('#personalizeOtherIndustry').show();
+        }
+        else {
+            $('#personalizeOtherIndustry').hide();
+        }
+
+        //var value = $("#personalizeIndustry option:selected");
+        var value = $("#spnIndustry1").find(".IndustryList option:selected");
+        if (opt == "") {
+            $('#hdnpersonalizeIndustry').val("");
+        } else {
+            $('#hdnpersonalizeIndustry').val(value.text());
+        }
+
+    }
+    function LangChg(opt) {
+
+       
+        var value = $("#personalizeLang option:selected");
+        if (opt == "") {
+            $('#personalizeLangText').val("");
+        } else {
+            $('#personalizeLangText').val(value.text());
+        }
+
+    }
+
+   
+</script>
+
+<script>
+    function specimenPdf() {
+        var pdfUrl = "../../pdf/Specimen.pdf";
+        window.open(pdfUrl, "_blank");
+    }
+
+    function specimenITILPdf() {
+        var pdfUrl = "../../pdf/SpecimenPDF_ITILCourse.pdf";
+        window.open(pdfUrl, "_blank");
+    }
+
+
+
+</script>
+
+
+<script>
+      function RequestRevisionv1() {
+      $.ajax(
+          {
+              type: 'POST',
+              url: '/StudentDetail/RevisionRequest',
+              data: { assignmentId: $('#hdnTrainerBatchId').val(), stdid: $('#hdnClientId').val(), SCId: $("#hdnScid").val(), courseId: $('#CourseId').val() },
+
+              beforeSend: function () {
+                  return confirm("Do you want to continue?");
+              },
+              complete: function () {
+
+              },
+              success: function (data) {
+                  if (data.status == "success") {
+                      $("#revRequest").hide();
+                      bootbox.alert("Request submitted Successfully !!!!");
+                      commonLOG("Request for Revision submitted", "Request for Revision submitted", "Request for Revision submitted");
+                  }
+                  else {
+                      bootbox.alert("Something went wrong !!!! Please try again");
+                  }
+
+              },
+              error: function (xhr, status, error) {
+                  bootbox.alert("Something went wrong !!!! Please try again");
+              }
+
+          })
+          }
+
+  function RequestRevision() {
+      ShowLoader()
+      $.ajax(
+          {
+              type: 'POST',
+              url: '/StudentDetail/RevisionRequestv1',
+              data: { empId: '@Model.StudentAssignment.TrainerEmpId' , stdid: $('#hdnClientId').val(), assignmentId: $('#hdnTrainerBatchId').val(), country: $("#hdnClientCountry").val() },
+
+              complete: function () {
+
+              },
+              success: function (data) {
+                  if (data.status == "success") {
+                      HideLoader();
+                      $('#RevisionRequestModal').modal('show');
+
+
+                      //let disabledDates = data.DateList.map(function (dateString) {
+                      //    return new Date(dateString);
+                      //});
+
+                      let disabledDates = data.DateList.map(function (dateString) {
+                          let timestamp = parseInt(dateString.match(/\d+/)[0], 10);
+                          return $.datepicker.formatDate('mm/dd/yy', new Date(timestamp)); 
+                      });
+
+
+                      $('#RevisionRequestDatePicker').datepicker({
+                          format: "mm/dd/yyyy",
+                          startDate: new Date(),
+                          endDate: new Date(new Date().setMonth(new Date().getMonth() + 3)),
+                          beforeShowDay: function (date) {
+
+                              let string = $.datepicker.formatDate('mm/dd/yy', date);
+
+                              let currentDate = new Date();
+                              currentDate.setDate(currentDate.getDate() + 5);
+
+                              let endDate = new Date();
+                              endDate.setMonth(endDate.getMonth() + 3);
+                              endDate = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 0);
+
+
+                              if (date < currentDate || date > endDate) {
+                                  return [false, 'disabled-date', 'Out of range'];
+                              }
+
+
+                              if (disabledDates.indexOf(string) === -1) {
+                                  return [true, 'event'];
+                              } else {
+                                  return [false, 'disabled-date'];
+                              }
+                          }
+                      });
+
+                      var $dropdown = $('#timeZoneList');
+                      $.each(data.timezonelist, function (index, item) {
+                          var $option = $('<option></option>').val(item.Value).text(item.Text);
+
+                          if (item.Selected) {
+                              $option.attr('selected', 'selected');
+                          }
+
+                          $dropdown.append($option);
+                        //  $dropdown.append($('<option></option>').val(item.Value).text(item.Text))
+                      });
+                  }
+                  else if (data.status == "not found") {
+                      bootbox.alert("Revision class can not be scheduled !");
+                  }
+                  else {
+                      bootbox.alert("Something went wrong !!!! Please try again");
+                  }
+
+              },
+              error: function (xhr, status, error) {
+                  bootbox.alert("Something went wrong !!!! Please try again");
+              }
+
+          })
+
+
+      commonLOG("Request for Revision clicked", "Request for Revision clicked", "Request for Revision clicked");
+
+
+
+  }
+
+</script>
+
+<script>
+    $(document).ready(function () {
+        $("#SummarytoggleLink").hide();
+        $('#TextArea').on('input', function () {
+            var textareaValue = $(this).val();
+            $('#hdnTextArea').val(textareaValue);
+        });
+
+
+        const SummarytoggleLink = document.getElementById("SummarytoggleLink");
+        const SummaryhiddenText = document.getElementById("SummaryhiddenText");
+        if (SummarytoggleLink != null && SummarytoggleLink != undefined) {
+
+            SummarytoggleLink.addEventListener("click", function () {
+                //$('#SummaryhiddenText').slideToggle("slow");
+                if (SummaryhiddenText.style.display === "none") {
+                    SummaryhiddenText.style.display = "block";
+                    SummarytoggleLink.style.color = "blue";
+                    SummaryhiddenText.style.backgroundColor = "white";
+                    SummaryhiddenText.style.padding = "15px";
+                    commonLOG('Teams chat summary view via Student Login', 'Teams chat summary view via Student Login', 'LET Student Login');
+                } else {
+                    SummaryhiddenText.style.display = "none";
+                    SummarytoggleLink.style.color = "";
+                }
+            });
+        }
+
+   try {
+    var teamsChatSummary = '@teamsChatSummary';
+
+    if (teamsChatSummary && teamsChatSummary.trim() !== '') {
+
+        //markdownString = teamsChatSummary;
+        //var md = window.markdownit();
+        //var html = md.render(markdownString);
+        //var formattedSummary = html.replace(/<h1>(.*?)<\/h1>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h2>(.*?)<\/h2>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h3>(.*?)<\/h3>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h4>(.*?)<\/h4>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h5>(.*?)<\/h5>/g, '<b>$1</b>');
+        //formattedSummary = formattedSummary.replace(/<h6>(.*?)<\/h6>/g, '<b>$1</b>');
+        //console.log(formattedSummary);
+        //$('#SummaryhiddenText').html(formattedSummary);
+        //$("#SummarytoggleLink").show();
+
+
+       var formattedSummary = @Html.Raw(Json.Encode(Model.TeamsChatSummary));
+formattedSummary = formattedSummary.replace(/<h2>(.*?)<\/h2>/g, '<b>$1</b>');
+formattedSummary = formattedSummary.replace(/<h3>(.*?)<\/h3>/g, '<b>$1</b>');
+formattedSummary = formattedSummary.replace(/<h4>(.*?)<\/h4>/g, '<b>$1</b>');
+formattedSummary = formattedSummary.replace(/<h5>(.*?)<\/h5>/g, '<b>$1</b>');
+formattedSummary = formattedSummary.replace(/<h6>(.*?)<\/h6>/g, '<b>$1</b>');
+$('#SummaryhiddenText').html(formattedSummary);
+$("#SummarytoggleLink").show();
+
+    }
+} catch (error) {
+       $("#SummarytoggleLink").hide();
+}
+
+
+        //document.addEventListener('DOMContentLoaded', function () {
+        //    document.querySelectorAll('.pptModal').forEach(function (modal) {
+        //        modal.addEventListener('shown.bs.modal', function () {
+        //            var toolbarButton = modal.querySelector('#ChromelessStatusBar.Options-Small14');
+        //            if (toolbarButton) {
+        //                toolbarButton.style.display = 'none';
+        //            }
+        //        });
+        //    });
+        //});
+    });
+
+  
+
+    $(document).ready(function () {
+        $('#modal-close-btn').click(function () {
+            $('textarea[name="textAr"]').val('');
+        });
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+        handleModalHidden();
+        @if (DateTime.Now.Date > Model.StudentAssignment.EndDate)
+            {
+            @:$(".statusHideBottom").show();
+            @:$(".statusHide").hide();
+            }
+            else
+            {
+            @:$(".statusHide").show();
+            @:$(".statusHideBottom").hide();
+         }
+        BindTrainingPictures(@Html.Raw(Json.Encode(Model.TrainingPictures)));
+        const toggleLink = document.getElementById("toggleLink");
+        const hiddenText = document.getElementById("hiddenText");
+        if (toggleLink != null && toggleLink != undefined) {
+
+            toggleLink.addEventListener("click", function () {
+                if (hiddenText.style.display === "none") {
+                    hiddenText.style.display = "block";
+                } else {
+                    hiddenText.style.display = "none";
+                }
+            });
+        }
+       // if (@Model.TrainingPictures.Count > 0) {
+       //     $("#uploadImageCount").val(@Model.TrainingPictures.Count);
+       // }
+      //  if ($("#uploadImageCount").val() < 3) {
+      //      $("#uploadButton").show();
+      //  }
+
+        $("#uploadButton").click(function () {
+            $("#uploadModal").modal("show");
+        });
+
+        $("#submitBtnUpload").click(function () {
+            var formData = new FormData($("#uploadForm")[0]);
+            ShowLoader();
+            $.ajax({
+                url: $("#uploadForm").attr("action"),
+                type: "POST",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (data) {
+                    HideLoader();
+                    if (data.Status == "Success") {
+
+                        BindTrainingPictures(data.TrainingPictures);
+                        $("#uploadImageCount").val(data.UploadImageCount);
+                        //uploadImageCount = data.UploadImageCount;
+                        if (data.UploadImageCount >= 3) {
+                            $("#uploadButton").hide();
+                        }
+                        else {
+                            $("#uploadButton").show();
+                        }
+                        bootbox.alert(data.Message);
+                        $("#uploadModal").modal("hide");
+                        $("#uploadMemoryInput").val('');
+                    }
+                    else {
+                        bootbox.alert(data.Message);
+                    }
+                }
+            });
+        });
+
+
+
+    });
+
+    function checkFileCount() {
+        var fileInput = document.getElementById('uploadMemoryInput');
+        var uploadedFiles = fileInput.files.length;
+        var maxFiles = 3;
+        var alreadyUploadedFilesCount = parseInt($("#uploadImageCount").val());
+
+
+        var totalFiles = uploadedFiles + alreadyUploadedFilesCount;
+
+        if (totalFiles > maxFiles) {
+            alert('You can upload only ' + maxFiles + ' files.');
+            fileInput.value = '';
+        }
+    }
+
+    function handleModalHidden() {
+        $('.wacframe').on('load', function () {
+            var iframeContent = $('.wacframe')[0].contentDocument || $('.wacframe')[0].contentWindow.document;
+
+            var script = iframeContent.createElement('script');
+            script.innerHTML = `
+                var rightDockElement = document.querySelector('#ChromelessStatusBar\\.RightDock');
+                if (rightDockElement) {
+                    rightDockElement.style.display = 'none';
+                }
+            `;
+
+            iframeContent.head.appendChild(script);
+        });
+    }
+
+    function BindTrainingPictures(trainingPictures) {
+        if (trainingPictures != undefined && trainingPictures.length > 0) {
+
+            var imagesHtml = ' <div class="row justify-content-center align-items-center" style="padding: 20px;">';
+            imagesHtml += '<div class="col-lg-8 text-center mx-auto">';
+            imagesHtml += '<h4 class="mb-4">Training Memories</h4>';
+            imagesHtml += '<div class="row justify-content-center">';
+            $.each(trainingPictures, function (index, picture) {
+                imagesHtml += '<div class="col-lg-4 col-md-6 mb-4">';
+                imagesHtml += '<div class="card">';
+                imagesHtml += '<a href="/CourseContent/TrainingPictures/' + picture.FileName + '" target="_blank">';
+                imagesHtml += '<img src="/CourseContent/TrainingPictures/' + picture.FileName + '" alt="' + picture.FileName + '" class="card-img-top img-fluid" style="height: 200px; object-fit: cover;"></a>';
+                imagesHtml += '</div></div>';
+            });
+            imagesHtml += '</div>';
+            imagesHtml += '</div>';
+            imagesHtml += '</div>';
+            $('#training-memories').html(imagesHtml);
+            $('#training-memories').show();
+
+        }
+    }
+
+    function openPersonalize() {
+
+            $('html, body').animate({
+                scrollTop: $('#personalizeTrainingDiv').offset().top
+            }, 1000);
+        if (!$('#dv-personalize-pretest').is(':visible')) {
+            BindTestUrl();
+        }
+        commonLOG('Personalize Your Training popup open', 'Personalize Your Training popup open Via LET Student Login', 'LET STUDENT LOGIN');
+    }
+
+
+    function BindTestUrl() {
+        //$.ajax({
+        //    url: '/StudentDetail/BindPreTestUrl',
+        //    data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "'}",
+        //    type: "POST",
+        //    async: true,
+        //    contentType: "application/json; charset=utf-8",
+        //    success: function (data) {
+        //        if (data == "") {
+        //            $('#dv-personalize-pretest').hide();
+        //            $('#personalize-pretest').hide();
+        //        }
+        //        else {
+        //            $('#dv-personalize-pretest').show();
+        //            $('#personalize-pretest').show();
+        //            $('#personalize-pretest').attr('href', data)
+        //        }
+        //    },
+        //    error: function (response) {
+
+        //    },
+        //    failure: function (response) {
+
+        //    }
+        //});
+    }
+
+    function GeneratePreRequisiteTrainingLink1(IsPreRequisite) {
+        ShowLoader();
+        var text = IsPreRequisite ? "Using Teams for Learning request now button click" : "Course pre-requisite meeting request button clicked";
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GeneratePreRequisiteTrainingLink1',
+                data: { IsPrerequisite: IsPreRequisite },
+                beforeSend: function () {
+                    var confirmed = confirm("Do you want to continue?");
+                    if (!confirmed) {
+                        HideLoader();
+                        return false;
+                    }
+                    return true;
+                },
+                complete: function () {
+
+                },
+                success: function (data) {
+                    HideLoader();
+                    if (data != null && data.Id > 0) {
+                        if (IsPreRequisite) {
+                            $("#CoursePreRequestedbtn").removeAttr("onclick");
+                            $("#CoursePreRequestedbtn").text("Requested");
+                        }
+                        else {
+                            $("#TeamsRequestedbtn").removeAttr("onclick");
+                            $("#TeamsRequestedbtn").text("Requested");
+                        }
+                        bootbox.alert("Request submitted !")
+                    }
+                    else {
+                        alert(data.ErrorMessage);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    HideLoader();
+                }
+
+            })
+        commonLOG(text, text, text);
+
+    }
+
+     function SaveRevisionClass() {
+
+     var selectedDate = $('#RevisionRequestDatePicker').val();
+     var selectedTimeZoneId = $('#timeZoneList').val();
+     var selectedTimeZone = $('#timeZoneList option:selected').text();
+
+     if (!selectedDate) {
+         alert('Please select a date.');
+         return;
+     }
+
+     if (!selectedTimeZone) {
+         alert('Please select a time zone.');
+         return;
+     }
+
+     $("#RevisionRequestCls").click();
+
+     console.log('Selected Date:', selectedDate);
+     console.log('Selected Time Zone:', selectedTimeZone);
+
+     var type = '1';
+    // var type = '0';
+
+     ShowLoader();
+     $.ajax(
+         {
+             type: 'POST',
+             url: '/StudentDetail/BookRevisionClass',
+             data: {
+                 trainerId: '@Model.StudentAssignment.TrainerEmpId',
+                 clientId: '@Model.StudentAssignment.ClientId',
+                 assignmentId: '@Model.StudentAssignment.TrainerBatchId',
+                 requestedDate: selectedDate,
+                 timeZoneId: selectedTimeZoneId.toString()
+                 ,email: '@Model.StudentAssignment.StdEmail',
+                 csmEmail: '@Model.StudentAssignment.CCEmail',
+                 traineEmail: '@Model.StudentAssignment.TrainerEmail',
+                 courseName: '@Model.StudentAssignment.CName',
+                 type: type
+             },
+             beforeSend: function () {
+                 var confirmed = confirm("Do you want to continue?");
+                 if (!confirmed) {
+                     HideLoader();
+                     return false;
+                 }
+                 return true;
+             },
+             complete: function () {
+
+             },
+             success: function (data) {
+                 debugger
+                 HideLoader();
+                 if (type == '0') {
+                     bootbox.alert("Request submitted Successfully !!!!");
+                     $("#revRequest").hide();
+                     commonLOG("Request for Revision submitted", "Request for Revision submitted", "Request for Revision submitted");
+                 }
+                 else if (data.status == "success" && data.MeetingData != null) {
+
+                     bootbox.alert("Request submitted Successfully !!!!");
+                     $("#revRequest").hide();
+                     commonLOG("Request for Revision submitted", "Request for Revision submitted", "Request for Revision submitted");
+
+                     console.log(data);
+                     // Pending code for sending email
+                     SendRevisionClassCOnfirmationMail(data.MeetingData.MeetingLink, data.MeetingData.MeetingId, data.date, data.timeZone)
+                 }
+                 else {
+                     bootbox.alert("Something went wrong !!!! Please try again");
+                 }
+
+             },
+             error: function (xhr, status, error) {
+                 HideLoader();
+             }
+
+         })
+
+ };
+
+ function SendRevisionClassCOnfirmationMail(meetingLink,meetingId, date,timeZone) {
+    // SendRevisionClassConfirmation(string trainerEmail, string assignmentId, string MeetingLink, string MeetingId, string stdId, string timeZone, string CSMEmail, string RequestedDate)
+      $.ajax(
+      {
+          type: 'POST',
+              url: '/StudentDetail/SendRevisionClassConfirmation',
+              data: {
+                  trainerEmail: '@Model.StudentAssignment.TrainerEmail',
+                  assignmentId: '@Model.StudentAssignment.TrainerBatchId',
+                  MeetingLink: meetingLink,
+                  MeetingId: meetingId,
+                  stdId:'@Model.StudentAssignment.ClientId',
+                  timeZone: timeZone,
+                  CSMEmail: '@Model.StudentAssignment.CCEmail',
+                  requestedDate: date,
+                  courseId : '@Model.StudentAssignment.CourseId'
+              },
+          beforeSend: function () {
+
+          },
+          complete: function () {
+
+          },
+          success: function (data) {
+
+              console.log(data);
+
+          },
+          error: function (xhr, status, error) {
+              HideLoader();
+          }
+
+      })
+ }
+
+
+</script>
+<script type="text/javascript">
+    try {
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "lk2ogvcvsb");
+    } catch (error) {
+        console.error("Error loading Clarity script:", error);
+    }
+</script>
+
+

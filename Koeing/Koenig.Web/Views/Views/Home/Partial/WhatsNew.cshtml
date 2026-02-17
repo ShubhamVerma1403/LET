@@ -1,0 +1,281 @@
+﻿@model List<Koenig.Web.Models.WhatsNewModel>
+@{
+    ViewBag.Title = "What's New - Koenig Solutions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.MetaDescription = "Know about the latest news, courses and training available at Koenig Solutions. Read more!";
+    var Last6Month = Model.Where(x => x.CreatedOn > DateTime.Now.AddMonths(-6)).ToList();
+    var RestcourseList = Model.Where(x => x.CreatedOn < DateTime.Now.AddMonths(-6)).ToList();
+    Koenig.Web.Utility.CustomCookies.PageName = "Whats New";
+    Koenig.Web.Utility.CustomCookies.Url = "whats-new";
+}
+
+@section BreadCrumb
+{
+    @*<li class="breadcrumb-item"><a href="#">Koenig News</a></li>*@
+    <li class="breadcrumb-item"><a href="#">New Courses / Versions</a></li>
+}
+
+<section id="contact" class="main-section">
+
+    <div class="container px-0">
+
+        <div class="main-heading">
+            @*<h3>Koenig News</h3>*@
+            <h3>New Courses / Versions</h3>
+        </div>
+
+        <div class="row">
+
+            <div class="col-lg-12 whatsnews">
+
+
+                <ul class="row">
+                    @foreach (var item in Last6Month)
+                    {
+                        <li class="col-lg-6">
+                            <h3>@item.CreatedOn.GetValueOrDefault().ToString("MMM yyyy")</h3>
+                            <ul>
+                                @foreach (var item1 in item.whatsNewList)
+                                {
+                                    <li>
+                                        <a target="_self" href="/@item1.CourseURL">@item1.CName</a>
+                                        @if (item1.NewVersion > 0 && !string.IsNullOrEmpty(item1.NewVersionUrl))
+                                        {
+                                            <a target="_self" href="/@item1.NewVersionUrl" style="color:black!important">(New Version)</a>
+
+                                        }
+
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ul>
+
+                <ul style="display:none" id="Cid">
+                    @foreach (var item in RestcourseList)
+                    {
+                        <li>
+                            @item.CreatedOn.GetValueOrDefault().ToString("MMM yyyy")<br>
+                            <ul>
+                                @foreach (var item1 in item.whatsNewList)
+                                {
+                                    <li>
+                                        <a target="_self" href="/@item1.CourseURL">@item1.CName</a>
+                                        @if (item1.NewVersion > 0 && !string.IsNullOrEmpty(item1.NewVersionUrl))
+                                        {
+                                            <a target="_self" href="/@item1.NewVersionUrl" style="color:black!important">(New Version)</a>
+
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ul>
+                <div class="text-center">
+                    <input type="button" value="View More" class="btn btn-primary" onclick="fnhide();" />
+                </div>
+                @*<li>
+                        May 2019<br>
+                        <ul id="Ul9">
+                            <li><a target="_self" href="/ms-900-microsoft-365-fundamentals-training-course-certification">MS-900T01-A: Microsoft 365 Fundamentals</a></li>
+                            <li><a target="_self" href="/veritas-netbackup-80-advanced-administration-training-course">Veritas NetBackup 8.0: Advanced Administration</a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        April 2019<br>
+                        <ul id="Ul8">
+
+                            <li><a target="_self" href="/az-103-microsoft-azure-administrator-training-certification-course">AZ-103: Microsoft Azure Administrator</a></li>
+                            <li><a target="_self" href="/implementing-cisco-unified-communications-security-v1-ucsec-training-course">Implementing Cisco Unified Communications Security v1.0 - UCSEC </a></li>
+                            <li><a target="_self" href="/dynamics-365-customer-engagement-for-service-training-certification-course">Dynamics 365 Customer Engagement for Service</a></li>
+                            <li><a target="_self" href="/dynamics-365-customer-engagement-for-sales-training-certification-course">Dynamics 365 Customer Engagement for Sales </a></li>
+                            <li><a target="_self" href="/angular-7-training-and-certification-course">Angular 7</a></li>
+                            <li><a target="_self" href="/implementing-an-azure-data-solution-training-certification-course">Implementing an Azure Data Solution</a></li>
+                            <li><a target="_self" href="/adobe-captivate-2019-advance-training-certification-course">Adobe Captivate 2019 Advance</a></li>
+
+                            <li><a target="_self" href="/cyberark-epm-fundamentals-training-course-certification">CyberArk EPM Fundamentals </a></li>
+                            <li><a target="_self" href="/cyberark-aim-for-vault-admins-training-course">CyberArk AIM for Vault Admins </a></li>
+                            <li><a target="_self" href="/cyberark-privileged-account-security-pas-install-and-configure-training-course">CyberArk Privileged Account Security (PAS) Install and Configure </a></li>
+                            <li><a target="_self" href="/cyberark-privileged-account-security-pas-administration-training-course">CyberArk Privileged Account Security (PAS) Administration </a></li>
+                            <li><a target="_self" href="/cisco-hyperflex-training-certification-courses">Cisco Hyperflex Training</a></li>
+                            <li><a target="_self" href="/kanban-management-professional-training-certification-course">Kanban Management Professional </a></li>
+                            <li><a target="_self" href="/team-kanban-practitioner-tkp-training-certification-course">Team Kanban Practitioner (TKP) </a></li>
+
+                            <li><a target="_self" href="/vmware-nsx-tdata-center-icm-v2-4-training-certification-course">VMware NSX-T Data Center: Install, Configure, Manage [V2.4] </a></li>
+                            <li><a target="_self" href="/red-hat-openstack-administration-ii-infrastructure-configuration-for-cloud-administrators-training-course">Red Hat OpenStack Administration II: Infrastructure Configuration for Cloud Administrators </a></li>
+                            <li><a target="_self" href="/red-hat-openstack-administration-i-core-operations-for-cloud-operators-training-course">Red Hat OpenStack Administration I: Core Operations for Cloud Operators </a></li>
+                            <li><a target="_self" href="/ms-500-microsoft-365-security-administration-training-certification-course">MS-500: Microsoft 365 Security Administration </a></li>
+                            <li><a target="_self" href="/ms-301-deploying-sharepoint-server-hybrid-training-certification-course">MS-301: Deploying SharePoint Server Hybrid </a></li>
+                            <li><a target="_self" href="/ms-300-deploying-microsoft-365-teamwork-training-courses">MS-300: Deploying Microsoft 365 Teamwork </a></li>
+                            <li><a target="_self" href="/az-400-microsoft-certified-azure-devops-engineer-expert-training-courses">AZ-400 Microsoft Certified: Azure DevOps Engineer Expert </a></li>
+                            <li><a target="_self" href="/az500-microsoft-azure-security-technologies-training-course">AZ-500: Microsoft Azure Security Technologies </a></li>
+                            <li><a target="_self" href="/lpi-devops-tools-engineer-training-certification-course">LPI DevOps Tools Engineer </a></li>
+                            <li><a target="_self" href="/oracle-bi-publisher12c-r1-fundamentals-training-certification-course">Oracle BI Publisher12C R1:Fundamentals </a></li>
+                            <li><a target="_self" href="/pega-certified-system-architect-csa-training-certification-course">Pega Certified System Architect (CSA) </a></li>
+                            <li><a target="_self" href="/az-203-developing-solutions-for-microsoft-azure-training-certification-course">AZ-203: Developing Solutions for Microsoft Azure </a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        March 2019<br>
+                        <ul id="Ul7">
+                            <li><a target="_self" href="/oracle-identity-governance-12c-essentials-ed-1-training-certification-course">Oracle Identity Governance 12c: Essentials Ed 1 </a></li>
+                            <li><a target="_self" href="/ecih-ec-council-certified-incident-handler-training-course">EC-Council Certified Incident Handler (ECIH V2)</a></li>
+                            <li><a target="_self" href="/certified-lead-scada-security-manager-training-certification-course">Certified Lead SCADA Security Manager </a></li>
+                            <li><a target="_self" href="/vmware-cloud-on-aws-deploy-and-manage-training-certification-course">VMware Cloud on AWS: Deploy and Manage </a></li>
+                            <li><a target="_self" href="/developing-asp.net-core-mvc-web-applications-training-certification-course">Developing ASP.NET Core MVC Web Applications </a></li>
+                            <li><a target="_self" href="/cns-230-deploy-manage-citrix-sd-wan–essentials-training-certification-course">CNS-230 Deploy &amp; Manage Citrix SD-WAN – Essentials </a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        February 2019<br>
+                        <ul id="Ul5">
+                            <li><a target="_self" href="/check-point-certified-master-ccsm-r77-30-training-certification-course?dc">Check Point Certified Master (CCSM) R77.30</a></li>
+                            <li><a target="_self" href="/check-point-certified-master-ccsm-r80-20-training-certification-course">Check Point Certified Master (CCSM) R80.20</a></li>
+                            <li><a target="_self" href="/implementing-sql-2016-data-warehouse-ssis-with-analyzing-data-with-power-bi-training-certification-course">Implementing a SQL 2016 Data Warehouse (SSIS) With analyzing Data With Power BI</a></li>
+                            <li><a target="_self" href="/oracle-database-12c-introduction-for-experienced-sql-users-training-certification-course">Oracle Database 12c: Introduction for Experienced SQL Users</a></li>
+                            <li><a target="_self" href="/machine-learning-with-python-beginner-training-certification-course">Machine Learning with Python ( Beginner )</a></li>
+                            <li><a target="_self" href="/microsoft-dynamics-365-for-customer-service-consultant-training-certification-course">Microsoft Dynamics 365 for Customer Service Consultant</a></li>
+                            <li><a target="_self" href="/microsoft-dynamics-365-for-sales-consultant-training-certification-course">Microsoft Dynamics 365 for Sales Consultant</a></li>
+                            <li><a target="_self" href="/microsoft-dynamics-365-customer-engagement-core-training-certification-course">Microsoft Dynamics 365 Customer Engagement Core</a></li>
+                            <li><a target="_self" href="/md-101-managing-modern-desktops-training-certification-course">MD-101: Managing Modern Desktops</a></li>
+                            <li><a target="_self" href="/md-100-windows-10-training-certification-course">MD-100: Windows 10</a></li>
+                            <li><a target="_self" href="/ms-201-implementing-hybrid-and-secure-messaging-platform-training-certification-course">MS-201: Implementing a Hybrid and Secure Messaging Platform</a></li>
+                            <li><a target="_self" href="/ms-200-planning-and-configuring-messaging-platform-training-certification-course">MS-200:	Planning and Configuring a Messaging Platform</a></li>
+                            <li><a target="_self" href="/ms-101-microsoft-365-mobility-and-security-training-certification-course">MS-101: Microsoft 365 Mobility and Security</a></li>
+                            <li><a target="_self" href="/ms-100-microsoft-365-identity-and-services-training-certification-course">MS-100: Microsoft 365 Identity and Services</a></li>
+                            <li><a target="_self" href="/cws-215-citrix-virtual-apps-and-desktops-7-administration-on-premises-and-citrix-cloud-training-certification-course">CWS-215: Citrix Virtual Apps and Desktops 7 Administration On-Premises and in Citrix Cloud</a></li>
+                            <li><a target="_self" href="/installation-and-configuration-in-microsoft-dynamics-365-business-central-on-premises-traininig-certification-course">Installation and Configuration in Microsoft Dynamics 365 Business Central (On-premises)</a></li>
+                            <li><a target="_self" href="/development-environment-solution-development-in-microsoft-dynamics-365-business-central-training-certification-course">Development Environment Solution Development in Microsoft Dynamics 365 Business Central</a></li>
+                            <li><a target="_self" href="/development-environment-introduction-in-microsoft-dynamics-365-business-central-training-certification-course">Development Environment Introduction in Microsoft Dynamics 365 Business Central</a></li>
+                            <li><a target="_self" href="/administering-cisco-unity-connection-v11-x-acuc-training-certification-course">Administering Cisco Unity Connection v11.x - ACUC v11.x</a></li>
+                            <li><a target="_self" href="/administering-cisco-unified-communications-manager-acucm-v-11-training-certification-course">Administering Cisco Unified Communications Manager v11.x - ACUCM v11.x</a></li>
+                            <li><a target="_self" href="/introduction-to-programming-using-python-training-certification-course">Introduction to Programming Using Python</a></li>
+                            <li><a target="_self" href="/full-stack-web-developer-with-python-training-certification-course">Full Stack Web Developer with Python</a></li>
+                            <li><a target="_self" href="/microsoft-dynamics-365-for-customer-engagement-installation-training-certification-course">Microsoft Dynamics 365 for Customer Engagement Installation</a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        January 2019<br>
+                        <ul id="Ul6">
+                            <li><a target="_self" href="/itil-4-training-certification-course">ITIL V4</a></li>
+                            <li><a target="_self" href="/macos-support-essentials-10-14-mojave-training-certification-course">macOS Support Essentials 10.14 (Mojave)</a></li>
+                            <li><a target="_self" href="/implementing-and-configuring-cisco-identity-services-engine-sise-3-training-course">Implementing and Configuring Cisco Identity Services Engine (SISE) 3.0</a></li>
+                            <li><a target="_self" href="/dcac9k-configuring-cisco-nexus-9k-switches-in-aci-mode-v3-training-course">DCAC9K - Configuring Cisco Nexus 9K Switches in ACI Mode v3.0</a></li>
+                            <li><a target="_self" href="/manage-citrix-endpoint-management-training-and-certification-course">CEM-205 Manage Citrix Endpoint Management</a></li>
+                            <li><a target="_self" href="/vmware-vrealize-operations-install-configure-manage-v7-training-certification-course">VMware vRealize Operations: Install, Configure, Manage [V7]</a></li>
+                            <li><a target="_self" href="/iso-iec-27032-cyber-security-manager-training-certification-course">ISO/IEC 27032 Cyber Security Manager</a></li>
+                            <li><a target="_self" href="/vmware-security-sperations-for-the-software-defined-data-center-training-course">VMware Security Operations for the Software-Defined Data Center</a></li>
+                            <li><a target="_self" href="/oracle-database-12c-r2-asm-administration-ed-2-training-certification-course">Oracle Database 12c R2: ASM Administration Ed 2</a></li>
+                            <li><a target="_self" href="/trade-in-microsoft-dynamics-365-business-central-training-and-certification-course">Trade in Microsoft Dynamics 365 Business Central</a></li>
+                            <li><a target="_self" href="/fixed-assets-in-microsoft-dynamics-365-business-central-training-and-certification-course">Fixed Assets in Microsoft Dynamics 365 Business Central</a></li>
+                            <li><a target="_self" href="/finance-advanced-in-microsoft-dynamics-365-business-central-training-and-certification-course">Finance Advanced in Microsoft Dynamics 365 Business Central</a></li>
+                            <li><a target="_self" href="/finance-essentials-in-microsoft-dynamics-365-business-central-training-and-certification-course">Finance Essentials in Microsoft Dynamics 365 Business Central</a></li>
+                            <li><a target="_self" href="/application-setup-in-microsoft-dynamics-365-business-central-training-and-certification-course">Application Setup in Microsoft Dynamics 365 Business Central</a></li>
+                            <li><a target="_self" href="/mulesoft-u-development-fundamentals-mule-3-training-certification-course">MuleSoft.U Development Fundamentals (Mule 3)</a></li>
+                            <li><a target="_self" href="/google-cloud-fundamentals-core-infrastructure-training-certification-course">Google Cloud Fundamentals: Core Infrastructure</a></li>
+                            <li><a target="_self" href="/architecting-with-google-cloud-platform-infrastructure-training-certification-course">Architecting with Google Cloud Platform: Infrastructure</a></li>
+                            <li><a target="_self" href="/android-app-development-with-python-training-course">Android App Development with Python</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        December 2018<br>
+                        <ul id="Ul4">
+                            <li><a target="_self" href="/microsoft-dynamics-365-for-marketing-training-certification-course">Microsoft Dynamics 365 for Marketing</a></li>
+                            <li><a target="_self" href="/ansible-for-network-automation-training.course">Ansible for Network Automation</a></li>
+                            <li><a target="_self" href="/red-hat-openshift-administration-II-high-availability-training-course">Red Hat OpenShift Administration II: High Availability</a></li>
+                            <li><a target="_self" href="/security-engineering-on-aws-training-certification-course">Security Engineering on AWS</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        November 2018<br>
+                        <ul id="Ul3">
+                            <li><a target="_self" href="/managing-azure-subscriptions-and-resources-training-certification-course">Managing Azure Subscriptions and Resources</a></li>
+                            <li><a target="_self" href="/implementing-and-managing-storage-training-and-certification-course">Implementing and Managing Storage</a></li>
+                            <li><a target="_self" href="/deploying-and-managing-virtual-machines-training-certification-course">Deploying and Managing Virtual Machines</a></li>
+                            <li><a target="_self" href="/configure-and-manage-virtual-networks-training-certification-course">Configure and Manage Virtual Networks</a></li>
+                            <li><a target="_self" href="/manage-identities-training-certification-course">Manage Identities</a></li>
+                            <li><a target="_self" href="/migrate-servers-to-azure-training-certification-course">Migrate Servers to Azure</a></li>
+                            <li><a target="_self" href="/implement-and-manage-application-services-training-certification-course">Implement and Manage Application Services</a></li>
+                            <li><a target="_self" href="/implement-advanced-virtual-networking-training-certification-course">Implement Advanced Virtual Networking</a></li>
+                            <li><a target="_self" href="/secure-identities-training-certification-course">Secure Identities</a></li>
+                            <li><a target="_self" href="/vmware-nsx-t-install-configure-manage-v2-2-training-certification-course">VMware NSX-T: Install, Configure, Manage [V2.2]</a></li>
+                            <li><a target="_self" href="/deploying-and-configuring-infrastructure-training-course">Deploying and Configuring Infrastructure</a></li>
+                            <li><a target="_self" href="/implementing-workloads-and-security-training-courses">Implementing Workloads and Security</a></li>
+                            <li><a target="_self" href="/understanding-cloud-architect-technology-solutions-training-course">Understanding Cloud Architect Technology Solutions</a></li>
+                            <li><a target="_self" href="/creating-and-deploying-apps-training-course">Creating and Deploying Apps</a></li>
+                            <li><a target="_self" href="/implementing-authentication-and-secure-data-training-course">Implementing Authentication and Secure Data</a></li>
+                            <li><a target="_self" href="/developing-for-the-cloud-training-certification-course">Developing for the Cloud</a></li>
+                            <li><a target="_self" href="/designing-for-identity-and-security-training-certification-course">Designing for Identity and Security</a></li>
+                            <li><a target="_self" href="/designing-a-data-platform-solution-training-certification-course">Designing a Data Platform Solution</a></li>
+                            <li><a target="_self" href="/design-for-deployment-migration-and-integration-training-certification-courses"></a>Design for Deployment, Migration, and Integration</li>
+                            <li><a target="_self" href="/designing-an-infrastructure-strategy-training-certification-course">Designing an Infrastructure Strategy</a></li>
+                            <li><a target="_self" href="/oracle-database-12c-fundamentals-for-developers-and-system-administrators-training-course">Oracle Database 12c: Fundamentals for Developers and System Administrators</a></li>
+                            <li><a target="_self" href="/oracle-access-management-12c-administration-essentials-ed1-training-certification-course"></a>Oracle Access Management 12c: Administration Essentials Ed 1</li>
+                            <li><a target="_self" href="/istqb-agile-tester-training-certification-course">ISTQB Agile Tester</a></li>
+                            <li><a target="_self" href="/oracle-data-integrator-12c-advanced-integration-development-training-certification-course"></a>Oracle Data Integrator 12c: Advanced Integration and Development</li>
+                            <li><a target="_self" href="/prince2-agile-practitioner-training-certification-course">PRINCE2 agile practitioner</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        October 2018<br>
+                        <ul id="Ul2">
+                            <li><a target="_self" href="/ios-deployment-essentials-training-course">iOS Deployment Essentials</a></li>
+                            <li><a target="_self" href="/s-oracle-database-appliance-release-12-1-overview-ed-1-training-course">S Oracle Database Appliance Release 12.1 Overview Ed 1</a></li>
+                            <li><a target="_self" href="/office-365-management-training-course">Office 365 Management</a></li>
+                            <li><a target="_self" href="/oracle-cash-management-fundamentals-r-12-2-training-course">R12.2 Oracle Cash Management Fundamentals</a></li>
+                            <li><a target="_self" href="/oracle-database-12c-r2-rac-administration-ed-2-training-course">Oracle Database 12c R2: RAC Administration Ed 2</a></li>
+                            <li><a target="_self" href="/oracle-database-12c-r2-clusterware-rac-admin-accelerated-ed-2-training-course">Oracle Database 12c R2: Clusterware &amp; RAC Admin Accelerated Ed 2</a></li>
+                            <li><a target="_self" href="/containers-kubernetes-red-hat-openshift-administration-i-training-course">Containers, Kubernetes, and Red Hat OpenShift Administration I (DO285)</a></li>
+                            <li><a target="_self" href="/linux-system-administration-ii-training-course">Linux System Administration ll</a></li>
+                            <li><a target="_self" href="/linux-system-administration-i-training-course">Linux System Administration l</a></li>
+                            <li><a target="_self" href="/redhat-security-linux-physical-virtual-and-cloud-training-course">Red Hat Security: Linux in Physical, Virtual, and Cloud</a></li>
+                            <li><a target="_self" href="/lean-six-sigma-black-belt-training-course">LEAN Six Sigma Black Belt</a></li>
+                            <li><a target="_self" href="/sophos-certified-administrator-training-course">Sophos Certified Administrator</a></li>
+                            <li><a target="_self" href="/citrix-networking-assessment-design-and-advanced-configuration-training-course">CNS-420 Citrix Networking Assessment, Design, and Advanced Configuration</a></li>
+                            <li><a target="_self" href="/angular-material-training-course">Angular Material</a></li>
+                            <li><a target="_self" href="/advanced-python-programming-training-course">Advanced Python Programming</a></li>
+                            <li><a target="_self" href="/linux-troubleshooting-training-course">Linux Troubleshooting (L-314)</a></li>
+                            <li><a target="_self" href="/certified-blockchain-professional-training-certification-course">Certified Blockchain Professional</a></li>
+                            <li><a target="_self" href="/advanced-scripting-for-cisco-unified-contact-center-express-asccx-training-course">Advanced Scripting for Cisco Unified Contact Center Express - ASCCX</a></li>
+                            <li><a target="_self" href="/ccie-data-center-lab-training-certification-course">CCIE Data Center Lab</a></li>
+                            <li><a target="_self" href="/devops-engineering-on-aws-training-certification-course">DevOps Engineering on AWS</a></li>
+                        </ul>
+                    </li>
+
+                    <li>
+                        September 2018<br>
+                        <ul id="Ul1">
+                            <li><a target="_self" href="/oracle-communications-data-modelling-ocdm-training-course">Oracle communications data modelling (OCDM)</a></li>
+                            <li><a target="_self" href="/oracle-database-18c-high-availability-new-features-training-course">Oracle Database 18c: High Availability New Features Ed 1</a></li>
+                            <li><a target="_self" href="/database-administration-fundamentals-training-certification-course">Database Administration Fundamentals</a></li>
+                            <li><a target="_self" href="/cyberoam-certified-network-security-professional-ccnsp-training-certification-course">Cyberoam Certified Network &amp; Security Professional</a></li>
+                            <li><a target="_self" href="/android-auto-training-course">Android Auto</a></li>
+                            <li><a target="_self" href="/android-tv-training-course">Android TV</a></li>
+                            <li><a target="_self" href="/microsoft-flow-training-course">Microsoft Flow</a></li>
+                            <li><a target="_self" href="/r12.x-oracle-procurement-contracts-fundamentals-training-course">R12x Oracle Procurement Contracts Fundamentals</a></li>
+                            <li><a target="_self" href="/advance-devops-training-course">Advance DevOps</a></li>
+                            <li><a target="_self" href="/oracle-database-12c-r2-install-upgrade-workshop-training-course">Oracle Database 12c R2 Install and Upgrade Workshop</a></li>
+                            <li><a target="_self" href="/aws-cloud-practitioner-certification-training-course">AWS Cloud Practitioner</a></li>
+                            <li><a target="_self" href="/ibm-mq-v9-system-administration-training-course">IBM MQ V9 System Administration</a></li>
+                            <li><a target="_self" href="/business-objects-business-intelligence-suite-training-course">Business Objects Business Intelligence Suite 4.2.</a></li>
+                            <li><a target="_self" href="/implementing-and-configuring-cisco-trustsec-training-course">Implementing and Configuring Cisco Trustsec 2.0</a></li>
+                        </ul>
+                    </li>*@
+                @*</ul>*@
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function fnhide() {
+        document.getElementById('Cid').style.display = 'block'
+    }
+</script>
+<!-- #about -->

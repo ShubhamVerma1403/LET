@@ -1,0 +1,707 @@
+﻿@model Koenig.Web.Models.UnlimitedTrainingModel
+@using CaptchaMvc.HtmlHelpers
+@{
+    ViewBag.Title = "Flexible Instructor Led Online Training| Koenig Solutions";
+    ViewBag.MetaDescription = "For hassle free fully year long learning with one price gurantee for the courses of Microsoft, Cisco, VMware, Oracle. Enquire Now!";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    DateTime today = DateTime.Today;
+    // The (... + 7) % 7 ensures we end up with a value in the range [0, 6]
+    int Monday = ((int)DayOfWeek.Monday - (int)today.DayOfWeek + 7) % 7;
+    int Sunday = ((int)DayOfWeek.Sunday - (int)today.DayOfWeek + 14) % 14;
+    DateTime nextMon = today.AddDays(Monday);
+    DateTime nextSun = today.AddDays(Sunday);
+    DateTime nextSun1 = today.AddDays(17);
+    string _Date = nextMon.ToString("MM/dd/yyyy");
+    string _DateNext = nextSun.ToString("MM/dd/yyyy");
+    Model.GetStartDate = _Date;
+    Model.GetEndDate = _DateNext;
+
+    int weeks = Convert.ToInt32((nextSun - nextMon).TotalDays / 7);
+    double weeks1 = (nextSun1 - nextMon).TotalDays / 7;
+
+    DateTime d1 = new DateTime(2020, 04, 16);
+    DateTime d2 = new DateTime(2020, 04, 23);
+
+    TimeSpan tt = d2 - d1;
+    int totalWeeks = tt.Days / 7;
+    if (tt.Days % 7 == 0)
+    {
+        int totalWeeks2 = tt.Days / 7;
+    }
+
+    int totalWeeks1 = tt.Days / 7;
+
+
+
+}
+
+@if (ViewBag.Message != null)
+{
+    <script>
+        $(document).ready(function () {
+            bootbox.alert("Thanks!</br></br> We've Received your Request</br></br> You will receive a reply within 24 hours*.");
+        });
+    </script>
+
+}
+@if (ViewBag.ErrMessage != null)
+{
+    <script>
+        $(document).ready(function () {
+            bootbox.alert("Error: captcha is not valid.");
+        });
+    </script>
+
+}
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Unlimited Training</a></li>
+}
+<style>
+    .subheading {
+        font-size: 19px !important;
+    }
+
+    .slowganheading {
+        font-size: 17px !important;
+    }
+
+    .bootbox-body {
+        font-size: 19px !important;
+        font-weight: 400 !important;
+    }
+</style>
+<style>
+    #ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+        #ul li {
+            float: left;
+            font-weight: 500;
+            font-size: 21px;
+            margin-top: 10px;
+            color: #008dd1;
+        }
+
+    .pre-nxt-week-top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .ut-ul {
+        list-style-type: none;
+        padding: 0px;
+    }
+
+        .ut-ul li {
+            line-height: 31px;
+        }
+
+            .ut-ul li i {
+                padding-right: 7px;
+            }
+    /*#ul li:before {
+                content: "•";
+                font-size: 170%;
+                color: #008dd1;
+            }*/
+    @@media screen and (min-device-width: 1200px) and (max-device-width: 1600px) {
+        .li {
+            margin-left: 5%;
+        }
+    }
+</style>
+
+
+<section id="contact">
+
+    <div class="container">
+        <div class="main-heading text-center">
+            <h1>
+                Flexible Instructor Led Online Training (F-ILO)
+            </h1>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-7">
+                        <ul id="ul">
+                            <li>Hassle-Free Year-Long Learning</li>
+                            <li class="li">Unlimited Training-One Price</li>
+                        </ul>
+                        <h3 class="content-heading subheading">Guaranteed 50 new classes to choose from every week</h3>
+                        <ul class="ut-ul">
+                            <li><i class="fa fa-check"></i> Training from Microsoft, Cisco, AWS, VMware, Oracle, Citrix and many more</li>
+                            <li><i class="fa fa-check"></i> Online and Classroom</li>
+                            <li><i class="fa fa-check"></i> All time zones available</li>
+                            <li><i class="fa fa-check"></i> Option to order a special class</li>
+                            <li><i class="fa fa-check"></i> Classroom training in Sydney/London/Dubai/Vancouver/India(Post Covid)</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-5">
+                        <video id="myVideo" width="100%" height="300" controls autoplay="autoplay" loop muted>
+                            <source src="/ut/Filo.mp4" type="video/mp4" />
+                            <source src="/ut/Filo.ogg" type="video/ogg" />
+                        </video>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+            @*<div class="col-md-12">
+                    Silver Pass-$4,999 plus courseware (waived for all Microsoft courses for 2020)
+                </div>*@
+            <div class="col-md-12">
+                Silver Pass-$4,999 including courseware credit of $1000.
+            </div>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+            @*<div class="col-md-12">
+                    Gold Pass-$9,999 plus courseware with option to order a private class.
+                </div>*@
+            <div class="col-md-12">
+                Gold Pass - $9999 with four private classes and courseware credit of $1000.
+            </div>
+        </div>
+
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            /* Style the input container */
+            .input-container {
+                display: flex;
+                width: 100%;
+                margin-bottom: 15px;
+            }
+
+            /* Style the form icons */
+            .icon {
+                padding: 15px 4px 0 4px;
+                background: dodgerblue;
+                color: white;
+                min-width: 10px;
+                text-align: center;
+            }
+
+            /* Style the input fields */
+            .input-field {
+                width: 100%;
+                padding: 10px;
+                outline: none;
+            }
+
+                .input-field:focus {
+                    border: 2px solid dodgerblue;
+                }
+
+
+        </style>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">From</label>
+                            <div class="col-sm-9">
+                                <input class="input-field"  id="txtfromdate" type="text" value="@Model.GetStartDate" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">To</label>
+                            <div class="col-sm-9">
+                                <input class="input-field" id="txttodate" type="text" value="@Model.GetEndDate" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Vendor</label>
+                            <div class="col-sm-9 input-container">
+                                <input class="input-field" placeholder="All" id="txtVendor" type="text" autocomplete="off">
+                                <i class="fa fa-arrow-down icon" onclick="VendorFocus();"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group row">
+                            <label class="col-sm-3 col-form-label">Course</label>
+                            <div class="col-sm-9 input-container">
+                                <input class="input-field" placeholder="All" id="txtCourse" type="text" autocomplete="off">
+                                <i class="fa fa-arrow-down icon" onclick="CourseFocus();"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group row">
+                            <label for="inputEmail3" class="col-sm-3 col-form-label">Country</label>
+                            <div class="col-sm-9">
+                                @Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, new { @class = "input-field search-input", @onchange = "GetTimeZone(this)" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group row">
+                            <label for="inputEmail3" class="col-sm-3 col-form-label">Timezone</label>
+                            <div class="col-sm-9">
+                                @Html.DropDownListFor(x => x.TimeZoneId, Model.ddlTimeZone, new { @class = "input-field search-inpu", @onchange = "UpdateTimeZone(this);" })
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+        </div>
+
+
+
+
+
+        <div class="row" style="margin-top:15px!important; text-align:center">
+            <div class="col-md-12">
+                @*<div class="row" style="margin-top:15px!important;">
+                        <div class="col-md-2" style="text-align:right!important;"></div>
+                        <div class="col-md-1"><label>From</label></div>
+                        <div class="col-md-3"><input class="form-control search-input" id="txtfromdate" type="text" value="@Model.GetStartDate" autocomplete="off"></div>
+                        <div class="col-md-1"><label>To</label></div>
+                        <div class="col-md-3"><input class="form-control search-input" id="txttodate" type="text" value="@Model.GetEndDate" autocomplete="off"></div>
+                        <div class="col-md-2"></div>
+                    </div>*@
+
+                @*<div class="row" style="margin-top:15px!important;">
+                        <div class="col-md-2" style="text-align:right!important;"></div>
+                        <div class="col-md-1" style="text-align:right!important;">Vendor</div>
+                        <div class="col-md-3"><input class="form-control search-input" id="txtVendor" type="text" autocomplete="off"></div>
+                        <div class="col-md-1" style="text-align:right!important;">Course</div>
+                        <div class="col-md-3"><input class="form-control search-input" id="txtCourse" type="text" autocomplete="off"></div>
+
+                        <div class="col-md-2"></div>
+                    </div>*@
+
+                @*<div class="row" style="margin-top:15px!important;">
+                        <div class="col-md-2" style="text-align:right!important;"></div>
+                        <div class="col-md-1" style="text-align:right!important;">Country</div>
+                        <div class="col-md-3">@Html.DropDownListFor(x => x.CountryId, Model.ddlCountry, new { @class = "form-control search-inpu", @onchange = "GetTimeZone(this)" })</div>
+                        <div class="col-md-1" style="text-align:right!important;">Timezone</div>
+                        <div class="col-md-3">
+
+                            @Html.DropDownListFor(x => x.TimeZoneId, Model.ddlTimeZone, new { @class = "form-control search-inpu", @onchange = "UpdateTimeZone(this);" })
+                        </div>
+
+                        <div class="col-md-2"></div>
+                    </div>*@
+
+                <div class="row" style="margin-top:15px!important;">
+
+                    <div class="col-md-3"></div>
+                    <div class="col-md-3"></div>
+
+                </div>
+                <div class="row" style="margin-top:15px!important;">
+                    <div class="col-md-4"></div>
+                    <div class="col-md-2 mb-3"><input type="submit" class="btn btn-primary" onclick="fnGetData()" value="Search" /></div>
+                    <div class="col-md-2">
+                        @using (Html.BeginForm("DownloadUnlimitedTraining", "Widget", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                        {
+                            @Html.HiddenFor(x => x.GetStartDate)
+                            @Html.HiddenFor(x => x.GetEndDate)
+                            @Html.HiddenFor(x => x.CId)
+                            @Html.HiddenFor(x => x.VId)
+                            @Html.HiddenFor(x => x.Country)
+                            @Html.HiddenFor(x => x.PDfTimeZoneId)
+                            @Html.HiddenFor(x => x.TimeZone)
+                            <input type="submit" class="btn btn-primary" value="Download as PDF" />
+                        }
+                    </div>
+
+                    <div class="col-md-4"></div>
+
+                </div>
+            </div>
+        </div>
+        <div class="row" style="margin-top:15px!important;">
+            <div class="col-md-12">
+                @*<h4>A typicle course schedule for next week</h4>*@
+                <br />
+
+                <div class="pre-nxt-week-top">
+                    <input value="Previous Week" id="btnpre2" disabled="disabled" onclick="PreviousWeek()" type="button" class="btn btn-primary float-left" />
+
+                    <input type="button" id="btnnext1" onclick="NextWeek()" class="btn btn-primary float-right" value="Next Week" />
+                </div>
+
+
+                
+
+
+                <table class="table table-condensed table-striped table-bordered ut-page-table" id="tbldata">
+                    <thead>
+                        <tr>
+                            <th>Courses</th>
+                            <th  style="width: 13%!important;">Courseware Cost</th>
+                            @*<th>Duration</th>*@
+                            <th style="width:60%!important;text-align:center">Available Date</th>                            
+                        </tr>
+                        @*<tr>
+                            
+                            <th style="width: 11%!important;">Start Date</th>
+                            <th style="width: 11%!important;">End Date</th>
+                            <th style="width: 20%!important;">Time</th>
+                            <th style="width: 10%!important;">Time Duration</th>
+                        </tr>*@
+                    </thead>
+                    <tbody id="trow" class="t-bg">
+                    </tbody>
+                    <tfoot id="F1">
+                    </tfoot>
+                </table>
+
+                <div class="pre-nxt-week-top" style="margin-top:15px;">
+                    <input value="Previous Week" id="btnpre1" disabled="disabled" onclick="PreviousWeek()" type="button" class="btn btn-primary" />
+
+                    <input type="button" id="btnnext" onclick="NextWeek()" class="btn btn-primary" value="Next Week" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-2"></div>
+            <div class="col-md-8">
+
+                <div class="contact-us-form" id="_Contact">
+                    <h3>
+                        Enquire Now
+                    </h3>
+                    @using (Html.BeginForm("unlimitedtraining", "widget", FormMethod.Post, new { @class = "enqueryform" }))
+
+                    {
+
+                        @Html.AntiForgeryToken();
+                        <div class="form-group">
+                            @Html.TextBoxFor(model => model.Name, new { @class = "form-control", @placeholder = "Name" })
+                            @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.TextBoxFor(model => model.Email, new { @class = "form-control", @placeholder = "Email" })
+                            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.TextBoxFor(model => model.Subject, new { @class = "form-control", @placeholder = "Subject" })
+                            @Html.ValidationMessageFor(model => model.Subject, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.DropDownListFor(x => x.EnCountryId, Model.ddlCountry, new { @class = "form-control search-input" })
+                            @Html.ValidationMessageFor(model => model.EnCountryId, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.TextAreaFor(model => model.Message, new { @class = "form-control", @placeholder = "Message", @row = "5" })
+                        </div>
+                        <div class="form-group">
+                            @Html.CheckBoxFor(model => model.IsCallBack, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                            <label style="margin:0 0 0 31px;">Is Call Back Request?</label>
+                        </div>
+                        <div class="form-group col-lg-6 col-md-12 col-sm-12 cap-div">
+                            @Html.Captcha(4)
+                        </div>
+                        <div class="form-group">
+                            <p style="color:red;">  @ViewBag.ErrMessage </p>
+                            <button type="submit" title="Send Message" class="btn btn-warning">Submit</button>
+                        </div>
+
+                    }
+                </div>
+            </div>
+            <div class="col-md-2"></div>
+        </div>
+    </div>
+
+
+
+</section><!-- #about -->
+<!-- #about -->
+<script>
+    var count = 1;
+    $(function () {
+        //document.getElementById("myVideo").loop = true;
+        $("#txtfromdate").datepicker({
+            minDate: '@_Date',
+            onSelect: function (d1) {
+
+                $("#GetStartDate").val(d1);
+        var mon = $(this).datepicker('getDate');
+        mon.setDate(mon.getDate() + 1 - (mon.getDay() || 7));
+        var sun = new Date(mon.getTime());
+        sun.setDate(sun.getDate() + 6);
+                var date = convert(sun);
+                $("#GetEndDate").val(date);
+                $("#txttodate").val(date);
+                $("#txttodate").datepicker('option', 'minDate', date);
+
+    }
+        });
+        $("#txttodate").datepicker({
+            minDate: '@_Date',
+            onSelect: function (d1) {
+                $("#GetEndDate").val(d1);
+            }
+        });
+    })
+    //_Date
+
+    function convert(str) {
+  var date = new Date(str),
+    mnth = ("0" + (date.getMonth() + 1)).slice(-2),
+    day = ("0" + date.getDate()).slice(-2);
+  return [mnth, day,date.getFullYear()].join("/");
+    }
+
+    function NextWeek() {
+
+        var _mon = $("#txttodate").datepicker('getDate');
+        _mon.setDate(_mon.getDate() + 1);
+        var _date = convert(_mon);
+        $("#txtfromdate").val(_date);
+       var mon = $("#txtfromdate").datepicker('getDate');
+        mon.setDate(mon.getDate() + 1 - (mon.getDay() || 7));
+        var sun = new Date(mon.getTime());
+        sun.setDate(sun.getDate() + 6);
+        var date = convert(sun);
+        $("#txttodate").val(date);
+        count = count + 1;
+        $('#btnpre1').prop('disabled', false);
+        $('#btnpre2').prop('disabled', false);
+        $("#GetEndDate").val($("#txttodate").val());
+         $("#GetStartDate").val($("#txtfromdate").val());
+        fnGetDataNextPrevius();
+
+    }
+
+    function PreviousWeek() {
+
+        count = count - 1;
+        var _mon = $("#txtfromdate").datepicker('getDate');
+        _mon.setDate(_mon.getDate() - 1);
+        var _date = convert(_mon);
+        $("#txttodate").val(_date);
+       var mon = $("#txttodate").datepicker('getDate');
+        mon.setDate(mon.getDate()  - 7);
+        var sun = new Date(mon.getTime());
+       // sun.setDate(sun.getDate() -6);
+        var date = convert(sun);
+        $("#txtfromdate").val(date);
+        if (count == 0) {
+         $('#btnpre1').prop('disabled', true);
+        $('#btnpre2').prop('disabled', true);
+        }
+        $("#GetEndDate").val($("#txttodate").val());
+         $("#GetStartDate").val($("#txtfromdate").val());
+        fnGetDataNextPrevius();
+       var TodayDate = new Date();
+        var endDate = new Date(Date.parse($("#txtfromdate").val()));
+        debugger
+        if (endDate< TodayDate) {
+             $('#btnpre1').prop('disabled', true);
+            $('#btnpre2').prop('disabled', true);
+        }
+    }
+
+
+    $(document).ready(function () {
+        fnGetDataonload();
+    })
+
+    const fnGetDataonload = () => {
+         var Country=$("#CountryId option:selected").text();
+        $.post("@Url.Action("GetUnlimitedTraining","Widget")", { "StartDate": '@_Date',EndDate:'@_DateNext',"Country":Country,"TimeZoneId":$("#TimeZoneId").val(),"TimeZone":$("#TimeZone").val()},
+                    function (data) {
+                        $("#trow").html(data.HTMLString);
+                    }
+                    );
+    }
+    const fnGetData = () => {
+        
+        var CId = 0;
+        var VId=0;
+        if ($("#CId").val() != "" && $("#txtCourse").val()) {
+            CId = $("#CId").val()
+        } else {
+            $("#CId").val("");
+        }
+        if ($("#VId").val() != "" && $("#txtVendor").val != "") {
+            VId = $("#VId").val();
+        } else {
+            $("#VId").val("");
+        }
+        var Country = $("#CountryId option:selected").text();
+        $("#Country").val(Country);
+
+            $.post("@Url.Action("GetUnlimitedTraining","Widget")", { "StartDate": $("#txtfromdate").val(),EndDate:$("#txttodate").val(),"CId":CId,"VId":VId,"Country":Country,"TimeZoneId":$("#TimeZoneId").val(),"TimeZone":$("#TimeZone").val()},
+                    function (data) {
+                        $("#trow").html(data.HTMLString);
+
+                    }
+                    );
+    }
+    const fnGetDataNextPrevius = () => {
+        $("#R1").hide();
+        $("#F1").hide();
+        var CId = 0;
+        var VId=0;
+        if ($("#CId").val() != "" && $("#txtCourse").val()) {
+            CId = $("#CId").val()
+        } else {
+            $("#CId").val("");
+        }
+        if ($("#VId").val() != "" && $("#txtVendor").val != "") {
+            VId = $("#VId").val();
+        } else {
+            $("#VId").val("");
+        }
+        var Country=$("#CountryId option:selected").text();
+        $("#Country").val(Country);
+      $.post("@Url.Action("GetUnlimitedTraining","Widget")", { "StartDate": $("#txtfromdate").val(),EndDate:$("#txttodate").val(),"CId":CId,"VId":VId,"Country":Country,"TimeZoneId":$("#TimeZoneId").val(),"TimeZone":$("#TimeZone").val()},
+          function (data) {
+              $("#trow").html(data.HTMLString);
+              $("#R1").show();
+              $("#F1").show();
+          });
+    }
+
+    function GetTimeZone(Id) {
+
+        $.get("@Url.Action("GetTimeZone","Widget")", { "Id":$(Id).val()},
+            function (data) {
+                if (data != null) {
+                    $("#TimeZone").val(data.TimeZoneAbbreviation);
+                    $("#TimeZoneId").val(data.Id);
+                    $("#PDfTimeZoneId").val(data.Id);
+                    fnGetData();
+                }
+            });
+
+    }
+    function UpdateTimeZone(Id) {
+         $.get("@Url.Action("GetTimeZonebyId","Widget")", { "Id":$(Id).val(),"CId":$("#CountryId").val()},
+            function (data) {
+              $("#TimeZone").val(data.TimeZoneAbbreviation);
+                $("#PDfTimeZoneId").val($(Id).val());
+                if (data.CountryId != null) {
+                    $("#CountryId").val(data.CountryId);
+                    $("#Country").val(data.CountryName);
+                    fnGetData();
+                }
+            });
+
+    }
+</script>
+<script>
+    const VendorFocus = () => {
+        $("#txtVendor").focus();
+    }
+    const CourseFocus = () => {
+        $("#txtCourse").focus();
+    }
+
+    $(document).ready(function () {
+        $("#txtCourse").autocomplete({
+            delay: 0,
+            source: function (request, response) {
+                var _VId = 0;
+                if ($("#VId").val() != "" && $("#txtVendor").val != "") {
+                    _VId = $("#VId").val();
+                }
+                $.ajax({
+                    url: "/Widget/GetCourse",
+                    type: "POST",
+                    dataType: "json",
+                    data: { prefix: request.term, VID: _VId },
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return { label: item.CName, value: item.CId };
+                        }))
+
+                    }
+                })
+
+
+            },
+            select: function (e, i) {
+                //  alert(i.item.url);
+                $("#txtCourse").val(i.item.label)
+                $("#CId").val(i.item.value)
+                fnGetData();
+                return false;
+            },
+            //messages: {
+            //    noResults: "", results: ""
+            //},
+            minLength: 0
+
+
+        }).focus(function () {
+            $(this).data("uiAutocomplete").search($(this).val());
+        });
+        $("#txtVendor").autocomplete({
+            delay: 0,
+            source: function (request, response) {
+                $.ajax({
+                    url: "/Widget/GetVendor",
+                    type: "POST",
+                    dataType: "json",
+                    data: { prefix: request.term },
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return { label: item.VName, value: item.VId };
+                        }))
+
+                    }
+                })
+
+
+            },
+            select: function (e, i) {
+                //  alert(i.item.url);
+                $("#txtVendor").val(i.item.label)
+                $("#VId").val(i.item.value)
+                $("#txtCourse").val("");
+                $("#CId").val("");
+                fnGetData();
+                return false;
+            },
+            //messages: {
+            //    noResults: "", results: ""
+            //},
+            minLength: 0
+
+
+        }).focus(function () {
+            $(this).data("uiAutocomplete").search($(this).val());
+        });
+        //// enableAutoplay();
+    });
+
+
+</script>

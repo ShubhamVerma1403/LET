@@ -1,0 +1,4821 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    ViewBag.Title = "Student Details";
+    Layout = "~/Views/Shared/_LayoutStudent.cshtml";
+    DateTime CurrentDate = DateTime.Now;
+}
+@*<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.1.0/styles/github.min.css'>*@
+<style>
+    #QubitDv a {
+        text-decoration: none;
+    }
+
+    .txtDecoNone a {
+        text-decoration: none;
+    }
+
+    a {
+        cursor: pointer;
+    }
+
+    .anchor-pass {
+        text-decoration: underline;
+    }
+</style>
+
+<style>
+    .rate {
+        float: left;
+        height: 46px;
+        padding: 0 10px;
+    }
+
+        .rate:not(:checked) > input {
+            position: absolute;
+            top: -9999px;
+        }
+
+        .rate:not(:checked) > label {
+            float: right;
+            width: 1.2em;
+            overflow: hidden;
+            white-space: nowrap;
+            cursor: pointer;
+            font-size: 30px;
+            color: #ccc;
+        }
+
+            .rate:not(:checked) > label:before {
+                content: '★ ';
+            }
+
+        .rate > input:checked ~ label {
+            color: #ffc700;
+        }
+
+        .rate:not(:checked) > label:hover,
+        .rate:not(:checked) > label:hover ~ label {
+            color: #deb217;
+        }
+
+        .rate > input:checked + label:hover,
+        .rate > input:checked + label:hover ~ label,
+        .rate > input:checked ~ label:hover,
+        .rate > input:checked ~ label:hover ~ label,
+        .rate > label:hover ~ input:checked ~ label {
+            color: #c59b08;
+        }
+
+    .custmBtn:focus {
+        background-color: #0793d1;
+        color: #fff;
+    }
+
+    .custmBtn {
+        background-color: #0793d1;
+        color: #fff;
+        padding: 5px;
+        border: none;
+    }
+</style>
+
+<style>
+    .bannerBg {
+        width: 100%;
+        display: block;
+        height: auto;
+        background-color: #F0FAFF;
+        padding: 54px 0px;
+    }
+
+    @@media (max-width: 1025px) {
+        .bannerBg {
+            padding: 24px 10px;
+        }
+    }
+</style>
+
+
+
+@*---------------------------Muninder css for new design--------------------------------------*@
+<style>
+    body {
+        overflow-x: hidden !important;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        font-family: GTWalsheimPro-Medium !important;
+    }
+
+    .Maincontainer {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+
+    .bannrMain {
+        background-color: #F0FAFF;
+        padding: 50px 0px;
+    }
+
+    .dropdownDiv {
+        position: absolute;
+    }
+
+    .VendorLogoMain {
+        width: 102px;
+        height: 90.8px;
+        border-radius: 6px;
+        border: 0.5px solid #0694D1;
+        overflow: hidden;
+        display: inline-table;
+    }
+
+    .VendorLogoText {
+        padding: 4px;
+        border-top: 0.5px solid #0694D1;
+        width: 100%;
+        display: block;
+    }
+
+        .VendorLogoText p {
+            font-size: 14px !important;
+            font-weight: 500;
+            line-height: 11.03px;
+            text-align: center;
+        }
+
+    .VendorLogoImg {
+        padding: 4px;
+        display: block;
+        background: #fff;
+        overflow: hidden;
+    }
+
+        .VendorLogoImg img {
+            width: 82px;
+            height: 54px;
+            margin: auto;
+        }
+
+    .bannrVendrCourseNameMain {
+        display: flex;
+        align-items: flex-start;
+        position: relative;
+    }
+
+    .coursename {
+        margin-left: 24px;
+    }
+
+        .coursename h2 {
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 35px;
+            text-align: left;
+            color: #0694D1;
+        }
+
+    .MeetingDiv {
+        display: block;
+        text-align: center;
+        width: 225px;
+        margin-top: 30px;
+    }
+
+    .JoinMeetingBtn {
+        width: 205px;
+        height: 54px;
+        padding: 14px 50px 14px 50px;
+        border-radius: 50px;
+        background-color: #0694D1;
+        color: #fff;
+        outline: none;
+        border: none;
+        display: block;
+        margin: auto;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 26px;
+        text-align: left;
+        transition: 0.2s ease-in-out;
+        text-decoration:none;
+    }
+
+        .JoinMeetingBtn:hover {
+            color: #fff;
+            background-color: #093148;
+        }
+
+    .PersonalisedTrainingBtn {
+        width: 221px;
+        height: 42px;
+        padding: 14px 10px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        display: block;
+        margin: auto;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 10.32px;
+        text-align: center;
+        margin-top: 25px;
+        background-color: #fff;
+        transition: 0.2s ease-in-out;
+    }
+
+    .coureDropdownBtn {
+        width: 164px;
+        height: 38px;
+        padding: 10px 15px 10px 15px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #22262A;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 15px;
+        text-align: center;
+        background-color: #fff;
+        transition: 0.2s ease-in-out;
+    }
+
+        .coureDropdownBtn svg {
+            margin-left: 12px;
+        }
+
+    .courseDropdown {
+        /* position: absolute;
+        left: 340px;
+        top: 57px;*/
+        position: relative;
+        left: 0;
+        top: 0;
+    }
+
+    .CourseMaterialsMain {
+        box-sizing: border-box;
+        width: 298px;
+        height: 258px;
+        background: #FFFFFF;
+        border: 1px solid #0694D1;
+        border-radius: 8px;
+        margin: auto;
+    }
+
+    .CourseMaterialsHeading {
+        padding: 15.4px 0px;
+        text-align: center;
+        border-bottom: 1px solid rgb(6 148 209 / 30%);
+    }
+
+        .CourseMaterialsHeading h2 {
+            margin-bottom: 0px;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 22.9px;
+            text-align: center;
+            color: #076D9D;
+        }
+
+    .CourseMaterialsBtns {
+        display: block;
+        text-align: center;
+        padding: 25px 50px;
+    }
+
+    .CMBtn {
+        width: 191px;
+        height: 38px;
+        padding: 10px 15px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 15.32px;
+        text-align: center;
+        margin-bottom: 20px;
+        color: #0694D1;
+        background: transparent;
+        transition: 0.2s ease-in-out;
+    }
+
+        .CMBtn:hover, .PersonalisedTrainingBtn:hover, .coureDropdownBtn:hover {
+            background: #0694D1;
+            color: #fff;
+        }
+
+    .CourseMaterialsBtns button:last-child {
+        margin-bottom: 0px !important;
+    }
+
+
+
+    /*tabs design*/
+    #qubitsTabs .tabs-container {
+        width: 1440px;
+        background-color: #fff;
+        padding: 20px 80px;
+        margin: auto;
+    }
+
+    #qubitsTabs .tabs {
+        display: flex;
+        justify-content: flex-start;
+        margin-bottom: 30px;
+        background-color: #F9F9F9;
+        padding: 20px 30px;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        border-bottom: 1px solid #7A8C96;
+    }
+    button {
+        font-family: GTWalsheimPro-Medium !important;
+    }
+    #qubitsTabs .tab-button {
+        padding: 10px 25px;
+        border: 1px solid #DEDEDE;
+        background-color: #fff;
+        color: #22262A;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s, color 0.3s;
+        margin-right: 25px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 500;
+        font-family: GTWalsheimPro-Medium !important;
+    }
+
+        #qubitsTabs .tab-button.activecstm {
+            background-color: #F0FAFF;
+            color: #0694D1;
+            border: 1px solid #0694D1;
+        }
+
+        #qubitsTabs .tab-button:last-child {
+            margin-right: 0;
+        }
+
+    #qubitsTabs .tab-content-container {
+        position: relative;
+        width: 100%;
+    }
+
+    #qubitsTabs .tab-content {
+        display: none;
+        position: relative;
+        width: 100%;
+        top: 0;
+        left: 100%;
+        opacity: 0;
+        transition: left 0.5s ease-in-out, opacity 0.5s ease-in-out;
+    }
+
+        #qubitsTabs .tab-content.activecstm {
+            display: block;
+            left: 0;
+            opacity: 1;
+        }
+
+
+    .MeetingtabPanel {
+        border: 1px solid #E8E8E8;
+        border-radius: 8px;
+        padding: 35px;
+    }
+
+    .classrecordings {
+        padding-bottom: 25px;
+        display: block;
+        text-align: center;
+        position: relative;
+    }
+
+        .classrecordings p {
+            padding: 10px 25px;
+            border-radius: 50px;
+            border: 0.5px solid #0694D1;
+            font-size: 20px !important;
+            font-weight: 500;
+            text-align: center;
+            color: #22262A;
+            display: inline-block;
+            background: #F0FAFF;
+            font-family: GTWalsheimPro-Medium !important;
+        }
+
+    .classrecordingsIcon {
+        width: 31px;
+        height: 31px;
+        position: absolute;
+        top: 25px;
+        right: 25px;
+    }
+
+    .RecordingCardMain {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 0px;
+        padding: 0px;
+        width: 100%;
+    }
+
+    .RecCardInnerDiv {
+        width: 215px;
+        height: 134px;
+        border-radius: 8px;
+        border: 1px solid #0694D1;
+        border-radius: 8px;
+        padding:12px;
+        display: block;
+        margin: 10px;
+    }
+
+ /*   .RecordingCardMain .RecCardInnerDiv:first-child {
+        margin-left: 0px;
+    }*/
+/*
+    .RecordingCardMain .RecCardInnerDiv:nth-child(6), .RecordingCardMain .RecCardInnerDiv:nth-child(11), .RecordingCardMain .RecCardInnerDiv:nth-child(16), .RecordingCardMain .RecCardInnerDiv:nth-child(21), .RecordingCardMain .RecCardInnerDiv:nth-child(26), .RecordingCardMain .RecCardInnerDiv:nth-child(31), .RecordingCardMain .RecCardInnerDiv:nth-child(36) {
+        margin-left: 0px;
+    }*/
+
+  /*  .RecordingCardMain .RecCardInnerDiv:nth-child(5), .RecordingCardMain .RecCardInnerDiv:nth-child(10), .RecordingCardMain .RecCardInnerDiv:nth-child(15), .RecordingCardMain .RecCardInnerDiv:nth-child(20), .RecordingCardMain .RecCardInnerDiv:nth-child(25), .RecordingCardMain .RecCardInnerDiv:nth-child(30), .RecordingCardMain .RecCardInnerDiv:nth-child(35) {
+        margin-right: 0px;
+    }*/
+
+    .RecDatetimeMain {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        height: 65px;
+    }
+
+    .RecDate {
+        display: block;
+        text-align: center;
+        width: 80%;
+    }
+
+    .RecUser {
+        width: 40px;
+        display: flex;
+        position: relative;
+        justify-content: center;
+    }
+
+    .RecUserIcon {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background-color: #0694D1;
+        color: #fff;
+        display: flex;
+        position: relative;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .RecCheckCrossIcon {
+        position: absolute;
+        top: -5px;
+        right: 0px;
+        width: 16px;
+        height: 16px;
+        background-color: #36CE01;
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+    }
+
+        .RecCheckCrossIcon svg {
+            fill: #fff;
+            color: #fff;
+        }
+
+    .RecViewBtnDiv {
+        display: flex;
+        width: 189px;
+        text-align: center;
+        align-items: center;
+        justify-content: center;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .RecViewBtn {
+        width: 151px;
+        height: 38px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        font-size: 12px;
+        font-weight: 500;
+        text-align: center;
+        color: #0694D1;
+        text-align: center;
+        background: #fff;
+        transition: 0.5s ease-in-out;
+        text-decoration: none;
+        margin: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        white-space:nowrap;
+        padding: 0px 5px;
+    }
+
+        .RecViewBtn:hover {
+            background-color: #0694D1;
+            color: #fff;
+        }
+    .RecViewBtnDiv button:first-child{
+        margin-left: auto;
+    }
+    .AdditionalResourcesDiv {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .AddintionalInfoInnerDiv {
+        width: 290px;
+        height: 207px;
+        padding: 25px 10px;
+        border-radius: 8px;
+        border: 1px solid #E8E8E8;
+        box-shadow: 0px 0px 17px -2px rgba(0, 0, 0, 0.05);
+        position: relative;
+        margin-right: 30px;
+        margin-bottom: 30px;
+    }
+
+    .AddintionalInfoTitle {
+        display: block;
+        text-align: center;
+        margin-bottom: 15px;
+        width: 100%;
+        height: 56px;
+        overflow: hidden;
+    }
+
+        .AddintionalInfoTitle h2 {
+            font-size: 20px;
+            font-weight: 400 !important;
+            line-height: 28px;
+            text-align: center;
+        }
+
+    .showMoreLess {
+        width: 100%;
+        text-align: center;
+        display: block;
+        color: #0694D1;
+        visibility: hidden;
+    }
+
+        .showMoreLess p {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 18.32px;
+            text-align: center;
+            color: #0694D1;
+            cursor: pointer;
+        }
+
+    .AddintionalInfoBtndiv {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        text-align: center;
+        position: static;
+        align-items: center;
+        margin-top: 30px;
+    }
+
+    .AddintionalInfoBtn {
+        padding: 6px 10px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        font-weight: 500;
+        transition: 0.5s ease-in-out;
+        background-color: #fff;
+        margin: 0px 2px;
+    }
+
+        .AddintionalInfoBtn:hover {
+            background-color: #0694D1;
+            color: #fff;
+        }
+
+    .OtherInformationMain {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .m27 {
+        margin-left: 27px;
+    }
+
+    .mt25 {
+        margin-top: 25px;
+    }
+
+    .OtherInformationInnerDiv {
+        width: 615px;
+        height: auto;
+        border-radius: 8px;
+        border: 1px solid #E8E8E8;
+        box-shadow: 0px 0px 17px -2px rgba(0, 0, 0, 0.05);
+        position: relative;
+        transition: 0.5s ease-in-out;
+    }
+
+    .pdCustom {
+        padding: 25px 10px;
+    }
+
+    .OtherInformationRow, .OtherInformationtitleMain {
+        display: block;
+        width: 100%;
+        position: relative;
+        text-align: center;
+    }
+        .OtherInformationtitleMain{
+            margin-bottom: 20px;
+        }
+    .OtherInformationtitleRound {
+        padding: 10px 30px;
+        border-radius: 50px;
+        border: 0.5px solid #0694D1;
+        background-color: #F0FAFF;
+        font-size: 20px !important;
+        font-weight: 500;
+        line-height: 22.9px;
+        text-align: center;
+        color: #22262A;
+        display: inline-block;
+        font-family: GTWalsheimPro-Medium !important;
+    }
+
+    .OtherInformationTopIcn {
+        position: absolute;
+        top: 0px;
+        right: 0px;
+    }
+
+    .OtherInformationtitle {
+        margin: 35px 0px;
+        width: 100%;
+        display: block;
+        text-align: center;
+    }
+
+        .OtherInformationtitle p {
+            font-size: 24px !important;
+            font-weight: 500;
+            line-height: 30px;
+            text-align: center;
+        }
+
+    .OtherInformationBtnMain {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .OtherInformationBtn {
+        padding: 16px 30px;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 18.32px;
+        text-align: left;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        font-weight: 500;
+        transition: 0.5s ease-in-out;
+        background-color: #fff;
+        margin: 0px 7.5px;
+        font-family: GTWalsheimPro-Medium !important;
+    }
+
+    .OtherInformationBtnMain .OtherInformationBtn:first-child {
+        margin-left: 0px;
+    }
+
+    .OtherInformationBtnMain .OtherInformationBtn:last-child {
+        margin-right: 0px;
+    }
+
+
+    .OtherInformationBtn:hover {
+        background-color: #0694D1;
+        color: #fff;
+    }
+
+    .ViewTrainerSchedule {
+        display: block;
+        text-align: center;
+        padding: 13px 0px;
+        background-color: #F0FAFF;
+        color: #0694D1;
+        position: relative;
+      margin-top: 20px;
+    }
+
+        .ViewTrainerSchedule p {
+            font-size: 18px !important;
+            font-weight: 500;
+            line-height: 20.61px;
+            text-align: center;
+            color: #0694D1
+        }
+
+    .ViewTrainerScheduletoggleBtn {
+        position: absolute;
+        top: 11px;
+        right: 30px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50px;
+        background-color: #0694D1;
+        color: #fff;
+        border: none;
+        outline: none;
+    }
+    #datepicker_t, .custom-datepicker, .custom_clock input{
+        border: none !important; 
+    }
+    .ui-widget-header {
+        border: 1px solid #0694D1;
+        color: #222222 !important;
+        font-weight: 500 !important;
+        background: #F0FAFF !important;
+        font-size: 18px !important;
+        line-height: 20.61px !important;
+    }
+    .ui-widget-content {
+        border: none !important;
+        background: none !important;
+        color: #222222 !important;
+        padding: 0px !important;
+    }
+    #datepicker_t, .custom-datepicker, .custom_clock input {
+        padding: 0px 70px;
+    }
+    .ui-datepicker .ui-datepicker-header {
+        position: relative;
+        padding: 0 !important;
+        border: 1px solid #0694D1 !important;
+        border-radius: 0px !important
+    }
+    .ui-datepicker-multi .ui-datepicker-group table {
+        width: 100% !important;
+        margin: 0 auto .4em;
+    }
+    .ui-datepicker-multi .ui-datepicker-group table {
+        width: 100% !important;
+        margin: 0 auto .4em;
+        border: 1px solid #DEDEDE !important;
+        background: #fff !important;
+    }
+    .ui-datepicker-calendar table th {
+        background-color: #0694D1 !important;
+        color: #fff !important;
+        
+    }
+    .ui-datepicker-multi-2 .ui-datepicker-group {
+        width: 48% !important;
+        margin: 0px 3px !important;
+    }
+    .ui-state-default, .ui-widget-content .ui-state-default, .ui-widget-header .ui-state-default {
+        border: 1px solid #0694D1;
+        font-weight: normal;
+       
+        border-radius: 50px !important;
+        width: 25px !important;
+        height: 25px !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        line-height: 16.03px !important;
+        text-align: center !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 4px 4px !important;
+    }
+    .event a {
+        background-color: #008000 !important;
+        background-image: none !important;
+        color: #ffffff !important;
+        border-radius: 50px !important;
+        width: 25px !important;
+        height: 25px !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        line-height: 16.03px !important;
+        text-align: center !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 4px 4px !important;
+    }
+    
+    .ui-datepicker th {
+        padding: 7px !important;
+        text-align: center;
+        font-weight: 500 !important;
+        border: 0;
+        color: #fff !important;
+        background-color: #0694D1 !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        line-height: 16.03px !important;
+       
+    }
+    .OtherInformationUser {
+        font-size: 28px !important;
+        font-weight: 500;
+        line-height: 42px;
+        text-align: center;
+        color: #22262A
+    }
+
+        .OtherInformationUser svg {
+            color: #7A8C96;
+            margin-right: 10px;
+        }
+
+    .userDesignation {
+        font-size: 28px !important;
+        font-weight: 500;
+        line-height: 42px;
+        text-align: center;
+        color: #7A8C96;
+    }
+
+    .custmBTNpding {
+        padding: 11px 20px;
+        text-align: center;
+    }
+
+    .cstmwd {
+        width: 165px;
+    }
+
+    .cbBtnDiv {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-evenly;
+        flex-wrap: wrap;
+        width: 100%;
+        margin-top: 30px;
+        margin-bottom: 15px;
+    }
+
+    .CBBtns {
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 18.32px;
+        text-align: center;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        background-color: #fff;
+        padding: 12px 10px;
+        border-radius: 50px;
+        transition: 0.5s ease-in-out;
+        text-decoration:none;
+    }
+
+        .CBBtns:hover {
+            background-color: #0694D1;
+            color: #fff;
+        }
+
+    .CbPara {
+        display: block;
+        font-size: 16px !important;
+        font-weight: 400;
+        line-height: 26px;
+        text-align: left;
+    }
+
+        .CbPara p {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 26px;
+            text-align: left;
+        }
+
+            .CbPara p:nth-child(2) {
+                margin-top: 20px;
+                margin-bottom: 15px;
+            }
+
+    .pdCustom2 {
+        padding: 25px 20px;
+    }
+
+    .ml16 {
+        margin-left: 16px;
+    }
+
+    .cbMsgDiv {
+        display: block;
+        text-align: center;
+        margin: 39px 0px;
+    }
+
+        .cbMsgDiv p {
+            font-size: 18px !important;
+            font-weight: 400;
+            line-height: 22px;
+            text-align: left;
+        }
+
+    .cbCnterDiv {
+        display: block;
+        text-align: center;
+        margin-bottom: 39px;
+    }
+
+    .mt30 {
+        margin-top: 30px;
+    }
+
+    .cbExpCode {
+        display: block;
+        width: 100%;
+        text-align: center;
+        margin-top: 15.38px;
+        margin-bottom: 11.38px;
+    }
+
+        .cbExpCode p {
+            font-size: 18px !important;
+            font-weight: 500;
+            line-height: 20.61px;
+            text-align: center;
+        }
+
+    .cbBtnDiv2 {
+        display: flex;
+        align-items: center;
+        width: 60%;
+        margin: auto;
+        margin-bottom: 20px;
+    }
+
+        .cbBtnDiv2 p {
+            display: inline;
+            font-size: 12px !important;
+            font-weight: 500;
+            line-height: 16px;
+            text-align: center;
+            margin-right: 8px;
+        }
+
+    .cbIssuReld {
+        border-top: 1px dotted #DEDEDE;
+        margin-top: 20px;
+        margin-bottom: 25px;
+        display: block;
+        text-align: center;
+    }
+
+    .cbIssuReldp1 {
+        font-size: 18px !important;
+        font-weight: 400;
+        line-height: 20.61px;
+        text-align: center;
+        margin-block: 11px;
+    }
+
+    .cbIssuReldp2 {
+        font-size: 14px !important;
+        font-weight: 400;
+        line-height: 16.03px;
+        text-align: center;
+        color: #0694D1;
+        margin-bottom: 8px;
+    }
+
+        .cbIssuReldp2 a {
+            text-decoration: none;
+            color: #0694D1;
+        }
+
+    .cbbemlbtn {
+        width: 185.91px;
+        height: 38px;
+        top: 598px;
+        left: 214px;
+        padding: 0px 20px !important;
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 20.61px;
+        text-align: center;
+    }
+
+    .LabAccessDetail {
+        display: block;
+        overflow: hidden;
+        height: 0px;
+        margin-bottom: 15px;
+        text-align: left;
+        transition: 0.5s ease-in-out;
+    }
+
+        .LabAccessDetail p {
+            font-size: 18px !important;
+            font-weight: 500;
+            line-height: 20.61px;
+            text-align: left;
+        }
+    .tableDivNew {
+        overflow: hidden;
+       /* border: 0.5px solid #0694D1;*/
+        border-radius: 16px;
+        margin-top: 15px;
+    }
+
+    .LabAccessDetail table {
+        overflow: hidden;
+        border: 0.5px solid #0694D1;
+        border-radius: 16px;
+        width: 493px;
+        border-collapse: separate !important;
+     margin: 0px;
+        display: table;
+    }
+
+            .LabAccessDetail table thead th {
+               border: 1px solid #0694D1; 
+                background: #fff;
+                color: #0694D1 !important;
+                font-size: 14px;
+                font-weight: 400;
+                line-height: 16.03px;
+                text-align: center;
+                padding: 4px;
+                border-top: none;
+            }
+
+        .LabAccessDetail table tbody tr td {
+            padding: 18px 20px;
+            background-color: #F0FAFF;
+            color: #22262A;
+            font-size: 14px !important;
+            font-weight: 400;
+            line-height: 16.03px;
+            text-align: center;
+            border: 1px solid #0694D1;
+            border-left: none;
+            border-bottom: none;
+            word-break:break-all;
+        }
+    .table-bordered > :not(caption) > * {
+        border-width: 0px 0 !important;
+    }
+            .LabAccessDetail table thead tr th:first-child {
+                border-bottom-left-radius: 16px;
+                border-top-left-radius: 16px;
+            }
+
+    .LabAccessDetail table thead tr th:last-child {
+        border-bottom-right-radius: 16px;
+        border-top-right-radius: 16px;
+        border-left: none;
+    }
+
+            .LabAccessDetail table tbody tr:last-child td:first-child {
+                border-bottom-left-radius: 16px;
+            }
+
+    .LabAccessDetail table tbody tr:last-child td:last-child {
+        border-bottom-right-radius: 16px;
+        border-right: none;
+    }
+
+            .LabAccessDetail table tbody tr:first-child td {
+                border-top: none !important;
+            }
+
+    .minPlsBtn {
+        background-color: #0694D1;
+        color: #fff;
+        border-radius: 50%;
+        height: 26px;
+        width: 26px;
+        border: none;
+        outline: none;
+        cursor: pointer;
+    }
+
+    .LabAccessInfo {
+        display: block;
+        /* margin-bottom: 15px;*/
+        text-align: left;
+        /* border: 1px solid #DEDEDE;*/
+        border-radius: 8px;
+        /*padding: 20px;*/
+        height: 0px;
+        overflow: hidden;
+        transition: 0.5s ease-in-out;
+    }
+
+    .LAIPara {
+        font-size: 22px !important;
+        font-weight: 500;
+        line-height: 25.19px;
+        text-align: left;
+        color: #0694D1;
+    }
+
+    .CbList {
+        width: 100%;
+        display: block;
+    }
+
+        .CbList p {
+            font-size: 15px !important;
+            font-weight: 400;
+            line-height: 17.17px;
+            text-align: left;
+            margin-bottom: 10px;
+        }
+
+    .newSt {
+        padding: 12px 10px;
+        font-size: 16px;
+    }
+
+    .cbListDiv {
+        display: block;
+        width: 100%;
+        height: 0px;
+        transition: 0.5s ease-in-out;
+        overflow: hidden;
+        padding-left: 10px;
+    }
+
+        .cbListDiv ul {
+            padding: 0px;
+            width: 470px;
+            margin: auto;
+        }
+
+            .cbListDiv ul li {
+                font-size: 16px;
+                font-weight: 500;
+                line-height: 22px;
+                text-align: left;
+                margin-bottom: 15px;
+            }
+
+    .brdrCls {
+        border: 3px solid #0694D1;
+        transition: 0.5s ease-in-out;
+    }
+
+    .selectModule {
+        font-size: 22px !important;
+        font-weight: 500;
+        line-height: 28px;
+        text-align: center;
+        padding: 12px 30px;
+        gap: 10px;
+        border-radius: 50px;
+        background: #F0FAFF;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        display: inline-block;
+        margin: auto;
+        margin-bottom: 35px;
+        margin-top: 35px;
+        font-family: GTWalsheimPro-Medium !important;
+    }
+
+    .selectAllCheckBoxes {
+        display: block;
+        width: 273px;
+        height: 48px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        transition: 0.5s ease-in-out;
+        line-height: 28px;
+        margin-bottom: 32px;
+        background-color: #fff;
+    }
+
+        .selectAllCheckBoxes:hover {
+            color: #fff;
+            background-color: #0694D1;
+        }
+
+    .ModulesMain {
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        width:80%;
+    }
+    .qubitsfdbck {
+        width: 570px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+        .qubitsfdbck .modal-header label {
+            text-align: center;
+            width: 100%;
+        }
+    .moduleCard {
+        width: 271px;
+        height: auto;
+        border-radius: 16px;
+        border: 1px solid #0694D1;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        position: relative;
+        margin-right: 50px;
+        overflow: hidden;
+        margin-bottom: 50px;
+    }
+
+    .cutomModulePadding {
+        padding: 15px;
+    }
+
+    .moduleCardheader {
+        display: block;
+        text-align: center;
+        height: 140px;
+        margin-bottom: 20px;
+        padding: 0px 20px;
+    }
+    .round-boxQubits {
+        width: 100%;
+        background-color: #F0FAFF;
+        padding: 0px;
+        display: flex;
+        align-items: center;
+        color: #0694D1;
+        justify-content: center;
+        border-radius: 50px;
+    }
+    .modal-header .btn-close {
+        top: 18px;
+        color: #fff;
+        font-size: 16px !important;
+    }
+        .modal-header .btn-close svg{
+            fill:#fff;
+            color: #fff;
+        }
+        .round-boxQubits span {
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 22.9px;
+            margin-right: 50px;
+        }
+    .modal-custom .modal-header, .modal-header{
+      /*  height: auto !important;*/
+        text-align:left !important;
+    }
+    .round-boxQubits a {
+        font-size: 16px;
+        font-weight: 500;
+        color: #0694D1;
+        line-height: 18.32px;
+        text-decoration: none !important;
+        padding: 15px 30px;
+        margin-right: 40px;
+        background-color: #fff;
+        border: 1px solid #0694D1;
+        border-radius: 50px;
+        transition: 0.5s ease-in-out;
+    }
+            .round-boxQubits a:hover {
+                background-color: #0694D1;
+                color: #fff;
+            }
+            .moduleCardheader p:nth-child(1) {
+                font-size: 18px !important;
+                font-weight: 700 !important;
+                line-height: 20.61px;
+                text-align: center;
+                margin-bottom: 10px;
+            }
+
+        .moduleCardheader p:nth-child(2) {
+            font-size: 18px !important;
+            font-weight: 500 !important;
+            line-height: 20.61px;
+            text-align: center;
+            margin-bottom: 33px;
+        }
+    .qubitLabel {
+        margin-bottom: 17px;
+        padding-right: 30px;
+    }
+    .moduleCardfooter {
+        display: block;
+        width: 100%;
+    }
+
+    .moduleCardmore {
+        width: 125px;
+        height: 38px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        margin: auto;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 18.32px;
+        background-color: #fff;
+        transition: 0.5s ease-in-out;
+        padding: 8px 10px;
+    }
+
+        .moduleCardmore:hover {
+            background-color: #0694D1;
+            color: #fff;
+        }
+
+    .moduleInput {
+        display: block;
+        position: absolute;
+        top: 13px;
+        right: 8px;
+    }
+
+        .moduleInput input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #0694D1;
+            border-radius: 2px;
+        }
+
+    .TtlQTA {
+        width: 100%;
+        display: flex;
+        align-items: flex-start;
+        padding: 10px;
+        background-color: #F0FAFF;
+    }
+
+    .TtlQTALeft, .TtlQTARight {
+        display: block;
+        width: 50%;
+    }
+
+    .ttlQ, .unused {
+        padding: 8px;
+        width: 100%;
+        border-left: 2px solid #B3E7FF;
+        border-right: 2px solid #B3E7FF;
+        text-align: center;
+    }
+
+    .ttlQAtmptd, .inrrct {
+        padding: 8px;
+        width: 100%;
+    }
+
+    .unused {
+        margin-top: 15px;
+    }
+ /*   .inrrct {
+        margin-top: 0px;
+    }*/
+
+    .ttlQ p:nth-child(1), .ttlQAtmptd p:nth-child(1) {
+        font-size: 15px !important;
+        font-weight: 400 !important;
+        line-height: 17.17px;
+        text-align: center;
+        color: #093148;
+        margin-bottom: 5px;
+    }
+
+    .ttlQ p:nth-child(2), .ttlQAtmptd p:nth-child(2) {
+        font-size: 16px;
+        font-weight: 700 !important;
+        line-height: 18.32px;
+        text-align: center;
+        color: #0694D1;
+    }
+
+    .unused p:nth-child(1) {
+        font-size: 15px !important;
+        font-weight: 400;
+        line-height: 17.17px;
+        text-align: center;
+        color: #FF7A00;
+        margin-bottom: 5px;
+    }
+
+    .unused p:nth-child(2) {
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        line-height: 18.32px;
+        text-align: center;
+        color: #FF7A00;
+    }
+
+    .inrrct p:nth-child(1) {
+        font-size: 15px !important;
+        font-weight: 400 !important;
+        line-height: 17.17px;
+        text-align: center;
+        color: #FF0000;
+        margin-bottom: 5px;
+    }
+
+    .inrrct p:nth-child(2) {
+        font-size: 16px;
+        font-weight: 700 !important;
+        line-height: 18.32px;
+        text-align: center;
+        color: #FF0000;
+    }
+
+    .crrctAnswer {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        padding: 13px 0px;
+        text-align: center;
+        border: 1px solid #D1EEFB;
+        background-color: #fff;
+        justify-content: center;
+    }
+
+        .crrctAnswer p:nth-child(1) {
+            font-size: 18px !important;
+            font-weight: 500;
+            line-height: 20.61px;
+            text-align: left;
+            color: #22262A;
+        }
+
+        .crrctAnswer p:nth-child(2) {
+            font-size: 20px !important;
+            font-weight: 700 !important;
+            line-height: 22.9px;
+            text-align: left;
+            color: #36CE01;
+            margin-left: 5px;
+        }
+
+    .ChooseQs {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        width: 100%;
+        padding: 15px 10px;
+        border-bottom: 1px solid #D1EEFB;
+        margin-bottom: 15px;
+    }
+
+    .nmbrQuestionIncDec {
+        width: 95px;
+        height: 40px;
+        border-radius: 4px;
+        border: 1px solid #DEDEDE;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+        .nmbrQuestionIncDec input {
+            width: 54px;
+            height: 100%;
+            text-align: center;
+            display: flex;
+            border: none;
+            outline: none;
+        }
+
+    .incDecBtnDiv {
+        display: block;
+        text-align: center;
+        color: #7A8C96;
+        padding: 2px 0px;
+        font-size: 18px;
+        border-left: 1px solid #DEDEDE;
+    }
+
+        .incDecBtnDiv svg {
+            display: block;
+            margin: 0px;
+            padding: 0px;
+            cursor: pointer;
+            color: #222;
+            background-color: #ddd;
+            opacity: 0.8;
+            transition: 0.2s ease-in-out;
+            margin-right: 0px !important;
+            margin-left: 8px;
+        }
+            .incDecBtnDiv svg:nth-child(1) {
+                margin-bottom: 4px;
+                margin-top: 4px;
+            }
+            .incDecBtnDiv svg:nth-child(2) {
+                margin-bottom: 4px;
+            }
+            .incDecBtnDiv svg:hover {
+                opacity: 1;
+                color: #000;
+            }
+
+    .ttlQAtmptdQs {
+        width: 60%;
+        text-align: left;
+    }
+
+        .ttlQAtmptdQs p {
+            font-size: 14px !important;
+            font-weight: 400;
+            line-height: 20px;
+            text-align: left;
+        }
+
+    .dashboardQubits {
+        width: 305px;
+        height: 598px;
+        border-radius: 24px;
+        border: 1px solid #9FE2FF;
+        background-color: #F0FAFF;
+        position: sticky;
+        top: 0;
+    }
+
+    .moduleDashBrdMain {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+    
+    }
+
+    .dashboardInnerDivMain {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .dashboardInnerDiv {
+        background-color: #fff;
+        width: 110px;
+        height: 141px;
+        border-radius: 8px;
+        border: 1px solid #91DAF9;
+        box-shadow: 0px 4px 8px 2px #CACACA40;
+        margin: 12.5px 15px;
+        text-align: center;
+        padding: 15px;
+    }
+
+        .dashboardInnerDiv p:nth-child(2) {
+            font-size: 24px !important;
+            font-weight: 500;
+            line-height: 27.48px;
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            color: #000000;
+            font-family: GTWalsheimPro-Medium !important;
+        }
+
+        .dashboardInnerDiv p:nth-child(3) {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 18.32px;
+            text-align: center;
+            color: #7A8C96;
+        }
+
+    .dashbordHeading {
+        text-align: center;
+        width: 100%;
+        display: block;
+        padding: 30px 0px;
+    }
+
+        .dashbordHeading p {
+            font-size: 18px !important;
+            font-weight: 500;
+            line-height: 20.61px;
+            text-align: center;
+        }
+
+    .dashboardProgress {
+        width: 245px;
+        height: 141px;
+        border-radius: 8px;
+        border: 1px solid #91DAF9;
+        background-color: #fff;
+        margin: auto;
+        margin-top: 12.5px;
+        box-shadow: 0px 4px 8px 2px #CACACA40;
+    }
+
+    .qubitBtnRYA {
+        background-color: #0694D1;
+        color: #fff;
+        border-radius: 50px;
+        width: 262px;
+        height: 41px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 500;
+        line-height: 20.61px;
+        text-align: center;
+        border: none;
+        outline: none;
+    }
+
+    .qubitTwoBtn {
+        display: flex;
+        align-content: flex-start;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .LongAnswerBtn {
+        width: 165px;
+        height: 52px;
+        padding: 10px 15px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 28px;
+        text-align: center;
+        margin-right: 25px;
+        background-color: #fff;
+        transition: 0.5s ease-in-out;
+    }
+
+        .LongAnswerBtn:hover {
+            background-color: #0694D1;
+            color: #fff;
+        }
+
+    .MCQBtn {
+        width: 165px;
+        height: 52px;
+        padding: 12px 15px;
+        border-radius: 50px;
+        border: none;
+        background-color: #0694D1;
+        color: #fff;
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 28px;
+        text-align: center;
+    }
+
+    .SelectCourseMain {
+        display: block;
+        width: 100%;
+        position: relative;
+    }
+
+    .SelectCourse {
+        width: 280px;
+        height: 46px;
+        padding: 10px 25px;
+        border-radius: 50px;
+        border: 1px solid #22262A;
+        color: #22262A;
+        font-size: 16px;
+        background-color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 1;
+        position: relative;
+    }
+
+        .SelectCourse span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+    .CoursesDrop {
+        display: none;
+        list-style: none;
+        background-color: #fff;
+        border-radius: 8px;
+        border: 1px solid #DEDEDE;
+        padding: 0px;
+        width: 280px;
+        padding-top: 30px;
+        position: absolute;
+        top: 22px;
+        z-index: 0;
+        max-height: 500px;
+        overflow: auto;
+    }
+
+
+        .CoursesDrop li {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 22px;
+            text-align: left;
+            padding: 8px 20px;
+            transition: 0.5s ease-in-out;
+            cursor: pointer;
+        }
+
+            .CoursesDrop li:hover {
+                background-color: #F0FAFF;
+            }
+
+    .SelectedQtsMain {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        align-items: center;
+        margin-bottom: 32px;
+    }
+
+    .Selectedlft {
+        width: 50%;
+        display: flex;
+        justify-content: flex-start;
+        width: 100%;
+        align-items: center;
+    }
+
+        .Selectedlft p {
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 18.32px;
+            text-align: left;
+            margin-right: 15px;
+        }
+
+        .Selectedlft input[type='text'] {
+            width: 51px;
+            height: 40px;
+            border-radius: 4px;
+            border: 1px solid #DEDEDE;
+            text-align: center;
+            margin-right: 15px;
+        }
+
+    .editeBtn {
+        width: 88px;
+        height: 38px;
+        padding: 10px 25px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 18.32px;
+        text-align: center;
+        transition: 0.5s ease-in-out;
+        background-color: #fff;
+    }
+
+        .editeBtn:hover, .resetBtn:hover {
+            background-color: #0694D1;
+            color: #fff;
+        }
+
+    .SelectedRt {
+        display: flex;
+        justify-content: flex-end;
+        width: 50%;
+        align-items: center;
+    }
+
+    .resetBtn {
+        width: 129px;
+        height: 62px;
+        padding: 18px 25px;
+        color: #0694D1;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        transition: 0.5s ease-in-out;
+        font-size: 18px !important;
+        font-weight: 500;
+        line-height: 26px;
+        text-align: center;
+        background-color: #fff;
+        margin-right: 15px;
+    }
+
+    .startTestBtn {
+        width: 162px;
+        height: 62px;
+        padding: 18px 25px;
+        border-radius: 50px;
+        background-color: #0694D1;
+        color: #fff;
+        transition: 0.5s ease-in-out;
+        font-size: 18px !important;
+        font-weight: 500;
+        line-height: 26px;
+        text-align: center;
+        border: none;
+    }
+
+        .startTestBtn:hover {
+            background-color: #093148;
+            color: #fff;
+            border: 1px solid #093148;
+        }
+
+    .closeBtnCustom {
+        color: #fff;
+        font-size: 20px;
+        transition: 0.5s ease-in-out;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        position: absolute;
+        top: 5px;
+        right: 8px;
+        outline: none;
+        border: none;
+    }
+
+        .closeBtnCustom svg {
+            transition: 0.5s ease-in-out;
+        }
+
+        .closeBtnCustom:hover {
+            color: #0694D1;
+            background-color: #fff;
+        }
+
+            .closeBtnCustom:hover svg {
+                transform: rotate(90Deg);
+            }
+
+    .modal-body iframe {
+        display: block !important;
+        padding: 0px !important;
+        width: 100% !important;
+    }
+
+    .longAnsInnerDivMain {
+        width: 100%;
+        height: 157px;
+        border-radius: 12px;
+        border: 1px solid #0694D1;
+        box-shadow: 0px 4px 12px 2px #BDBDBD40;
+        margin-top: 30px;
+    }
+
+    .longAnsTitle {
+        padding: 15px 0px;
+        text-align: center;
+        height: 80px
+    }
+
+        .longAnsTitle p {
+            font-size: 18px !important;
+            font-weight: 500;
+            line-height: 24px;
+            text-align: center;
+            color: #22262A;
+        }
+
+    .longAnsbtnsDiv {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-top: 1px solid #D1EEFB;
+    }
+
+    .AtmptAnsBtn {
+        width: 163px;
+        height: 38px;
+        padding: 5px 7px;
+        border-radius: 50px;
+        background-color: #0694D1;
+        color: #fff;
+        transition: 0.5s ease-in-out;
+        margin-right: 15px;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 26px;
+        border: none;
+        text-align: center;
+        text-decoration:none;
+    }
+
+        .AtmptAnsBtn:hover {
+            color: #fff;
+            background-color: #093148;
+        }
+
+    .ViewAnsBtn {
+        width: 197px;
+        height: 38px;
+        padding: 5px 1px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        transition: 0.5s ease-in-out;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 26px;
+        text-align: center;
+        background-color: #fff;
+    }
+
+        .ViewAnsBtn:hover {
+            color: #fff;
+            background-color: #0694D1;
+        }
+
+    .downlodAttemptedQsPdfBtn {
+        background: #fff;
+        color: #0694D1;
+        width: 323px;
+        height: 48px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        transition: 0.5s ease-in-out;
+        margin-top: 35px;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 28px;
+        text-align: center;
+    }
+
+        .downlodAttemptedQsPdfBtn:hover {
+            background: #0694D1;
+            color: #fff;
+        }
+
+    .ModuleHeading {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin-top: 35px;
+    }
+
+        .ModuleHeading h2 {
+            font-size: 26px;
+            font-weight: 500;
+            line-height: 28px;
+            text-align: left;
+        }
+
+    #mcqMain, #LongAnswerMain {
+        display: none;
+    }
+
+    .attempAnsModalBg, .modalStartTestBg {
+        background-color: rgba(0,0,0,0.3);
+        position: fixed;
+        top: 0px;
+        left: 0px;
+        height: 100%;
+        width: 100%;
+        z-index: 9;
+        display: none;
+    }
+
+    .attempAnsModal {
+        width: 837px;
+        height: auto;
+        border-radius: 20px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+    }
+
+    .ModalHead {
+        padding: 25px 33px;
+        background-color: #0694D1;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        position: relative;
+    }
+
+        .ModalHead p {
+            font-size: 22px !important;
+            font-weight: 300 !important;
+            line-height: 25.19px;
+            text-align: left;
+            margin: 0px;
+            color: #fff;
+            width: 110px;
+        }
+
+        .ModalHead h2 {
+            font-size: 22px !important;
+            font-weight: 500;
+            line-height: 25.19px;
+            text-align: left;
+            margin: 0px;
+        }
+
+    .CloseattempAnsModal {
+        width: 50px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        position: absolute;
+        top: 17px;
+        right: 10px;
+    }
+
+        .CloseattempAnsModal svg {
+            transition: 0.5s ease-in-out;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            cursor: pointer;
+        }
+
+        .CloseattempAnsModal:hover svg {
+            transform: rotate(-90Deg);
+            background: #fff;
+            color: #0694D1;
+        }
+
+    .attempAnsModalBody {
+        background-color: #FEFDFD;
+        padding: 25px 33px;
+    }
+
+    .ModalBodyHeading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        justify-content: space-between
+    }
+
+    .likeDeslike {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0694D1;
+    }
+
+        .likeDeslike p {
+            color: #0694D1;
+        }
+
+            .likeDeslike p:first-child {
+                margin-right: 40px;
+            }
+
+            .likeDeslike p svg {
+                width: 28px;
+                color: #0694D1;
+            }
+
+    .attempAnstextArea textarea {
+        display: block;
+        width: 100%;
+        height: 222px;
+        border-radius: 4px;
+        border: 1px solid #DEDEDE;
+        margin-top: 25px;
+        background-color: #fff;
+        padding: 10px
+    }
+
+    .lognAnswerSubmit {
+        width: 240px;
+        height: 48px;
+        border-radius: 50px;
+        background-color: #0694D1;
+        color: #fff;
+        border: none;
+        transition: 0.5s ease-out;
+        outline: none;
+        font-size: 22px;
+        font-weight: 500;
+        line-height: 25.19px;
+        text-align: center;
+        margin: auto;
+        margin-top: 25px;
+        justify-content: center;
+        display: flex;
+        align-items: center;
+    }
+
+        .lognAnswerSubmit:hover {
+            background-color: #093148;
+            color: #fff;
+        }
+
+    .CorrectIncorrectAnsMainBg {
+        background-color: #000;
+        position: fixed;
+        top: 0px;
+        left: 0px;
+        width: 100%;
+        height: 100%;
+        z-index: 10;
+        display: none;
+    }
+
+    .YourAns p {
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 18.32px;
+        text-align: left;
+        color: #43D111;
+        margin: 12px 0px;
+    }
+
+    .AnsDiv, .CrrctAns {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 4px;
+        border: 1px solid #DEDEDE;
+    }
+
+    .attempAnstextArea {
+        width: 100%;
+        display: block;
+        margin-top: 25px;
+    }
+
+        .attempAnstextArea h2 {
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 18.32px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+    .modelBtnsRow {
+        justify-content: center;
+        display: flex;
+        align-items: center;
+    }
+
+        .modelBtnsRow button {
+            width: 102px;
+            height: 42px;
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            margin: 0px 12.5px;
+            cursor: pointer;
+        }
+
+            .modelBtnsRow button:first-child {
+                margin-left: 0px;
+                background-color: #0694D1;
+            }
+
+            .modelBtnsRow button:nth-child(2) {
+                background-color: #FF0000;
+            }
+
+            .modelBtnsRow button:last-child {
+                margin-right: 0px;
+                background-color: #FF7A00;
+            }
+
+    .modalStartTest {
+        width: 1100px;
+        border-radius: 24px;
+        background: #fff;
+        overflow: hidden;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        position: relative;
+        padding: 20px;
+        max-height: 750px;
+        overflow-y: auto;
+    }
+    .modalStartTestedit {
+        overflow: hidden;
+        position: absolute !important;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 16px;
+        border: 1px solid #0694D1;
+        padding: 27px !important;
+        background-color: #F0FAFF;
+        box-shadow: 0px 4px 15px 0px #94949440;
+        max-height: 750px;
+        overflow-y: auto;
+    }
+    .TtlQsDuration svg{
+        margin-right: 10px;
+    }
+    .TtlQsnumberOfQuestions {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+        .TtlQsnumberOfQuestions svg{
+            margin-right: 10px; 
+        }
+        .StartTestCrossIcon {
+            width: 40px;
+            height: 40px;
+            background-color: #F0FAFF;
+            padding: 10px;
+            color: #0694D1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+    .StartTestInstList {
+        width: 945px;
+        height: auto;
+        border-radius: 24px;
+        border: 1px solid #0694D1;
+        text-align: center;
+        margin: auto;
+        overflow: hidden;
+        padding: 0px;
+        margin-top: 30px;
+    }
+
+        .StartTestInstList h2 {
+            width: 100%;
+            border-radius: 50px;
+            border: 1px solid #0694D1;
+            background-color: #fff;
+            font-size: 20px !important;
+            font-weight: 500;
+            line-height: 22.9px;
+            text-align: center;
+            color: #0694D1;
+            padding: 11px 0px;
+            border-top: none;
+        }
+
+        .StartTestInstList ol {
+            width: 100%;
+            display: block;
+            text-align: center;
+            padding: 0px;
+            margin: 0px;
+            list-style: none;
+        }
+
+            .StartTestInstList ol li {
+                width: 100%;
+                text-align: center;
+                padding: 10px 42px;
+                border-bottom: 1px solid #0694d138;
+            }
+
+
+    .TtlQsDurationMain {
+        width: 803px;
+        height: auto;
+        border-radius: 24px;
+        border: 1px solid #0694D1;
+        background-color: #F0FAFF;
+        padding: 25px 168px;
+        margin: auto;
+        margin-top: 30px;
+        box-shadow: 0px 4px 15px 0px #94949440;
+    }
+
+    .TtlQsEditMain {
+        width: 466px;
+        height: 68px;
+        border-radius: 8px;
+        border: 1px solid #D6F3FF;
+        background: #fff;
+        padding: 10px;
+        display: inline-table;
+        margin-top: 25px;
+    }
+
+    .TtlQsDuration {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0px 5px;
+    }
+
+        .TtlQsDuration p {
+            font-size: 18px !important;
+            font-weight: 400;
+            line-height: 20.61px;
+            text-align: left;
+            color: #7A8C96;
+            display: flex;
+            align-items: center;
+            font-family: GTWalsheimPro-Medium !important;
+        }
+            .TtlQsDuration p:nth-child(3) {
+                margin-left: 10px;
+            }
+
+            .TtlQsDuration svg {
+                color: #C8C8C8;
+            }
+    #editDurationBtn {
+        margin-left: 10px;
+    }
+    .TtlQsBtn {
+        margin-right: 10px;
+    }
+    .TtlQsDuration .nmbrQuestionIncDec {
+        margin: 0px 10px;
+        margin-right: 0px;
+    }
+    #mintText {
+        margin-left: 10px;
+    }
+    .TtlQsBtn {
+        padding: 10px 30px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        background-color: #fff;
+        transition: 0.5s ease-in-out;
+        margin-left: 10px;
+    }
+
+        .TtlQsBtn:hover {
+            color: #fff;
+            background-color: #0694D1;
+        }
+
+    .TtlQsRndmQsMain {
+        /*padding: 10px 19px;*/
+        border: 1px solid #22262A;
+        border-radius: 8px;
+        margin-top: 18px;
+    }
+
+    .TtlQsRndmQs {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        align-items: center;
+        padding: 10px 19px;
+        border-bottom: 1px solid #DEDEDE;
+    }
+
+    #SaveBtn, #SaveDurationBtn, #TtlQsRndmQsMain, #durationEdit, #durationEditArw {
+        display: none;
+    }
+
+    #modalReset {
+        width: 650px !important;
+        height: 273px !important;
+        border-radius: 24px !important;
+        padding: 50px !important;
+        color: #22262A;
+    }
+
+    .resetModeelBody {
+        text-align: center;
+    }
+
+        .resetModeelBody h2 {
+            text-align: center;
+            font-size: 24px !important;
+            font-weight: 700;
+            line-height: 27.48px;
+            margin-bottom: 15px;
+            color: #22262A;
+        }
+
+        .resetModeelBody p {
+            font-size: 18px !important;
+            font-weight: 500;
+            line-height: 30px;
+            text-align: center;
+        }
+
+    .resetModeelBodyBtnRow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+        .resetModeelBodyBtnRow button {
+            width: 159px;
+            height: 41px;
+            border-radius: 50px;
+        }
+
+            .resetModeelBodyBtnRow button:first-child {
+                background-color: #fff;
+                border: 1px solid #0694D1;
+                color: #0694D1;
+                margin-right: 15px;
+                transition: 0.5s ease-in-out;
+            }
+
+                .resetModeelBodyBtnRow button:first-child:hover {
+                    background-color: #0694D1;
+                    border: 1px solid #0694D1;
+                    color: #fff;
+                }
+
+            .resetModeelBodyBtnRow button:last-child {
+                background-color: #0694D1;
+                border: 1px solid #0694D1;
+                color: #fff;
+            }
+    .QubitsTestName {
+        height: 0px;
+        transition: 0.5s ease-in-out;
+
+    }
+    .resetAttmtNow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0px 10px;
+    }
+        .resetAttmtNow a {
+            padding: 5px 20px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 26px;
+            text-align: center;
+            transition: 0.2s ease-in-out;
+        }
+        .resetAttmtNow a:first-child{
+            background-color:#fff;
+            border: 1px solid #0694D1;
+            color: #0694D1;
+            margin-right:5px;
+            margin-left: 0px !important;
+        }
+            .resetAttmtNow a:first-child:hover {
+                background-color: #0694D1;
+                border: 1px solid #0694D1;
+                color: #fff;
+            }
+            .resetAttmtNow a:last-child {
+                background-color: #0694D1;
+                border: 1px solid #0694D1;
+                color: #fff;
+            }
+    .modal-header{
+        position:relative;
+    }
+    .qubitsfdbck .modal-header button {
+        background: transparent;
+        top: 2px;
+    }
+
+    .modal-header button {
+        position: absolute;
+        /*  background: transparent;*/
+        color: #fff;
+        font-size: 35px !important;
+        right: 10px;
+        top: 10px;
+        border: none;
+        outline: none;
+    }
+
+
+
+
+
+    .personalisedMain {
+        border: 1px solid #0694D1;
+        border-radius: 16px;
+        width: 1097px;
+        margin: 20px auto;
+        font-family: Arial, sans-serif;
+        background-color: #f6faff;
+        box-shadow: 0px 6px 17px 2px #B4E6FF40;
+        overflow: hidden;
+    }
+
+    .personalisedMain-container {
+        padding: 40px 128px;
+        background-color :#fff;
+    }
+
+    .personalisedMainHeading {
+        font-size: 18px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        width: 1097px;
+        height: 107px;
+        background-color: #F0FAFF;
+        border-radius: 16px 16px 0px 0px;
+        border: 0.5px solid #0694D1;
+        padding: 0px 109px;
+        border-top: none;
+        border-left: none;
+    }
+        .personalisedMainHeading h2 {
+          
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 27.48px;
+           
+        }
+
+        .personalisedMain-form {
+            display: flex;
+            flex-direction: column;
+        }
+
+    .personalisedMain-option {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+        .personalisedMain-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            accent-color: #0090ff; /* Changes the checkbox color */
+        }
+
+        .personalisedMain-option label {
+            font-size: 16px;
+            color: #333;
+        }
+
+
+
+
+    .persnlsd {
+        border: 1px solid #0694D1;
+        border-radius: 16px;
+        width: 1097px;
+        margin: 20px auto;
+        font-family: Arial, sans-serif;
+        background-color: #f6faff;
+        box-shadow: 0px 6px 17px 2px #B4E6FF40;
+        overflow: hidden;
+    }
+
+    .persnlsdHeading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        height: 107px;
+        background-color: #F0FAFF;
+        border-radius: 16px 16px 0px 0px;
+        border: 0.5px solid #0694D1;
+        padding: 0px 40px;
+        border-top: none;
+        border-left: none;
+    }
+
+        .persnlsdHeading h2 {
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 28px;
+            text-align: left;
+        }
+
+    .downloadButton {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #0090ff;
+        color: white;
+        border-radius: 25px;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .persnlsd-container {
+        padding: 40px 128px;
+        background-color: #fff;
+    }
+
+    .persnlsd-form {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .persnlsd-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        width: 75%;
+    }
+        .persnlsd-option a{
+            text-align:center;
+            text-decoration: none;
+        }
+        .persnlsd-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            accent-color: #0090ff;
+        }
+
+        .persnlsd-option label {
+            font-size: 16px;
+            color: #333;
+            flex: 1;
+        }
+
+    .viewTopicsButton {
+        display: inline-block;
+        padding: 5px 15px;
+        background-color: #F0FAFF;
+        border: 1px solid #0090ff;
+        color: #0090ff;
+        border-radius: 25px;
+        text-decoration: none;
+        font-size: 14px;
+        margin-left: 10px;
+    }
+    .donlodBtn{
+width: 100%;
+position:relative;
+
+    }
+        .donlodBtn a {
+            position: absolute;
+            right: -130px;
+            top: -32px;
+        }
+
+
+    .prsnz {
+        border: 1px solid #0694D1;
+        border-radius: 16px;
+        width: 1097px;
+        margin: 20px auto;
+        font-family: Arial, sans-serif;
+        background-color: #f6faff;
+        box-shadow: 0px 6px 17px 2px #B4E6FF40;
+        overflow: hidden;
+    }
+
+    .prsnzHeading {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: 107px;
+        background-color: #F0FAFF;
+        border-radius: 16px 16px 0px 0px;
+        border: 0.5px solid #0694D1;
+        padding: 40px 100px;
+        border-top: none;
+        border-left: none;
+    }
+
+        .prsnzHeading h2 {
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 22.9px;
+            text-align: left;
+        }
+
+    .prsnz-container {
+        padding: 40px 128px;
+        background-color: #fff;
+    }
+
+    .prsnz-form {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .prsnz-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 30px;
+    }
+
+    .prsnz-industry label,
+    .prsnz-test label {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    .prsnz-industry select {
+        padding: 10px;
+        border: 1px solid #0694D1;
+        border-radius: 25px;
+        background-color: white;
+        font-size: 14px;
+        color: #0694D1;
+        width: inherit;
+    }
+
+    .prsnz-test .startTestButton {
+        padding: 10px 20px;
+        background-color: #0694D1;
+        color: white;
+        border-radius: 25px;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .prsnz-reason {
+        margin-top: 30px;
+    }
+
+        .prsnz-reason label {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .prsnz-reason textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #7A8C96;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #333;
+            background-color: white;
+          margin-top: 23px;
+        }
+    .newWidth {
+        width: 193px;
+        height: 46px;
+        border: 1px solid #0694D1 !important;
+        color: #0694D1;
+      
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 22px;
+    }
+    .prsnz-test{
+        text-align:center;
+    }
+    .stepsDiv{
+        display
+            :flex;
+        align-items:center;
+        justify-content:center;
+        margin-top: 70px;
+        margin-bottom: 40px;
+    }
+        .stepsDiv ul {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position:relative;
+            padding: 0px;
+            margin: 0px;
+        }
+            .stepsDiv ul li {
+                width: 38px;
+                height: 38px;
+                border: 1px solid #0694D1;
+                background-color: #F0FAFF;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50px;
+                color: #0694D1;
+                margin-right: 20px;
+            }
+            .stepsDiv ul::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                height: 2px;
+                background-color: #BFBFBF;
+                transform: translate(-50%, -50%);
+                width: 77%;
+                z-index: -1;
+            }
+    .persnlisedBtns{
+        display:flex;
+        height:auto;
+        width: 100%;
+        align-items:center;
+    }
+    .persnlisedBtns button{
+        margin-right: 30px;
+    }
+        .persnlisedBtns button:last-child {
+            margin-right: 0px;
+        }
+    .activeStep {
+        background-color: #0694D1 !important;
+        color: #fff !important;
+    }
+    .stepsDiv ul li svg{
+        color : #0694D1 !important;
+    }
+
+    .progress-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%; /* Adjust size as needed */
+    }
+
+    .circle {
+        position: relative;
+        width: 100px; /* Adjust size as needed */
+        height: 100px; /* Adjust size as needed */
+    }
+ 
+
+    circle {
+        fill: none;
+        stroke-width: 10;
+    }
+
+    .behind-circle {
+        stroke: #e6e6e6; /* Background circle color */
+    }
+
+    .front-circle {
+        stroke: #4caf50; /* Progress circle color */
+        transition: stroke-dashoffset 0.5s ease; /* Smooth transition */
+    }
+
+    .percentage {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 20px; /* Adjust font size as needed */
+    }
+    .circle svg{
+        transform:none !important;
+    }
+    .datesFltr{
+        padding : 0px 45px;
+    }
+    .formattedDate {
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 18.32px;
+        text-align: center;
+        color: #0694D1;
+    }
+    /*Resposive CSS*/
+    @@media (max-width: 1370px) {
+        #qubitsTabs .tabs-container {
+            width: 100%;
+        }
+        .datesFltr {
+            padding: 0px;
+        }
+        .classrecordingsIcon {
+            top: 0px;
+            right: 0px;
+        }
+        .ttlQAtmptd{
+            padding: 5px;
+            width: 100%;
+            padding-top: 8px;
+        }
+        .inrrct {
+            padding: 5px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        .moduleCard {
+            width: 256px;
+            margin-right: 20px;
+            margin-bottom: 20px;
+        }
+        .OtherInformationInnerDiv {
+            width: 540px;
+        }
+        #datepicker_t, .custom-datepicker {
+            width: 100%;
+            padding: 0px !important;
+        }
+        .stepsDiv {
+            margin-top: 50px;
+            margin-bottom: 20px;
+        }
+        .btn-new-wide {
+            margin-top: 23px;
+        }
+        .prsnz-reason {
+            margin-top: 0px;
+        }
+        #qubitsTabs .tab-button {
+            padding: 10px 10px;
+        }
+        .newSt {
+            padding: 10px 9px;
+            font-size: 14px;
+        }
+        .CBBtns {
+            padding: 12px 10px;
+        }
+    }
+</style>
+ 
+
+
+<div id="Assignment">
+
+</div>
+
+<!-- Modal -->
+<div class="modal fade modal-course-list" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="staticBackdropLabel">Course List</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">@*<i class="fa-solid fa-xmark"></i>*@</button>
+            </div>
+            <div class="modal-body p-0">
+                @if (Model.StudentAssignmentList != null)
+                {
+                    if (Model.IsEnquiryLogin == false && Model.StudentAssignment.TrainerBatchId != 0 && false)
+                    {
+                        <div class="primary-clr container-fluid " style="display:none;">
+                            <div class="row m-0 justify-content-center">
+                                <div class="col-md-3 mb-3">
+                                    <div class="round-box">
+                                        <a data-bs-toggle="modal" data-bs-target="#ModalAssistance" data-bs-backdrop="static" data-bs-keyboard="false">Need any assistance </a>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    }
+
+                    if (Model.IsEnquiryLogin == false && Model.StudentAssignmentList.Count > 1)
+                    {
+                        <select id="ListItem" class="form-select primary-clr-text select-prop mb-3 assiCoursesClass" style="display:none;" onchange="fnGetAssignment(this.value)">
+                        </select>
+
+                        <table id="AssCourseTable" class="table" style="text-align:center">
+                            <tbody>
+                            </tbody>
+                        </table>
+
+                        @*<div class="primary-clr container-fluid">
+                                <div class="row m-0 justify-content-center">
+                                    <div class="col-md-7 mb-3">
+                                        <div class="course-selection">
+                                            @Html.DropDownList("ListItem", null, new { onchange = "fnGetAssignment(this.value)", @class = "form-select primary-clr-text select-prop mb-3" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>*@
+                    }
+                }
+                else
+                {
+                    <select id="EnquiredList" class="form-select primary-clr-text select-prop mb-3 enquiredCoursesClass" style="display:none;" onchange="handleCourseSelection(this.value)">
+                    </select>
+
+                    <table id="courseTable" class="table" style="text-align:center">
+                        <tbody>
+                        </tbody>
+                    </table>
+                    @Html.DropDownList("EnquiredList", null, new { @class = "form-select primary-clr-text select-prop mb-3 enquiredCoursesClass", style = "display:none;", onchange = "handleCourseSelection(this.value)" })
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@*<div class="row mt-2">
+        <div class="col-md-12 justify-content-center">
+            <marquee style="z-index:1;">@ViewBag.News</marquee>
+        </div>
+    </div>*@
+
+
+<div>
+    <input type="hidden" id="hdnStdIdAll" value="@Model.ClientId" />
+    <input type="hidden" id="hdnIndexIsEnquiry" value="@Model.IsEnquiryLogin.ToString()" />
+    <input type="hidden" id="hdnIndexStudentLoginType" value="@Model.StudentLoginType" />
+
+    @*<div>
+            <a href="" data-toggle="modal" data-target="#PopUpRateYourEnq" data-backdrop="static" data-keyboard="false">show popup</a>
+        </div>*@
+
+    @if (Model.StudentAssignment != null)
+    {
+        if (Model.StudentAssignment.TrainerBatchId != 0)
+        {
+            <input type="hidden" id="hdnIndexTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+            <input type="hidden" id="hdnIndexMode" value="@Model.StudentAssignment.Mode" />
+            <input type="hidden" id="hdnIndexIsTC" value="@Model.StudentAssignment.IsTC.ToString()" />
+        }
+        else
+        {
+            <input type="hidden" id="hdnIndexTrainerBatchId" value="0" />
+            <input type="hidden" id="hdnIndexMode" value="@Model.StudentAssignment.Mode" />
+            <input type="hidden" id="hdnIndexIsTC" value="@Model.StudentAssignment.IsTC.ToString()" />
+        }
+    }
+    else
+    {
+        <input type="hidden" id="hdnIndexTrainerBatchId" value="0" />
+        <input type="hidden" id="hdnIndexMode" value="-1" />
+        <input type="hidden" id="hdnIndexIsTC" value="False" />
+    }
+
+
+
+</div>
+
+
+<link href="~/Content/studentcss/select2.min.css" rel="stylesheet" />
+
+<!-- Modal -->
+@using (Ajax.BeginForm("PostBuyExam", "StudentDetail",
+new AjaxOptions
+{
+    OnSuccess = "BuyExamSuccess",
+    OnFailure = "BuyExamFailure",
+    HttpMethod = "POST",
+    InsertionMode = InsertionMode.Replace,
+    OnBegin = "onbegin"
+}))
+{
+    <div class="modal fade" id="buyexam" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h6 class="modal-title">Buy Exam</h6>
+                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 13px;margin-top: -10px;">&times;</button>
+
+                </div>
+                <div class="modal-body" id="buyexambody">
+
+                </div>
+                <div class="modal-footer" id="f1">
+                    @*<button type="button" onclick="clear()" id="btnclose" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>*@
+                    <button type="submit" id="btnsubmit" onclick="commonLOG('Buy Exam button clicked','Buy Exam button clicked from popup', 'LET')" class="btn btn-primary">Buy Exam</button>
+                </div>
+                <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                    <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="~/img/ajax-loader.gif" /></a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <style>
+        .stripe-button-el {
+            display: none !important;
+        }
+    </style>
+
+}
+
+
+<!-- Modal -->
+
+<div class="modal fade" id="coStudentpopUp" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12 form-group" id="coStudentInfo" style="text-align:center;font-weight:bold;">
+
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="PopUpRateYourEnq" class="modal fade" role="dialog" data-bs-keyboard="false" data-bs-backdrop="static">
+    <div class="modal-dialog modal-custom-width-355 modal-dialog-centered">
+        <div class="modal-content text-center" style="overflow: hidden;">
+            <div class="modal-header">
+                <h4 class="modal-title" id="exampleModalLabel">Rate your Experience</h4>
+                <button type="button" onclick="location.href='@Url.Action("LogOut", "Account")'" id="btnclose_final" class="btn-close" data-bs-dismiss="modal">@*<i class="fa-solid fa-x"></i>*@</button>
+            </div>
+            <div class="modal-body d-block" style="overflow-x: auto">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="rate row" style="flex-direction: row-reverse; justify-content:center; align-content: center; width: 100%;">
+                            <input type="radio" id="star5" name="rate" value="5" />
+                            <label for="star5" title="text" style="width:40px;">5 stars</label>
+                            <input type="radio" id="star4" name="rate" value="4" />
+                            <label for="star4" title="text" style="width:40px;">4 stars</label>
+                            <input type="radio" id="star3" name="rate" value="3" />
+                            <label for="star3" title="text" style="width:40px;">3 stars</label>
+                            <input type="radio" id="star2" name="rate" value="2" />
+                            <label for="star2" title="text" style="width:40px;">2 stars</label>
+                            <input type="radio" id="star1" name="rate" value="1" />
+                            <label for="star1" title="text" style="width:40px;">1 star</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <label id="rating-msg" style="color:darkred;"></label>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 mt-4 form-group" id="rate-remark-dv" style="display:none;">
+                        <label>How can we improve your experience? </label>
+                        <textarea rows="5" cols="5" name="rating-for-remark" id="rating-remark" class="form-control"></textarea>
+                        <input type="hidden" id="hdnRating" value="0" />
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="modal-footer text-center" style="justify-content:center;">
+                    <center>
+                        <a href="#" class="btn btn-new-wide" onclick="rSubmit()">Submit</a>
+                    </center>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- Modal Popup -->
+@*<script src="~/Scripts/LET/checkout_v1.js" type="text/javascript"></script>
+    <script src="~/Scripts/LET/overlay.js" type="text/javascript"></script>*@
+
+
+
+<script>
+    try {
+        
+
+
+        const dropdown = $('#ListItem');
+        const tableBody = $('#AssCourseTable tbody');
+        dropdown.empty();
+        tableBody.empty();
+
+        const enquiredCourses = @Html.Raw(Json.Encode(ViewBag.ListItem));
+
+        if (enquiredCourses.length > 1) {
+           
+            $.each(enquiredCourses, function (index, course) {
+
+                var enquiryId = " (" + course.Text.split("(")[1] + ""
+                const option = $('<option></option>').val(course.Value).text(course.Text.split("(")[0] + enquiryId);
+                if (course.Selected) {
+                    option.attr('selected', 'selected');
+                }
+                dropdown.append(option);
+
+                const row = $('<tr></tr>').data('value', course.Value).addClass('selectable-row');
+                const cell = $('<td></td>')
+                    .append($('<span></span>').text(course.Text.split("(")[0]))
+                    .append('<br>')
+                    .append($('<span class="txt-light-gray"></span>').text(enquiryId));
+                row.append(cell);
+                tableBody.append(row);
+            });
+
+
+        }
+       
+    } catch { }
+
+    $(document).on('click', '.selectable-row', function () {
+        const value = $(this).data('value');
+        $('#ListItem').val(value).trigger('change');
+        $('.selectable-row').removeClass('selected');
+        $(this).addClass('selected');
+        $('#staticBackdrop').modal('hide').on('hidden.bs.modal', function () {
+            $('body').removeClass('modal-open');
+            $('.modal-backdrop').remove();
+        });
+
+    });
+
+</script>
+
+
+<script>
+    $(function () {
+
+
+
+        if ($('#hdnIndexIsEnquiry').val() == "False") {
+            if ($('#hdnIndexTrainerBatchId').val() != 0) {
+                fnGetAssignment('@Model.StudentAssignment.searchkey');
+            }
+            else {
+                $('#Assignment').html("");
+                $('#Assignment').html("No Record Found !!!!");
+            }
+        }
+        else {
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/StudentEnquiry',
+                    data: {
+                        stdID_all: $('#hdnStdIdAll').val(),
+                        enquiryId: 0
+                    },
+                    // data: "{'stdID_all': '" + $('#hdnStdIdAll').val() + "'}",
+                    beforeSend: function () {
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#Assignment').html("");
+                        $('#Assignment').html(data);
+                        $('.js-example-basic-single2').select2({
+                            width: '116px'
+                        });
+                        //$("#process").hide();
+                    },
+                    error: function (xhr, status, error) {
+                        //Handle failure here
+                    }
+                });
+
+        }
+    });
+</script>
+
+<script>
+    function fnGetAssignment(Id) {
+        var _sno = Id.split('_')[1];
+        var _utc = Id.split('_')[2];
+
+        // var IsTC = $('#hdnIndexIsTC').val();
+        if (_utc == "False" || _utc == "0") {
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/StudentAssignment',
+                    data: { sel: Id }, //input parameters to action
+                    beforeSend: function () {
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                    },
+                    success: function (data) {
+                        // $('#div-result') -> div in the main view
+                        $('#Assignment').html("");
+                        $('#Assignment').html(data);
+
+                        //$("#process").hide();
+                    },
+                    error: function (xhr, status, error) {
+
+                        //Handle failure here
+
+                    }
+                });
+        }
+        else {
+
+            // window.location.href = "http://localhost:50407/studentDetail/index?S=" + stdID_all + "&" + hdnIndexStudentLoginType + '&A=' + Id1;
+            // window.location.href = "/StudentDetail/Index1/" + stdID_all + "/" + hdnIndexStudentLoginType + '/' + Id1 + '/' + IsTC;
+            window.location.href = "/StudentDetail/Index1?dEnc=" + encodeURIComponent(Id);
+        }
+    }
+    function GetcoursePPT() {
+        var courseId = $("#CourseId").val();
+        var assignmentId = $("#hdnTrainerBatchId").val();
+        if (courseId > 0 && assignmentId > 0) {
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/GetCoursePPT',
+                    data: { courseid: courseId, assignmentid: assignmentId },
+                    success: function (data) {
+                        //var row = $('<tr></tr>');
+                        //$.each(data.Data, function (index, item) {
+
+
+                        //    row.append('<td>' + item.Property1 + '</td>');
+                        //    row.append('<td>' + item.Property2 + '</td>');
+
+                        //    if (item.List && item.List.length > 0 && item.List[0].QMSPicturePath) {
+                        //        var pptLinks = item.List.map(function (ppt, i) {
+                        //            return '<a href="#" onclick="displayPpt(\'' + ppt.QMSPicturePath + '\')">Presentation ' + (i + 1) + '</a>';
+                        //        });
+
+                        //        row.find('td:last').after('<td>' + pptLinks.join('<br>') + '</td>');
+                        //    } else {
+                        //        row.append('<td></td>');
+                        //    }
+                        //});
+
+                        //$('#myTable tbody').append(row);
+                    }
+                });
+        }
+
+    }
+    function displayPpt(pptUrl) {
+        $('#pptIframe').attr('src', pptUrl);
+    }
+    function GetBuyExam_V2(Id, examid, CCEmail, CCName, SCID) {
+        commonLOG('Buy Exam popup opened button clicked','Buy Exam popup opened button clicked','LET')
+        console.log('Examid' + examid);
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetBuyExam_Common',
+                data: { Id: Id, CourseId: $("#CourseId").val(), sid: @Model.ClientId, CCEmail: CCEmail, CCEName: CCName, SCID: SCID }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.indexOf("No Record Found") <= 0) {
+                        $('#buyexambody').html("");
+                        $('#buyexambody').html(data);
+                        $('#ECustomerName').val($("#hdnClientName").val());
+                        $('#EEmail').val($("#hdnClientEmail").val());
+                    }
+                    else {
+                        $(".close").click();
+                        bootbox.alert("Thanks for your request. You will receive a reply within 1 Working days , barring exceptional circumstances.");
+                    }
+
+                }
+            });
+    }
+      function GetBuyExam_V1(Id, examid, CCEmail) {
+        console.log('Examid' + examid);
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetBuyExam',
+                data: { Id: Id, CourseId: $("#CourseId").val(), sid: @Model.ClientId, CCEmail: CCEmail }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#buyexambody').html("");
+                    $('#buyexambody').html(data);
+                    //$("#process").hide();
+                    GetOnloadExam_v1(examid);
+                }
+            });
+    }
+      function GetOnloadExam_v1(ExamId) {
+
+          $.ajax({
+            type: "GET",
+            url: '/StudentDetail/GetExamDetail',
+            data: { vid: $("#VendorId").val(), cid: $("#CountryId").val(), examid: ExamId },
+            success: function (data) {
+                $('#ExamId').val(ExamId);
+                $('#_ExamId').val("");
+                $("CurrencySymbol").val(data.CurencySymbol);
+
+                if (data.Voucher_No != '') {
+                    if (data.Cost) {
+                        $("#MRP_Amount").val(data.MRP.replace(",", ""));
+                        $("#Cost_Amount").val(data.Cost.replace(",", ""));
+                        $("#lblexamFee").show();
+                        $("#lblfee").html($("#CurrencySymbol").val() + " " + data.Cost);
+                        if (data.Cost < data.MRP) {
+                            $("#lblMRP").show();
+                            $("#lblMRP_lbl").show();
+                            $("#lblMRP").html($("#CurrencySymbol").val() + " " + data.MRP);
+                        }
+                        else {
+                            $("#lblMRP").hide();
+                            $("#lblMRP_lbl").hide();
+                        }
+
+                        // $("#country").val($("#CountryId").find("option:selected").text());
+                        $("#ExamName").val(ExamId);
+                        $('#ECustomerName').val($("#hdnClientName").val());
+                        $('#EEmail').val($("#hdnClientEmail").val());
+                    } else {
+                        $("#lblexamFee").hide();
+                    }
+                    $("#VoucherNo").val(data.Voucher_No);
+                    $("#VoucherId").val(data.Voucher_Id);
+                    $("#ValidDate").val(data.ExpDt);
+                } else {
+                    $("#lblviche").hide();
+                    $("#ExamId").val("");
+                }
+            }
+            , error: function (data) {
+              //  console.log(data);
+            }
+        });
+    }
+    function GetBuyExam(Id, examid) {
+        console.log('Examid' + examid);
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetBuyExam',
+
+                data: { Id: Id, CourseId: $("#CourseId").val() }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#buyexam').html("");
+                    $('#buyexam').html(data);
+                    //$("#process").hide();
+                    GetOnloadExam(examid);
+                }
+            });
+    }
+    function GetOnloadExam(ExamId) {
+        $.ajax({
+            type: "GET",
+            url: '/Student/GetExamByVendorId',
+            data: { Id: $("#VendorId").val(), Id2: $("#CountryId").val() },
+            success: function (data) {
+                $('#ExamId').empty();
+                $('#ExamId').append($('<option/>', {
+                    value: "",
+                    text: "Select Exam"
+                }));
+                //$.each(data, function (i, item) {
+                //    $('#ExamId').append($('<option/>', {
+                //        value: item.ExamId,
+                //        text: item.Code
+                //    }));
+                //});
+                $.each(data.Exam, function (i, item) {
+
+
+                    $('#ExamId').append($('<option/>', {
+                        value: item.ExamId,
+                        text: item.Code
+                    }));
+                });
+                if ($('#_ExamId').val() != "0") {
+                    $('#ExamId').val($('#_ExamId').val());
+                }
+                $('#_ExamId').val("");
+                $("CurrencySymbol").val(data.csymbol);
+                if ($('#ExamId').val() != "") {
+                    GetExamFee(ExamId);
+                }
+            }
+            , error: function (data) {
+            }
+        });
+    }
+    function GetExamFee(input) {
+
+        if ($('#ExamId').val() == "") {
+            bootbox.alert("Please Select Exam");
+        } else {
+            $.ajax({
+                type: "GET",
+                url: '/StudentDetail/GetExamFee',
+                data: { ExamId: input, CountryId: $("#CountryId").val(), VId: $("#VendorId").val(), Currency: $("#CurrencySymbol").val() },
+                success: function (data) {
+                    if (data.Voucher.Voucher_No) {
+                        if (data.ExamFee.MRP_Amount) {
+                            //$("#MRP_Amount").val(data.ExamFee.MRP_Amount);
+                            //$("#CurrencySymbol").val(data.ExamFee.CurrencySymbol);
+                            $("#MRP_Amount").val(data.ExamFee.ExamCost.replace(",", ""));
+                            //$("#CurrencySymbol").val(data.ExamFee.CurrencySymbol);
+                            $("#lblexamFee").show();
+                            $("#lblfee").html($("#CurrencySymbol").val() + " " + data.ExamFee.ExamCost);
+                            $("#country").val($("#CountryId").find("option:selected").text());
+                            //$("#ExamName").val($(input).find("option:selected").text());
+                            $("#ExamName").val(input);
+                        } else {
+                            $("#lblexamFee").hide();
+                        }
+
+                        //$("#lblviche").show();
+                        //$("#lblvicheNo").html(data.Voucher.Voucher_Series);
+                        //$("#lblvicheNo").html(data.Voucher.Voucher_No);
+                        $("#VoucherNo").val(data.Voucher.Voucher_No);
+                        $("#VoucherId").val(data.Voucher.Id);
+                        $("#ValidDate").val(data.Voucher.ValidateDate);
+                    } else {
+                        $("#lblviche").hide();
+                        $("#ExamId").val("");
+                    }
+                }
+                , error: function (data) {
+
+
+                }
+            });
+        }
+    }
+    function RecordEmotions(ilomName, cName, cEmail, iEmail, sAssignment, mood, event, tEmail) {
+        event.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Student/RecordEmotions',
+                data: { ilomName: ilomName, cName: cName, cEmail: cEmail, iEmail: iEmail, assignmentId: sAssignment, mood: mood, tEmail: tEmail }, //input parameters to action
+                beforeSend: function () {
+                    //$.LoadingOverlay("show", {
+                    //    image: "",
+                    //    fontawesome: "fa fa-refresh fa-spin",
+                    //    fontawesomeColor: "#468ac4"
+                    //});
+                },
+                complete: function () {
+                    //$.LoadingOverlay("hide");
+                },
+                success: function (data) {
+
+                    if (data.Status == "Success") {
+                        if (mood == "Excellent") {
+                            bootbox.alert("Thank you for your feedback.");
+                        }
+                        else if (mood == "Good") {
+                            bootbox.alert("Thank you for your feedback.");
+                        }
+                        else if (mood == "Average") {
+                            bootbox.alert("Thank you for your feedback. Customer success manager will contact you shortly");
+                        }
+                        else if (mood == "Sad") {
+                            bootbox.alert("Thank you for your feedback. Customer success manager will contact you shortly");
+                        }
+                        else if (mood == "Angry") {
+                            bootbox.alert("Thank you for your feedback. Customer success manager will contact you shortly");
+                        }
+                    }
+                    else {
+                        bootbox.alert("Aww! Please try after some time or contact your event manager.");
+                    }
+                }
+            });
+    }
+    function GetExamOnlyCourses(Id) {
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Student/GetExamOnlyCourses',
+                data: { Id: Id }, //input parameters to action
+                beforeSend: function () {
+                    //$.LoadingOverlay("show", {
+                    //    image: "",
+                    //    fontawesome: "fa fa-refresh fa-spin",
+                    //    fontawesomeColor: "#468ac4"
+                    //});
+                },
+                complete: function () {
+                    //$.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    $('#examOnlyScs').html("");
+                    $('#examOnlyScs').html(data);
+                }
+            });
+    }
+    function GetFeedback(Id, scid) {
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Student/GetFeedback',
+                data: { Id: Id, scid: scid }, //input parameters to action
+                beforeSend: function () {
+                    $('#btnFeedback').hide();
+                    //$.LoadingOverlay("show", {
+                    //    image: "",
+                    //    fontawesome: "fa fa-refresh fa-spin",
+                    //    fontawesomeColor: "#468ac4"
+                    //});
+                },
+                complete: function () {
+                    $('#btnFeedback').hide();
+                    //$.LoadingOverlay("hide");
+                },
+                success: function (data) {
+
+                    var vv = data.success
+                }
+            });
+    }
+    function SendMeetingPreferenceEmail(AssignmentId, cceEmail, cceName, e) {
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Student/MeetingPreference',
+                data: { Id: AssignmentId, name: cceName, email: cceEmail }, //input parameters to action
+                beforeSend: function () {
+                    //$.LoadingOverlay("show", {
+                    //    image: "",
+                    //    fontawesome: "fa fa-refresh fa-spin",
+                    //    fontawesomeColor: "#468ac4"
+                    //});
+                },
+                complete: function () {
+                    //$.LoadingOverlay("hide");
+                },
+
+                success: function (data) {
+                    if (data.Status == "Success") {
+                        bootbox.alert("Request Accepted");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+    }
+    function ConnectivityTest(AssignmentId, e, ilomEmail) {
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Student/ConnectivityTest',
+                data: { Id: AssignmentId, email: ilomEmail }, //input parameters to action
+                beforeSend: function () {
+                    //$.LoadingOverlay("show", {
+                    //    image: "",
+                    //    fontawesome: "fa fa-refresh fa-spin",
+                    //    fontawesomeColor: "#468ac4"
+                    //});
+                },
+                complete: function () {
+                    //$.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.Status == "Success") {
+                        bootbox.alert("Request Accepted");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+    }
+    function RequestSameTrainer(CCeEmail, CceName, trainerName, assignmentId, e, ClientId, trainerTrainerEmail) {
+
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/RequestSameTrainer',
+                data: { email: CCeEmail, name: CceName, tName: trainerName, trainerbatchId: assignmentId, CId: ClientId, trainerTrainerEmail: trainerTrainerEmail }, //input parameters to action
+                beforeSend: function () {
+                    //$('#ajax-loader-cust').show();
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                    //$('#ajax-loader-cust').hide();
+                },
+                success: function (data) {
+                    if (data.Status == "Success") {
+
+                        bootbox.alert("Request Accepted");
+
+                    }
+                    else {
+
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+    }
+    function EnableVm(assignmentId, ClientId, e) {
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/EnableVirtualMachine',
+                data: { trainerbatchId: assignmentId, ClientId: ClientId }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.Status == "Success") {
+                        bootbox.alert("Request accepted! It will take approx 10 minutes to switch on the machine.");
+                        $("#btnEnableVm").hide();
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+    }
+    function GetExam(input) {
+        $.ajax({
+            type: "GET",
+            url: '/Student/GetExamByVendorId',
+            data: { Id: $("#VendorId").val(), Id2: $(input).val() },
+            success: function (data) {
+                $('#ExamId').empty();
+                $('#ExamId').append($('<option/>', {
+                    value: "",
+                    text: "Select Exam"
+                }));
+
+                $.each(data.Exam, function (i, item) {
+                    $('#ExamId').append($('<option/>', {
+                        value: item.ExamId,
+                        text: item.Code
+                    }));
+                });
+
+                if ($('#_ExamId').val() != "0" || $('#_ExamId').val() != "") {
+                    $('#ExamId').val($('#_ExamId').val());
+                    $('#_ExamId').val("");
+                    $('#select2-ExamId-container').text('Select Exam');
+                }
+                $('#select2-ExamId-container').text('Select Exam');
+                $('#_ExamId').val("");
+                $("MRP_Amount").val("");
+                $("#CurrencySymbol").val(data.csymbol);
+                $("#select2-CurrencySymbol-container").text(data.csymbol);
+                $("#lblexamFee").hide();
+
+            }
+            , error: function (data) {
+
+
+            }
+        });
+    }
+    function onchangeExam(input) {
+        //$("#ExamName").val($(input).find("option:selected").text());
+        $("#CountryId").val("");
+        $("#select2-CountryId-container").text("Select Country");
+        $("#lblexamFee").hide();
+        $("MRP_Amount").val("");
+        $("CurrencySymbol").val("");
+        $('#ExamId').empty();
+        $('#ExamId').append($('<option/>', {
+            value: "",
+            text: "Select Exam"
+        }));
+    }
+    function ResetPaperSet(t4h_client_id, paper_set, e, TrackerType, Activity, remark, id, idChk, pset, AQid,NotAtmp) {
+
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/ResetPaperSet',
+                data: { clientid: t4h_client_id, paperset: paper_set }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.message == "Success") {
+                        if ($('#' + paper_set).length) {
+
+                            $('#' + paper_set).text('Attempt Now');
+                            $('#ICOR_' + pset).html('0');
+                            $('#COR_' + pset).html('0 (0%)');
+                            $('#TAQ_' + pset).html('0');
+                            $('#NAATEM_' + pset).html(AQid);
+
+                            if (NotAtmp == "0") {
+                                $('#' + pset).css("display", "none");
+                                //$('#ATMPT_' + pset).css("display", "block");
+                                $('#ATMPT_' + pset).show();
+                            }
+                        }
+                        bootbox.alert("Reset Done !!!!");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+
+        commonLOG(TrackerType, Activity, remark);
+    }
+    function CreatePaperSet(TrainerBatchId, t4h_client_id, CId, mode, Chapter_Id, Chapter_Name, e) {
+
+        e.preventDefault();
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/CreatePaperSet',
+                data: { TrainerBatchId: TrainerBatchId, t4h_client_id: t4h_client_id, CId: CId, mode: mode, Chapter_Id: Chapter_Id, Chapter_Name: Chapter_Name }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.CourseId === undefined || !data.CourseId || data.paper_set === undefined || !data.paper_set) {
+                        var loginUrl = "/Account/Login";
+                        window.location.href = loginUrl;
+                    }
+                    else {
+                        var url = 'https://www.qubits42.com/My_tes?id=' + data.CourseId + '&trainerid=0&clientid=' + t4h_client_id + '&paperset=' + data.paper_set;
+                        //var url = 'https://www.qubits42.com/test/' +  + '/' + ;
+                        // window.open(url, "_blank");
+                        window.location.href = url;
+                    }
+
+                }
+            });
+    }
+    function ResetPaperSet_V1(t4h_client_id, Chapter_Id, CourseId, TrainerBatchId, e, TrackerType, Activity, remark, id, idChk, pset, AQid, NotAtmp) {
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/ResetPaperSet_V1',
+                data: { clientid: t4h_client_id, ChapterId: Chapter_Id, CourseId: CourseId, TrainerBatchId: TrainerBatchId }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.message == "Success") {
+                        bootbox.alert("Reset Done !!!!");
+
+
+                        $('#' + idChk).val(AQid);
+                        $('#ICOR_' + pset).html('0');
+                        $('#COR_' + pset).html('0 (0%)');
+                        $('#TAQ_' + pset).html('0');
+                        $('#NAATEM_' + pset).text(AQid);
+
+                        if (NotAtmp == "0") {
+                            $('#' + pset).css("display", "none");
+                            $('#ATMPT_' + pset).css("display", "block");
+                        }
+                        try {
+                            var checkboxes = document.querySelectorAll('input[name="multiSelectQubit"]');
+                            if (checkboxes != null && checkboxes != undefined) {
+                                checkboxes.forEach(function (checkbox) {
+                                    var ky = checkbox.getAttribute('ky');
+                                    if (ky === Chapter_Id) {
+                                        checkbox.setAttribute('attempted', '0');
+                                        checkbox.setAttribute('correct', '0');
+                                    }
+                                });
+                            }
+
+                        } catch { }
+
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+
+
+        commonLOG(TrackerType, Activity, remark);
+
+    }
+    function ResetPaperSet_V2(t4h_client_id, Chapter_Id, CourseId, TrainerBatchId, e, TrackerType, Activity, remark, id, idChk, pset, AQid, NotAtmp) {
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/ResetPaperSet_V1',
+                data: { clientid: t4h_client_id, ChapterId: Chapter_Id, CourseId: CourseId, TrainerBatchId: TrainerBatchId }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.message == "Success") {
+                        bootbox.alert("Reset Done !!!!");
+
+
+                        $('#' + idChk).val(AQid);
+                        $('#ICOR_' + pset + '_' + Chapter_Id).html('0');
+                        $('#COR_' + pset + '_' + Chapter_Id).html('0 (0%)');
+                        $('#TAQ_' + pset + '_' + Chapter_Id).html('0');
+                        $('#NAATEM_' + pset + '_' + Chapter_Id).text(AQid);
+
+                        if (NotAtmp == "0") {
+                            $('#' + pset + '_' + Chapter_Id).css("display", "none");
+                         //   $('#ATMPT_' + pset + '_' + Chapter_Id).css("display", "block");
+                        }
+                        try {
+                            var checkboxes = document.querySelectorAll('input[name="multiSelectQubit"]');
+                            if (checkboxes != null && checkboxes != undefined) {
+                                checkboxes.forEach(function (checkbox) {
+                                    var ky = checkbox.getAttribute('ky');
+                                    if (ky === Chapter_Id) {
+                                        checkbox.setAttribute('attempted', '0');
+                                        checkbox.setAttribute('correct', '0');
+                                    }
+                                });
+                            }
+                            $("#TR_" + Chapter_Id).attr("bgcolor", "white");
+
+
+                        } catch { }
+
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+
+
+        commonLOG(TrackerType, Activity, remark);
+
+    }
+
+    function ResetPaperSet_V3(t4h_client_id, Chapter_Id, CourseId, TrainerBatchId, e, TrackerType, Activity, remark) {
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/ResetPaperSet_V1',
+                data: { clientid: t4h_client_id, ChapterId: Chapter_Id, CourseId: CourseId, TrainerBatchId: TrainerBatchId }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.message == "Success") {
+                        bootbox.alert("Reset Done !!!!");
+
+                        GetQubitsData();
+                        //$('#' + idChk).val(AQid);
+                        //$('#ICOR_' + pset).html('0');
+                        //$('#COR_' + pset).html('0 (0%)');
+                        //$('#TAQ_' + pset).html('0');
+                        //$('#NAATEM_' + pset).text(AQid);
+
+                        //if (NotAtmp == "0") {
+                        //    $('#' + pset).css("display", "none");
+                        //    $('#ATMPT_' + pset).css("display", "block");
+                        //}
+                        //try {
+                        //    var checkboxes = document.querySelectorAll('input[name="multiSelectQubit"]');
+                        //    if (checkboxes != null && checkboxes != undefined) {
+                        //        checkboxes.forEach(function (checkbox) {
+                        //            var ky = checkbox.getAttribute('ky');
+                        //            if (ky === Chapter_Id) {
+                        //                checkbox.setAttribute('attempted', '0');
+                        //                checkbox.setAttribute('correct', '0');
+                        //            }
+                        //        });
+                        //    }
+
+                        //} catch { }
+
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+
+
+        commonLOG(TrackerType, Activity, remark);
+
+    }
+
+    function CreatePaperSet_v1(TrainerBatchId, t4h_client_id, CId, mode, Chapter_Id, TestType, e, id, idChk) {
+        var moduleCard = document.querySelector(`.moduleCard[data-module-id="${id}"]`);
+        var noOfQ = 0;
+        if (moduleCard) {
+
+            noOfQ = moduleCard.querySelector('.CustomeQuestionQbts').value;
+        }
+
+        if (noOfQ == "0" || noOfQ == "" || parseInt(noOfQ) < 0) {
+            alert("Please Enter no of Questions !!!!");
+        }
+       
+        else {
+
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/CreatePaperSet_1',
+                    data: { TrainerBatchId: TrainerBatchId, t4h_client_id: t4h_client_id, CId: CId, mode: mode, Chapter_Id: Chapter_Id, TestType: TestType, noOfQ: noOfQ }, //input parameters to action
+                    beforeSend: function () {
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                    },
+                    success: function (data) {
+
+                        if (data.CourseId === undefined || !data.CourseId || data.paper_set === undefined || !data.paper_set) {
+                            var loginUrl = "/Account/Login";
+                            window.location.href = loginUrl;
+                        }
+                        else {
+                            var url = 'https://www.qubits42.com/My_tes?id=' + data.CourseId + '&trainerid=0&clientid=' + t4h_client_id + '&paperset=' + data.paper_set;
+                            //var url = 'https://www.qubits42.com/test/' +  + '/' + ;
+                            //window.location.href = url;
+                            window.open(url, "_blank");
+                        }
+
+
+                    }
+                });
+
+
+
+            commonLOG("Attempt Qubits", "Attempt Qubits", "Attempt Qubits");
+
+        }
+
+    }
+
+     function CreatePaperSet1(TrainerBatchId, t4h_client_id, CId, mode, Chapter_Id, TestType, e, id, idChk) {
+       // e.preventDefault();
+        //alert($('#' + id).val());
+        var noOfQ = $('#' + id).val();
+        var chk_noOfQ = $('#' + idChk).val();
+
+        if (noOfQ == "0" || noOfQ == "" || parseInt(noOfQ) <0) {
+            alert("Please Enter no of Questions !!!!");
+        }
+        else if (parseInt(noOfQ) > chk_noOfQ)
+        {
+            alert("Input cannot be more than " + chk_noOfQ + " !!!!");
+        }
+        else {
+
+
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/CreatePaperSet_1',
+                    data: { TrainerBatchId: TrainerBatchId, t4h_client_id: t4h_client_id, CId: CId, mode: mode, Chapter_Id: Chapter_Id, TestType: TestType, noOfQ: noOfQ }, //input parameters to action
+                    beforeSend: function () {
+                        $.LoadingOverlay("show", {
+                            image: "",
+                            fontawesome: "fa fa-refresh fa-spin",
+                            fontawesomeColor: "#468ac4"
+                        });
+                    },
+                    complete: function () {
+                        $.LoadingOverlay("hide");
+                    },
+                    success: function (data) {
+
+                        if (data.CourseId === undefined || !data.CourseId || data.paper_set === undefined || !data.paper_set) {
+                            var loginUrl = "/Account/Login";
+                            window.location.href = loginUrl;
+                        }
+                        else {
+                            var url = 'https://www.qubits42.com/My_tes?id=' + data.CourseId + '&trainerid=0&clientid=' + t4h_client_id + '&paperset=' + data.paper_set;
+                        //var url = 'https://www.qubits42.com/test/' +  + '/' + ;
+                            window.location.href = url;
+                                //window.open(url, "_blank");
+                        }
+
+
+                    }
+                });
+
+
+
+            commonLOG("Attempt Qubits","Attempt Qubits","Attempt Qubits");
+
+        }
+
+    }
+    function GetModuleWiseFeedbackData(CourseId) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetModuleWiseFeedbackData',
+                data: { CourseId: CourseId },
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    $('#dvModuleWiseFeedback').html("");
+                    $('#dvModuleWiseFeedback').html(data);
+                }
+            });
+    }
+</script>
+
+<script>
+    function ReferenceSaved(response) {
+        if (response.status) {
+            debugger
+            $(".close").click();
+            $(".popup-close").click();
+            //$("#alternateEmail").val("");
+            //$("#confirmAlternateEmail").val("");
+            UpdatePopup();
+        } else {
+            bootbox.alert(response.message);
+        }
+    }
+</script>
+
+<script>
+    function FBRequested(response) {
+        if (response.Status == "Success") {
+            $(".close").click();
+            $("#fb-LET-student-feedback").val("");
+            $('#SF_EMO_SELECTED').val('0');
+            bootbox.alert("Feedback Submitted Successfully !!!!");
+        } else {
+
+            $('#SF_EMO_SELECTED').val('0');
+            bootbox.alert(response.Msg);
+        }
+    }
+    function TBTRequested(response) {
+        if (response.Status) {
+            $(".close").click();
+            bootbox.alert("Thanks for your request. We will get back to you soon.");
+        } else {
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function FeedbackReq(response) {
+        if (response.Status) {
+            $(".close").click();
+            bootbox.alert("Feedback submitted Successfully.");
+        } else {
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function AskQuestionReq(response) {
+        if (response.Status) {
+            $(".close").click();
+            bootbox.alert("Submitted Successfully.");
+        } else {
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function SecondaryEmailReq(response) {
+
+        if (response.Status) {
+
+            $(".close").click();
+            bootbox.alert("Updated Successfully.");
+            //bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //});
+
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function OnSecondaryEmailReqFailure(response) {
+        bootbox.alert("Oops! Something went wrong");
+    }
+    function countryUpdateReq(response) {
+
+        if (response.Status) {
+            $(".close").click();
+            bootbox.alert("Updated Successfully.");
+            // bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //}) ;
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function enquiryLoginVendorUpdateReq(response) {
+
+        if (response.Status) {
+            $(".close").click();
+            $('#IdVendorName').text(response.vendorName);
+            bootbox.alert("Updated Successfully.");
+            //bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //});
+
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function CommonReqSuccess(response) {
+        if (response.Status == "Success") {
+            $(".close").click();
+            bootbox.alert(response.Message);
+        } else {
+            bootbox.alert(response.Message);
+        }
+    }
+    function CommonReqFailure(response) {
+        bootbox.alert(response.Message);
+    }
+    function enquirySecondaryEmailReq(response) {
+
+        if (response.Status) {
+
+            $(".close").click();
+            $('#IDSecondaryEmail').text(response.email);
+            bootbox.alert("Updated Successfully.");
+            //bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //});
+
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function enquiryCountryReq(response) {
+
+        if (response.Status) {
+
+            $(".close").click();
+            $('#IdCountryName').text(response.country);
+            bootbox.alert("Updated Successfully.");
+            //bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //});
+
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function enquiryDeleteSecondaryEmailReq(response) {
+
+        if (response.Status) {
+
+            $(".close").click();
+            $('#lblSecondary1').show();
+
+
+            $('#lblSecondary2').hide();
+            $('#btnEnqUpdateSecondaryEmail').show();
+            $('#btnEnqDeleteSecondaryEmail').hide();
+            $('#IDSecondaryEmail').text('');
+            $('#IDSecondaryEmail').hide();
+
+            bootbox.alert("Deleted Successfully.");
+            //bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //});
+
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function enquiryUpdateSecondaryEmailReq(response) {
+
+        if (response.Status) {
+
+            $(".close").click();
+            $('#IDSecondaryEmail').show();
+            $('#IDSecondaryEmail').text(response.email);
+            $('#hdnSecondaryEmailFlag').val(response.email);
+            $('#lblSecondary1').hide();
+            $('#lblSecondary2').show();
+
+            $('#btnEnqUpdateSecondaryEmail').hide();
+            $('#btnEnqDeleteSecondaryEmail').show();
+
+            bootbox.alert("Updated Successfully.");
+            //bootbox.alert({
+            //    message: "Updated Successfully.",
+            //    callback: function () { location.reload(true); }
+            //});
+
+        } else {
+
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+    function OnCountryUpdateReqFailure(response) {
+        bootbox.alert("Oops! Something went wrong");
+    }
+    function FeedbackMsg(url) {
+        //bootbox.alert('hello');
+        var seconds = 2;
+        $('#btnFeedbackRequiredPopup').click();
+        //$("#popupFeedBackRequiredMsg").modal('show');
+        // $("#popupFeedBackRequiredMsg").show();
+        setInterval(function () {
+
+            seconds--;
+            if (seconds == 0) {
+                //  $("#popupFeedBackRequiredMsg").modal('hide');
+                window.location = url;
+            }
+        }, 1000);
+        // $('#popupFeedBackRequiredMsg').show();
+        //bootbox.alert("Feedback submitted Successfully.");
+        //setTimeout(() => {
+        //    alert("test");
+        //}, 5000);
+
+        // $('#popupFeedBackRequiredMsg').show();
+        //setTimeout(function () { $('#popupFeedBackRequiredMsg').hide(); }, 3000);
+        // setInterval
+        // $("#testUrl").show().delay(500000).fadeOut();
+        //  $("#popupFeedBackRequiredMsg").show();
+
+        //$("#popupFeedBackRequiredMsg").delay(3000).hide(1);
+        //setTimeout(function () {
+        //    $("#popupFeedBackRequiredMsg").show();
+        //}, 3000);
+
+        //  window.location.href = url;
+    }
+    function EmailTrainerScheduleClickedByClient(trainer, CCE, assignmentid, clientName, e, cceemailid, StdEmail, SCID, ClientId, CourseId) {
+        e.preventDefault();
+
+        $('#viewTrainerSchedule').modal('show');
+
+        //$.ajax(
+        //    {
+        //        type: 'POST',
+        //        url: '/Student/EmailTrainerScheduleClickedByClient',
+        //        data: { trainer: trainer, CCE: CCE, assignmentid: assignmentid, clientName: clientName, cceemailid: cceemailid, StdEmail: StdEmail, SCID: SCID, ClientId: ClientId, CourseId: CourseId }, //input parameters to action
+        //        beforeSend: function () {
+        //        },
+        //        complete: function () {
+
+        //        },
+        //        success: function (data) {
+
+        //        }
+        //    });
+
+    }
+    function UpdateExamResult(ClientId, examid, result, TrainerBatchId, SCID, e) {
+
+        var dateL = "01/01/1900";
+
+        if (result == 'Later') {
+            dateL = $('#datepicker_Later').val();
+        }
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/updateExamPass',
+                data: { ClientId: ClientId, examid: examid, result: result, TrainerBatchId: TrainerBatchId, SCID: SCID, dateL: dateL }, //input parameters to action
+                beforeSend: function () {
+                },
+                complete: function () {
+
+                },
+                success: function (data) {
+                    if (data.Status == "Success") {
+                        bootbox.alert("Updated Successfully !!!!");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing.");
+                    }
+                }
+            });
+    }
+    function UpdateStudentObjective(ClientId, TrainerBatchId, TrainerEmail, TrainerName, StdEmail, StdName, opt, CCEmail, ExamCode, e) {
+
+        e.preventDefault();
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/UpdateStudentObjective',
+                dataType: 'json',
+                data: { ClientId: ClientId, TrainerBatchId: TrainerBatchId, TrainerEmail: TrainerEmail, TrainerName: TrainerName, StdEmail: StdEmail, StdName: StdName, opt: opt, CCEmail: CCEmail, ExamCode: ExamCode }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.Status == "Success") {
+                        bootbox.alert("Updated Successfully !!!!");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing.");
+                    }
+                }
+            });
+    }
+    function ViewResume(TrainerEmpId, e, TrackerType, Activity, remark) {
+        e.preventDefault();
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/ViewResume',
+                dataType: 'json',
+                data: { TrainerEmpId: TrainerEmpId }, //input parameters to action
+                beforeSend: function () {
+                },
+                complete: function () {
+                },
+                success: function (data) {
+
+                    if (data.link == "") {
+                        bootbox.alert("Oops! Issue while processing.");
+                    }
+                    else {
+
+                        var bb = data.link;
+
+                        window.open(data.link, '_blank');
+                    }
+                }
+            });
+        commonLOG(TrackerType, Activity, remark);
+    }
+    function GetCoStudent(TrainerBatchId, event) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/GetCostudent',
+                data: { Id: TrainerBatchId }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+
+                    $('#coStudentInfo').html("");
+                    $('#coStudentInfo').html(data);
+                }
+            });
+    }
+    function OfflineQuibitsReq(StdName, CName, TrainerBatchId, e) {
+        e.preventDefault();
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/RequestOfflineQubits',
+                dataType: 'json',
+                data: { StdName: StdName, CName: CName, TrainerBatchId: TrainerBatchId }, //input parameters to action
+                beforeSend: function () {
+                    return confirm("Do you want to continue?");
+                },
+                complete: function () {
+                },
+                success: function (data) {
+
+
+                    if (data.status == "Success") {
+                        bootbox.alert("Request submitted successfully.");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing.");
+                    }
+                }
+            });
+    }
+    function NotFamiliarWithZoomTeams(CCeEmail, CceName, trainerName, assignmentId, e, ClientId, trainerTrainerEmail, opt, StdName) {
+
+        e.preventDefault();
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/NotFamiliarWithZoomTeams',
+                data: { email: CCeEmail, name: CceName, tName: trainerName, trainerbatchId: assignmentId, CId: ClientId, trainerTrainerEmail: trainerTrainerEmail, opt: opt, StdName: StdName }, //input parameters to action
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.Status == "Success") {
+                        bootbox.alert("Submitted Succesfully");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                    //$("#process").hide();
+                }
+            });
+
+
+
+    }
+</script>
+
+<script>
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+
+<script>
+    function commonLOG(TrackerType, Activity, remark) {
+
+        if (TrackerType == 'Flexi Recording keyword search') {
+            remark =  $("#SearchFlexiKeyword").val();
+        }
+
+        if (TrackerType == 'View Powerpoint presentation') {
+            handleModalHidden();
+        }
+        var LoginType = 'STUDENT';
+        // for Tracking
+        $.ajax({
+            url: '/StudentDetail/LOG_C/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "', 'clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','TrackerType': '" + TrackerType + "','Activity':'" + Activity + "' ,'LoginType':'" + LoginType + "' ,'remark':'" + remark + "' }",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+    }
+    function rSubmit() {
+
+        $('#rating-msg').text('');
+        var rating = $('#hdnRating').val();
+        var remark = '';
+
+        if (rating == '1' || rating == '2' || rating == '3') {
+            remark = $('#rating-remark').val();
+        }
+
+        if (rating == '0') {
+            $('#rating-msg').text('Please provide the Rating');
+        }
+        else if ((rating == '1' || rating == '2' || rating == '3') && remark == '')
+        {
+            $('#rating-msg').text('How can we improve your experience?');
+        }
+        else {
+
+
+            // for Tracking
+            $.ajax({
+                url: '/StudentDetail/SubmitRating/',
+                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "', 'clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','rating': '" + $('#hdnRating').val() + "','remark':'" + remark + "','cemail': '" + $('#hdnCCEEMail').val() + "','IlomEmail':'" + $('#hdnIlomEmail').val()+"'   }",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                beforeSend: function () {
+                    //$('#ajax-loader-cust').show();
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                    //$('#ajax-loader-cust').hide();
+                },
+                success: function (data) {
+                    $('#PopUpRateYourEnq').hide();
+                    if (data.Status == "Success") {
+                        bootbox.alert("Thank You");
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing.");
+                    }
+                    setTimeout(function () {  location.href='@Url.Action("LogOut", "Account")'; }, 2000);
+
+                },
+                error: function (response) {
+
+                },
+                failure: function (response) {
+
+                }
+            });
+        }
+    }
+</script>
+
+<script>
+    $("#star1").click(function () {
+        $('#rate-remark-dv').show();
+        $('#hdnRating').val('1');
+    });
+
+    $("#star2").click(function () {
+        $('#rate-remark-dv').show();
+        $('#hdnRating').val('2');
+    });
+
+    $("#star3").click(function () {
+        $('#rate-remark-dv').show();
+        $('#hdnRating').val('3');
+    });
+
+    $("#star4").click(function () {
+        $('#rate-remark-dv').hide();
+        $('#hdnRating').val('4');
+    });
+
+    $("#star5").click(function () {
+        $('#rate-remark-dv').hide();
+        $('#hdnRating').val('5');
+    });
+</script>
+
+@*<script src='https://cdn.jsdelivr.net/gh/tomik23/circular-progress-bar@latest/docs/circularProgressBar.min.js'></script>
+    <script src='https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.2.0/highlight.min.js'></script>
+    <script src='~/assets/js/QubiteProgressBarScript.js'></script>*@

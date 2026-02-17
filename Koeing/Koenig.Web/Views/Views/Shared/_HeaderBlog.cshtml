@@ -1,0 +1,268 @@
+﻿@{
+    System.Globalization.TextInfo textInfo1 = new System.Globalization.CultureInfo("en-US", false).TextInfo;
+    string country = string.Empty;
+    string City = string.Empty;
+    if (Request.UrlReferrer != null)
+    {
+        if (!string.IsNullOrEmpty(Request.UrlReferrer.Query))
+        {
+
+            var Query = Request.UrlReferrer.Query.Replace("?", "");
+            var Queryarr = Query.Split('&');
+            var QueryValue = Queryarr.Where(x => x.ToLower().Contains("country")).FirstOrDefault();
+            if (!string.IsNullOrEmpty(QueryValue))
+            {
+                country = QueryValue.Split('=')[1];
+
+            }
+        }
+    }
+
+    if (string.IsNullOrEmpty(country))
+    {
+        if (Request.QueryString != null)
+        {
+            country = Request.QueryString["country"];
+        }
+    }
+
+    if (!string.IsNullOrEmpty(country))
+    {
+
+        if (country.ToLower() == "uk")
+        { country = "united kingdom"; }
+        else if (country.ToLower() == "nz")
+        { country = "new zealand"; }
+        else if (country.ToLower() == "us")
+        { country = "united states"; }
+        else if (country.ToLower() == "usa")
+        { country = "united states"; }
+    }
+
+    if (string.IsNullOrEmpty(country))
+    {
+        country = SelectHelper.GetCountryName().ToLower();
+    }
+
+    var ContinentName = SelectHelper.GetContinentName(country);
+    City = SelectHelper.GetCityName();
+
+    //var VisitedPages = Koenig.Web.Utility.CustomCookies.GetCookie().Select(x => new { x.Name, x.Url }).Distinct().ToList();
+    var _PageName = Koenig.Web.Utility.CustomCookies.PageName;
+    var _Url = Koenig.Web.Utility.CustomCookies.Url;
+    if (!string.IsNullOrEmpty(_PageName) && !string.IsNullOrEmpty(_Url))
+    {
+        Koenig.Web.Utility.CustomCookies.AddCookie(_PageName, _Url);
+    }
+    else if (_PageName == "Home" && _Url == "")
+    {
+        Koenig.Web.Utility.CustomCookies.AddCookie(_PageName, _Url);
+    }
+
+}
+
+
+<header class="main-header">
+    <style>
+        @@media screen and (max-width: 600px) {
+            .fixed-top-header {
+                position: fixed!important;
+                z-index: 99;
+            }
+
+            .fixed-top-header .col-md-8 {
+                display: none;
+            }
+
+            .fixed-top-header {
+                width: 100%;
+                padding: 12px;
+                background: white;
+            }
+
+            .fixed-top-header .row {
+                border: none !important;
+            }
+        }
+        .countryChang {
+            display: inline;
+            margin-left: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6b777e;
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 12px;
+        }
+
+        h2 {
+            font-size: 25px;
+            font-weight: bold;
+            margin: 12px;
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 12px;
+        }
+
+        h4 {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 12px;
+        }
+
+        h5 {
+            font-size: 17px;
+            font-weight: bold;
+            margin: 12px;
+        }
+
+        h6 {
+            font-size: 15px;
+            font-weight: bold;
+            margin: 12px;
+        }
+
+
+        p {
+            text-align: justify
+        }
+
+        .padsk {
+            padding: 0 0 0 5px;
+        }
+    </style>
+
+    <section id="menu-sec" style="display:none;">
+
+        <div class="container">
+            <div class="row">
+
+                
+                <div class="col-md-9">
+                    <nav class="main-nav w-100">
+                        @{ Html.RenderAction("TopMenu", "Navigation"); }
+                    </nav><!-- .main-nav -->
+                </div>
+
+            </div>
+
+
+            <div class="row justify-content-center">
+                <div class="col-md-7">
+                    <section id="search-bar" class=" mob-search">
+                        <div class="social-links">
+                            @Html.Partial("~/Views/Home/Partial/_SearchBar.cshtml", null, new ViewDataDictionary())
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <div class="clearfix"></div>
+    <!-- #header -->
+
+
+    <style>
+        @@media only screen and (min-device-width :320px) and (max-device-width :480px) {
+            .horizontal-menu-mobile {
+                background-color: #efecec;
+                display: flex;
+                /*width: 342px;*/
+                overflow-x: scroll;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 3px;
+                margin-bottom: 10px;
+            }
+
+                .horizontal-menu-mobile li:not(:last-child) {
+                    border-right: 1px solid rgba(114, 124, 135, 0.2);
+                }
+
+            .main-nav a {
+                padding: 12px 11px;
+                color: #4e72b5;
+            }
+
+            .horizontal-menu-mobile li {
+            }
+
+            #menu-sec {
+                height: auto;
+                /*float: left;*/
+            }
+
+            .main-nav .sub-menu-big > a:after {
+                content: "\f107";
+                display: none;
+            }
+
+            .flip-horizontal-top {
+                font-size: 20px;
+            }
+        }
+
+        .btn-search {
+            padding: .465rem .75rem !important;
+            border-radius: 0 .25rem .25rem 0 !important;
+        }
+
+        .search-input {
+            padding: .375rem .65rem !important;
+        }
+    </style>
+
+
+
+    <section id="hederVendor" class="d-none d-lg-block">
+        <div class="container clearfix">
+                <div class="col-md-12 px-0">
+                    <div id="poptagsindia" class="pop-tags">
+                        <ul class="vendor-ul">
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "corporate-it-training-courses"})">All</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "fundamentals-certification-training-courses"})">Fundamental Series</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "microsoft-training-certification-courses"})">Microsoft</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "vmware-training-certification-courses"})">VMware</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "cisco-training-certification-courses"})">Cisco</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "open-source-training-and-certification-courses"})">Open Source</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "oracle-training-certification-courses"})">Oracle</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "axelos-training-certification-courses"})">Axelos</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "microsoft-dynamics-training-certification-courses"})">Microsoft Dynamics</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "ec-council-training-certification-courses"})">EC-Council</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "aws-training"})">AWS</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "comptia-training-certification-courses"})">CompTIA</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "isaca-information-systems-audit-control-association-training-courses"})">ISACA</a></li>
+                            <li><a href="@Url.Action("Details","Course",new {courseUrl= "enquiry-form"})"><img src="~/images/enq-tab-img-new.png" /></a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+    </section>
+
+    <div class="row justify-content-center m-0" style="background: white; border-bottom: 1px solid #00000038;">
+        <div class="col-md-2 pt-2 padsk logo">
+            <div id="logo" class="scrollto display-inline">
+                <img src="/img/logo.png" alt="" width="135" height="39" class="img-fluid cursor-pointer">
+            </div>
+            <p class="countryChang">India</p>
+        </div>
+        <div class="col-md-8 pt-3 pb-2">
+            <section id="search-bar" class="">
+                <div class="social-links">
+                    @Html.Partial("~/Views/Home/Partial/_SearchBar.cshtml", null, new ViewDataDictionary())
+                </div>
+            </section>
+        </div>
+    </div>
+</header>
+
+<div id="DemoRequest" style="display: none"></div>

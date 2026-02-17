@@ -1,0 +1,1400 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@{
+
+    var sty = "";
+    var display = 0;
+    var lbl = 0;
+    var i = 1;
+    //var cnt = 0;
+
+    var tst = 1;
+    var un = "_";
+    var fm = "Cust";
+    var chkk = "chkk";
+
+    var Taq = "TAQ";
+    var COR = "COR";
+    var InCOR = "ICOR";
+    var NATTM = "NAATEM";
+
+    var RST = "RST";
+    var ATMPT = "ATMPT";
+    var showChooseNoOfQuestionColumn = false;
+    var vvList = ViewBag.ListQubits;
+    var cnt = vvList.Count;
+
+}
+
+
+@if (Model != null && Model.qubitPrePostTest.Count > 0 && Model.IsQubitsAvailable == true)
+{
+
+    <div class="row" style="margin-bottom:20px;">
+        <div class="col-md-3">
+            @*<div class="qubitBtn" id="yourAcclaimRequest">
+                <button class="qubitBtnRYA" onclick="YC_Certificate()">Request for Your Acclaim</button>
+            </div>*@
+        </div>
+        <div class="col-md-6">
+            <div class="qubitTwoBtn">
+                <button class="LongAnswerBtn" id="LongAnswerBtn" style="display:none;" onclick="viewLongAnswerComponent();">Long Answer</button>
+                <button class="MCQBtn" id="QbtsMCQBtn" onclick="viewMcqComponent();">MCQ</button>
+            </div>
+        </div>
+        @*@if (cnt > 2)
+        {
+            <div class="col-md-3">
+                <div class="SelectCourseMain">
+                    <button class="SelectCourse" onclick="ShowCourseDrop();">
+                        <span id="selectedCourse">Change Course</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <ul class="CoursesDrop" id="courseDropDown" style="display: none;">
+                        @foreach (var item in vvList)
+                        {
+                            if (item.Text != "Change Course")
+                            {
+                                <li onclick="getSelectedQubits('@item.Value','@item.Text')">
+                                    @item.Text
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                </div>
+            </div>
+        }*@
+    </div>
+    <div id="mcqMain" style="display:block">
+
+        @if (Model.qubitPrePostTest.Count > 0 && Model.IsQubitsAvailable == true)
+        {
+            {
+
+                showChooseNoOfQuestionColumn = Model.qubitPrePostTest.Where(x => x.PaperType.ToLower() != "pre" && x.PaperType.ToLower() != "post").Sum(x => x.TotalNoOfActiveQuestion) > 0;
+            }
+
+            foreach (var qId in Model.qubitPrePostTest)
+            {
+                if (qId.cStartDate.Date > DateTime.Now.Date)
+                {
+                    lbl = 1;
+                }
+                else if (qId.cStartDate.Date == DateTime.Now.Date)
+                {
+                    lbl = 3;
+                }
+                else
+                {
+                    lbl = 2;
+                }
+
+                if (qId.PaperType.ToLower() == "pre")
+                {
+                    display = 1;
+                }
+                else if (Convert.ToDateTime(qId.cStartDate).Date <= DateTime.Now.Date && qId.PaperType.ToLower() != "pre")
+                {
+                    display = 1;
+                }
+            }
+
+            if (display == 1)
+            {
+                if (false && ((Model.StudentAssignment.EndDate != null && Model.StudentAssignment.EndDate <= DateTime.Now) || Model.StudentAssignment.EndDate == null))
+                {
+                    <div class="round-box Qubits-cert-div" style="margin-bottom:25px;margin-top:10px;">
+                        <h6 class="mb-0" id="dvCertificate">
+                            <div class="col-12 col-sm-12 col-xs-12" style="text-align:center;">
+                                <label id="yourAcclaimQubitsRequest">
+                                    @if (Model.QubitScore >= 40)
+                                    {
+                                        <b>
+                                            <a id="reqQCert" class="text-white" target="_blank" onclick="YC_QCertificate()">Download your Qubits Certificate now!</a>
+                                        </b>
+                                    }
+                                    else
+                                    {
+                                        <span>Qubits certificate can be downloaded after you secure minimum 40% score. </span>
+                                    }
+                                </label>
+                            </div>
+                        </h6>
+                    </div>
+                }
+                <div class="row mb-3">
+
+                    @if (lbl == 1)
+                    {
+                        <div class="col-md-9">
+                            <h6 class="mb-0"><b>Please take the Pre-Course Test</b></h6>
+                            @if (!String.IsNullOrEmpty(Model.StudentAssignment.QubitsLiveLink))
+                            {
+                                <a href="https://www.qubits42.com/live/@Model.StudentAssignment.QubitsLiveLink" onclick="commonLOG('Qubits Live Link Clicked Via LET Student', 'Qubits Live Link Clicked Via LET Student', 'LET STUDENT');">(Join Qubits Live)</a>
+                            }
+                        </div>
+
+                        if (cnt > 2)
+                        {
+
+                            <div class="col-md-3 d-flex justify-content-center">
+                                @Html.DropDownList("ListQubits", null, new { id = "ListQubits", onchange = "getSelectedQubits(this.value)", @class = "form-select width-fit text-center", style = "font-size: 18px; background-color: #e9e9e9;width:300px;" })
+                            </div>
+                        }
+
+                        <div class="col-12 col-sm-12 col-xs-12">
+                            @if (Model.StudentAssignment.PrePostTest == true)
+                            {
+                                <span>
+                                    <b>(Pre-Training Test and Post-Training Test is Mandatory as per your employer.)</b>
+                                </span>
+                            }
+                        </div>
+                    }
+                    else if (lbl == 3)
+                    {
+                        <div class="col-md-9">
+                            <h4 class="mb-0">
+                                <b>Qubits  <label id="percentile">Score : percentile</label> </b>
+                                @if (!String.IsNullOrEmpty(Model.StudentAssignment.QubitsLiveLink) && Model.StudentAssignment.QubitsLiveLink != "0")
+                                {
+                                    <a href="https://www.qubits42.com/live/@Model.StudentAssignment.QubitsLiveLink">(Join Qubits Live)</a>
+                                }
+                                @if ((Model.StudentAssignment.SCID == 376293 && Model.QubitScore >= 67.5m) || (Model.StudentAssignment.SCID != 376293))
+                                {
+                                <b id="yourAcclaimRequest">
+                                    <font size="4px"> <a id="reqCert" class="qubitBtnRYA" style="margin-right:2px; padding: 10px 12px;" onclick="YC_Certificate()"> Request for Your Acclaim </a></font>
+                                </b>
+                                }
+
+                                @if (Model.QubitScore >= 60)
+                                {
+                                    <b>
+                                        <font size="4px">
+                                            <a class="grey-btns text-white" target="_blank" onclick="commonLOG('Qubits certificate download','Qubits certificate download','Qubits certificate download')"
+                                               href="https://rms.koenig-solutions.com/Trainer/exportPdfQubits.aspx?cltid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId&crseid=@Model.StudentAssignment.CourseId">Download Qubits Certificate</a>
+                                        </font>
+                                    </b>
+                                }
+
+                                @*@if (Model.QubitScore >= 80)
+                                {
+                                    <b id="yourAcclaimQubitsRequest">
+                                        <font size="4px"> <a id="reqQCert" style="font-size: initial; color: blue; font-weight: normal;border-style:solid;padding:5px 5px 5px 5px;" onclick="YC_QCertificate()">Claim Qubits Certificate</a></font>
+                                    </b>
+                                }*@
+                            </h4>
+                        </div>
+
+
+                        if (cnt > 1)
+                        {
+                            <div class="col-md-3 d-flex justify-content-center">
+                                @Html.DropDownList("ListQubits", null, new { onchange = "getSelectedQubits(this.value)", @class = "form-select width-fit text-center", style = "font-size: 18px; background-color: #e9e9e9;width:300px;" })
+                            </div>
+                        }
+
+
+                        <div class="col-12 col-sm-12 col-xs-12">
+                            @if (Model.StudentAssignment.PrePostTest == true)
+                            {
+                                <span>
+                                    <b>(Pre-Training Test and Post-Training Test is Mandatory as per your employer.)</b>
+                                </span>
+                            }
+                            <br />
+
+                        </div>
+
+                    }
+                    else if (lbl == 2)
+                    {
+                        <div class="col-md-9">
+                            <h4 class="mb-0">
+                                <b>
+                                    Qubits
+                                    <label id="percentile">Score : percentile</label>
+                                </b>
+                                @if (!String.IsNullOrEmpty(Model.StudentAssignment.QubitsLiveLink) && Model.StudentAssignment.QubitsLiveLink != "0")
+                                {
+                                    <a href="https://www.qubits42.com/live/@Model.StudentAssignment.QubitsLiveLink">(Join Qubits Live)</a>
+                                }
+
+                                <b id="yourAcclaimRequest">
+                                    <font size="4px">   <a id="reqCert" class="qubitBtnRYA" style="margin-right: 2px; padding: 10px 12px;" onclick="YC_Certificate()">Request for Your Acclaim</a></font>
+                                </b>
+
+
+                                @if (Model.QubitScore >= 60)
+                                {
+                                    <b>
+                                        <font size="4px">
+                                            <a class="grey-btns text-white" target="_blank" href="https://rms.koenig-solutions.com/Trainer/exportPdfQubits.aspx?cltid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId&crseid=@Model.StudentAssignment.CourseId"
+                                               onclick="commonLOG('Qubits certificate download','Qubits certificate download','Qubits certificate download')">Download Qubits Certificate</a>
+                                        </font>
+                                    </b>
+                                }
+                                @*@if (Model.QubitScore >= 80)
+                                {
+                                    <b id="yourAcclaimQubitsRequest">
+                                        <font size="4px"> <a id="reqQCert" style="font-size: initial; color: blue; font-weight: normal;border-style:solid;padding:5px 5px 5px 5px;" onclick="YC_QCertificate()">Claim Qubits Certificate</a></font>
+                                    </b>
+                                }*@
+                            </h4>
+
+                        </div>
+                        @*<div class="col-md-3 d-flex justify-content-end">
+                            <div class="input-group flex-nowrap width-fit">
+                                <input id="searchTechAns" type="search" class="form-control" name="q" placeholder="Search..." aria-bs-label="Search" aria-bs-describedby="addon-wrapping">
+                                <span onclick="searchResult()" class="input-group-text" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 d-flex justify-content-center">
+                            <a href="" onclick="searchResult()" class="primary-theme-button" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false" style="height:30px;">Search for a Technical Answer</a>
+                        </div>*@
+                        if (cnt > 1)
+                        {
+                            <div class="col-md-3 d-flex justify-content-center">
+                                @Html.DropDownList("ListQubits", null, new { onchange = "getSelectedQubits(this.value)", @class = "form-select width-fit text-center", style = "font-size: 18px; background-color: #e9e9e9;width:300px;" })
+                            </div>
+                        }
+
+                        <div class="col-12 col-sm-12 col-xs-12">
+                            @if (Model.StudentAssignment.PrePostTest == true)
+                            {
+                                <span>
+                                    <b>(Pre-Training Test and Post-Training Test is Mandatory as per your employer.)</b>
+                                </span>
+                            }
+                        </div>
+
+                    }
+
+                </div>
+                <style>
+                    #qbts span {
+                        font-size: 14px !important;
+                        padding-left: 5px !important;
+                    }
+
+                    #qbts tr td {
+                        padding: 10px !important;
+                    }
+
+                    .custom-table tr td {
+                        width: auto !important;
+                    }
+
+
+                    #share {
+                        text-align: center;
+                        display: inline-block;
+                        width: 180px;
+                        padding: 5px 0;
+                        background: #0174b2;
+                        color: #fff;
+                        font-size: 18px;
+                        font-weight: bold;
+                    }
+
+                    .qubitsTableSt table {
+                        display: block;
+                        border-radius: 12px;
+                        overflow-x: auto;
+                        scrollbar-width: thin;
+                        border: 1px solid #0694D1;
+                        box-shadow: 0px 4px 12px 0px #DADADA26;
+                        background-color: #fff;
+                    }
+
+                        .qubitsTableSt table tr th {
+                            background-color: #0694D1;
+                            color: #fff;
+                            padding: 10px;
+                            text-align: center;
+                            border-right: 1px solid #A9DEF4
+                        }
+
+                            .qubitsTableSt table tr th:last-child {
+                                border-right: none;
+                            }
+
+                        .qubitsTableSt table tr td {
+                            border: 1px solid #0694D1;
+                            padding: 10px;
+                            text-align: center;
+                        }
+
+                        .qubitsTableSt table tr:last-child td {
+                            border-bottom: none;
+                        }
+
+                        .qubitsTableSt table tr td:nth-child(1) {
+                            border-left: none;
+                        }
+
+                        .qubitsTableSt table tr td:last-child {
+                            border-right: none;
+                            display: flex;
+                            align-items: center;
+                            height: 65px;
+                            border-bottom: none;
+                            border-left: none;
+                        }
+                </style>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="overflow-auto qubitsTableSt">
+                            <table class="table custom-table mb-0 table-responsive" cellspacing="0" id="qbts">
+                                <tbody class="text-center">
+                                    <tr style="background: white;">
+                                        <th>&nbsp;</th>
+                                        <th>Module </th>
+                                        @*<th scope="col" style="text-align:center;">Date</th>*@
+                                        <th> Total Questions: </th>
+                                        <th> Total Attempted: </th>
+                                        <th> Correct Answer </th>
+                                        <th>  Incorrect </th>
+                                        <th> Unused </th>
+                                        @if (showChooseNoOfQuestionColumn)
+                                        {
+                                            <th style="width:10%!important"><b>Choose no. of Questions to attempt.</b></th>
+                                        }
+                                        <th><b id="rankQubits"></b></th>
+                                    </tr>
+
+                                    @if (Model.StudentAssignment.TrainerBatchId == 135012)
+                                    {
+                                        <tr bgcolor="@sty">
+                                            <td data-title="MultiSelect">
+                                            </td>
+                                            <td style="text-align:left;" data-title="Type of Test">
+                                                <span style="padding-left:20px;">
+                                                    Test Link
+                                                </span>
+                                            </td>
+                                            <td style="text-align:center;" data-title="Correct">0</td>
+                                            <td style="text-align:center;" data-title="Incorrect">0</td>
+                                            <td style="text-align:center;" data-title="Unused">160</td>
+                                            <td>
+                                                <input type="text" />
+                                                <a class="primary-theme-button" style="margin-left:7px;" href="https://www.qubits42.com/My_tes?id=742&trainerid=0&clientid=@Model.StudentAssignment.ClientId&paperset=1976284">Attempt Now</a>
+                                            </td>
+                                        </tr>
+
+                                    }
+
+                                    @if (Model.StudentAssignment.TrainerBatchId != 135012)
+                                    {
+                                        foreach (var qId in Model.qubitPrePostTest)
+                                        {
+                                            try
+                                            {
+                                                tst = tst + 1;
+                                                if (qId.per > 80)
+                                                {
+                                                    sty = "#f0e68c";// "#FFD700";
+                                                }
+                                                else
+                                                {
+                                                    sty = "white";
+                                                }
+
+
+                                                if (qId.PaperType.ToLower() == "pre")
+                                                {
+                                                    <tr bgcolor="@sty">
+                                                        <td data-title="MultiSelect">
+                                                            @*<input type="checkbox" name="@qId.Chapter_Id" />*@
+                                                        </td>
+                                                        <td style="text-align:left;" data-title="Type of Test">
+                                                            @if (@qId.PaperType.ToLower() == "post" || @qId.PaperType.ToLower() == "pre")
+                                                            {
+                                                                <span style="padding-left:20px;">
+                                                                    @qId.PaperType Course Test (Random Questions)
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span style="padding-left:20px;">
+                                                                    @qId.Chapter_Name
+                                                                </span>
+                                                            }
+                                                        </td>
+                                                        @*<td style="text-align:center;" data-title="Date">
+                                                        <span style="text-align:center;">@qId.qDate</span>
+                                                         </td>
+                                                        *@
+
+                                                        <td style="text-align:center;" data-title="ActiveQuestion">@qId.TotalNoOfActiveQuestion</td>
+                                                        <td style="text-align:center;" data-title="TotalAttemptedQuestion" id="@Taq@un@qId.paper_set">@qId.TotalAttemptedQuestion</td>
+                                                        <td style="text-align:center;" data-title="per" id="@COR@un@qId.paper_set">@qId.correct (@qId.per%)</td>
+                                                        <td style="text-align:center;" data-title="Incorrect" id="@InCOR@un@qId.paper_set">@qId.incorrect</td>
+                                                        <td style="text-align:center;" data-title="Unused" id="@NATTM@un@qId.paper_set">@qId.notattempted</td>
+                                                        @if (showChooseNoOfQuestionColumn)
+                                                        {
+                                                            <td style="text-align:center;" data-title="Choose No. of">
+                                                                @{
+                                                                    if ((qId.notattempted > 0 || qId.correct > 0 || qId.incorrect > 0) && qId.IsTestGenerated <= 0)
+                                                                    {
+                                                                        if (@qId.leftQuestion > 20)
+                                                                        {
+                                                                            <input type="hidden" id="@fm@un@tst" value="20" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <input type="hidden" id="@fm@un@tst" value="@qId.leftQuestion" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                        }
+                                                                    }
+                                                                }
+                                                            </td>
+                                                        }
+                                                        <td>
+                                                            @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                                            {
+                                                                <span>Qubits not available for this module.</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                @*<input type="number" id="@fm@un@tst" value="@qId.leftQuestion" name="CustomeQuestion" min="0" max="5000" style="width:4em;">
+                                                                <a class="primary-theme-button" style="margin-left:7px;" onclick="CreatePaperSet1(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId, '21',@qId.Chapter_Id, 'Daily Test', event,'@fm@un@tst')">Attempt Now</a>*@
+
+                                                                if (qId.IsTestGenerated > 0)
+                                                                {
+                                                                    if (qId.notattempted == 0)
+                                                                    {
+                                                                        /// test / course_id / paperset
+                                                                        @*<a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" >View Result</a>
+                                                                        <a class="primary-theme-button" style="margin-left:8%;" onclick="ResetPaperSet('@qId.t4h_client_id','@qId.paper_set', event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset</a>*@
+
+                                                                        <a class="primary-theme-button" id="@qId.paper_set" style="margin-left:7px;" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set">View Result</a>
+                                                                        <a class="primary-theme-button" id="@ATMPT@un@qId.paper_set" style="display:none;margin-left:7px;" onclick="CreatePaperSet1(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId,'@Model.StudentAssignment.Mode',@qId.Chapter_Id,'Daily Test', event,'@fm@un@tst','@chkk@un@tst')">Attempt Now</a>
+                                                                        <a class="primary-theme-button" id="@RST@un@qId.paper_set" style="margin-left: 7px;" onclick="ResetPaperSet('@qId.t4h_client_id','@qId.paper_set', event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset</a>
+
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        if (qId.correct > 0 && qId.incorrect > 0 && qId.notattempted > 0)
+                                                                        {
+                                                                            <a class="primary-theme-button" id="@qId.paper_set" style="margin-left:7px;" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set">Resume</a>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <a class="primary-theme-button" id="@qId.paper_set" style="margin-left:7px;" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set">Attempt Now</a>
+                                                                        }
+                                                                        <a class="primary-theme-button" style="margin-left:7px" onclick="ResetPaperSet('@qId.t4h_client_id','@qId.paper_set', event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset</a>
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a class="primary-theme-button" onclick="CreatePaperSet('@Model.StudentAssignment.TrainerBatchId', '@qId.t4h_client_id','@qId.CId', '@Model.StudentAssignment.Mode','@qId.Chapter_Id', '@qId.Chapter_Name.Trim().Replace(' ', '_')', event)">Attempt Now</a>
+                                                                }
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                else if (qId.PaperType.ToLower() == "post")  // Last day Condition in Database.
+                                                {
+                                                    <tr bgcolor="@sty">
+                                                        <td data-title="MultiSelect">
+                                                            @*<input type="checkbox" name="@qId.Chapter_Id" />*@
+                                                        </td>
+                                                        <td style="text-align:left;" data-title="Type of Test">
+                                                            @if (@qId.PaperType.ToLower() == "post")
+                                                            {
+                                                                <span style="padding-left:20px;">
+                                                                    @qId.PaperType Course Test (Random Questions)
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span style="padding-left:20px;">
+                                                                    @qId.Chapter_Name
+
+                                                                </span>
+                                                            }
+                                                        </td>
+                                                        @*
+                                                        <td style="text-align:center;" data-title="Date">
+                                                        <span style="text-align:center;">@qId.qDate</span>
+                                                        </td>
+                                                        *@
+
+                                                        <td style="text-align:center;" data-title="ActiveQuestion">@qId.TotalNoOfActiveQuestion</td>
+                                                        <td style="text-align:center;" data-title="TotalAttemptedQuestion" id="@Taq@un@qId.paper_set">@qId.TotalAttemptedQuestion</td>
+                                                        <td style="text-align:center;" data-title="per" id="@COR@un@qId.paper_set">@qId.correct (@qId.per%)</td>
+                                                        <td style="text-align:center;" data-title="Incorrect" id="@InCOR@un@qId.paper_set">@qId.incorrect</td>
+                                                        <td style="text-align:center;" data-title="Unused" id="@NATTM@un@qId.paper_set">@qId.notattempted</td>
+                                                        @if (showChooseNoOfQuestionColumn)
+                                                        {
+                                                            <td style="text-align:center;" data-title="Choose No. of">
+                                                                @{
+                                                                    if ((qId.notattempted > 0 || qId.correct > 0 || qId.incorrect > 0) && qId.IsTestGenerated <= 0)
+                                                                    {
+                                                                        if (@qId.leftQuestion > 20)
+                                                                        {
+                                                                            <input type="hidden" id="@fm@un@tst" value="20" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <input type="hidden" id="@fm@un@tst" value="@qId.leftQuestion" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                        }
+                                                                    }
+                                                                }
+                                                            </td>
+                                                        }
+
+                                                        <td>
+
+                                                            @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                                            {
+                                                                <span>Qubits not available for this module.</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                if (qId.IsTestGenerated > 0)
+                                                                {
+                                                                    if (qId.notattempted == 0)
+                                                                    {
+                                                                        @*<a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" >View Result</a>
+                                                                        <a class="primary-theme-button" style="margin-left:8%;" onclick="ResetPaperSet('@qId.t4h_client_id','@qId.paper_set', event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset</a>*@
+
+                                                                        <a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set">View Result</a>
+                                                                        <a class="primary-theme-button" id="@ATMPT@un@qId.paper_set" style="display:none;" style="margin-left:7px;" onclick="CreatePaperSet1(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId,'@Model.StudentAssignment.Mode',@qId.Chapter_Id,'Daily Test', event,'@fm@un@tst','@chkk@un@tst')">Attempt Now</a>
+                                                                        <a class="primary-theme-button" id="@RST@un@qId.paper_set" style="margin-left:8%;" onclick="ResetPaperSet('@qId.t4h_client_id','@qId.paper_set', event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset</a>
+
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        if (qId.correct > 0 && qId.incorrect > 0 && qId.notattempted > 0)
+                                                                        {
+                                                                            <a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set">Resume</a>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set">Attempt Now</a>
+                                                                        }
+                                                                        <a class="primary-theme-button" style="margin-left:8%;" onclick="ResetPaperSet('@qId.t4h_client_id','@qId.paper_set', event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset</a>
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+                                                                    @*if (@qId.leftQuestion > 20)
+                                                                    {
+                                                                        <input type="hidden" id="@fm@un@tst" value="20" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <input type="hidden" id="@fm@un@tst" value="@qId.leftQuestion" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                    }*@
+
+                                                                    if (@qId.PaperType.ToLower() == "post")
+                                                                    {
+                                                                        <a class="primary-theme-button" onclick="CreatePaperSet1('@Model.StudentAssignment.TrainerBatchId', '@qId.t4h_client_id','@qId.CId', '@Model.StudentAssignment.Mode','@qId.Chapter_Id','post', event,'@fm@un@tst','@chkk@un@tst')">Attempt Now</a>
+                                                                    }
+                                                                    else if (@qId.PaperType.ToLower() == "pre")
+                                                                    {
+                                                                        <a class="primary-theme-button" onclick="CreatePaperSet1('@Model.StudentAssignment.TrainerBatchId', '@qId.t4h_client_id','@qId.CId', '@Model.StudentAssignment.Mode','@qId.Chapter_Id','pre', event,'@fm@un@tst','@chkk@un@tst')">Attempt Now</a>
+                                                                    }
+
+
+                                                                }
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                else if (qId.cStartDate < DateTime.Now && qId.PaperType.ToLower() != "pre" && Model.IsQubitsAvailable == true)
+                                                {
+                                                    <tr bgcolor="@sty">
+                                                        <td data-title="MultiSelect">
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="checkbox" name="multiSelectQubit" value="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" ky="@qId.Chapter_Id" />
+                                                            </div>
+                                                        </td>
+                                                        <td style="text-align:left;" data-title="Type of Test">
+                                                            @if (@qId.PaperType.ToLower() == "post" || @qId.PaperType.ToLower() == "pre")
+                                                            {
+                                                                <span style="padding-left:20px;">
+                                                                    @qId.PaperType course Test (Random Questions)
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span style="padding-left:20px;">
+                                                                    @qId.Chapter_Name
+
+                                                                    @*@if (qId.IsQubitsVideo > 0)
+                                                                    {
+                                                                        <i class="fa-solid fa-video" onclick="getVdo(@qId.Chapter_Id,@qId.CId)" data-bs-toggle="modal" data-bs-target="#mdlQbdVdo" data-bs-backdrop="static" data-bs-keyboard="false"></i>
+                                                                    }*@
+
+                                                                </span>
+
+                                                                if (i <= Model.ModuleCompleted)
+                                                                {
+                                                                    if (qId.correct == 0 && qId.incorrect == 0)  //red if not attempted
+                                                                    {
+                                                                        @*<div style="width:10px;height:10px;background-color:red;display:inline-block">
+                                                                        </div>*@
+                                                                    }
+                                                                    else if (qId.notattempted == 0)  // if all attempted
+                                                                    {
+                                                                        @*<div style="width:10px;height:10px;background-color:gold;display:inline-block">
+                                                                        </div>*@
+                                                                    }
+                                                                }
+
+                                                                { i = i + 1; }
+
+                                                            }
+                                                        </td>
+
+                                                        <td style="text-align:center;" data-title="ActiveQuestion">@qId.TotalNoOfActiveQuestion</td>
+                                                        <td style="text-align:center;" data-title="TotalAttemptedQuestion" id="@Taq@un@qId.paper_set">@qId.TotalAttemptedQuestion</td>
+                                                        <td style="text-align:center;" data-title="per" id="@COR@un@qId.paper_set">@qId.correct (@qId.per%)</td>
+                                                        <td style="text-align:center;" data-title="Incorrect" id="@InCOR@un@qId.paper_set">@qId.incorrect</td>
+                                                        <td style="text-align:center;" data-title="Unused">
+                                                            <label id="@NATTM@un@qId.paper_set">@qId.notattempted</label>
+                                                            <input type="hidden" id="@chkk@un@tst" value="@qId.leftQuestion" />
+                                                        </td>
+                                                        @if (showChooseNoOfQuestionColumn)
+                                                        {
+                                                            <td style="text-align:center;">
+                                                                @{
+                                                                    if (qId.notattempted > 0 || qId.correct > 0 || qId.incorrect > 0)
+                                                                    {
+                                                                        if (@qId.leftQuestion > 20)
+                                                                        {
+                                                                            <input type="number" id="@fm@un@tst" value="20" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <input type="number" id="@fm@un@tst" value="@qId.leftQuestion" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                        }
+                                                                    }
+                                                                }
+                                                            </td>
+                                                        }
+                                                        <td>
+                                                            @*@if (qId.notattempted == 0)
+                                                            {
+                                                                <a class="btn btn-success notika-btn-success waves-effect" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=@qId.cordinator_id&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" >View Result</a>
+                                                                <a class="btn btn-success notika-btn-success waves-effect" onclick="ResetPaperSet(@Model.StudentAssignment.ClientId,@qId.paper_set, event)">Reset</a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a class="btn btn-success notika-btn-success waves-effect" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=@qId.cordinator_id&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" >Attempt Now</a>
+                                                            }*@
+
+                                                            @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                                            {
+                                                                <span>Qubits not available for this module.</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                @*if (@qId.leftQuestion > 20)
+                                                                {
+                                                                    <input type="number" id="@fm@un@tst" value="20" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                }
+                                                                else
+                                                                {
+                                                                    <input type="number" id="@fm@un@tst" value="@qId.leftQuestion" name="CustomeQuestion" min="0" max="@qId.leftQuestion" style="width:4em;">
+                                                                }*@
+
+
+                                                                if (qId.leftQuestion == 0)
+                                                                {
+                                                                    /// test/course_id/paperset
+                                                                    <a class="primary-theme-button" id="@qId.paper_set" style="margin-left:7px;width:93px;" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set"> View Result </a>
+                                                                    <a class="primary-theme-button" id="@ATMPT@un@qId.paper_set" style="display:none;margin-left:7px;" onclick="CreatePaperSet1(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId,'@Model.StudentAssignment.Mode',@qId.Chapter_Id,'Daily Test', event,'@fm@un@tst','@chkk@un@tst')">Attempt Now</a>
+                                                                    <a class="primary-theme-button" id="@RST@un@qId.paper_set" style="margin-left:7px;" onclick="ResetPaperSet_V1('@qId.t4h_client_id','@qId.Chapter_Id','@Model.StudentAssignment.CourseId','@Model.StudentAssignment.TrainerBatchId', event, 'Reset Qubits Button Student', 'Reset Module Button Clicked', 'Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset</a>
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a class="primary-theme-button" style="margin-left:7px;" onclick="CreatePaperSet1(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId,'@Model.StudentAssignment.Mode',@qId.Chapter_Id,'Daily Test', event,'@fm@un@tst','@chkk@un@tst')">Attempt Now</a>
+
+                                                                    <a class="primary-theme-button" style="margin-left:7px;" onclick="ResetPaperSet_V1('@qId.t4h_client_id','@qId.Chapter_Id','@Model.StudentAssignment.CourseId','@Model.StudentAssignment.TrainerBatchId', event, 'Reset Qubits Button Student', 'Reset Module Button Clicked', 'Reset Button From Student Login Clicked','@fm@un@tst','@chkk@un@tst','@qId.paper_set','@qId.TotalNoOfActiveQuestion','@qId.notattempted')">Reset</a>
+
+                                                                }
+
+
+                                                                <!--if (qId.IsTestGenerated > 0)
+                                                            {-->
+                                                                @* if (qId.PaperType != "Post")
+                                                                {
+                                                                    <input type="text" value="@qId.ActualTotalQuestion" id="u_@qId.paper_set" style="width:12%;float:left;" />
+                                                                }   *@
+                                                                <!--if (qId.notattempted == 0)
+                                                                {
+                                                                    /// test/course_id/paperset
+                                                                    <a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" >View Result</a>
+                                                                    <a class="primary-theme-button" onclick="ResetPaperSet(@qId.t4h_client_id,@qId.paper_set, event,'Reset Qubits Button Student','Reset Module Button Clicked','Reset Button From Student Login Clicked')">Reset</a>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a style="display:none;" class="primary-theme-button" onclick="StartMultipleQubitsTest()" id="t_@qId.Chapter_Id">Attempt Now</a>
+                                                                    if (qId.correct > 0 && qId.incorrect > 0 && qId.notattempted > 0)
+                                                                    {
+                                                                        <a id="@qId.Chapter_Id" onclick="logAC(@Model.StudentAssignment.ClientId,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@qId.Chapter_Id, 'https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set',@qId.ActualTotalQuestion,event)" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set"  class="primary-theme-button">Resume</a>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <a id="@qId.Chapter_Id" onclick="logAC(@Model.StudentAssignment.ClientId,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@qId.Chapter_Id, 'https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set',@qId.ActualTotalQuestion,event)" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set"  class="primary-theme-button">Attempt Now</a>
+                                                                    }
+                                                                }
+                                                            }
+                                                            else
+                                                            {-->
+                                                                @*if (qId.PaperType != "Post")
+                                                                {
+                                                                   <input type="text" value="@qId.ActualTotalQuestion" id="u_@qId.paper_set" style="width:12%;float:left;" />
+                                                                }*@
+
+
+                                                                <!--}-->
+                                                            }
+
+                                                        </td>
+                                                    </tr>
+                                                }
+                                                else if (qId.PaperType.ToLower() == "pre" && (qId.correct > 0 || qId.incorrect > 0))
+                                                {
+                                                    //Cannot reset or attempt after start date of assignment
+                                                    <tr bgcolor="@sty">
+                                                        <td data-title="MultiSelect">
+                                                        </td>
+                                                        <td style="text-align:left;" data-title="Type of Test">
+                                                            @if (@qId.PaperType.ToLower() == "post" || @qId.PaperType.ToLower() == "pre")
+                                                            {
+                                                                <span style="padding-left:20px;">
+                                                                    @qId.PaperType Course Test (Random Questions)
+                                                                </span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span style="padding-left:20px;">
+                                                                    @qId.Chapter_Name
+                                                                </span>
+                                                            }
+                                                        </td>
+                                                        @*   <td style="text-align:center;" data-title="Date">
+                                                           <span style="text-align:center;">@qId.qDate</span>
+                                                        </td>   *@
+
+                                                        <td style="text-align:center;" data-title="ActiveQuestion">@qId.TotalNoOfActiveQuestion</td>
+                                                        <td style="text-align:center;" data-title="TotalAttemptedQuestion" id="@Taq@un@qId.paper_set">@qId.TotalAttemptedQuestion</td>
+                                                        <td style="text-align:center;" data-title="per" id="@COR@un@qId.paper_set">@qId.correct (@qId.per%)</td>
+                                                        <td style="text-align:center;" data-title="Incorrect" id="@InCOR@un@qId.paper_set">@qId.incorrect</td>
+                                                        <td style="text-align:center;" data-title="Unused" id="@NATTM@un@qId.paper_set">@qId.notattempted</td>
+
+                                                        <td style="text-align:center;">
+                                                        </td>
+                                                    </tr>
+                                                }
+
+                                            }
+                                            catch
+                                            {
+
+                                            }
+                                        }
+
+                                    }
+
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+
+                if (Model.QubitsLiveTestDetail != null && Model.QubitsLiveTestDetail.Count > 0 && false)
+                {
+                    Model.IsTCScid = false;
+                    <br />
+                    <div class="col-md-12 p-3">
+                        @Html.Partial(@"~\Views\Student\pv_Qubits_live_summary.cshtml", Model)
+                    </div>
+                }
+
+
+
+                <div class="col-md-12 p-3" id=qubitsExp>
+                    <div class="round-boxQubits">
+                        <h6 class="mb-0">
+                            <span> Your Experience with Qubits. </span>
+
+                            <a href="" data-bs-toggle="modal" class="text-white" style="text-decoration:underline;" data-bs-target="#mdlFeedbackQubits1" data-bs-backdrop="static" data-bs-keyboard="false">Qubits met expectations.</a>
+
+                            <a href="" data-bs-toggle="modal" class="text-white" style="text-decoration:underline;" data-bs-target="#mdlFeedbackQubits" data-bs-backdrop="static" data-bs-keyboard="false">Did not live up to my Expectations.</a>
+                        </h6>
+
+
+                    </div>
+                </div>
+            }
+
+
+
+            <!-- Modal -->
+            using (Ajax.BeginForm("RequestQFeedback", "StudentDetail",
+            new AjaxOptions
+            {
+                OnSuccess = "FeedbackReq",
+                OnFailure = "ReferenceThrownException",
+                HttpMethod = "Post",
+                OnBegin = "ShowLoader",
+                OnComplete = "HideLoader",
+                InsertionMode = InsertionMode.Replace,
+            }
+            )
+            )
+            {
+                <div class="modal fade" id="mdlFeedbackQubits" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <label></label>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" ></button>
+                            </div>
+                            @Html.AntiForgeryToken()
+                            <div class="modal-body" style="max-height:100%;  margin-top: -15px; margin-bottom:5px;">
+                                <div class="col-md-12  p-3">
+                                    <label class="mb-3">
+                                        We value your experience with Qubits and would love your feedback on @Model.StudentAssignment.CName Your insights are important to us.
+                                    </label>
+                                    <textarea name="_qfbq_pv_q" placeholder="Type here.." style="width:100%;" rows="8"></textarea>
+                                </div>
+                                <div class="col-md-8 form-group">
+
+                                </div>
+                                <div class="col-md-4 form-group p-3" style="float:right;">
+                                    <input type="hidden" name="_fbQ_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+                                    <input type="hidden" name="_fbQ_clid" value="@Model.StudentAssignment.ClientId" />
+                                    <input type="hidden" name="_fbQ_cid" value="@Model.StudentAssignment.CourseId" />
+                                    <input type="hidden" name="_fbQ_cemailid" value="@Model.StudentAssignment.StdEmail" />
+                                    <input type="hidden" name="_fbQ_Scid" value="@Model.StudentAssignment.SCID" />
+                                    <input type="hidden" name="_fbQ_IsQubits" value="1" />
+                                    <input type="submit" class="primary-theme-button" value="Submit" style="width:50%;float:right;" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+
+            using (Ajax.BeginForm("RequestQFeedback", "StudentDetail",
+            new AjaxOptions
+            {
+                OnSuccess = "FeedbackReq",
+                OnFailure = "ReferenceThrownException",
+                HttpMethod = "Post",
+                OnBegin = "ShowLoader",
+                OnComplete = "HideLoader",
+                InsertionMode = InsertionMode.Replace,
+            }
+            )
+            )
+            {
+                <div class="modal fade" id="mdlFeedbackQubits1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                    <div class="modal-dialog modal-lg" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <label></label>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            @Html.AntiForgeryToken()
+                            <div class="modal-body" style="max-height:100%;  margin-top: -15px; margin-bottom:5px;">
+                                <div class="col-md-12  p-3">
+                                    <label class="mb-3">
+                                        Do you want to continue?
+                                    </label>
+
+                                </div>
+                                <div class="col-md-8 form-group">
+
+                                </div>
+                                <div class="col-md-4 form-group p-3" style="float:right;">
+                                    <input type="hidden" name="_fbQ_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+                                    <input type="hidden" name="_fbQ_clid" value="@Model.StudentAssignment.ClientId" />
+                                    <input type="hidden" name="_fbQ_cid" value="@Model.StudentAssignment.CourseId" />
+                                    <input type="hidden" name="_fbQ_cemailid" value="@Model.StudentAssignment.StdEmail" />
+                                    <input type="hidden" name="_fbQ_Scid" value="@Model.StudentAssignment.SCID" />
+                                    <input type="hidden" name="_fbQ_fb" value="1" />
+                                    <input type="submit" class="primary-theme-button" value="Yes" style="width:50%;float:right;" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+
+
+            <div class="modal fade" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+
+
+            </div>
+
+
+            <div class="modal fade" id="mdlQbdVdo" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <label></label>
+                            <button type="button" class="closeQv" data-bs-dismiss="modal" style="">&times;</button>
+                        </div>
+                        @Html.AntiForgeryToken()
+                        <div class="modal-body" id="ppQVdoBdy" style="max-height:100%;  margin-top: -15px; margin-bottom:5px;">
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            @*<div class="modal fade" id="searchTA" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title" style="padding-left:20px;">Search Result</h4>
+                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                        </div>
+
+                        <div id="searchbody" class="modal-body" style="overflow-y: scroll; max-height:100%;  margin-top: -15px; margin-bottom:5px;">
+
+
+                        </div>
+
+
+                        <div class="modal-footer" id="f1">
+
+                        </div>
+                        <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                            <a href="javascript:void()" id="_btnNewSub1" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
+
+
+
+
+        }
+        else if (Model.IsQubitsAvailable == false && !String.IsNullOrEmpty(Model.StudentAssignment.QubitsLiveLink))
+        {
+            <div class="col-md-9">
+                <h6 class="mb-0"><b>Qubits Live link</b></h6>
+                @if (!String.IsNullOrEmpty(Model.StudentAssignment.QubitsLiveLink) && Model.StudentAssignment.QubitsLiveLink != "0")
+                {
+                    <a href="https://www.qubits42.com/live/@Model.StudentAssignment.QubitsLiveLink" onclick="commonLOG('Qubits Live Link Clicked Via LET Student', 'Qubits Live Link Clicked Via LET Student', 'LET STUDENT');">(Join Qubits Live)</a>
+                }
+            </div>
+
+        }
+        else if (Model.IsQubitsAvailable == false)
+        {
+            <div class="row">
+
+                @*<div>
+                    <b>Qubits </b>
+                </div>*@
+                @*<div class="col-md-12 d-flex justify-content-center mb-3">
+                    <label>
+                        We do not have Qubits for this course.They are being edited.If you are keen to test your knowledge, request for
+                        <a href="" onclick="OfflineQuibitsReq('@Model.StudentAssignment.StdName', '@Model.StudentAssignment.CName', '@Model.StudentAssignment.TrainerBatchId',event)" class="btn btn-success notika-btn-success waves-effect">offline Qubits.</a>
+                    </label>
+                </div>*@
+                @*<div class="col-md-3 d-flex justify-content-end">
+                    <div class="input-group flex-nowrap width-fit">
+                        <input id="searchTechAns" type="search" class="form-control" name="q" placeholder="Search..." aria-bs-label="Search" aria-bs-describedby="addon-wrapping">
+                        <span onclick="searchResult()" class="input-group-text" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex justify-content-center">
+                    <a href="" onclick="searchResult()" class="primary-theme-button" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false" style="height:30px;">Search for a Technical Answer</a>
+                </div>*@
+            </div>
+
+        }
+
+    </div>
+}
+else
+            {
+<button type="button" class="PersonalisedTrainingBtn1" style="background-color: #fff; border: 1px solid #0694D1; color: #0694D1" >No Record Found</button>
+            }
+<div id="LongAnswerMain">
+
+</div>
+
+@*else if (Model.IsQubitsAvailable == false)
+    {
+         <div class="row">
+                    <div class="col-md-12 d-flex justify-content-center mb-3">
+                        <label>
+                            We do not have Qubits for this course. They are being edited. If you are keen to test your knowledge, request for
+                            <a href="" onclick="OfflineQuibitsReq('@Model.StudentAssignment.StdName', '@Model.StudentAssignment.CName', '@Model.StudentAssignment.TrainerBatchId',event)" class="btn btn-success notika-btn-success waves-effect">offline Qubits.</a>
+                        </label>
+                    </div>
+
+
+                    <div class="col-md-3 d-flex justify-content-end">
+                                <div class="input-group flex-nowrap width-fit">
+                                    <input id="searchTechAns" type="search" class="form-control" name="q" placeholder="Search..." aria-bs-label="Search" aria-bs-describedby="addon-wrapping">
+                                    <span onclick="searchResult()" class="input-group-text" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false">
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-3 d-flex justify-content-center">
+                                <a href="" onclick="searchResult()" class="primary-theme-button" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false" style="height:30px;">Search for a Technical Answer</a>
+                            </div>
+
+
+                        </div>
+            }*@
+
+
+<script>
+
+
+    $('input[name="multiSelectQubit"]').on('change', function () {
+        var ty = $(this).attr("ky");
+        var ischecked = $(this).is(':checked');
+        if (ischecked) {
+            $("#" + ty).hide();
+            $("#t_" + ty).show();
+        }
+        else {
+            $("#" + ty).show();
+            $("#t_" + ty).hide();
+        }
+    });
+
+    function StartMultipleQubitsTest(TrainerBatchId, event) {
+        $('[name="multiSelectQubit"]').each(function () {
+            if ($(this).prop('checked') == true) {
+                if ($(this).val() == '') {
+                }
+                else {
+                    window.open($(this).val(), '_blank');
+                }
+            }
+        });
+    }
+
+
+    function logAC(ClientId, TrainerBatchId, CourseId, Chapter_Id, url, ActualTotalQuestion, e) {
+
+        debugger;
+        //alert(url);
+        //window.open(url, '_blank');
+
+        //CreatePaperSet(TrainerBatchId, ClientId, CourseId, "21", Chapter_Id, e);
+
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/LogCapture',
+                data: { ClientId: ClientId, TrainerBatchId: TrainerBatchId, CourseId: CourseId, LoginType: "STUDENT" },  //input parameters to action
+                beforeSend: function () {
+                },
+                complete: function () {
+                },
+                success: function (data) {
+                }
+            });
+    }
+
+    function StartTest(url) {
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/LogCapture',
+                data: { ClientId: ClientId, TrainerBatchId: TrainerBatchId, CourseId: CourseId, LoginType: "STUDENT" }, //input parameters to action
+                beforeSend: function () {
+
+                },
+                complete: function () {
+
+                },
+                success: function (data) {
+
+                }
+            });
+    }
+
+
+    function YC_Certificate() {
+        ShowLoader();
+        $.ajax({
+            url: '/StudentDetail/YC_Cert/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': '" + $('#hdnPrePostTest').val() + "','TemplateId':'" + $('#hdnYC_TemplateId').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                HideLoader();
+                // alert(data.message);
+                if (data.imageUrl != null && data.imageUrl != "" && data.imageUrl != undefined) {
+                    bootbox.alert({
+                        message: '<p style=" margin-top: 5%" ">' + data.message + '</p>' +
+                            '<a id="share"  onclick="ShareViaLinkedIn(\'' + data.imageUrl + '\')">Share on LinkedIn</a>',
+                        backdrop: true
+                    });
+                    $('.bootbox-close-button').hide();
+                    $(".bootbox-body").css("text-align", "center");
+                }
+                else {
+                    bootbox.alert(data.message);
+                }
+
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+        commonLOG('Qubits YourAcclaim Clicked Via LET Student', 'Qubits YourAcclaim Clicked Via LET Student', 'LET STUDENT');
+    }
+
+    function YC_QCertificate() {
+        ShowLoader();
+        $.ajax({
+            url: '/StudentDetail/YC_QCert/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': '" + $('#hdnPrePostTest').val() + "','TemplateId':'" + $('#hdnYC_QTemplateId').val() + "','cname':'" + $('#hdnCName').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                HideLoader();
+                alert(data.message);
+
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+
+        commonLOG('Qubits Certificate download Clicked Via LET Student', 'Qubits Certificate download Clicked Via LET Enquiry', 'LET STUDENT');
+
+    }
+
+
+
+
+    function getVdo(_ch, _cid) {
+
+        ShowLoader();
+        $.ajax({
+            url: '/StudentDetail/Q_Vdo/',
+            data: "{'ch': '" + _ch + "','cid': '" + _cid + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                HideLoader();
+                $('#ppQVdoBdy').html(data);
+                commonLOG('Qubits Video Clicked (Student Login)', 'Qubits Video', 'Qubits Video view')
+            },
+            error: function (response) {
+
+            },
+            failure: function (response) {
+
+            }
+        });
+    }
+
+
+</script>
+
+<script>
+
+    //function searchResult() {
+    //    $('#searchbody').html("");
+
+    //    $.ajax(
+    //        {
+    //            type: 'POST',
+    //            url: '/StudentDetail/getSearch_TA',
+    //            // data: "{'tag': '" + $('#searchTechAns').val() + "','qbt_aid': '" + $('#qbt_aid').val() + "','qbt_scid': '" + $('#qbt_scid').val() + "','qbt_clientid': '" + $('#qbt_clientid').val() + "','qbt_mode': '" + $('#qbt_mode').val() + "'}",
+    //            //data: "{'tag': '" + $('#searchTechAns').val() + "','qbt_aid': '" + $('#qbt_aid').val() + "','qbt_scid':'" + $('#qbt_scid').val() + "','qbt_clientid':'" + $('#qbt_clientid').val() + "','qbt_mode':'" + $('#qbt_mode').val() + "'}",
+    //            data: "{'tag': '" + $('#searchTechAns').val() + "','qbt_aid': '" + $('#qbt_aid').val() + "','qbt_scid':'" + $('#qbt_scid').val() + "','qbt_clientid':'" + $('#qbt_clientid').val() + "','qbt_mode':'" + $('#qbt_mode').val() + "'}",
+    //            async: true,
+    //            contentType: "application/json; charset=utf-8",
+    //            beforeSend: function () {
+    //                $.LoadingOverlay("show", {
+    //                    image: "",
+    //                    fontawesome: "fa fa-refresh fa-spin",
+    //                    fontawesomeColor: "#468ac4"
+    //                });
+    //            },
+    //            complete: function () {
+    //                $.LoadingOverlay("hide");
+    //            },
+    //            success: function (data) {
+    //                // $('#div-result') -> div in the main view
+    //                $('#searchbody').html("");
+    //                $('#searchbody').html(data);
+    //            }
+    //        });
+    //}
+
+    $(function () {
+        if ($('#hdnIsQubitsAvailable').val() == "True" && $('#hdnYC_TemplateId').val() != "" && $('#hdnYC_TemplateId').val() != undefined && $('#hdnYC_TemplateId').val() != null) {
+            $('#yourAcclaimRequest').show();
+        }
+        else {
+            $('#yourAcclaimRequest').hide();
+        }
+
+        if ($('#hdnIsQubitsAvailable').val() == "True" && $('#hdnYC_QTemplateId').val() != "" && $('#hdnYC_QTemplateId').val() != undefined && $('#hdnYC_QTemplateId').val() != null) {
+            $("#yourAcclaimQubitsRequest").show();
+            $(".Qubits-cert-div").show();
+        }
+        else {
+            $("#yourAcclaimQubitsRequest").hide();
+            $(".Qubits-cert-div").hide();
+        }
+
+
+        $('#percentile').text(" Test");
+        //  if ($('#hdnIsQubitsAvailable').val() == "True" && $('#hdnYC_TemplateId').val() != "" && $('#hdnKoeFBTaken').val().toUpperCase() == "YES") {
+        if ($('#hdnIsQubitsAvailable').val() == "True" && $('#hdnYC_TemplateId').val() != "" && $('#hdnKoeFBTaken').val().toUpperCase() == "YES") {
+            // $('#yourAcclaimRequest').hide();
+            $.ajax({
+                url: '/StudentDetail/GetPercentile/',
+                data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': '" + $('#hdnPrePostTest').val() + "'}",
+
+                //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+                //dataType: "json",
+                type: "POST",
+                async: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    //if (data.message != "0") {
+                    //    //   $('#yourAcclaimRequest').show();
+                    //    // $('#reqCert').html("Your Percentile - " + data.message);
+                    //    $('#percentile').text(" Score :" + data.message + " Percentile");
+                    //}
+                    //else {
+                    //    // $('#percentile').hide();
+                    //    // $('#yourAcclaimRequest').hide();
+                    //    $('#percentile').text(" Tests");
+                    //}
+                    //$('#QubitDvLoader').hide();
+                    //$('#QubitDv').html('');
+                    //$('#QubitDv').html(data);
+                },
+                error: function (response) {
+                    //$('#QubitDvLoader').hide();
+                    //$('#QubitDv').html('');
+                },
+                failure: function (response) {
+                    //$('#QubitDvLoader').hide();
+                    //$('#QubitDv').html('');
+                }
+            });
+
+        }
+        else {
+
+            // $('#yourAcclaimRequest').hide();
+            $('#percentile').text(" Test");
+        }
+
+        $.ajax({
+            url: '/StudentDetail/GetQubitsRank/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','email': '" + $('#hdnClientEmail').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','scid': '" + $('#hdnScid').val() + "','mode': '" + $('#hdnMode').val() + "','PrePostFlag': '" + $('#hdnPrePostTest').val() + "'}",
+            //data: { courseid: t4h_client_id, paperset: paper_set }, //input parameters to action
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                if (data.message != "" && data.message != "0") {
+                    $('#rankQubits').html("Your Rank in Class : " + data.message);
+                }
+                else {
+                    $('#rankQubits').html("");
+                }
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+
+        });
+
+
+
+
+    });
+
+    function GetQubitsLongAnswer() {
+        $.ajax({
+            url: '/StudentDetail/GetQubitsFAQDetail/',
+            data: "{'assignmentId': '" + $('#hdnTrainerBatchId').val() + "','scid': '" + $('#hdnScid').val() + "','clientId': '" + $('#hdnClientId').val() + "','courseId': '" + $('#CourseId').val() + "','TEmail': '" + $('#hdnTrainerEmailId').val() + "','TEmpId': '" + $('#hdnTrainerEmpId').val() + "'}",
+            //dataType: "json",
+            type: "POST",
+            async: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                if (data.length > 0) {
+                    $('#LongAnswerMain').html('');
+                    $('#LongAnswerMain').html(data);
+                    if ($.trim(data).length > 0) {
+                        $("#LongAnswerBtn").show();
+                    }
+                    else {
+                        $("#LongAnswerBtn").hide();
+                    }
+                }
+            },
+            error: function (response) {
+            },
+            failure: function (response) {
+            }
+        });
+    }
+
+    function ShareViaLinkedIn(url) {
+        commonLOG('YourAcclaim LinkedIn share', 'YourAcclaim LinkedIn share button clicked', 'LET');
+        myPopup('https://www.linkedin.com/shareArticle?mini=true&url=' + url, 'web', 550, 450);
+    }
+
+    function myPopup(myURL, title, myWidth, myHeight) {
+        var left = (screen.width - myWidth) / 2;
+        var top = (screen.height - myHeight) / 4;
+        var myWindow = window.open(myURL, title, 'toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=no, copyhistory=no, width=' + myWidth + ', height=' + myHeight + ', top=' + top + ', left=' + left);
+    }
+</script>
+
+<script type="text/javascript">
+    $(function () {
+        $("#ListQubits").select2();
+    });
+</script>

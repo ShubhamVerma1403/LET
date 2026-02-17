@@ -1,0 +1,94 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var i = 0;
+}
+@if (Model != null)
+{
+    if (Model.WebinarDetail.Count > 0)
+    {
+        <style>
+            .table-container {
+                height: auto;
+                width: 100%;
+                overflow-y: auto;
+                margin: 0 auto;
+            }
+
+            .toLoad {
+                text-align: right;
+            }
+        </style>
+
+        var distinctRec = Model.WebinarDetail.GroupBy(x => x.WebinarId).Select(x => x.FirstOrDefault()).ToList();
+
+        <h4 class="headline-tc" style="float:left; margin: 0 auto;"> Webinar Attended by your Team Members</h4>
+        <span onclick="exportData('Webinar-data')" title="Export to Excel"><i class="fas fa-file-excel" style="font-size:24px;color:green;cursor:pointer;margin-left:10px;"></i></span>
+
+        <br />
+        <br />
+        <div class="table-container">
+            <table class="table table-bordered custom-table mb-0" id="Webinar-data">
+                <thead>
+                    <tr>
+                        <th scope="col">Attendee</th>
+                        <th scope="col">Topic</th>
+                        <th scope="col">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vv in distinctRec)
+                    {
+                        try
+                        {
+                            if (i < 5)
+                            {
+                                <tr>
+                                    <td>@vv.StudentName</td>
+                                    <td>@vv.Topic</td>
+                                    <td>@vv.Date.ToString("dd MMM yyyy") </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr class="hideWebinar" style="display:none;">
+                                    <td>@vv.StudentName</td>
+                                    <td>@vv.Topic</td>
+                                    <td>@vv.Date.ToString("dd MMM yyyy") </td>
+                                </tr>
+                            }
+                        }
+                        catch { }
+                        { i = i + 1; }
+
+
+                    }
+
+                </tbody>
+            </table>
+
+        </div>
+        <div class="toLoad">
+            @if (Model.WebinarDetail.Count > 5)
+            {
+                <a href="" id="btnShowHideWebinar" onclick="showAllWebinar()">More...</a>
+            }
+        </div>
+
+        <div style="margin-top:10px;">Feel free to share <a href="https://www.koenig-solutions.com/upcoming-webinars" target="_blank" onclick="commonLOG('Koenig Webinars', 'Koenig Webinars Link Clicked', 'LET-TC LOGIN')">Koenig Webinars</a> with your Team Members</div>
+
+
+        <script>
+            function showAllWebinar() {
+                $(".hideWebinar").toggle();
+
+                if ($('#btnShowHideWebinar').text() == 'More...') {
+                    document.getElementById("btnShowHideWebinar").innerText = "Less...";
+                }
+                else {
+                    document.getElementById("btnShowHideWebinar").innerText = "More...";
+                }
+            }
+        </script>
+
+    }
+}

@@ -1,0 +1,393 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <script src="https://accounts.google.com/gsi/client" async></script>
+    @* <meta name="google-signin-client_id" content="270004795274-gc1ag6maanai68auv3h6of1peb0ho29p.apps.googleusercontent.com">*@
+
+    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- favicon
+        ============================================ -->
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="~/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/favicon-16x16.png">
+    @*<link rel="shortcut icon" type="image/x-icon" href="img/favicon.ico">*@
+    <!-- Google Fonts
+        ============================================ -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,700,900" rel="stylesheet">
+    <!-- Bootstrap CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/bootstrap.min.css" />
+    <!-- Bootstrap CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/font-awesome.min.css" />
+    <!-- owl.carousel CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/owl.carousel.css" />
+    <link rel="stylesheet" href="~/Content/studentcss/css/owl.theme.css" />
+    <link rel="stylesheet" href="~/Content/studentcss/css/owl.transitions.css" />
+    <!-- meanmenu CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/meanmenu/meanmenu.min.css" />
+    <!-- animate CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/animate.css" />
+    <!-- normalize CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/normalize.css" />
+    <!-- mCustomScrollbar CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/scrollbar/jquery.mCustomScrollbar.min.css" />
+    <!-- jvectormap CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/jvectormap/jquery-jvectormap-2.0.3.css" />
+    <!-- notika icon CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/notika-custom-icon.css" />
+    <!-- wave CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/wave/waves.min.css" />
+    <!-- main CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/main.css" />
+    <!-- style CSS
+        ============================================ -->
+
+    <link href="~/Content/studentcss/style.css" rel="stylesheet" />
+    <!-- responsive CSS
+        ============================================ -->
+    <link rel="stylesheet" href="~/Content/studentcss/css/responsive.css">
+    <!-- modernizr JS
+        ============================================ -->
+    <script src="~/Scripts/student/js/vendor/modernizr-2.8.3.min.js"></script>
+    <link href="~/Content/studentcss/validation.css" rel="stylesheet" />
+    <!-- jquery
+
+    ============================================ -->
+    <script src="~/Scripts/student/js/vendor/jquery-1.12.4.min.js"></script>
+    <script src="~/Scripts/app/bootbox.min.js"></script>
+
+    <link href="~/assets/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/assets/css/menu-footer-style.css" rel="stylesheet" />
+
+    <title>@ViewBag.Title</title>
+
+    @RenderSection("head", required: false)
+</head>
+<body>
+
+
+    @{
+        string file = Server.MapPath("~/App_Data/MeneData.json");
+        string Json = System.IO.File.ReadAllText(file);
+        System.Web.Script.Serialization.JavaScriptSerializer ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+        var _Model = ser.Deserialize<Koenig.Web.Models.ParentMenu>(Json);
+        string country = SelectHelper.GetCountryName();
+    }
+    @*<div id="signin-button" class="g-signin2" data-clientid="270004795274-gc1ag6maanai68auv3h6of1peb0ho29p.apps.googleusercontent.com" style="display: none;"></div>*@
+    <section class="headContactBg ">
+        <div class="container-fluid ">
+            <div class="row">
+                <div class="col-md-5"></div>
+                <div class="col-md-7">
+                    <div class="hedrContactMain">
+                        <div class="headContactDiv">
+                            <i class="fa-solid fa-phone" style="font-size: 12px !important;"></i>
+                            <a href="tel:+91-704-259-3729" name="link" aria-label="call to action">+91-951-376-2021</a>
+                        </div>
+                        <div class="headContactDiv">
+                            <i class="fa-brands fa-whatsapp"></i>
+                            <a href="#" name="link" aria-label="whatsApp Chat">+91-704-259-3729</a>
+                        </div>
+                        <div class="headContactDiv">
+                            <i class="fa-regular fa-envelope"></i>
+                            <a href="mailto:info@koenig-solutions.com" name="link" aria-label="link to email">info@koenig-solutions.com </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="lgMenu">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="logoMain">
+                        <div class="logoDiv">
+                            <a href="https://www.koenig-solutions.com/" name="link" aria-label="link to home page"> <img src="~/assets/img/koenig-logo.svg" alt="koenig-logo" width="129" height="45" /></a>
+                        </div>
+                        <div class="navLinks">
+                            <ul>
+                                <li class="dropdownCourses" id="dropTrigger">
+                                    <a href="javascript:void(0)" name="link" aria-label="link to all courses" id="courseLink" class="dropdownCoursess">All Course <i class="fa-solid fa-angle-down"></i></a>
+                                    <div class="dropItems" id="dropItems">
+                                        <ul>
+                                            <li>
+                                                <a href="/corporate-it-training-courses" name="link" aria-label="link to all courses">All Course  <i class="fa-solid fa-chevron-right"></i></a>
+                                            </li>
+                                            @foreach (var item in _Model.ParentTopMenuList)
+                                            {
+                                                <li>
+                                                    <a href="https://www.koenig-solutions.com/@item.Url">@item.Name <i class="fa-solid fa-chevron-right"></i></a>
+                                                    @if (item.ChieldTopMenuList != null && item.ChieldTopMenuList.Count > 0)
+                                                    {
+                                                        <div class="SubdropDown" id="DropCourseItems">
+                                                            <ul>
+                                                                @foreach (var item1 in item.ChieldTopMenuList)
+                                                                {
+
+                                                                    <li><a href="https://www.koenig-solutions.com/@item1.Url" target="_blank" name="link" aria-label="link to @item1.Url course" onclick="TrackMenuclick(@item1.Id,1)">@item1.Name </a> </li>
+                                                                }
+
+                                                            </ul>
+                                                        </div>
+                                                    }
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="logo30yearMain">
+                        <div class="logo30yearDiv">
+                            <img src="~/assets/img/koenig-30-yrs-logo.png" width="170" height="35" alt="logo-30-years" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="SmMenu">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-6">
+                    <div class="logoDiv">
+                        <a href="https://www.koenig-solutions.com/" name="link" aria-label="link to home page"><img src="/assets/img/koenig-logo.svg" alt="koenig-logo" width="118" height="41" /></a>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="smMenuIcon">
+                        <img src="~/assets/img/koenig-30-yrs-logo.png" width="105" height="22" alt="logo-30-years" />
+                        <i class="fa fa-bars" aria-hidden="true" id="nvIcon" onclick="openSmMenu();"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="smLinks" id="smMenuAnim">
+                        <div class="navLinks">
+                            <ul>
+
+                                <li class="dropdownCourses">
+                                    <a href="javscript:void(0);" id="smAllCourses" onclick="showAllCourses();">All Course <img src="~/assets/img/dropdownIcon.svg" width="13" height="7" alt="dropdownIcon" /> </a>
+                                    <div class="dropItemsSm" id="smdropItems">
+                                        <ul>
+                                            <li><a href="/corporate-it-training-courses">Course Catalogue</a></li>
+                                            @foreach (var item in _Model.ParentTopMenuList)
+                                            {
+
+                                                <li>
+                                                    <span>
+                                                        <a href="https://www.koenig-solutions.com/@item.Url">@item.Name</a> <img src="~/assets/img/dropdownIcon.svg" alt="dropdownIcon" onclick="showVendorCourses(this);" />
+                                                    </span>
+                                                    @if (item.ChieldTopMenuList != null && item.ChieldTopMenuList.Count > 0)
+                                                    {
+                                                        <div class="SubdropDownSm" id="DropCourseItemsSm">
+                                                            <ul>
+                                                                @foreach (var item1 in item.ChieldTopMenuList)
+                                                                {
+
+                                                                    <li><a href="https://www.koenig-solutions.com/@item1.Url" name="link" aria-label="link to /@item1.Url page" onclick="TrackMenuclick(@item1.Id,1)">@item1.Name</a> </li>
+                                                                }
+
+                                                            </ul>
+                                                        </div>
+                                                    }
+                                                </li>
+                                            }
+                                            <li>
+                                                <a href="/koenig-crafted-course" name="link" aria-label="link to Koenig Originals Courses page">Koenig Originals Courses</a>
+                                            </li>
+                                            <li>
+                                                <a href="/rare-courses" name="link" aria-label="link to Rare Courses page">Rare Courses</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="logo30yearMain2">
+                                <div class="loginBtn">
+                                    <a href="https://www.mykoenig.com" class="btnOutline" target="_blank">Login</a>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var ablink = document.getElementById('abtLink');
+            var crslink = document.getElementById('courseLink');
+            var smAbtlink = document.getElementById('smAbt');
+            var smAllCourseslink = document.getElementById('smAllCourses');
+            if (ablink != null) {
+                ablink.addEventListener('click', function (event) {
+                    event.preventDefault();
+                });
+            }
+            if (crslink != null) {
+                crslink.addEventListener('click', function (event) {
+                    event.preventDefault();
+                });
+            }
+            if (smAbtlink != null) {
+                smAbtlink.addEventListener('click', function (event) {
+                    event.preventDefault();
+                });
+            }
+            if (smAllCourseslink != null) {
+                smAllCourseslink.addEventListener('click', function (event) {
+                    event.preventDefault();
+                });
+            }
+        });
+    </script>
+
+    <script>
+        function TrackMenuclick(_id, _type) {
+            $.ajax({
+                type: 'Get',
+                url: '/Comman/TrackMenuclick',
+                data: { CourseId: _id, Type: _type }, //input parameters to action
+                async: true,
+                success: function (data) {
+                }
+            });
+        }
+
+    </script>
+
+    <script>
+        function openSmMenu() {
+            let smMenu = document.getElementById('smMenuAnim');
+            let nvIcon = document.getElementById('nvIcon');
+            if (smMenu.style.top === '65px' || smMenu.style.opacity === '1' || nvIcon.classList.contains === 'fa-xmark') {
+                smMenu.style.top = "1300px";
+                smMenu.style.opacity = "0";
+                nvIcon.classList.add('fa-bars');
+                nvIcon.classList.remove('fa-xmark');
+            } else {
+                smMenu.style.top = "65px";
+                smMenu.style.opacity = "1";
+                nvIcon.classList.remove('fa-bars');
+                nvIcon.classList.add('fa-xmark');
+            }
+        }
+        function showAllCourses() {
+            let allCrses = document.getElementById('smdropItems');
+            let clrCrses = document.getElementById('smAllCourses');
+            if (allCrses.style.display === 'block' || clrCrses.style.color === 'rgb(6, 148, 209)') {
+                allCrses.style.display = 'none';
+                clrCrses.style.color = '#22262a'; // Reset the color
+            } else {
+                allCrses.style.display = 'block';
+                clrCrses.style.color = '#0694D1'; // Set the new color
+            }
+        }
+
+        function showVendorCourses(clickedIcon) {
+            let listItem = clickedIcon.closest('li');
+            let dropCourseItemsSm = listItem.querySelector('.SubdropDownSm');
+            if (dropCourseItemsSm.style.display === 'block') {
+                dropCourseItemsSm.style.display = 'none';
+            } else {
+                dropCourseItemsSm.style.display = 'block';
+            }
+        }
+
+        function showAbout() {
+            let abtSm = document.getElementById('smdropAbout');
+            let colr = document.getElementById('smAbt');
+            if (abtSm.style.display === 'block' || colr.style.color == '#0694D1') {
+                abtSm.style.display = 'none';
+                colr.style.color = '#22262a';
+            } else {
+                abtSm.style.display = 'block';
+                colr.style.color = '#0694D1';
+            }
+        }
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dropTrigger = document.getElementById('dropTrigger');
+            var dropItems = document.getElementById('dropItems');
+            //var dropItemsAbout = document.getElementById('dropItemsabout');
+            var hideMenu = document.getElementById('lgMenu');
+            try {
+                if (dropTrigger != null) {
+                    dropTrigger.addEventListener('mouseover', function () {
+                        dropItems.style.display = 'block';
+                        //dropItemsAbout.style.display = 'none';
+                    });
+                }
+                if (dropItems != null) {
+                    dropItems.addEventListener('mouseleave', function () {
+                        dropItems.style.display = 'none';
+                    });
+                }
+                if (hideMenu != null) {
+                    hideMenu.addEventListener('mouseleave', function () {
+                        dropItems.style.display = 'none';
+                    });
+                }
+                if (dropItemsAbout != null) {
+                    dropItemsAbout.addEventListener('mouseleave', function () {
+//dropItemsAbout.style.display = 'none';
+                    });
+                }
+                if (hideMenu != null) {
+                    hideMenu.addEventListener('mouseleave', function () {
+                        if (dropItemsAbout != null) {
+                          //  dropItemsAbout.style.display = 'none';
+                        }
+                    });
+                }
+            } catch { }
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var dropAbout = document.getElementById('dropAbout');
+            var dropItemsAb = document.getElementById('dropItemsabout');
+            var dropItems = document.getElementById('dropItems');
+            if (dropAbout != null) {
+                dropAbout.addEventListener('mouseover', function () {
+                    dropItemsAb.style.display = 'block';
+                    dropItems.style.display = 'none';
+                });
+            }
+        });
+    </script>
+
+
+    @RenderBody()
+
+
+</body>
+</html>

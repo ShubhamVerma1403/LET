@@ -1,0 +1,54 @@
+﻿@model Koenig.Web.Models.AwsWeekEventModel
+@using (Html.BeginForm("RegAwsWeekEventForm", "Comman", FormMethod.Post, new { id = "UpdateForm" }))
+{
+    @Html.HiddenFor(m => m.CourseId)
+    @Html.HiddenFor(m => m.Country, new { Value = Model.Country })
+    @Html.HiddenFor(m => m.CourseName, new { Value = Model.CourseName })
+    @Html.HiddenFor(m => m.Date, new { Value = Model.Date })
+
+    <div class="modal-header pt-3 pb-3">
+        <h5 class="modal-title" id="exampleModalLongTitle">Registration </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="row">
+            <div class="form-group col-md-12">
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.TextBoxFor(m => m.Designation, new { @class = "form-control", @autocomplete = "off", @placeholder = "Current Work Role or Work Background" })
+                @Html.ValidationMessageFor(m => m.Designation, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control"})
+                @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.TextAreaFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off" })
+                @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary"> Submit</button>
+    </div>
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    $('#CountryId').change(function () {         
+        $("#Country").val($("#CountryId option:selected").text());         
+    });
+</script>

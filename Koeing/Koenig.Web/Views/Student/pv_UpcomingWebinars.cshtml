@@ -1,0 +1,478 @@
+﻿@model List<Koenig.Web.Models.WebinarTableModel>
+@{
+    List<Koenig.Web.Models.WebinarTableListModel> _model = new List<Koenig.Web.Models.WebinarTableListModel>();
+    var CurrentDate = DateTime.Now;
+    var UpcomingWebinars = Model != null ? Model.Where(x => x.Date.GetValueOrDefault() >= CurrentDate).OrderBy(x => x.Date).ToList() : new List<Koenig.Web.Models.WebinarTableModel>();
+    var listCount = UpcomingWebinars.Count;
+    string Country = ViewBag.Country;
+    var sno = 0;
+
+
+    var parentMenu = new Koenig.Web.Models.ParentMenu();
+    try
+    {
+        string file = Server.MapPath("~/App_Data/MeneData.json");
+        string Json = System.IO.File.ReadAllText(file);
+        System.Web.Script.Serialization.JavaScriptSerializer ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+        parentMenu = ser.Deserialize<Koenig.Web.Models.ParentMenu>(Json);
+    }
+    catch { }
+}
+
+<style>
+
+    @@font-face {
+        font-family: GTWalsheimPro-Medium;
+        src: url(../../assets/fonts/GTWalsheimPro-Medium.woff2) format("woff2");
+        font-display: swap;
+    }
+
+    @@font-face {
+        font-family: GTWalsheimPro;
+        src: url(../../assets/fonts/GTWalsheimPro-Regular.woff2) format("woff2");
+        font-display: swap;
+    }
+
+    .webinar-card .row {
+        padding-bottom: 0;
+        --bs-gutter-x: 43px;
+    }
+
+    .webinar-inner-section {
+        background: #f8f8f8;
+        padding: 30px;
+        border: 1px solid #dedede;
+        border-radius: 8px;
+        min-height: 479px;
+    }
+
+    .instructor-name {
+        font-size: 16px !important;
+        color: #7a8c96;
+        padding-bottom: 20px;
+    }
+
+        .instructor-name a {
+            text-decoration: none !important;
+            color: grey !important;
+        }
+
+    .webinar-topic {
+        font-size: 20px !important;
+        font-weight: 500;
+        color: #22262a;
+        line-height: 28px;
+        font-family: GTWalsheimPro-Medium;
+        height: 144px;
+    }
+
+    .more-detail {
+        font-size: 14px !important;
+        margin-top: -28px;
+        line-height: 16px;
+    }
+
+    .description-topic {
+        font-size: 16px;
+        color: #22262a;
+        line-height: 26px;
+        font-weight: 400;
+        padding-top: 20px;
+    }
+
+    .datetime {
+        padding-bottom: 15px;
+        padding-top: 25px;
+        color: #7a8c96;
+        font-size: 16px !important;
+    }
+
+    .count_registration {
+        font-weight: 400;
+        color: #22262a;
+        padding-bottom: 30px;
+        font-size: 16px !important;
+        line-height: 28px;
+    }
+
+    .hides {
+        display: none;
+    }
+
+    .register_web_but {
+        border: 1px solid #0694d1;
+        border-radius: 50px;
+        color: #0694d1;
+        font-size: 18px !important;
+        font-weight: 500;
+        padding: 10px 56px;
+        font-family: GTWalsheimPro-Medium;
+        transition: .3s;
+    }
+</style>
+
+<div class="content-webinar-section">
+    <h2 class="text-center">Upcoming Webinars</h2>
+</div>
+
+
+@*<div class="row">
+        <div class="col-md-3">
+
+        </div>
+        <div class="col-md-9">
+            <div class="dropdown" style="margin-right: 20px; margin-left: 10px; float: right !important;color: #7a8c96;">
+                <button class="btn dropdown-toggle vendor-but show" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="true">
+                    Filter by Vendor
+                </button>
+                <ul class="dropdown-menu dropdown-vendor vendor" aria-labelledby="dropdownMenuButton1" data-popper-placement="bottom-start">
+                    @foreach (var item in parentMenu.ParentTopMenuList)
+                    {
+                        <li><a class="dropdown-item vendor-text" data-value="@item.Id" href="javascript:void(0)" onclick="VendorFilter(@item.Id,'@item.Name')">@item.Name</a></li>
+                    }
+                </ul>
+            </div>
+            @if (ViewBag != null)
+            {
+            <div class="dropdown" style="float: right !important; color: #7a8c96;">
+                <button class="btn dropdown-toggle vendor-but show" type="button" id="dropdownMenuButton12" data-bs-toggle="dropdown" aria-expanded="true">
+                    Filter by Technology
+                </button>
+                <ul class="dropdown-menu dropdown-technology vendor" aria-labelledby="dropdownMenuButton12" data-popper-placement="bottom-start">
+                    @foreach (var item in ViewBag.TechList)
+                    {
+                        <li><a class="dropdown-item vendor-text" data-value="@item.Id" href="javascript:void(0)" onclick="TechFilter(@item.Id,'@item.Name')">@item.Name</a></li>
+                    }
+                </ul>
+            </div>
+            }
+        </div>
+    </div>*@
+<div class="webinar-main-div">
+    @*@if (parentMenu != null)
+        {*@
+    @*<div class="float-end">
+            <div class="dropdown" style="margin-right:20px;">
+                <button class="btn dropdown-toggle vendor-but show" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="true">
+                    Filter by Technology
+                </button>
+                <ul class="dropdown-menu vendor" aria-labelledby="dropdownMenuButton1" data-popper-placement="bottom-start">
+                    @foreach (var item in ViewBag.TechList)
+                    {
+                        <li><a class="dropdown-item vendor-text" data-value="@item.Id" href="javascript:void(0)" onclick="TechFilter(@item.Id,'@item.Name')">@item.Name</a></li>
+                    }
+                </ul>
+            </div>
+            <div class="dropdown" style="margin-right:20px;">
+                <button class="btn dropdown-toggle vendor-but show" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="true">
+                    Filter by Vendor
+                </button>
+                <ul class="dropdown-menu vendor" aria-labelledby="dropdownMenuButton1" data-popper-placement="bottom-start">
+                    @foreach (var item in parentMenu.ParentTopMenuList)
+                    {
+                        <li><a class="dropdown-item vendor-text" data-value="@item.Id" href="javascript:void(0)" onclick="VendorFilter(@item.Id,'@item.Name')">@item.Name</a></li>
+                    }
+                </ul>
+            </div>
+        </div>*@
+
+
+
+    <div class="webinar-card mb-3">
+        @if (UpcomingWebinars.Count == 0)
+        {
+            <div class="rounded-corner-border-badge">
+                <b>No Record Found !!!!</b>
+            </div>
+            
+        }
+        <div class="row" id="upcomingweb">
+            @{
+                var pageSize = 6;
+                var showAll = false;
+                var paginatedWebinars = showAll ? UpcomingWebinars : UpcomingWebinars.Take(pageSize);
+            }
+            @foreach (var model1 in UpcomingWebinars)
+            {
+                sno = sno + 1;
+                var webid = "Web" + sno.ToString();
+                int count = 0;
+                var Convertdatetime = ((Koenig.Web.Controllers.StudentDetailController)this.ViewContext.Controller).GetConvertedTime1(model1.Date.GetValueOrDefault(), model1.Time, model1.TimeZone, Country);
+                var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+                var date = new DateTime(model1.Date.GetValueOrDefault().Year, model1.Date.GetValueOrDefault().Month, model1.Date.GetValueOrDefault().Day, Convertime.Hour, Convertime.Minute, Convertime.Second);
+                string rname = "r" + model1.CId.ToString();
+                var modelId = "#webinar-registeration-" + sno.ToString();
+                var modelPopupId = "webinar-registeration-" + sno.ToString();
+                string _info = string.Concat(model1.EmpId.ToString(), ",", model1.VendorId.ToString(), ",", model1.CId.ToString());
+                string info = Koenig.Web.ControllerFactory.CryptorEngine.EncodeToBase64(_info);
+                string dateInfo = "";
+
+                <div class="col-md-4" id="@webid">
+                    <div class="webinar-inner-section">
+
+                        <p class="instructor-name">Presenter: <a target="_blank" href="https://rms.koenig-solutions.com/reviewresume.aspx?i=@info">@model1.TrainerName </a></p>
+                        <h3 class="webinar-topic">
+                            @model1.Topic
+                        </h3>
+
+                        @{var id = "hideDiv" + @model1.WebinarID.ToString();
+                        }
+
+                        <div class="text-center new-icon-design">
+                            <a href="javascript:void(0)" onclick="showWebsummary('#@id',this)" class=" more-detail">Show More <i class="fas fa-arrow-circle-down"></i></a>
+                        </div>
+
+                        @*<a href="javascript:void(0)" onclick="showWebsummary('#@id',this)" class="float-end more-detail txtDecoNone1">Show More <i class="fas fa-arrow-circle-down"></i></a>*@
+                        <div class="description-topic hides" id=@id>
+                            <p>
+                                <span style="font-size:14px;">@MvcHtmlString.Create(model1.WebsiteHtml)</span>
+                            </p>
+                        </div>
+
+                        <div class="datetime">
+
+                            <p>
+                                <i class="fas fa-calendar-check"></i>&nbsp;
+                                @if (count == 0)
+                                {
+
+                                    dateInfo = @model1.Date.GetValueOrDefault().ToString("dd") + @model1.Date.GetValueOrDefault().ToString(" MMM yyyy ") + " | " + @Convertime.ToString(" hh:mm tt ") + " " + @Convertdatetime.TimeZone;
+                                    <span>@model1.Date.GetValueOrDefault().ToString("dd MMM yyyy")</span><span>|</span>
+                                    <span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+
+                                    if (model1.Duration == null || model1.Duration == 1)
+                                    {
+                                        <span class="pl-20"><i class="far fa-clock"></i>&nbsp; 1 Hour</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="pl-20"><i class="far fa-clock"></i>&nbsp; @Decimal.ToInt32(model1.Duration ?? 0) Hours</span>
+                                    }
+                                }
+                                else
+                                {
+                                    dateInfo = @model1.Date.GetValueOrDefault().ToString("dd") + @model1.Date.GetValueOrDefault().ToString(" MMM yyyy ") + " | " + @Convertime.ToString(" hh:mm tt ") + " " + @Convertdatetime.TimeZone;
+                                    <span>@model1.Date.GetValueOrDefault().ToString("dd")</span><span>@model1.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span><span> | </span><span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                    if (model1.Duration == null || model1.Duration == 1)
+                                    {
+                                        <span class="pl-20"><i class="far fa-clock"></i>&nbsp; 1 Hour</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="pl-20"><i class="far fa-clock"></i>&nbsp; @Decimal.ToInt32(model1.Duration ?? 0) Hours</span>
+                                    }
+                                }
+                            </p>
+                        </div>
+                        <p class="count_registration"><i class="fas fa-user-graduate"></i>&nbsp; @model1.NoOfAttendees Registered</p>
+                        <div class="text-center">
+                            <a href="" data-bs-toggle="modal" data-bs-target="#webinarRegistrationForm" class="btn register_web_but" onclick="openWebinarREgisterPopup(@model1.WebinarID, '@dateInfo', '@model1.Topic', '@model1.TrainerName')">Register</a>
+                        </div>
+
+
+                    </div>
+                </div>
+            }
+
+            @if (UpcomingWebinars.Count > pageSize)
+            {
+                <div class="text-center1 text-center">
+                    <button type="button" class="btn btn-new-wide" onclick="showAllWebinars()">Show All</button>
+                </div>
+            }
+
+            @using (Ajax.BeginForm("RegisterForWebinar", "StudentDetail",
+             new AjaxOptions
+             {
+                 OnSuccess = "RegisterForWebinarDone",
+                 OnFailure = "ReferenceThrownException",
+                 HttpMethod = "Post",
+                 OnBegin = "ShowLoader",
+                 OnComplete = "HideLoader",
+                 InsertionMode = InsertionMode.Replace,
+             },
+             new { id = "registerWebinarForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal fade" id="webinarRegistrationForm" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                    <div class="modal-dialog modal-custom-width-600 modal-dialog-centered" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Webinar Registration</h5>
+                                <button type="button" id="web-reg-close" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            @Html.AntiForgeryToken()
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-12 mb-2">
+                                        <table width="100%" class="table text-center table-webinar">
+                                            <tbody>
+                                                <tr>
+                                                    <th valign="middle">Topic</th>
+                                                    <td valign="middle"><span id="webinarheaderElement"></span></td>
+                                                </tr>
+                                                <tr>
+                                                    <th valign="middle">Date & Time</th>
+                                                    <td valign="middle"><span id="webinarbodyElement"></span></td>
+                                                </tr>
+                                                <tr>
+                                                    <th valign="middle">Trainer Name</th>
+                                                    <td valign="middle"><span id="webinartrainerElement"></span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6 mb-3 pr-md-10">
+                                        <input class="form-control" data-val="true" data-val-required="Name is required." id="_web_reg_name" name="_web_reg_name" placeholder="Name" type="text" value="">
+                                        <span class="field-validation-valid text-danger" data-valmsg-for="Name" data-valmsg-replace="true"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3 pl-md-10">
+                                        <input class="form-control" data-val="true" data-val-maxlength="Phone number can not be greater than 12 characters." data-val-maxlength-max="12" data-val-minlength="Phone number can not be less than 9 characters." data-val-minlength-min="9" data-val-regex="Invalid Phone number" data-val-regex-pattern="\d+" data-val-required="Phone Number is Required." id="_web_reg_phone" name="_web_reg_phone" placeholder="Phone" type="text" value="">
+                                        <span class="field-validation-valid text-danger" data-valmsg-for="Phone" data-valmsg-replace="true"></span>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <input class="form-control" data-val="true" data-val-regex="Please Enter Correct Email Address." data-val-required="Email is required." id="_web_reg_email" name="_web_reg_email" placeholder="Email" type="text" value="">
+                                        <span class="field-validation-valid text-danger" data-valmsg-for="Email" data-valmsg-replace="true"></span>
+                                    </div>
+                                    <input type="hidden" name="_web_reg_webinarId" id="_web_reg_webinarId" value="" />
+                                    <input type="hidden" name="_web_reg_country" value="@Country" />
+                                </div>
+                            </div>
+                            <div class="modal-footer justify-content-center">
+                                <button type="Submit" class="btn btn-new-wide" onclick=" commonLOG('LET-TC', 'Webinar Registration via LET TC Login', 'Webinar Registration via LET TC Login')">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+    $(document).ready(function () {
+        $('.webinar-inner-section').each(function () {
+            var id = parseInt($(this).parent().attr('id').replace('Web', ''));
+            if (id > 6) {
+                $(this).parent().hide();
+            }
+        });
+        $('#dvWebDetail').show();
+        $('#registerWebinarForm').submit(function (event) {
+            debugger
+            if (!validateForm()) {
+                console.log('validation failed');
+                event.preventDefault();
+                event.stopPropagation();
+                return false;
+            }
+            return true;
+        });
+
+
+        //    $('#_web_reg_name, #_web_reg_phone, #_web_reg_email').on('blur', function () {
+        //        validateForm();
+        //});
+
+
+    });
+
+    function showWebsummary(id, link) {
+        var $div = $(id);
+        var $icon = $(link).find("i");
+
+        if ($div.hasClass("hides")) {
+            commonLOG('LET-TC', 'Show more Webinar summary clicked via LET TC Login', 'Show more Webinar summary clicked via LET TC Login')
+            $div.removeClass("hides");
+            $icon.removeClass('fa-arrow-circle-down').addClass('fa-arrow-circle-up');
+            $(link).html('Show Less <i class="fas fa-arrow-circle-up"></i>');
+        } else {
+            commonLOG('LET-TC', 'Show less Webinar summary clicked via LET TC Login', 'Show Less Webinar summary clicked via LET TC Login')
+            $div.addClass("hides");
+            $icon.removeClass('fa-arrow-circle-up').addClass('fa-arrow-circle-down');
+            $(link).html('Show More <i class="fas fa-arrow-circle-down"></i>');
+        }
+
+    }
+    function showAllWebinars() {
+        $('.webinar-card').find('.row').children().show();
+        $('.webinar-card').find('.text-center1').hide();
+        $('.webinar-inner-section').each(function () {
+            $(this).parent().show();
+        });
+        commonLOG('LET-TC', 'Show all Webinars clicked via LET TC Login', 'Show all Webinars clicked via LET TC Login')
+
+    }
+
+    function RegisterForWebinarDone(response) {
+        try {
+            if (response) {
+                $("#web-reg-close").click()
+                bootbox.alert(response.Message);
+                $('#_web_reg_name').val('');
+                $('#_web_reg_phone').val('');
+                $('#_web_reg_email').val('');
+                $('#_web_reg_webinarId').val('');
+            }
+        } catch { }
+        console.log(response);
+        HideLoader();
+    }
+
+    function openWebinarREgisterPopup(webinarId, dateinfo, topic, trainerName) {
+        $('#webinarheaderElement').text(topic);
+        $('#webinarbodyElement').text(dateinfo);
+        $('#_web_reg_webinarId').val(webinarId);
+        $('#webinartrainerElement').text(trainerName);
+
+    }
+
+
+
+    function validateForm() {
+        var isValid = true;
+
+        $('#_web_reg_name, #_web_reg_phone, #_web_reg_email').each(function () {
+            var value = $(this).val().trim();
+            var fieldName = $(this).attr('name');
+            var errorMessage = '';
+
+            switch (fieldName) {
+                case '_web_reg_name':
+                    if (value.length === 0) {
+                        errorMessage = 'Name is required.';
+                    }
+                    break;
+                case '_web_reg_phone':
+                    if (value.length === 0) {
+                        errorMessage = 'Phone number is required.';
+                    }
+                    else if (value.length < 9 || value.length > 12 || !(/^\d+$/.test(value))) {
+                        errorMessage = 'Invalid Phone number';
+                    }
+                    break;
+                case '_web_reg_email':
+                    if (value.length === 0) {
+                        errorMessage = 'Please Enter Email Address.';
+                    }
+                    break;
+            }
+
+            var $errorSpan = $(this).next('.text-danger');
+            if (errorMessage) {
+                $errorSpan.removeClass('field-validation-valid').addClass('field-validation-error').text(errorMessage);
+                isValid = false;
+            } else {
+                $errorSpan.removeClass('field-validation-error').addClass('field-validation-valid').text('');
+            }
+        });
+
+        return isValid;
+    }
+
+</script>
+
+

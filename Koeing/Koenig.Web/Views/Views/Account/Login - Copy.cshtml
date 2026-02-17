@@ -1,0 +1,65 @@
+﻿@model Koenig.Web.Models.LoginViewModel
+@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_LayoutStudentLogin.cshtml";
+
+}
+
+
+@using (Html.BeginForm("Login", "Account", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-validate", role = "form" }))
+{
+    <style>
+        .login-head {
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 32px;
+        }
+
+        .login-content {
+            min-height: 100vh;
+            text-align: center;
+            background-color: #383838;
+            background-image: url(../../img/logo-login.png);
+        }
+    </style>
+
+    <div class="login-content">
+        <!-- Login -->
+        <div class="nk-block toggled" id="l-login">
+            <h1 class="login-head">Learning management system</h1>
+            <div class="nk-form">
+                @Html.ValidationSummary(true)
+                @Html.AntiForgeryToken()
+                <div class="input-group">
+                    <span class="input-group-addon nk-ic-st-pro"><i class="notika-icon notika-mail"></i></span>
+                    <div class="nk-int-st">
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Your Email", @maxlength = "100" })
+                        @Html.ValidationMessageFor(m => m.Email)
+
+                    </div>
+                </div>
+                <div class="input-group mg-t-15">
+                    <span class="input-group-addon nk-ic-st-pro"><i class="notika-icon notika-edit"></i></span>
+                    <div class="nk-int-st">
+                        @Html.PasswordFor(m => m.Password, new { value = Model.Password, @class = "form-control", placeholder = "Password", @maxlength = "50" })
+                        @Html.ValidationMessageFor(m => m.Password)
+
+                    </div>
+                </div>
+                <div class="fm-checkbox">
+                    <label> @Html.CheckBoxFor(m => m.RememberMe, new { @class = "i-checks", data_skin = "square", data_color = "blue" }) <i></i> Keep me signed in</label>
+                </div>
+                <div class="form-example-wrap">
+                    <div class="form-example-int mg-t-15">
+                        <button class="btn btn-success notika-btn-success waves-effect">Submit</button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+}

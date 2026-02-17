@@ -1,0 +1,48 @@
+﻿@model Koenig.Web.Models.StudentModel
+
+@* Day1 Date # of pax*@
+
+@if (Model.reportDayWisePaxCount == null)
+{
+    <div class="col-9 col-sm-9 col-xs-12">
+        No Record Found
+    </div>
+}
+else
+{
+    if (Model.reportDayWisePaxCount.Count > 0)
+    {
+      <div class="col-12 col-sm-12 col-xs-12">
+        <table class="table table-bordered custom-table mb-0">
+            <tbody class="text-center">
+                @*<tr>
+                    <th style="width:11%;">Day</th>
+                    <th>Date</th>
+                   
+                </tr>*@
+                <tr>
+                    @foreach (var item in Model.reportDayWisePaxCount.OrderBy(x => x.DateOfAssignment))
+                    {
+
+                        @*<td>Day @item.Day</td>*@
+                        <td>
+                            @item.DateOfAssignment.ToString("dd MMM yy")
+                            <br />
+                            (@item.TotalPax)
+                        </td>
+                        @*<td>@item.TotalPax</td>*@
+
+                    }
+                </tr>
+            </tbody>
+        </table>
+      </div>
+    }
+    else
+    {
+      <div class="col-9 col-sm-9 col-xs-12">
+        No Record Found
+      </div>
+    }
+}
+

@@ -1,0 +1,681 @@
+﻿
+@model Koenig.Web.Models.TechnologyDetailViewModel
+@using System.Text.RegularExpressions
+@{
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeywords;
+    //Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+    Layout = "~/Views/Shared/_LayoutVT.cshtml";
+
+    // var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.TechName;
+    ViewBag.Sdescription = Model.MetaDescription;
+    // ViewBag.SURL = CUrl.TrimEnd('/');
+
+    Koenig.Web.Utility.CustomCookies.PageName = @Model.TechName;
+    Koenig.Web.Utility.CustomCookies.Url = @Model.TechUrl;
+
+    TempData["TMetaDescription"] = Model.MetaDescription;
+    TempData["TTechName"] = Model.TechName;
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeywords;
+    ViewBag.URL = @Model.TechUrl;
+    ViewBag.TechName = @Model.TechName;
+    ViewBag.Tech = "Tech";
+    bool FourEyes = ViewBag.FourEyes;
+
+    //<------------------------------------>//
+    var ContinentName = Convert.ToString(ViewBag.Continent);
+    string ContinentNameImage = string.Empty;
+
+    string StartDay = "Sunday";
+    TempData["CUrl"] = Model.TechUrl;
+
+}
+
+@if (Session["StartDay"] != null)
+{
+    StartDay = Session["StartDay"].ToString();
+    if (string.IsNullOrEmpty(StartDay))
+    {
+        StartDay = "Sunday";
+    }
+
+}
+
+@if (Model.WebinarTable != null && Model.WebinarTable.Count > 0)
+{
+    TempData["WebinarTable"] = Model.WebinarTable;
+}
+
+
+
+<link rel="preload" as="style" href="~/Content/NewVendorPage.css" onload="this.rel='stylesheet'" />
+<link rel="preload" as="style" href="~/Content/NewVendorPagefahim.css" onload="this.rel='stylesheet'" />
+
+<link rel="preload" as="style" href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" onload="this.rel='stylesheet'" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" />
+
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item">
+        <a href="#">@Model.TechName</a>
+    </li>
+}
+
+
+<style>
+    @@media only screen and (max-width: 600px) {
+        .opti-mobile-img {
+            display: block !important;
+        }
+
+        .opti-dekstop-img {
+            display: none !important;
+        }
+    }
+
+    .opti-dekstop-img {
+        display: block;
+    }
+
+    .opti-mobile-img {
+        display: none;
+    }
+</style>
+@if (Model != null)
+{
+    <div class="container px-0">
+
+        <h1 class="main-heading">
+            @Model.TechName
+        </h1>
+        <p id="awsText" style="display:none;"><strong></strong></p>
+        <style>
+            .vendor-overview {
+                width: 100%;
+            }
+
+                .vendor-overview h3 {
+                }
+
+            .leftsidebar .card-header {
+                padding: .15rem .25rem !important;
+            }
+        </style>
+
+        <div class="row">
+            <div class="col-lg-12">
+                <div id="div_logo" class="ven-cour-logo">
+                    <div class="row exam-pass">
+                        <div class="col-lg-12 mb-3">
+
+                        </div>
+                        @*@if (Model.country.ToLower() != "india" && (!string.IsNullOrEmpty(ContinentName) && !ContinentName.ToLower().Contains("africa")))*@
+                        @if (FourEyes)
+                        {
+                            <div class="col-lg-12" style="text-align: center;">
+
+                                @using (Html.BeginForm("GeneratePdfTechnology", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                                {
+                                    @Html.Hidden("PageIndex", 0)
+                                    @Html.Hidden("Country", Model.country)
+                                    @Html.Hidden("TechId", Model.TECHID)
+                                    @Html.Hidden("Currency")
+                                    @Html.Hidden("Url", Model.TechUrl)
+                                    @Html.Hidden("TechName", Model.TechName)
+                                    <button class="btn btn-primary MuiButton-label jss129" type="button" onclick="dvalidation()">
+                                        CALENDAR <i class="fa fa-download" aria-hidden="true"></i>
+                                    </button>
+                                    <input type="submit" id="btndwnlod" class="btn btn-secondary mb-2" style="display:none" value="Generate PDF" />
+
+                                }
+
+
+
+                                <script>
+
+                                    function dvalidation() {
+                                        $("#btndwnlod").click();
+
+                                    }
+                                </script>
+                            </div>
+                            <div class="col-lg-12" style="text-align: center;">
+                                <input type="button" id="book-now" value="REQUEST A DEMO" class="btn btn-primary btn-req mt-2" style="margin-bottom: 8px;" />
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-lg-12" style="text-align: center;">
+
+                                @using (Html.BeginForm("GeneratePdfTechnology", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                                {
+                                    @Html.Hidden("PageIndex", 0)
+                                    @Html.Hidden("Country", Model.country)
+                                    @Html.Hidden("TechId", Model.TECHID)
+                                    @Html.Hidden("Currency")
+                                    @Html.Hidden("Url", Model.TechUrl)
+                                    @Html.Hidden("TechName", Model.TechName)
+
+                                    <button class="btn btn-primary MuiButton-label jss129" type="button" onclick="dvalidation()">
+                                        CALENDAR <i class="fa fa-download" aria-hidden="true"></i>
+                                    </button>
+                                    <input type="submit" id="btndwnlod" class="btn btn-secondary mb-2" style="display:none" value="Generate PDF" />
+
+                                }
+
+
+
+                                <script>
+
+                                    function dvalidation() {
+                                        $("#btndwnlod").click();
+
+                                    }
+                                </script>
+                            </div>
+                        }
+
+                    </div>
+
+
+                </div>
+                @if (Model.TECHID == 3006)
+                {
+                    <span>Koenig's Fundamental courses provide an introduction to the technology and are typically one day (8 hours).</span>
+                }
+                else
+                {
+                    @MvcHtmlString.Create(@Model.TopText)
+                }
+            </div>
+        </div>
+
+        <div class="row">
+
+            <div class="stars col-lg-12">
+                <a href="https://www.trustpilot.com/review/www.koenig-solutions.com" target="_blank" rel="nofollow">
+                    <img src="~/img/star.jpg" width="116" height="20" />
+                    <label>
+                        136 Reviews (4.5 Rating) on Trustpilot
+                        <span class="tooltip-drop">
+                            <i class="fa fa-info-circle"></i>
+                            <div class="tooltip-drop-data">
+                                The TrustScore isn’t just a simple average of all reviews. It’s based on multiple factors like the age and number of reviews.
+                                Whether or not a business actively asks customers to write reviews also impacts the TrustScore.
+                            </div>
+                        </span>
+                    </label>
+                </a>
+            </div>
+
+        </div>
+        <div class="row justify-content-center mb-5">
+
+            <div class="col-md-12 usps-image-btn">
+                @Html.Partial(@"~/Views/Home/Partial/_usp.cshtml")
+
+            </div>
+        </div>
+
+        <div class="pt-4 mb-4" id="viewcourse">
+
+            <h2 class="main-heading">Trending categories </h2>
+        </div>
+        @*<h2 class="main-heading mb-3" id="viewcourse">Trending categories </h2>*@
+
+        @Html.Action("GetNewTechnology", "Technology", new { Id = Model.TECHID, Cuntry = Model.country })
+        <input type="hidden" id="MonthYear" />
+
+        <div class="row mt-5 pt-3 mb-5">
+            <div class="col-12">
+                @Html.Raw(Model.BottomText)
+            </div>
+        </div>
+        @*<a class="my-3 d-block" href="@Url.Action("Details","Course",new {courseUrl="destination-training" })">
+                <img src="~/img/tt-banner-ico.png" class="w-100" alt="" />
+            </a>*@
+        <section id="learning-methods" class="mb-3" style="background-color: #007bff;">
+            <div class="row counters">
+                <div class="col text-center">
+                    <img class="count-img" src="@Url.Content("~/images/courses-icon.svg")" alt="Microsoft courses icon">
+                    <span data-toggle="counter-up">2000+</span>
+                    <p>COURSES</p>
+                </div>
+
+                <div class="col text-center">
+                    <img class="count-img" src="@Url.Content("~/images/learners-count-icon.svg")" alt="Microsoft course count icon">
+                    <span data-toggle="counter-up">500+</span>
+                    <p>LEARNERS</p>
+                </div>
+                <div class="col text-center">
+                    <img class="count-img" src="@Url.Content("~/images/satisfaction-icon.svg")" alt="Microsoft course satisfaction icon">
+                    <span data-toggle="counter-up">200+</span>
+                    <p>TRAINING SATISFACTION</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="bs-example mb-3" id="faqval">
+            <div>
+                <h3>FAQ's</h3>
+            </div>
+            <hr />
+            <div class="accordion" id="accordionExample">
+                @if (Model.country.ToLower() != "india".ToLower())
+                {
+                    <div class="card">
+                        <div class="card-header" id="headingOne">
+                            <button onclick="FAQClickTrack(this)" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                                <i class="fa fa-plus"></i>
+                                Is GST/ VAT applicable on the published fee?
+                            </button>
+                        </div>
+                        <div id="collapse0" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                            <div class="card-body">
+                                @*
+                                    Ans - No, the published fee includes all applicable taxes.
+                                *@
+
+                                @if (Model.country.ToLower() == "united kingdom".ToLower() || Model.country.ToLower() == "australia".ToLower() || Model.country.ToLower() == "united states".ToLower() || Model.country.ToLower() == "canada".ToLower() || Model.country.ToLower() == "united arab emirates".ToLower())
+                                {
+                                    <p>
+                                        Ans -  Yes, fee excludes local taxes.
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p>
+                                        Ans - No, the published fee includes all applicable taxes.
+                                    </p>
+
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                }
+                @foreach (var item in Model.TechnologyFAQ)
+                {
+                    <div class="card1">
+                        <div class="card-header" id="headingOne@(item.QuestionId)">
+                            <button onclick="FAQClickTrack(this)" type="button" class="btn btn-link" data-toggle="collapse" data-target="@MvcHtmlString.Create("#collapse"+@item.QuestionId)">
+                                <i class="fa fa-plus"></i>
+                                @MvcHtmlString.Create(@item.Question.Replace("<p>", "").Replace("</p>", ""))
+                            </button>
+                        </div>
+                        <div id="@MvcHtmlString.Create("collapse"+@item.QuestionId)" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                            <div class="card-body">
+                                <p>@MvcHtmlString.Create(@item.Answer)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                }
+            </div>
+        </div>
+    </div>
+}
+<div id="dialog-edit-vender" style="display: none"></div>
+
+
+<div class="modal fade" id="webinorRegistraion" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Webinar Registration</h5>
+                <button type="button" id="webiclose" class="close" data-dismiss="modal" aria-label="Close" onclick="closeWebReg()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="_webinorRegistraion">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script async src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+<input type="hidden" id="TechId" value="@Model.TECHID" />
+<script>
+    var _Country = '@Model.country';
+    let TechId = @Model.TECHID;
+    let Continent = '@ViewBag.Continent';
+    var TrialClass_Url = "@Url.Action("RequestTrialClassILO", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType"})";
+    var BuyNow_Url = "@Url.Action("BuyNow", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration="StDuration",Amount="AmountVal"})";
+    var RequestOnlineDemo_url = "@Url.Action("NewRequestOnlineDemo", "Course", new {country=Model.country,type="co",TrainingType="ILO"})";
+    let NewVendorPopupSchduleUrl = "@Url.Action("ScheduleBookYourSet", "Vendor", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Vendor",Amount="AmountVal",Duration="Duration5"})";//$(this).attr('href');
+    var StartDay = '@StartDay';
+</script>
+<script defer src="~/AppJs/TechnologyJs.js"></script>
+<script>
+    // Testimonials carousel (uses the Owl Carousel library)
+    $(document).ready(function () {
+        
+        if ($('#accordionExample').html().trim() != "") {
+            $("#faqval").show();
+        } else {
+            $("#faqval").hide();
+        }
+
+
+    });
+</script>
+@*<script>
+        setTimeout(function () {
+
+            if (TechVendorId == 32) {
+                if (countryList.indexOf(_Country.toLowerCase()) == -1) {
+                    //bootbox.alert("This course we are not offering here.")
+                    $("#awsText").show();
+                }
+            }
+        }, 100)
+    </script>*@
+<style>
+
+    #pagingDiv {
+        padding-top: 15px;
+    }
+
+        #pagingDiv > .myDisableClass {
+            /*background-color: #4CAF50;*/
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+        #pagingDiv .myClass {
+            /*background-color: #ebbebe;*/
+        }
+
+        #pagingDiv a, #pagingDiv span {
+            position: relative;
+            display: inline-block;
+            padding: .5rem .75rem;
+            margin-left: -1px;
+            line-height: 1.25;
+            color: #007bff;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+        }
+
+            #pagingDiv a:hover {
+                cursor: pointer;
+                background: #fefefe;
+                background: -webkit-gradient(linear, 0% 0%, 0% 100%, from(#FEFEFE), to(#f0f0f0));
+                background: -moz-linear-gradient(0% 0% 270deg,#FEFEFE, #f0f0f0);
+            }
+
+            #pagingDiv a.active {
+                border: none;
+                background: #616161;
+                box-shadow: inset 0px 0px 8px rgba(0,0,0, .5), 0px 1px 0px rgba(255,255,255, .8);
+                color: #f0f0f0;
+                text-shadow: 0px 0px 3px rgba(0,0,0, .5);
+            }
+
+        #pagingDiv span {
+            /*color: #f0f0f0;
+            background: #616161;*/
+            z-index: 3;
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+            /*margin-right: 10px;*/
+        }
+
+    .MuiRating-root {
+        color: #ffb400;
+        cursor: pointer;
+        display: inline-flex;
+        position: relative;
+        font-size: 1.5rem;
+        text-align: left;
+        -webkit-tap-highlight-color: transparent;
+    }
+</style>
+
+<style>
+    .star {
+        font-size: x-large;
+        width: 20px;
+        display: inline-block;
+        color: gray;
+    }
+
+        .star:last-child {
+            margin-right: 0;
+        }
+
+        .star:before {
+            content: '\2605';
+        }
+
+        .star.on {
+            color: #ffb400;
+        }
+
+        .star.half:after {
+            content: '\2605';
+            color: #ffb400;
+            position: absolute;
+            margin-left: -20px;
+            width: 10px;
+            overflow: hidden;
+        }
+</style>
+
+
+
+@if (Model.TechnologyFAQ.Count() > 0)
+{
+    int lastIndex = Model.TechnologyFAQ.Count - 1;
+    <script type='application/ld+json'>
+                    {
+                    "@@context": "https://schema.org",
+                    "@@type": "FAQPage",
+                    "mainEntity": [
+                    @foreach (var item in Model.TechnologyFAQ)
+                    {
+                        @MvcHtmlString.Create("{");
+
+                        @MvcHtmlString.Create("\"@type\"");
+                        @MvcHtmlString.Create(":\"Question\",");
+
+                        @MvcHtmlString.Create("\"name\"");
+                        @MvcHtmlString.Create(":\"");
+
+                        @Regex.Replace(@item.Question, "<.*?>|&.*?;", string.Empty)
+                        @MvcHtmlString.Create("\",");
+
+
+                        @MvcHtmlString.Create("\"acceptedAnswer\":");
+                        @MvcHtmlString.Create("{");
+                        @MvcHtmlString.Create("\"@type\"");
+                        @MvcHtmlString.Create(":\"Answer\",");
+                        @MvcHtmlString.Create("\"text\"");
+                        @MvcHtmlString.Create(":\"");
+                        @Regex.Replace(@item.Answer, "<.*?>|&.*?;", string.Empty)
+                        @MvcHtmlString.Create("\"");
+                        @MvcHtmlString.Create("}");
+
+                        @MvcHtmlString.Create("}");
+
+
+                        if (Model.TechnologyFAQ.IndexOf(item) != Model.TechnologyFAQ.Count - 1)
+                        {
+                            @MvcHtmlString.Create(",");
+                            //This is the last item
+                        }
+                    }
+                    ]
+                    }
+    </script>
+}
+
+
+
+
+<style>
+    .form-control {
+        height: calc(2.25rem + 2px);
+    }
+
+    h2.content-heading {
+        margin-bottom: 20px;
+    }
+
+    .bg-shade2 {
+        border: 2px solid #dddddd;
+        background-color: #b7e9f7;
+        margin: 0 10px 10px 0;
+        max-width: 100%;
+        min-height: 190px;
+        padding: 15px;
+        border-radius: 4px;
+    }
+
+    .text-c {
+        color: #000000;
+        text-align: center;
+        padding: 0 15px;
+    }
+
+    .bg-shade2 h4.heading {
+        font-weight: normal;
+        font-size: 18px;
+    }
+
+    .btnJoin {
+        position: absolute;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin a {
+            background-color: #4caf50;
+            border: none;
+            border-radius: 2px;
+            color: #ffffff !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin a:hover {
+                background-color: #e0a800;
+            }
+
+
+
+    .btnJoin1 {
+        margin-top: 26%;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin1 a {
+            background-color: #4caf50;
+            border: none;
+            border-radius: 2px;
+            color: #ffffff !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin1 a:hover {
+                background-color: #e0a800;
+            }
+
+    .dur {
+        height: 70px;
+    }
+
+    .colsp {
+        position: absolute;
+        right: 12px;
+        top: 26px;
+        font-size: 30px !important;
+        color: #007bff;
+        margin-top: -13px;
+    }
+
+    .text-c a {
+        color: #000000;
+    }
+
+
+    @@media only screen and (min-device-width:320px) and (max-device-width:560px) {
+        .bg-shade2 {
+            max-width: 100%;
+        }
+
+        .main-heading > h3 a {
+            float: left;
+            width: 100%;
+        }
+    }
+
+
+
+
+    @@media (max-device-width :768px) {
+        .bg-shade2 {
+            max-width: 98%;
+        }
+
+        .main-heading h3 {
+            float: left;
+            height: auto;
+            width: 100%;
+        }
+    }
+
+
+    @@media only screen and (min-device-width:960px) and (max-device-width:1199px) {
+        .bg-shade2 {
+            max-width: 100%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :1023px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :990px) {
+        .bg-shade2 {
+            max-width: 48%;
+        }
+
+        .col-md-4 {
+            flex: 0 0 48%;
+        }
+    }
+</style>

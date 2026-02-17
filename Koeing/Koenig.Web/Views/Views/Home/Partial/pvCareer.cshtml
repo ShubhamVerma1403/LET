@@ -1,0 +1,99 @@
+﻿@model Koenig.Web.Models.CareerModel
+
+
+@using (Ajax.BeginForm("ApplyNow", "Home", new AjaxOptions() { HttpMethod = "POST", OnSuccess = "OnFormSuccess" },  new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(x => x.JobId)
+    <div class="modal-header">
+        <h3>
+            Candidate Application Form
+        </h3>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" id="tblcloseH">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body" id="frmEnqven">
+        <div class="container">
+            <div class="form-row">
+
+                <div class="form-group col-lg-12">
+
+                   <label id="lblPosion"></label>
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                    @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                    @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    @Html.TextBoxFor(m => m.Skill, new { @class = "form-control", @autocomplete = "off", @placeholder = "Skills" })
+                    @Html.ValidationMessageFor(m => m.Skill, "", new { @class = "text-danger" })
+                </div>
+                @*<div class="form-group col-lg-12">
+            @Html.TextBoxFor(m => m.CurrentSalary, new { @class = "form-control", @autocomplete = "off", @placeholder = "Current Salary" })
+            @Html.ValidationMessageFor(m => m.CurrentSalary, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group col-lg-12">
+            @Html.TextBoxFor(m => m.ExpectedSalary, new { @class = "form-control", @autocomplete = "off", @placeholder = "Expected Salary" })
+            @Html.ValidationMessageFor(m => m.ExpectedSalary, "", new { @class = "text-danger" })
+        </div>
+        <div class="form-group col-lg-12">
+            @Html.TextBoxFor(m => m.RelevantExp, new { @class = "form-control", @autocomplete = "off", @placeholder = "Relevant Exp.(in years)" })
+            @Html.ValidationMessageFor(m => m.RelevantExp, "", new { @class = "text-danger" })
+        </div>*@
+                <div class="form-group col-lg-12">
+                    @Html.DropDownListFor(x => x.CurrentLocation, SelectHelper.ListCity(), "Select Current Location", new { @class = "form-control" })
+                    @*@Html.TextBoxFor(m => m.CurrentLocation, new { @class = "form-control", @autocomplete = "off", @placeholder = "Current Location" })*@
+                    @Html.ValidationMessageFor(m => m.CurrentLocation, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.DropDownListFor(m => m.NoticePeriod, new List<SelectListItem>
+                            {
+                                new SelectListItem{ Text="Select Notice Period", Value = "" },
+                                 new SelectListItem{ Text="1 week", Value = "1" },
+                                new SelectListItem{ Text="2 week", Value = "2" },
+                                new SelectListItem{ Text="1 month", Value = "3" },
+                                new SelectListItem{ Text="2 months", Value = "4" },
+                                new SelectListItem{ Text="Immediate", Value = "5" },
+                                new SelectListItem{ Text="3 months", Value = "6" },
+                                new SelectListItem{ Text="45 Days", Value = "7" },
+                                new SelectListItem{ Text="15 days", Value = "8" },
+                             }, new { @class = "form-control" })
+
+                </div>
+                <div class="form-group col-lg-12">
+                    <label>Upload Resume Or Linkedin Profile </label>
+                    @Html.TextBoxFor(m => m.Resume, new { @class = "form-control", type = "file", @onchange = "this.style.color = '#495057';", @style = "padding: 0.175rem 0.75rem; color:transparent;" })
+                    @Html.ValidationMessageFor(m => m.Resume, "", new { @class = "text-danger" })
+
+                </div>
+                <div class="form-group col-lg-12">
+
+                    @Html.TextBoxFor(m => m.LinkedinProfile, new { @class = "form-control", @autocomplete = "off", @placeholder = "Linkedin Profile" })
+                    @Html.ValidationMessageFor(m => m.LinkedinProfile, "", new { @class = "text-danger" })
+                </div>
+                <div class="form-group col-lg-12">
+                    <p style="color:red;">  @ViewBag.ErrMessage </p>
+                    <button type="submit" class="btn btn-warning btn-block">Submit</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+}
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+ 

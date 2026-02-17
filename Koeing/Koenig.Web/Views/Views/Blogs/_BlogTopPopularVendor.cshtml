@@ -1,0 +1,85 @@
+﻿@model List<Koenig.Web.Models.VendorViewModel>
+@if (Model != null && Model.Count > 0)
+{
+
+    if (Model.Count > 0)
+    {
+
+
+        <style>
+            .boxb {
+                border: 1px solid #eee;
+                margin-right: 0;
+                margin-left: 0;
+            }
+
+            .mfix {
+                margin: 0px 0px;
+                vertical-align: middle;
+                border: 1px solid #eee;
+                line-height: 100px;
+                text-align: center;
+                padding: 10px;
+            }
+
+            .modal-header {
+                padding: 8px 15px !important;
+            }
+        </style>
+
+
+        <h4 class="modal-header" style="margin-top: 20px; margin-bottom:0;"><span>Top Vendor</span></h4>
+
+        @*<ul>
+                @foreach (var lst in Model)
+                {
+                    string logopath = "";
+                    if (!string.IsNullOrEmpty(lst.VLogoPath))
+                    {
+                        logopath = lst.VLogoPath.Split('/').LastOrDefault();
+                        string path = string.Concat("~/img/vendor_logo/" + logopath);
+                        if (File.Exists(Server.MapPath(path)))
+
+                        {
+                            <li>
+
+
+                                <a href="@lst.Url" target="_blank">
+                                    <img alt="@lst.VName" src="@Url.Content("~/img/vendor_logo/" + logopath)" class="bind img-fluid">
+                                </a>
+                            </li>
+                        }
+                    }
+                }
+            </ul>*@
+        <div class="row boxb">
+            @{int count = 0;}
+            @foreach (var lst in Model)
+            {
+                
+                if (count < 10)
+                {
+                    string logopath = "";
+                    if (!string.IsNullOrEmpty(lst.VLogoPath))
+                    {
+                        logopath = lst.VLogoPath.Split('/').LastOrDefault();
+                        string path = string.Concat("~/img/vendor_logo/" + logopath);
+                        if (File.Exists(Server.MapPath(path)))
+                        {
+                            count++;
+                            <div class="col-md-6 mfix">
+
+                                <a href="/@lst.Url" target="_blank">
+                                    <img alt="@lst.VName" src="@Url.Content("~/img/vendor_logo/" + logopath)" class="bind img-fluid">
+                                </a>
+                            </div>
+                        }
+                    }
+                }
+            }
+
+
+
+        </div>
+    }
+}

@@ -1,0 +1,283 @@
+﻿@model  List<Koenig.Web.Models.Proc_SearchQubits_Result>
+@{
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+}
+@section BreadCrumb
+{
+
+    <li class="breadcrumb-item">
+
+    </li>
+}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,100&display=swap" rel="stylesheet">
+<style>
+
+    .panel {
+        margin-bottom: 20px;
+        background-color: #fff;
+        border: none;
+        border-radius: 0px;
+        box-shadow: none;
+        font-family: 'Roboto',Arial,Helvetica,sans-serif;
+    }
+
+        .panel.accordion > .card {
+            margin-bottom: 20px;
+            border: none;
+            box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.2);
+        }
+
+            .panel.accordion > .card .card-header {
+                padding: 0 !important;
+            }
+
+    .panel-heading h3 {
+        padding: 10px 15px;
+        border-bottom: none;
+        border-top-left-radius: 3px;
+        border-top-right-radius: 3px;
+        background: #efefef;
+        padding: 15px;
+        font-size: 16px;
+        font-weight: 400;
+        border-color: #ddd;
+        margin: 0;
+    }
+
+    .panel-body {
+        padding: 15px 15px 10px;
+        font-size: 16px;
+        display: flex;
+    }
+
+        .panel-body ul {
+            margin: -5px 0 0;
+        }
+
+            .panel-body ul li {
+                list-style: disc;
+                padding: 5px 0;
+                color: rgba(0,0,0,.87);
+            }
+
+    .fa-chevron-right:before {
+        content: "\f054";
+    }
+
+    .fa-chevron-down:before {
+        content: "\f078";
+    }
+
+    mark {
+        font-family: initial;
+        background-color: unset !important;
+        font-weight: 900;
+        /*color: #808080 !important;*/
+        color: #000000 !important;
+    }
+
+    .bs-example {
+        color: #4d5156;
+    }
+
+    .simple-pagination ul {
+        margin: 0 0 20px;
+        padding: 0;
+        list-style: none;
+        text-align: center;
+    }
+
+    .simple-pagination li {
+        display: inline-block;
+        margin-right: 5px;
+    }
+
+        .simple-pagination li a,
+        .simple-pagination li span {
+            color: #666;
+            padding: 5px 10px;
+            text-decoration: none;
+            border: 1px solid #EEE;
+            background-color: #FFF;
+            box-shadow: 0px 0px 10px 0px #EEE;
+        }
+
+    .simple-pagination .current {
+        color: #FFF;
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    .simple-pagination .prev.current,
+    .simple-pagination .next.current {
+        background: #007bff;
+    }
+</style>
+<div class="container">
+    <div class="main-heading">
+        <h3>Click on <i class="fa fa-chevron-right"></i> to view the answer </h3>
+        @*<h3>Click On <i class="fa fa-chevron-right"></i> To View The Answer </h3>*@
+    </div>
+    <section id="" class="clearfix p-0">
+        <div class="container p-0">
+            <div class="mt-2">
+                @if (Model != null)
+                {
+                    <div class="bs-example">
+                        <div class="accordion wrapper panel panel-default" id="accordionExample">
+                            @{int count = 0;}
+                            @foreach (var item in Model)
+                            {
+                                count = count + 1;
+                                int i = 0;
+                                int j = item.Tag1 + item.Tag2 + item.Tag3 + item.Tag4 + item.Tag5;
+
+                                <div class="card">
+                                    <div class="card-header panel-heading" id="headingOne_@count" style="cursor:pointer">
+                                        <h3 class="mb-0" data-toggle="collapse" data-target="#collapse_@count" onclick="InsertSearchTrack('',0,3,@item.QuesId)">
+                                            <i class="fa fa-chevron-right"></i>
+                                            @Html.Raw(item.Question)
+                                        </h3>
+                                    </div>
+                                    <div id="collapse_@count" class="collapse f1" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                        <div class=" panel-body">
+                                            <span>Answer :</span>
+                                            <ul>
+                                                @if (item.Tag1 == 1)
+                                                {
+                                                    i = 1;
+                                                    if (j > 1)
+                                                    {
+                                                        <li class="rdiv">@Html.Raw(item.Ans1)</li>
+                                                    }
+                                                    else
+                                                    {
+                                                        <li class="rdiv" style="list-style: none;position: relative;left:-35px;">@Html.Raw(item.Ans1)</li>
+                                                    }
+
+                                                }
+                                                @if (item.Tag2 == 1)
+                                                {
+                                                    if (j > 1)
+                                                    {
+                                                        <li class="rdiv">@Html.Raw(item.Ans2)</li>
+                                                    }
+                                                    else
+                                                    {
+                                                        <li class="rdiv" style="list-style: none;position: relative;left:-35px;">@Html.Raw(item.Ans2)</li>
+                                                    }
+                                                    i = 1;
+                                                }
+                                                @if (item.Tag3 == 1)
+                                                {
+                                                    if (j > 1)
+                                                    {
+                                                        <li class="rdiv">@Html.Raw(item.Ans3)</li>
+                                                    }
+                                                    else
+                                                    {
+                                                        <li class="rdiv" style="list-style: none;position: relative;left:-35px;">@Html.Raw(item.Ans3)</li>
+                                                    }
+                                                    i = 1;
+                                                }
+                                                @if (item.Tag4 == 1)
+                                                {
+                                                    if (j > 1)
+                                                    {
+                                                        <li class="rdiv">@Html.Raw(item.Ans4)</li>
+                                                    }
+                                                    else
+                                                    {
+                                                        <li class="rdiv" style="list-style: none;position: relative;left:-35px;">@Html.Raw(item.Ans4)</li>
+                                                    }
+                                                    i = 1;
+                                                }
+                                                @if (item.Tag5 == 1)
+                                                {
+                                                    if (j > 1)
+                                                    {
+                                                        <li class="rdiv">@Html.Raw(item.Ans5)</li>
+                                                    }
+                                                    else
+                                                    {
+                                                        <li class="rdiv" style="list-style: none;position: relative;left:-35px;">@Html.Raw(item.Ans5)</li>
+                                                    }
+                                                }
+
+                                            </ul>
+
+                                        </div>
+                                        @if (item.CourseList != null && item.CourseList.Count > 0)
+                                        {
+                                            foreach (var item1 in item.CourseList)
+                                            {
+                                                <div style="text-align: right;margin-right: 1%;">
+                                                    <span>
+                                                        <b>Suggested Course : </b><a href="/@item1.CourseURL">@item1.CName</a> 
+                                                    </span>
+                                                </div>
+                                            }
+
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div id="pagination-container" style="text-align:center"></div>
+                }
+                else
+                {
+                    <h3>No Results found for "@ViewBag.Tag"</h3>
+
+                }
+
+            </div>
+
+        </div>
+    </section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script>
+@*<script src="~/AppJs/jquery.simplePagination.js" defer></script>*@
+<script src="~/AppJs/QubitsSearchPage.js" defer></script>
+<script>
+    $("#tag").val('@ViewBag.Tag');
+    let searchText = '@ViewBag.Tag';
+    $(document).ready(function () {
+        @*$(".f1.show").each(function () {
+            $(this).prev(".card-header").find(".fa").addClass("fa-chevron-down").removeClass("fa-chevron-right");
+        });
+
+        // Toggle plus minus icon on show hide of collapse element
+        $(".f1").on('show.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-chevron-right").addClass("fa-chevron-down");
+        }).on('hide.bs.collapse', function () {
+            $(this).prev(".card-header").find(".fa").removeClass("fa-chevron-down").addClass("fa-chevron-right");
+        });
+        $("#tag").val('@ViewBag.Tag');
+        $('#radio2').prop('checked', true);*@
+        $('#accordionExample').on("cut copy paste", function (e) {
+            e.preventDefault();
+        });
+    });
+
+    document.addEventListener('contextmenu', event => event.preventDefault());
+    document.onkeydown = function (e) {
+        if (event.keyCode == 123) {
+            return false;
+        }
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+            return false;
+        }
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+            return false;
+        }
+        if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+            return false;
+        }
+    }
+
+</script>

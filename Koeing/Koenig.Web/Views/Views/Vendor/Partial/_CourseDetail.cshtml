@@ -1,0 +1,311 @@
+﻿@model Koenig.Web.Models.CourseDetailViewModel
+@using System.Text.RegularExpressions
+@{
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+    var StartDate = System.DateTime.Now.AddDays(0).ToString("yyyy-MM-dd");
+    var EndDate = System.DateTime.Now.AddDays(2).ToString("yyyy-MM-dd");
+    var ILOFee = "";
+    var IndiaFee = "";
+    var EditCourseUrl = "";
+}
+
+@if (Model.CourseName != null)
+{
+
+if (Model.SsTable1.Count > 0)
+{
+    StartDate = @Model.SsTable1.OrderBy(y => y.StartDate).Select(y => y.StartDate).Take(1).FirstOrDefault().ToString("yyyy-MM-dd");
+    EndDate = @Model.SsTable1.OrderBy(y => y.StartDate).Select(y => y.EndDate).Take(1).FirstOrDefault().ToString("yyyy-MM-dd");
+}
+
+
+if (Model.vCouserCertificatePrice.Count > 0)
+{
+    ILOFee = @Model.vCouserCertificatePrice.Select(y => y.ILO_Fee).Take(1).FirstOrDefault().ToString();
+    IndiaFee = @Model.vCouserCertificatePrice.Select(y => y.India_Fee).Take(1).FirstOrDefault().ToString();
+}
+
+    <td style="width:40%;text-align:left">
+        @*<span>
+                <a href='@Url.Action("Details", "Course", new { courseUrl=Model.CourseURL.Replace(".aspx","")})' target="_blank"> @Model.CourseName</a>
+            </span><br />
+            @if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+            {
+        <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", Model.UploadFilePath))' target="_blank">
+            <span class="glyphicon glyphicon-download-alt" title="Course Content"></span>Download Course Content
+        </a>
+            }*@
+
+        @if (Model.cType.ToUpper().ToString() == "CO")
+{
+            <span>
+                <a href='@Url.Action("Details", "Course", new { courseUrl = Model.CourseURL.Replace(".aspx", "") })' target="_blank"> @Model.CourseName</a>
+            </span>
+}
+else
+{
+    <span>
+        <a href='@Url.Action("Details", "Course", new { courseUrl = Model.CourseURL.Replace(".aspx", "") })' target="_blank"> @Model.CourseName</a>
+        @*<a href='@Url.Action("CertDetails", "Course", new { courseUrl = Model.CourseURL.Replace(".aspx", "") })' target="_blank"> @Model.CourseName</a>*@
+    </span>
+}
+
+        @if (!string.IsNullOrWhiteSpace(Model.UploadFilePath))
+{
+            <br />
+            <a href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://www.koenig-solutions.com", @Model.UploadFilePath))' target="_blank" style="color:Orange;">
+                <span class="glyphicon glyphicon-download-alt" title="Course Content"></span>Download Course Contents
+            </a>
+}
+        <br />
+        <b>Duration : </b>
+        @foreach (var item2 in Model.vCouserCertificatePrice)
+{
+
+    if (item2.Duraion == 0)
+    {
+                <span> @item2.Duraion Day</span>
+    }
+    else if (item2.Duraion == 1)
+    {
+                <span> 1 Day</span>
+    }
+    else if (item2.Duraion != 1)
+    {
+                <span> @item2.Duraion Days</span>
+    }
+            <br />
+
+    if (Model.country == "india")
+    {
+                <b>Fee : </b> @MvcHtmlString.Create(string.Format(Indian, "{0:C0}", @item2.PS_Fee))
+    }
+    else
+    {
+        if (item2.London_Fee != null)
+        {
+                  <div class="container">
+                      <div class="row">
+                          <b>Fee :&nbsp;</b> Online : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.ILO_Fee)), London : @MvcHtmlString.Create(string.Format(GBP, "{0:C0}", @item2.London_Fee)), Dubai : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.Dubai_Fee)), India : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.India_Fee))
+                          
+                      </div>
+                  </div>
+        }
+        else
+        {
+                 <div class="container">
+                     <div class="row">
+                         <b>Fee :&nbsp;</b> Online : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.ILO_Fee)), Dubai : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.Dubai_Fee)), India : @MvcHtmlString.Create(string.Format(USD, "{0:C0}", @item2.India_Fee))
+                         
+                     </div>
+                 </div>
+        }
+    }
+            <br /><br />
+            <button type="button" class="btn btn-warning btn-sm" onclick="openPopupVendor();">Reserve Your Seat Now</button>
+}
+    </td>
+<td style="width:60%;text-align:left">
+    @if (Model.SsTable1.Count() == 0)
+    {
+        <span>On Request</span>
+}
+else
+{
+    foreach (var item2 in Model.SsTable1.Select(x => x.Month).Distinct())
+    {
+            <div style="float:left;margin:0 3px 0 3px;">
+                @MvcHtmlString.Create(string.Format("<b>{0}</b>     ", item2.ToString())) <br />
+
+                @foreach (var item3 in Model.SsTable1.Distinct())
+{
+    if (item2 == item3.Month)
+    {
+        if (item3.StartDate == item3.EndDate)
+        {
+                            @MvcHtmlString.Create(string.Format("{0}  ({1})", item3.StartDate.ToString("dd"), item3.Location))
+        }
+        else
+        {
+                            @MvcHtmlString.Create(string.Format("{0}-{1}  ({2})", item3.StartDate.ToString("dd"), item3.EndDate.ToString("dd"), item3.Location))
+        }
+                        <br />
+    }
+}
+            </div>
+    }
+        <div class="clearfix"></div>
+    if (Model.WeekEndDate.Count() > 0)
+    {
+        var IsFullBooked = "<span style='color:blue;'>(Fully Booked) </span>";
+            <div style="float:left;margin:0 3px 0 3px;">
+                @foreach (var item in Model.WeekEndDate.OrderBy(y => y.StartDate).GroupBy(u => u.Lot))
+{
+                    <b>WeekEnd-</b>
+
+    foreach (var t3 in item.GroupBy(v => v.CityName))
+    {
+        foreach (var item2 in t3)
+        {
+                            @MvcHtmlString.Create(string.Format("{0} ", item2.StartDate.ToString("dd-MMM")))
+            if (item2.FullyBooked == 0)
+            {
+                IsFullBooked = "";
+            }
+        }
+                        <span>
+                            @MvcHtmlString.Create(string.Format("{0} ", t3.Key))@MvcHtmlString.Create(IsFullBooked)
+                        </span>
+                        <br />
+    }
+
+                    @*@MvcHtmlString.Create(string.Format("Weekend {0}", item.StartDate.ToString("dd"), item.EndDate.ToString("dd")))*@
+}
+            </div>
+    }
+}
+
+</td>
+
+<script>
+    function openPopupVendor() {
+            var url = "@Url.Action("BookYourSet", "Course", new { id = Model.CourseId })";//$(this).attr('href');
+            $("#dialog-edit-vender").dialog({
+                title: 'Reserve Your Seat!',
+                autoOpen: false,
+                resizable: false,
+                height: 480,
+                width: 500,
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    $(this).load(url);
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+            });
+            $("#dialog-edit-vender").dialog('open');
+            return false;
+    }
+</script>
+
+<script type="application/ld+json">
+    {
+    "@@context": "https://schema.org",
+    "@@type": "EducationEvent",
+    "name": "@Regex.Replace(Model.CourseName, "<.*?>|&.*?;", string.Empty)",
+    "description": "@Regex.Replace(Model.MetaDescription, "<.*?>|&.*?;", string.Empty)",
+    "eventStatus": "open",
+    "image" : "https://www.koenig-solutions.com/clt-course-logo/microsoft.png",
+    "location":
+    {
+    "@@type": "Place",
+    "name" : "Classroom Training",
+    "address":
+    {
+    "@@type": "PostalAddress",
+    "name" : "Koenig Solutions",
+    "addressLocality": "Bangalore",
+    "addressRegion": "Karnataka"
+    },
+    "url": "https://www.koenig-solutions.com/@Model.CourseURL",
+    },
+    "offers":
+    {
+    "@@type": "AggregateOffer",
+    "lowPrice":"1039.5000",
+    "url" :  "https://www.koenig-solutions.com/@Model.CourseURL",
+    "availability": "InStock",
+    "availabilityStarts": "@StartDate",
+    "inventoryLevel" :"no limit",
+    "price": "@IndiaFee",
+    "validFrom": "@StartDate",
+    "priceCurrency": "$"
+    },
+    "startDate": "@StartDate",
+    "endDate" :  "@EndDate",
+    "url" :  "https://www.koenig-solutions.com/@Model.CourseURL"
+</script>
+
+<script type="application/ld+json">
+    {
+    "@@context": "https://schema.org",
+    "@@type": "EducationEvent",
+    "name": "@Regex.Replace(Model.CourseName, "<.*?>|&.*?;", string.Empty)",
+    "description": "@Regex.Replace(Model.MetaDescription, "<.*?>|&.*?;", string.Empty)",
+    "performer":"Koenig Solutions",
+    "eventStatus": "open",
+    "image" : "https://www.koenig-solutions.com/clt-course-logo/microsoft.png",
+    "location":
+    {
+    "@@type": "Place",
+    "name" : "Classroom Training",
+    "address":
+    {
+    "@@type": "PostalAddress",
+    "name" : "Koenig Solutions",
+    "addressLocality": "New Delhi",
+    "addressRegion": "Delhi"
+    },
+    "url" :  "https://www.koenig-solutions.com/@Model.CourseURL",
+    "offers":
+    {
+    "@@type": "AggregateOffer",
+    "lowPrice":  "@IndiaFee",
+    "url" :"https://www.koenig-solutions.com/@Model.CourseURL",
+    "availability": "InStock",
+    "availabilityStarts": "@StartDate",
+    "inventoryLevel" :"no limit",
+    "price": "@IndiaFee",
+    "validFrom": "@StartDate",
+    "priceCurrency": "$"
+    },
+    "startDate": "@StartDate",
+    "endDate" :  "@EndDate",
+    "url" :  "https://www.koenig-solutions.com/@Model.CourseURL"
+    }
+</script>
+
+<script type="application/ld+json">
+    {
+    "@@context": "https://schema.org",
+    "@@type": "EducationEvent",
+    "name": "@Regex.Replace(Model.CourseName, "<.*?>|&.*?;", string.Empty)",
+    "description": "@Regex.Replace(Model.MetaDescription, "<.*?>|&.*?;", string.Empty)",
+    "performer":"Koenig Solutions",
+    "eventStatus": "open",
+    "image" : "https://www.koenig-solutions.com/clt-course-logo/microsoft.png",
+    "location":
+    {
+    "@@type": "Place",
+    "name" : "Classroom Training",
+    "address":
+    {
+    "@@type": "PostalAddress",
+    "name" : "Koenig Solutions",
+    "addressLocality": "Chennai",
+    "addressRegion": "Chennai"
+    },
+    "url" :  "https://www.koenig-solutions.com/@Model.CourseURL",
+    "offers":
+    {
+    "@@type": "AggregateOffer",
+    "lowPrice":  "@IndiaFee",
+    "url" :"https://www.koenig-solutions.com/@Model.CourseURL",
+    "availability": "InStock",
+    "availabilityStarts": "@StartDate",
+    "inventoryLevel" :"no limit",
+    "price": "@IndiaFee",
+    "validFrom": "@StartDate",
+    "priceCurrency": "$"
+    },
+    "startDate": "@StartDate",
+    "endDate" :  "@EndDate",
+    "url" :  "https://www.koenig-solutions.com/@Model.CourseURL"
+    }
+</script>
+}

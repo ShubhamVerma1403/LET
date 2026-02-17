@@ -1,0 +1,282 @@
+﻿
+@model List<Koenig.Web.Models.VendorCertCourCalModel>
+@{
+
+
+
+
+    string DownloadImage = Server.MapPath("~/images/download.png");
+    string imageFilePath = Server.MapPath("~/img/bg.png");
+    var Country = Convert.ToString(ViewBag.Country);
+    var _TiemZone = SessionHelper.GetZoneByIdbyCountryName(Country);
+    string TimeZone = _TiemZone.Item2;
+}
+
+
+
+<!doctype html>
+<html>
+<head>
+
+    <title>Calender</title>
+    <style>
+        body {
+            font-family: arial;
+            font-size: 14px;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        .maincal {
+            width: 800px;
+            margin: 0 auto;
+        }
+
+        h4 {
+            margin: 0 auto;
+        }
+
+        table.setPed tr td {
+            padding: 0px 10px;
+        }
+
+        tr.bordercl {
+            border-collapse: collapse;
+            background-image: url("@imageFilePath");
+        }
+
+        .bordercl h3 a {
+            font-size: 19px;
+            text-decoration: underline;
+            color: #000000;
+        }
+
+            .bordercl h3 a:hover {
+                text-decoration: none;
+            }
+
+        .bordercl p {
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+            .bordercl p a {
+                font-size: 15px;
+                font-weight: bold;
+                color: #000000;
+            }
+
+                .bordercl p a:hover {
+                    text-decoration: none;
+                }
+    </style>
+
+</head>
+
+<body>
+
+
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+        <tbody>
+            <tr>
+                <td width="37%">&nbsp; </td>
+                <td width="37%">&nbsp; </td>
+                <td width="26%">&nbsp; </td>
+            </tr>
+            <tr>
+                @*<td align="left" valign="top"><img src="@logo" width="200" height="64" alt="" /></td>*@
+                <td colspan="2" align="center" valign="middle">
+                    <h2>Training Calendar</h2>
+                    (Schedule in <span style="color:green">Green</span> implies Guaranteed to Run)
+                </td>
+                <td align="right" valign="middle"><img src="http://eeds.in/Images/logok.png" width="158" height="55" alt="" /></td>
+            </tr>
+            <tr>
+                <td width="37%">&nbsp; </td>
+                <td width="37%">&nbsp; </td>
+                <td width="26%">&nbsp; </td>
+            </tr>
+
+
+            <tr align="center" valign="top">
+                <td height="35" colspan="3">
+                    <table class="setPed" width="100%" border="0" cellspacing="0" cellpadding="0">
+                        <tbody>
+
+                            @foreach (var _Model in Model)
+                            {
+                                if (_Model.GMODate != null && _Model.GMODate.Count > 0)
+                                {
+                                    int count = 0;
+
+                                    var SortGroupTrainingList = _Model.GMODate;
+
+                                    if (SortGroupTrainingList.Count > 0)
+                                    {
+
+                                        <tr class="bordercl" style="border: 1px solid #0077B1;">
+                                            <td width="30%" style="border: 1px solid #0077B1;padding:20px 0 0 16px!important; background-image:url(@imageFilePath)" align="center" valign="middle">
+                                               
+                                                <p style="margin-top:10px !important;margin-left:10px!important;">
+                                                    <a style="text-decoration:none" href="https://www.koenig-solutions.com/@_Model.CourseURL">@_Model.CName</a><br />
+                                                    Duration: @(_Model.Duraion * 8) Hours<br />
+                                                    @if (!string.IsNullOrWhiteSpace(_Model.UploadFilePath))
+                                                    {
+                                                        if (_Model.cType.ToLower() == "co")
+                                                        {
+                                                            <a style="text-decoration:none" href='https://koenig-solutions.com/@_Model.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                                                               target="_blank">
+                                                                @*<img src="@DownloadImage" />*@
+                                                                Course Contents
+
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            string[] ListUploadFilePath = _Model.UploadFilePath.Split('#');
+
+                                                            foreach (string Uploaditem in ListUploadFilePath)
+                                                            {
+                                                                <a style="text-decoration:none" href='https://koenig-solutions.com/@Uploaditem.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                                                                   target="_blank">
+                                                                    @*<img src="@DownloadImage" />*@
+                                                                    Course Contents
+                                                                </a>
+
+                                                            }
+                                                        }
+
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>On Request</span>
+                                                    }
+                                                </p>
+                                            </td>
+                                            <td width="70%" align="center" valign="top" border="0" class="padingtb" bgcolor="#ffffff" style="border-right: 1px solid #0077B1; border-bottom:1px solid #0077B1;">
+                                                <table width="100%" border="0" cellspacing="0" cellpadding="0" class="inTab">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td align="center" valign="top" style="padding: 0!important">
+                                                                <table width="100%" border="0" cellspacing="0" cellpadding="0" class="inTab1">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td align="center" valign="top" style="padding: 0!important">
+                                                                                <table width="100%" border="0" cellspacing="0" cellpadding="0" class="inTab1">
+                                                                                    <tbody>
+                                                                                        <tr>
+                                                                                            @{ count = 1;
+                                                                                                var _SortGroupTrainingList1 = SortGroupTrainingList.OrderBy(x => x.StartDate).ToList();
+                                                                                                var _SortGroupTrainingList = _SortGroupTrainingList1.Select(x => x.Month).Distinct().ToList();
+                                                                                            }
+                                                                                            @foreach (var item in _SortGroupTrainingList)
+                                                                                            {
+
+                                                                                                var style = string.Empty;
+                                                                                                if (_SortGroupTrainingList.Count == 1)
+                                                                                                {
+                                                                                                    style = "";
+                                                                                                }
+                                                                                                else if (_SortGroupTrainingList.Count == count)
+                                                                                                {
+                                                                                                    style = "";
+                                                                                                }
+                                                                                                else
+                                                                                                {
+                                                                                                    style = "style='border:0; border-right: 1px solid #0077B1;'";
+                                                                                                }
+                                                                                                count++;
+
+                                                                                                <td align="center" valign="top" @Html.Raw(style)>
+                                                                                                    <table width="100%" border="0" cellspacing="0" cellpadding="0" class="inTab1">
+                                                                                                        <tr>
+                                                                                                            <td height="20" align="center" valign="middle" style="background-color:#0077B1;margin-bottom:2px;" bgcolor="#0077B1"><font color="#ffffff" face="arial">@item</font></td>
+                                                                                                        </tr>
+                                                                                                        <tr>
+                                                                                                            <td height="3"></td>
+                                                                                                        </tr>
+                                                                                                        @foreach (var item3 in SortGroupTrainingList)
+                                                                                                        {
+                                                                                                            if (item == item3.Month)
+                                                                                                            {
+                                                                                                                if (item3.StartDate == item3.EndDate)
+                                                                                                                {
+                                                                                                                    <tr>
+                                                                                                                        <td height="50" style="padding-top:3px;padding-bottom:3px;" align="center">
+                                                                                                                          
+                                                                                                                            @if (item3.SCStatus == "GTR")
+                                                                                                                            {
+                                                                                                                                <span style="color:green">@MvcHtmlString.Create(string.Format("{0}{1}{2}-{3}", item3.StartDate.GetValueOrDefault().ToString("dd MMM"), "<br/>", item3.StartTime, item3.EndTime))</span>
+                                                                                                                            }
+                                                                                                                            else
+                                                                                                                            {
+                                                                                                                                <span>@MvcHtmlString.Create(string.Format("{0}{1}{2}-{3}", item3.StartDate.GetValueOrDefault().ToString("dd MMM"), "<br/>", item3.StartTime, item3.EndTime))</span>
+                                                                                                                            }
+                                                                                                                        </td>
+                                                                                                                    </tr>
+                                                                                                                }
+                                                                                                                else
+                                                                                                                {
+                                                                                                                    <tr>
+                                                                                                                        <td height="50" style="padding-top:3px;padding-bottom:3px;" align="center">
+                                                                                                                           
+                                                                                                                            @if (item3.SCStatus == "GTR")
+                                                                                                                            {
+                                                                                                                                <span style="color:green">
+                                                                                                                                    @MvcHtmlString.Create(string.Format("{0}-{1}{2}{3}-{4}", item3.StartDate.GetValueOrDefault().ToString("dd"), item3.EndDate.GetValueOrDefault().ToString("dd MMM"), "<br/>", item3.StartTime, item3.EndTime))
+                                                                                                                                </span>
+                                                                                                                            }
+                                                                                                                            else
+                                                                                                                            { <span>
+                                                                                                                                    @MvcHtmlString.Create(string.Format("{0}-{1}{2}{3}-{4}", item3.StartDate.GetValueOrDefault().ToString("dd"), item3.EndDate.GetValueOrDefault().ToString("dd MMM"), "<br/>", item3.StartTime, item3.EndTime))
+                                                                                                                                </span>
+
+                                                                                                                            }
+                                                                                                                        </td>
+                                                                                                                    </tr>
+                                                                                                                }
+
+
+                                                                                                            }
+                                                                                                        }
+                                                                                                    </table>
+
+
+                                                                                                </td>
+                                                                                            }
+                                                                                        </tr>
+                                                                                    </tbody>
+                                                                                </table>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </tbody>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+
+
+
+
+
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+
+
+        </tbody>
+    </table>
+
+
+
+</body>
+</html>

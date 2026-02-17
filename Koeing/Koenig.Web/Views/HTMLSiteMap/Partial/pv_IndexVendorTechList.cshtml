@@ -1,0 +1,78 @@
+﻿@model List<Koenig.Web.Models.VendorSiteMapModel>
+
+<div class="aboutPera">
+
+    @if (Model != null && Model.Count > 0)
+    {
+
+        foreach (var item in Model)
+        {
+            <div id="V@(item.VendorId)">
+                <h2 class="text-left txtCOlr mb-4"><a href="/@item.Url">@item.VName</a></h2>
+
+                @if (item.CourseList != null)
+                {
+
+                    <div class="row gp">
+
+                        @foreach (var item2 in item.CourseList)
+                        {
+                            <div class="col-md-4 bnone">
+                                <div class="listg">
+                                    <ul>
+                                        <li><a href="/@item2.CourseURL"> @item2.CName </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                        }
+
+                    </div>
+
+                }
+                @if (item.TechList != null)
+                {
+                    foreach (var item1 in item.TechList)
+                    {
+                        <h2 class="content-heading mtGlob"><a href="/@item1.Url">@item1.TECHNAME</a></h2>
+                        <div class="row gp">
+                            @if (item1.CourseList != null)
+                            {
+                                foreach (var item2 in item1.CourseList)
+                                {
+                                    <div class="col-md-4 bnone">
+                                        <div class="listg">
+                                            <ul>
+                                                <li><a href="/@item2.CourseURL"> @item2.CName </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                }
+                            }
+
+                        </div>
+
+                    }
+                }
+            </div>
+            @*if (item.TechList != null)
+            {
+                <div class="col-md-2">
+                    <button onclick="fngetMoreTech('#V@(item.VendorId)',@item.VendorId,this)" class="btn btn-primary btn-block"> View More</button>
+                </div>
+            }*@
+            <br />
+            <br />
+
+        }
+
+        <br />
+        <br />
+
+
+
+    }
+
+
+
+</div>

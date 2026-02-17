@@ -1,0 +1,540 @@
+
+@model Koenig.Web.Models.StudentModel
+
+<style>
+    .msw-assessment-card {
+        max-width: 100%;
+        background: #fff;
+        margin-top: 40px;
+    }
+
+    .msw-module-card {
+        border: 1px solid #97DCFF;
+        border-radius: 16px;
+        box-shadow: 0px 4px 12px 2px #BDBDBD40;
+        background-color: #F0FAFF;
+        text-align: center;
+    }
+
+    .msw-btn-primary {
+        background: #4d73ff;
+        color: #fff;
+        border: none;
+        border-radius: 25px;
+        transition: 0.3s;
+    }
+
+        .msw-btn-primary:hover {
+            background: #3456d1;
+        }
+
+    .msw-dashboard {
+        border: 1px solid #97DCFF;
+        border-radius: 16px;
+        box-shadow: 0px 4px 12px 2px #BDBDBD40;
+        background-color: #F0FAFF;
+        padding: 20px 30px;
+    }
+
+    .msw-dashboard-box {
+        background: #fff;
+        border: 1px solid #91DAF9;
+        border-radius: 8px;
+        padding: 15px 25px;
+        text-align: center;
+    }
+
+        .msw-dashboard-box img {
+            margin: auto;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .msw-dashboard-box p {
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 100%;
+            text-align: center;
+            color: #7A8C96;
+        }
+
+        .msw-dashboard-box h2 {
+            font-weight: 500;
+            font-size: 24px;
+            line-height: 100%;
+            color: #000;
+            margin-bottom: 10px;
+        }
+
+    .mswHeading {
+        font-weight: 700;
+        font-size: 32px;
+        line-height: 100%;
+        text-align: center;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        color: #093148;
+    }
+
+    .mswSubHeading {
+        font-weight: 400;
+        font-size: 22px !important;
+        line-height: 100%;
+        text-align: center;
+        color: #093148;
+    }
+
+    .mswmt {
+        margin-top: 20px;
+        margin-bottom: 70px;
+    }
+
+    .msw-ttlqtsndAtptd {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border-top: 1px solid #D1EEFB;
+        border-bottom: 1px solid #D1EEFB;
+        background-color: #fff;
+        justify-content: center;
+    }
+
+    .mswTTlQst, .mswTTlQstUnutmptd {
+        text-align: center;
+        padding: 0px 30px;
+    }
+
+    .mswTTlQstUnutmptd {
+        border-left: 1px solid #B3E7FF;
+    }
+
+        .mswTTlQst p, .mswTTlQstUnutmptd p {
+            font-weight: 400;
+            font-size: 18px !important;
+            line-height: 100%;
+        }
+
+        .mswTTlQstUnutmptd p {
+            color: #FF7A00;
+        }
+
+    .orangeClr {
+        color: #FF7A00;
+    }
+
+    .mswTTlQst p {
+        color: #093148;
+    }
+
+    .blueText {
+        color: #0694D1;
+        margin-bottom: 0px;
+        line-height: 100%;
+    }
+
+    .orangeClr {
+        margin-bottom: 0px;
+        line-height: 100%;
+    }
+
+    .msw-moduleHeading {
+        font-weight: 500;
+        font-size: 24px;
+        line-height: 100%;
+        text-align: center;
+        color: #093148;
+        margin-top: 30px;
+        margin-bottom: 25px;
+    }
+
+    .mrginAto {
+        margin: auto;
+    }
+
+    .btnmrgin {
+        margin-top: 33px;
+        margin-bottom: 35px;
+        padding: 11px 146px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .msw-score-circle {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: auto;
+    }
+
+    .msw-progress-ring-bg,
+    .msw-progress-ring-bar {
+        transition: stroke-dashoffset 0.5s, stroke 0.5s;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+    }
+
+    .msw-score-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: #6c757d;
+    }
+
+        .msw-score-text small {
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 100%;
+            text-align: center;
+            color: #7A8C96;
+        }
+
+    .newmrginpding {
+        padding: 10px 30px;
+        display: block;
+        width: fit-content;
+        margin: auto;
+        margin-bottom: 22px;
+    }
+
+    @@media(max-width: 1025px) {
+        .msw-assessment-card .col-md-9, .msw-assessment-card .col-md-3 {
+            flex: 0 0 auto;
+            width: 100%;
+        }
+
+        .msw-dashboard {
+            margin-top: 20px;
+        }
+    }
+
+    @@media(max-width:700px) {
+        .mswHeading {
+            font-size: 25px;
+        }
+
+        .msw-moduleHeading {
+            font-size: 18px;
+        }
+
+        .mswSubHeading {
+            font-size: 16px !important;
+        }
+
+        .msw-assessment-card {
+            margin-top: 20px;
+        }
+
+        .mswTTlQst p, .mswTTlQstUnutmptd p {
+            font-size: 16px !important;
+        }
+    }
+</style>
+
+@if (Model != null && Model.IsQubitsAvailable)
+{
+    <div>
+        <div class="msw-assessment-card">
+            <h2 class="mswHeading"> QUBITS (ASSESSMENTS) </h2>
+
+            @if (Model.qubitPrePostTest[0].TotalAttemptedQuestion == 0)
+            {
+                <p class="mswSubHeading">Take our short quiz & score <strong>60% or above</strong> in order to claim your certification badge.</p>
+            }
+
+            @if (Model.qubitPrePostTest[0].per >= 60)
+            {
+                <p class="mswSubHeading ">Congratulations on passing the assessment! Please download your certification badge below.</p>
+            }
+            else if (Model.qubitPrePostTest[0].per < 60 && Model.qubitPrePostTest[0].TotalAttemptedQuestion > 0)
+            {
+                <p class="mswSubHeading">You have not met the threshold to claim the certification badge. Kindly retake the test.</p>
+            }
+            <div class="row mswmt">
+                <div class="col-md-9">
+                    @if (Model.qubitPrePostTest[0].per >= 60)
+                    {
+                        <div>
+                            <button id="downloadBadgeBtn" class="btn certificateBtn mrginAto newmrginpding"> <i class="fa-solid fa-download"></i> Download Your Badge</button>
+                        </div>
+
+
+                    }
+                    <!-- Module Card -->
+                    <div class="msw-module-card">
+                        <h2 class="msw-moduleHeading">Module: <strong>@Model.studentwebinar[0].Topic</strong></h2>
+                        <div class="msw-ttlqtsndAtptd">
+                            <div class="mswTTlQst">
+                                <p class="mb-1">Total Questions</p>
+                                <h2 class="blueText" id="webinarTotal">@Model.qubitPrePostTest[0].ActualTotalQuestion</h2>
+                            </div>
+                            <div class="mswTTlQstUnutmptd">
+                                <p class="mb-1">Unattempted</p>
+                                <h2 class="orangeClr" id="webinarNotAttempted">@Model.qubitPrePostTest[0].notattempted</h2>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            @if (Model.qubitPrePostTest[0].TotalAttemptedQuestion == 0)
+                            {
+                                @*<button class="btn certificateBtn mrginAto btnmrgin"
+                                    onclick="window.location.href='https://www.qubits42.com/My_tes?id=@Model.studentwebinar[0].CourseId&trainerid=0&clientid=@Model.StudentAssignment.ClientId&paperset=@Model.qubitPrePostTest[0].paper_set'"> <img src="~/assets/newimages/startTestIcon.png" width="20" height="20" alt="startTestIcon" /> Start Test</button>*@
+                                <button class="btn certificateBtn mrginAto btnmrgin" onclick="StartWebinarTestC()"> <img src="~/assets/newimages/startTestIcon.png" width="20" height="20" alt="startTestIcon" /> Start Test</button>
+                            }
+                            else
+                            {
+                                @*<button class="btn certificateBtn mrginAto btnmrgin  " onclick="window.location.href='https://www.qubits42.com/My_tes?id=@Model.studentwebinar[0].CourseId&trainerid=0&clientid=@Model.StudentAssignment.ClientId&paperset=@Model.qubitPrePostTest[0].paper_set'"> <img src="~/assets/newimages/startTestIcon.png" width="20" height="20" alt="startTestIcon" /> View Result</button>*@
+                                <button class="btn certificateBtn mrginAto btnmrgin " onclick="ResetWebinarTest('@Model.qubitPrePostTest[0].paper_set')"> <img src="~/assets/newimages/startTestIcon.png" width="20" height="20" alt="startTestIcon" /> Retake Test</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <!-- Dashboard -->
+                    <div class="msw-dashboard">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="msw-dashboard-box">
+                                    <img src="~/assets/newimages/ttlQuetionAttempted.png" alt="ttlQuetionAttempted" width="31" height="31" />
+                                    <h2 id="webinarattempted">@Model.qubitPrePostTest[0].TotalAttemptedQuestion</h2>
+                                    <p class="mb-1">Questions Attempted</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="msw-dashboard-box">
+                                    <img src="~/assets/newimages/correctAnswer.png" alt="correctAnswer" width="31" height="31" />
+                                    <h2 id="webinarcorrect">@Model.qubitPrePostTest[0].correct</h2>
+                                    <p class="mb-1">Correct Answers</p>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="msw-dashboard-box">
+                                    <div class="msw-score-circle text-center">
+                                        <svg class="msw-progress-ring" width="120" height="120">
+                                            <circle class="msw-progress-ring-bg" stroke="#e6f3ff" stroke-width="10" fill="transparent" r="50" cx="60" cy="60" />
+                                            <circle class="msw-progress-ring-bar" stroke="#4d73ff" stroke-width="10" fill="transparent" r="50" cx="60" cy="60" />
+                                        </svg>
+                                        <div class="msw-score-text">
+                                            <h5 class="mb-0" id="mswScoreValue">@Model.QubitScore%</h5>
+                                            <small>Your Score</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+<div class="modal fade" id="badgeModal" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Share your Badge</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <p>Share your success with your network on <b>LinkedIn</b> - and don't forget to tag <span style="color: #0694d1; text-decoration:underline;font-weight:bold">@@Microsoft</span> and <span style="color: #0694d1; text-decoration:underline;font-weight:bold">@@KoenigSolutionsPvtLtd!</span></p>
+                <button id="shareLinkedInBtn" class="OtherInformationBtn" onclick="LinkedInShare()" style="margin-top:35px;">Share Badge on LinkedIn</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+$('#downloadBadgeBtn').click(function() {
+    var courseName = '@Model.studentwebinar[0].Topic'; // Dynamic course name
+
+    // Create badge HTML dynamically
+    var badgeDiv = document.createElement('div');
+    badgeDiv.style.width = "595px";
+    badgeDiv.style.height = "526px";
+    badgeDiv.style.fontFamily = "Arial, Helvetica, sans-serif";
+    badgeDiv.style.backgroundColor = "#fff";
+    badgeDiv.style.display = "inline-block";
+
+    badgeDiv.innerHTML = `
+        <table style="width: 595px; height: 526px; background-color: #fff;" align="center" cellpadding="0" cellspacing="0">
+            <tbody>
+                <tr>
+                    <td align="center" valign="top">
+                        <div style="background-image: url('/images/badgebg.png'); background-repeat: no-repeat; background-position: center; width: 418px; height: 473px; background-size: 100%;">
+                            <p style="padding-top: 215px; width: 60%; font-size: 20px; font-weight: bold; text-align: center; color: #093148; margin: 0px;">
+                                ${courseName}
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    `;
+
+    document.body.appendChild(badgeDiv); // Temporarily add to DOM
+
+        html2canvas(badgeDiv).then(canvas => {
+            var a = document.createElement('a');
+            a.href = canvas.toDataURL("image/png");
+            a.download = 'Badge.png';
+            a.click();
+
+            badgeDiv.remove();
+
+            ShowLoader();
+
+            var formData = new FormData();
+            formData.append('base64Image', canvas.toDataURL("image/png"));
+            formData.append('clientId', $('#hdnClientId').val());
+            formData.append('webinarId', '@Model.studentwebinar[0].WebinarID');
+
+            $.ajax({
+                url: '@Url.Action("SaveBadgeFromClient", "StudentDetail")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(data) {
+                    if (data.success) {
+                        HideLoader();
+
+                        var badgeModal = new bootstrap.Modal(document.getElementById('badgeModal'));
+                        badgeModal.show();
+
+                          window.badgePublicUrl = window.location.origin + "/TempBadges/Badge_" + $('#hdnClientId').val() +"_"+'@Model.studentwebinar[0].WebinarID'+".png";
+}
+                },
+                error: function () {
+                    HideLoader();
+                    alert("Error saving badge on server");
+                }
+            });
+        });
+
+    });
+
+// LinkedIn share
+
+   function LinkedInShare() {
+        if (!window.badgePublicUrl)
+            return alert("Badge not ready yet!");
+        else{
+        ShareViaLinkedInW1(window.badgePublicUrl,$('#hdnClientId').val(),'@Model.studentwebinar[0].WebinarID');
+        }
+    };
+
+
+
+    function ShareViaLinkedInW1(url, clientId, webinarId) {
+        var shareUrl = "https://www.mykoenig.com/MyBadges/Badge_" + clientId + "_" + webinarId;;
+        myPopupW1('https://www.linkedin.com/shareArticle?mini=true&url=' + encodeURIComponent(shareUrl), 'web', 550, 450);
+    }
+    function myPopupW1(myURL, title, myWidth, myHeight) {
+        var left = (screen.width - myWidth) / 2;
+        var top = (screen.height - myHeight) / 4;
+        var myWindow = window.open(myURL, title, 'toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=no, copyhistory=no, width=' + myWidth + ', height=' + myHeight + ', top=' + top + ', left=' + left);
+    }
+</script>
+
+
+
+<script>
+
+    try {
+        updateScore(@Model.qubitPrePostTest[0].per);
+    } catch { }
+
+    function StartWebinarTestC() {
+        window.location.href = 'https://www.qubits42.com/My_tes?id=@Model.studentwebinar[0].CourseId&trainerid=0&clientid=@Model.StudentAssignment.ClientId&paperset=@Model.qubitPrePostTest[0].paper_set';
+        commonLOG('Start Test option clicked', 'Start Test option clicked', 'LET Webinar');
+    }
+
+    function ResetWebinarTest(paperset) {
+        commonLOG('Retake Test option clicked', 'Retake Test option clicked', 'LET Webinar');
+        var total = '@Model.qubitPrePostTest[0].ActualTotalQuestion';
+        var notAttempted = '@Model.qubitPrePostTest[0].notattempted';
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/StudentDetail/ResetPaperSet',
+                data: { clientid: $('#hdnClientId').val(), paperset: paperset },
+                beforeSend: function () {
+                    $.LoadingOverlay("show", {
+                        image: "",
+                        fontawesome: "fa fa-refresh fa-spin",
+                        fontawesomeColor: "#468ac4"
+                    });
+                },
+                complete: function () {
+                    $.LoadingOverlay("hide");
+                },
+                success: function (data) {
+                    if (data.message == "Success") {
+                        var url = 'https://www.qubits42.com/My_tes?id=' + '@Model.studentwebinar[0].CourseId' + '&trainerid=0&clientid=' + $('#hdnClientId').val() + '&paperset=' + paperset;
+                        window.location.href = url;
+                    }
+                    else {
+                        bootbox.alert("Oops! Issue while processing. Please contact us.");
+                    }
+                }
+            });
+
+    }
+
+    function startWebinarTest() {
+        $.ajax({
+            url: '/StudentDetail/CreateWebinarPaperset/',
+            data:
+            {
+                clientId: $('#hdnClientId').val(),
+                webinarId: '@Model.studentwebinar[0].WebinarID',
+                courseId:'@Model.studentwebinar[0].CourseId'
+            },
+            type: "POST",
+            success: function (data) {
+                if (data.CourseId === undefined || !data.CourseId || data.paper_set === undefined || !data.paper_set || data.paper_set == "0") {
+                    var loginUrl = "/Account/Login";
+                    window.location.href = loginUrl;
+                }
+                else {
+                    var url = 'https://www.qubits42.com/My_tes?id=' + data.CourseId + '&trainerid=0&clientid=' + $('#hdnClientId').val() + '&paperset=' + data.paper_set;
+                    window.location.href = url;
+                }
+            }
+        });
+    }
+
+    function updateScore(percent) {
+        const circle = document.querySelector('.msw-progress-ring-bar');
+        const mswtextcolor = document.getElementById('mswScoreValue');
+        const radius = circle.r.baseVal.value;
+        const circumference = 2 * Math.PI * radius;
+
+        circle.style.strokeDasharray = circumference;
+        const offset = circumference - (percent / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+
+        // Change color based on percentage
+        if (percent < 20) {
+            mswtextcolor.style.color = "red";
+            circle.style.stroke = "red";
+        } else if (percent <= 60) {
+            mswtextcolor.style.color = "#FFA500";
+            circle.style.stroke = "#FFA500";
+        } else {
+            mswtextcolor.style.color = "#43D111";
+            circle.style.stroke = "#43D111";
+        }
+
+        // Update text
+        document.getElementById("mswScoreValue").innerText = percent + "%";
+    }
+
+    //  Set dynamic score
+ //   updateScore(15);  // Change this to test different percentages
+
+</script>

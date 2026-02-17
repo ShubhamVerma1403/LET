@@ -1,0 +1,326 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+
+    var vendorId = 0;
+    var IsDownloadCertFlag = false;
+    var IsFeedbackVisible = true;
+    var isAws = Model != null && Model.StudentAssignment.CCEmail == "gurpreet.kaur@koenig-solutions.com";
+    var isNewCondition = false;
+    var isNewCondition1 = false;
+    if (Model != null)
+    {
+        if (Model.scType == 2 || Model.scType == 3)
+        {
+            IsFeedbackVisible = false;
+        }
+        vendorId = Model.vendorId;
+    }
+    var IsQubitsAvailable = false;
+    var tp = "";
+    var score = 0.0m;
+    var attendance = 0.0m;
+    if (Model != null)
+    {
+        tp = string.IsNullOrEmpty(Model.StudentAssignment.KoeFBTaken) ? "No".ToString() : Model.StudentAssignment.KoeFBTaken;
+        score = Model.QubitScore;
+        attendance = Model.StdAttendance;
+    }
+}
+
+
+@if (Model != null && Model.StudentAssignment != null)
+{
+    if (vendorId == 3 || (vendorId == 32 && !Model.StudentAssignment.StdEmail.Contains("@tcs") && !isAws && !Model.StudentAssignment.IsAwsOfficial))
+    //if (vendorId == 3 || vendorId == 4 || (vendorId == 32 && !Model.StudentAssignment.StdEmail.Contains("@tcs") && !isAws && !Model.StudentAssignment.IsAwsOfficial) )
+    {
+        <a class="afterTrainingShow certificateBtn" data-bs-target="#certificateSteps" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-toggle="modal">How to Download Certificate</a>
+
+    }
+    else
+    {
+
+<div class="col-12 col-sm-12 col-xs-12" style="text-align:center;margin-top:5px;">
+    @if ((vendorId == 32 && !Model.StudentAssignment.IsAwsOfficial && (Model.StudentAssignment.StdEmail.Contains("@tcs") || isAws)))
+    {
+        <a class="afterTrainingShow certificateBtn" href="" data-bs-target="#certificateSteps" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-toggle="modal" class="text-white" style="margin-bottom:8px;display:block;">
+            Steps to Download AWS Certificate
+        </a>
+    }
+    @* Submit feedback or download cretificate option  donot show download certificate and submit feedback button for TP/GSI/T4H *@
+    @* 2-GSI , 3 - T4H   IsFeedbackVisible*@
+
+    @if (Model.StudentAssignment.TrainerBatchId == 112274 || Model.StudentAssignment.TrainerBatchId == 114516 || Model.StudentAssignment.TrainerBatchId == 114475 || Model.StudentAssignment.TrainerBatchId == 145465)
+    {
+        IsDownloadCertFlag = true;
+    }
+    else if (Model.StudentAssignment.TrainerBatchId == 115505 || Model.StudentAssignment.TrainerBatchId == 115503 || Model.StudentAssignment.TrainerBatchId == 115499 || Model.StudentAssignment.TrainerBatchId == 115497)
+    {
+        IsDownloadCertFlag = false;
+    }
+    else if (Model.StudentAssignment.TrainerBatchId == 112272 || Model.StudentAssignment.TrainerBatchId == 112274 || Model.StudentAssignment.TrainerBatchId == 114516 || Model.StudentAssignment.TrainerBatchId == 114475) // tarun batch
+    {
+        if (Model.no_of_days == 3)
+        {
+            IsDownloadCertFlag = true;
+        }
+        else
+        {
+            IsDownloadCertFlag = false;
+        }
+    }
+    // else if (vendorId != 4 && vendorId != 3)   // block for oracle ,VMware)
+    else if (vendorId != 3 && (vendorId != 4 || (vendorId == 4 && Model.StudentAssignment.IsOfficialCW)))   // block for oracle ,VMware)
+    {
+        if (Model.StudentAssignment.TrainerBatchId == 112272 || Model.StudentAssignment.TrainerBatchId == 112274 || Model.StudentAssignment.TrainerBatchId == 114516 || Model.StudentAssignment.TrainerBatchId == 114475) // tarun batch
+        {
+            if (Model.no_of_days == 3)
+            {
+                IsDownloadCertFlag = true;
+            }
+            else
+            {
+                IsDownloadCertFlag = false;
+            }
+        }
+        if (IsQubitsAvailable == true)
+        {
+            if ((Model.QubitScore >= 40 || Model.QubitCorrectQuestions >= 80) && Model.StdAttendance >= 60 && DateTime.Now.Date >= Model.StudentAssignment.EndDate)
+            {
+                IsDownloadCertFlag = true;
+            }
+            else if ((Model.QubitScore >= 40 || Model.QubitCorrectQuestions >= 80) && Model.StdAttendance >= 60 && DateTime.Now.Date >= Model.StudentAssignment.EndDate)
+            {
+                IsDownloadCertFlag = true;
+            }
+            else
+            {
+                IsDownloadCertFlag = false;
+            }
+        }
+        else if (Model.StdAttendance >= 60 && DateTime.Now.Date >= Model.StudentAssignment.EndDate)
+        {
+            IsDownloadCertFlag = true;
+        }
+
+
+    }
+
+
+    @* TP hide Certificate *@
+
+    @if ((tp == "No" || tp == "NO") && Model.scType != 2)
+    {
+        IsDownloadCertFlag = false;
+    }
+
+    @if ((Model.scType == 2 || (vendorId == 32 && (Model.StudentAssignment.StdEmail.Contains("tcs") || Model.StudentAssignment.IsAwsOfficial))) && DateTime.Now.Date >= Model.StudentAssignment.EndDate)
+    {
+        IsDownloadCertFlag = true;
+    }
+    @if (Model.StudentAssignment.TrainerBatchId == 217221)
+    {
+        IsDownloadCertFlag = false;
+    }
+
+    @if (Model.StudentAssignment.SCID == 368759)
+    {
+        if (Model.QubitScore >= 75)
+        {
+            IsDownloadCertFlag = true;
+        }
+        else
+        {
+            IsDownloadCertFlag = false;
+        }
+    }
+
+    @if (Model.StudentAssignment.SCID == 377087 || Model.StudentAssignment.SCID == 376163)
+    {
+        if (Model.StdAttendance >= 60 && Model.QubitScore >= 40)
+        {
+            IsDownloadCertFlag = true;
+        }
+        else
+        {
+            IsDownloadCertFlag = false;
+        }
+    }
+     @if ((vendorId == 4 && !Model.StudentAssignment.IsOfficialCW) || Model.StudentAssignment.SCID == 379454)
+     {
+         IsDownloadCertFlag = false;
+     }
+
+
+    @if (IsDownloadCertFlag == true)
+    {
+        // if (vendorId == 3 || vendorId == 4)
+        if (vendorId == 3 || vendorId == 5 || (vendorId == 4 && !Model.StudentAssignment.IsOfficialCW))
+        {
+
+        }
+        else
+        {
+            if (vendorId == 46)
+            {
+                <a class="text-white afterTrainingShow certificateBtn" href="https://rms.koenig-solutions.com/Trainer/AxelosCertificate.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId" target="_blank" onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via LET Student Login')">Download Certificate</a>
+
+            }
+            else if (vendorId == 4)
+            {
+                <a class="text-white  afterTrainingShow certificateBtn" href="https://www.mykoenig.com/Account/ExportCertificate?stdid=@Model.StudentAssignment.ClientId&assignmentid=@Model.StudentAssignment.TrainerBatchId" target="_blank" onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via LET Student Login')">Download Class Participation Certificate</a>
+
+            }
+            else
+            {
+                <a class="text-white  afterTrainingShow certificateBtn" href="https://rms.koenig-solutions.com/Trainer/exportPdfNew.aspx?stdid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId" target="_blank" onclick="commonLOG('Download Certificate', 'Download Certificate Link Clicked', 'Clicked via LET Student Login')">
+                    Download Certificate
+                </a>
+            }
+        }
+    }
+    else if (Model.StudentAssignment.SCID == 368759 && (Model.QubitScore < 75 || DateTime.Now < Model.StudentAssignment.EndDate))
+    {
+        isNewCondition = true;
+        <a class="afterTrainingShow certificateBtn" data-bs-target="#certificateCriteria" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-toggle="modal">Download Certificate</a>
+    }
+    else if (Model.StudentAssignment.SCID == 377087 || Model.StudentAssignment.SCID == 376163)
+    {
+        isNewCondition1 = true;
+        <a class="afterTrainingShow certificateBtn" data-bs-target="#certificateCriteria" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-toggle="modal">Download Certificate</a>
+    }
+    else if (Model.StudentAssignment.TrainerBatchId == 115505 || Model.StudentAssignment.TrainerBatchId == 115503 || Model.StudentAssignment.TrainerBatchId == 115499 || Model.StudentAssignment.TrainerBatchId == 115497)
+    {
+
+    }
+    else if ((tp == "No" || tp == "NO") && Model.scType != 2)
+    {
+        <span class="btn btn-change-course">
+            Your current Qubits score is @Model.QubitScore %.
+        </span>
+    }
+    else
+    {
+        if (vendorId == 3)
+        {
+        }
+        else
+        {
+
+            if (IsQubitsAvailable == true)
+            {
+                if (Model.QubitScore > 40)
+                {
+                    <label class="btn btn-change-course">
+                        Participation Certificate can be downloaded after you secure minimum 40% in Qubits with minimum 60% Attendance. Your current score is @Model.QubitScore% and Attendance is @Model.StdAttendance%. <a href="#QubitDv" class="text-white">Click to attempt the Qubits.</a>
+                        @*@if (DateTime.Now.Date <= Model.StudentAssignment.EndDate)
+                            {
+                                if (Model.vendorId == 46 || Model.vendorId == 8)
+                                {
+                                    <a href="javascript:void(0);" class="text-white" onclick="specimenITILPdf()">
+                                        <span>Specimen Certificate</span>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a href="javascript:void(0);" class="text-white" onclick="specimenPdf()">
+                                        <span>Specimen Certificate</span>
+                                    </a>
+                                }
+                            }*@
+                    </label>
+                }
+                else
+                {
+                    <label class="btn btn-change-course">
+                        Participation Certificate can be downloaded after you secure minimum 40% in Qubits with minimum 60% Attendance. Your current score is @Model.QubitScore% and Attendance is @Model.StdAttendance%. <a href="#QubitDv" class="text-white">Click to attempt the Qubits.</a>
+                        @*@if (DateTime.Now.Date <= Model.StudentAssignment.EndDate)
+                            {
+                                if (Model.vendorId == 46 || Model.vendorId == 8)
+                                {
+                                    <a href="javascript:void(0);" class="text-white" onclick="specimenITILPdf()">
+                                        <span>Specimen Certificate</span>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a href="javascript:void(0);" class="text-white" onclick="specimenPdf()">
+                                        <span>Specimen Certificate</span>
+                                    </a>
+                                }
+                            }*@
+                    </label>
+                }
+            }
+            else if (Model.StdAttendance < 60 || DateTime.Now < Model.StudentAssignment.EndDate)
+            {
+                <a class="afterTrainingShow certificateBtn" data-bs-target="#certificateCriteria" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-toggle="modal">Download Certificate</a>
+                @*<label>*@
+
+                @*@if (DateTime.Now.Date <= Model.StudentAssignment.EndDate)
+                    {
+                        if (Model.vendorId == 46 || Model.vendorId == 8)
+                        {
+                            <a href="javascript:void(0);" class="text-white" onclick="specimenITILPdf()">
+                                <span>Specimen Certificate</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="javascript:void(0);" class="text-white" onclick="specimenPdf()">
+                                <span>Specimen Certificate</span>
+                            </a>
+                        }
+                    }*@
+                @*</label>*@
+            }
+        }
+    }
+</div>
+    }
+
+    <div class="modal fade" id="certificateSteps" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog" role="document" style="color: black; font-size: 15px;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"></h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <span>
+                        @MvcHtmlString.Create(Model.CertificateFAQs)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="certificateCriteria" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog" role="document" style="color: black; font-size: 15px;">
+            <div class="modal-content">
+                <div class="modal-header" style="height:50px!important;">
+                    <h5 class="modal-title"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;"></button>
+                </div>
+                <div class="modal-body">
+                    <span id="Cert-text">
+                        Participation Certificate can be downloaded after you secure minimum 60% Attendance. Your current Attendance is @Model.StdAttendance%.
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<script>
+
+        if ('@isNewCondition' == 'true' || '@isNewCondition' == 'True') {
+            $("#Cert-text").text('Participation Certificate can be downloaded after you secure minimum 75% score. Your current score is @score%.')
+        }
+        else  if ('@isNewCondition1' == 'true' || '@isNewCondition1' == 'True') {
+            $("#Cert-text").text('Participation Certificate can be downloaded after you secure minimum 60% Attendance and minimum 40% score. Your current Attendance is @attendance% and current score is @score%.')
+ }
+        else {
+            $("#Cert-text").text('Participation Certificate can be downloaded after you secure minimum 60% Attendance. Your current Attendance is @attendance%.')
+        }
+
+</script>

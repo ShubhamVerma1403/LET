@@ -1,0 +1,218 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    Koenig.Data.UnitOfWork _unitOfWork = new Koenig.Data.UnitOfWork();
+    var timeZoneAbbreviation = "";
+    var TimeZone = "India Standard Time";
+    var totalDuration = 0.0;
+    var isFreelancerDisplay = false;
+    var i = 0;
+    var dates = _unitOfWork.KoenigDB.TRAN_TRAINER_OCCUPANCY.Where(o => o.AssociatedAssignment == Model.StudentAssignment.TrainerBatchId && o.AssociatedType == "SC").Select(s => new { s.Date, s.StHour, s.StMinute, s.EndHour, s.EndMinute, s.Duration, s.LeaveForDay, s.Reason}).AsQueryable().Distinct().OrderBy(o => o.Date).ToList();
+
+    var lastDateRec = dates.OrderBy(Dt => Dt.Date.Value).ToList().Last();
+    try
+    {
+
+
+        var firstDateRec = dates.FirstOrDefault();
+        var lastDate = dates.LastOrDefault();
+        if (firstDateRec != null && lastDateRec != null)
+        {
+            isFreelancerDisplay = (firstDateRec.Date.Value.Date) <= DateTimeOffset.UtcNow.Date && (lastDate.Date.Value.Date) >= DateTimeOffset.UtcNow.Date;
+        }
+    }
+    catch { }
+
+    foreach (var s in dates)
+    {
+        try
+        {
+            totalDuration = totalDuration + Convert.ToDouble(s.Duration);
+        }
+        catch
+        {
+        }
+    }
+}
+
+
+@if (Model != null)
+{
+
+    <style>
+        .tooltip_c {
+            position: relative;
+            display: inline-block;
+        }
+
+            .tooltip_c .tooltiptext {
+                visibility: hidden;
+                width: 120px;
+                background-color: #555;
+                color: #fff;
+                text-align: center;
+                border-radius: 6px;
+                padding: 5px 0;
+                position: absolute;
+                z-index: 1;
+                bottom: 125%;
+                left: 50%;
+                margin-left: -60px;
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+
+                .tooltip_c .tooltiptext::after {
+                    content: "";
+                    position: absolute;
+                    top: 100%;
+                    left: 50%;
+                    margin-left: -5px;
+                    border-width: 5px;
+                    border-style: solid;
+                    border-color: #555 transparent transparent transparent;
+                }
+
+            .tooltip_c:hover .tooltiptext {
+                visibility: visible;
+                opacity: 1;
+            }
+
+        .dayWise {
+            padding-left: 0%;
+        }
+
+
+        .popCss {
+            margin-left: 7px;
+            width: 6%;
+        }
+
+        .courseli {
+            /*width:30%;*/
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1px;
+        }
+
+        .coursedate, .coursetime, .coursetimezone {
+            /*width:100px;*/
+            text-align: center; 
+        }
+      /*  .coursetimezone {
+            text-align:left;
+        }*/
+
+    </style>
+
+
+    <div class="row">
+        <div class="col-md-12">
+            <ul style="list-style-type:none;" class="p-0" id="courseList">
+                @foreach (var s in dates)
+                {
+                    try
+                    {
+                        var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(s.StHour.ToString() + ":" + s.StMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                        var EnDt = s.EndHour >= 24 ? (s.EndHour - 24) : s.EndHour;
+                        var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(EnDt + ":" + s.EndMinute.ToString()), "India Standard Time", Model.StudentAssignment.TimeZone).Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+
+                        if (Model.StudentAssignment.TimeZone == "Eastern Standard Time")
+                        {
+                            timeZoneAbbreviation = "EST";
+                        }
+                        else if (Model.StudentAssignment.TimeZone == "US Eastern Standard Time")
+                        {
+                            timeZoneAbbreviation = "EST";
+                        }
+                        else
+                        {
+                            timeZoneAbbreviation = SelectHelper.GetStandardName(Model.StudentAssignment.TimeZone);
+                        }
+
+                        TimeZone = Model.StudentAssignment.TimeZone;
+
+                        if (scheduleStart.newdate != null)
+                        {
+                            var attendance = Model.StudentAssignment.stdAttendance.Where(h => h.AttendanceDate.Date == Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy"))).FirstOrDefault();
+                            <li class="courseli" >
+                                <span class="coursedate">@scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy")</span>
+                                <span class="coursetime">@scheduleStart.newtime.ToString().Substring(0, 5) to @scheduleEnd.newtime.ToString().Substring(0, 5)</span>
+                                <span class="coursetimezone">@timeZoneAbbreviation.ToString()</span>
+                                @*@scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy")  @scheduleStart.newtime.ToString().Substring(0, 5) to @scheduleEnd.newtime.ToString().Substring(0, 5) @timeZoneAbbreviation.ToString()*@
+                         
+                                @if (attendance != null)
+                                {
+                                    if (attendance.IsPresent == 1)
+                                    {
+                                        <div class="tooltip_c">
+                                            <i class="fa-solid fa-check theme-color" aria-hidden="true" data-toggle="tooltip" title="Attendance marked by your trainer."></i>
+                                            <span class="tooltiptext">Attendance marked by your trainer.</span>
+                                        </div>
+                                    }
+                                }
+
+                                @if (!String.IsNullOrEmpty(s.Reason))
+                                {
+                                    if (s.Reason == "Student not joined" || s.Reason == "Completed the training successfully" || s.Reason == "I am done for the day")
+                                    {
+                                        <div class="tooltip_c tooltip_reason"><label>(@s.Reason)</label></div>
+                                    }
+                                }
+                           
+                            </li>
+                        }
+                    }
+                    catch
+                    {
+                        var scheduleStart = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse((s.StHour == null ? "00" : s.StHour.ToString()) + ":" + (s.StMinute == null ? "00" : s.StMinute.ToString())), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                        var EnDt = s.EndHour >= 24 ? (s.EndHour - 24) : s.EndHour;
+                        var scheduleEnd = _unitOfWork.KoenigDB.fn_time_zone_conversion(Convert.ToDateTime(s.Date.Value.Date.ToString("dd-MMM-yyyy")), TimeSpan.Parse(EnDt + ":" + (s.EndMinute == null ? "00" : s.EndMinute.ToString())), "India Standard Time", "India Standard Time").Select(e => new { e.newdate, e.newtime }).FirstOrDefault();
+                        timeZoneAbbreviation = SelectHelper.GetStandardName("India Standard Time");
+                        TimeZone = "India Standard Time";
+
+                        if (scheduleStart.newdate != null)
+                        {
+                            <li> @scheduleStart.newdate.Value.Date.ToString("dd-MMM-yyyy")  @scheduleStart.newtime.ToString().Substring(0, 5) to @scheduleEnd.newtime.ToString().Substring(0, 5) @timeZoneAbbreviation.ToString() </li>
+                        }
+                    }
+                }
+            </ul>
+        </div>
+
+    </div>
+}
+
+<script>
+    try {
+        var flexiwidth = 300;
+        $(".courseli").each(function () {
+            var timezoneWidth = $(this).find(".coursetimezone").text().length * 10;
+            $(this).find(".coursetimezone").css("width", timezoneWidth + "px");
+
+            var coursetimeWidth = $(this).find(".coursetime").text().length * 7;
+            $(this).find(".coursetime").css("width", coursetimeWidth + "px");
+
+            var coursedateWidth = $(this).find(".coursedate").text().length * 8;
+            $(this).find(".coursedate").css("width", coursedateWidth + "px");
+
+            var tooltipExists = $(this).find(".tooltip_c").length > 0;
+            var tooltipreasonExists = $(this).find(".tooltip_reason").length > 0;
+
+            flexiwidth = timezoneWidth + coursetimeWidth + coursedateWidth;
+            if (tooltipExists) {
+                flexiwidth += 12;
+            }
+            if (tooltipreasonExists) {
+                flexiwidth += 230;
+            }
+            $(this).width(flexiwidth);
+        });
+    } catch { }
+
+    //$("#courseList").css("width", flexiwidth + "px");
+
+
+    if ('@isFreelancerDisplay' == 'True' && $(".statusHide").is(":visible")) {
+       $('.trainerDiv').show();
+    }
+    </script>

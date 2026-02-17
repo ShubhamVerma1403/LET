@@ -1,0 +1,59 @@
+﻿@model List<Koenig.Web.Models.JobModel>
+@{
+    //var CountryName = SelectHelper.GetCountryName();
+}
+
+@if (Model.Count() > 0)
+{
+    var courseName = @Model.ToList().FirstOrDefault().CourseName;
+
+    <div class="box">
+        <div class="row">
+            <div class="clearfix col-sm-12">
+                <h3>
+                    Jobs Available for @courseName
+                </h3>
+                <p>Following Companies have an immediate need for professionals trained in  @courseName : </p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12">
+                <div>
+                    <table class='table tab_style_1 table-condensed table-striped table-responsive table-bordered widget-job-table' style='border:0;border-collapse:collapse;'>
+                        <tbody>
+                            <tr>
+                                <th>Contact Name</th>
+                                <th>Company Name</th>
+                                <th>Email Address</th>
+                                <th>Phone Number</th>
+                                <th>Course Name</th>
+                            </tr>
+                            @foreach (var item in Model.ToList())
+                            {
+                                <tr>
+                                    <td>@item.ContactName  </td>
+                                    <td>@item.CompanyName  </td>
+                                    <td>@item.EmailAddress </td>
+                                    <td> @item.PhoneNumber </td>
+                                    <td>@item.CourseName  </td>
+                                </tr>
+                            }
+
+
+                            <tr class="more-job">
+                                <td colspan='4'>
+                                    For Placement Assistance contact and Scholarship:- <br />
+                                    Name: Nidhi Kumra <br />
+                                    Email: <a href="mailto:Placements@Koenig-solutions.com">Placements@Koenig-solutions.com</a>
+
+                                </td>
+                                <td><a href='http://eeds.in/' target='_blank' style='text-align:right;display: inline-block;width: 100%;font-weight: bold;'>More Jobs...</a></td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}

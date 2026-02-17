@@ -1,0 +1,336 @@
+﻿@model List<Koenig.Web.Models.CourseDetailViewModel>
+
+@if (Model.Count > 0)
+{
+    DateTime Date = DateTime.Now;
+
+    if (ViewBag.Date != null)
+    {
+        Date = ViewBag.Date;
+    }
+
+    string Cuntry = Model.Select(x => x.country).FirstOrDefault();
+    var Zone = SessionHelper.GetZoneByIdbyCountryName(Cuntry);
+    bool Display_Fee_From_SS3 = false;
+    int VendorId = ViewBag.VendorId;
+    string Currency = "";
+    string ContinentName = "";
+    Display_Fee_From_SS3 = SelectHelper.GeturCountryNameAsync(Cuntry);
+    Currency = SelectHelper.GetCurrencyName(Cuntry);
+    ContinentName = SelectHelper.GetContinentName(Cuntry);
+    bool FourEyes = SelectHelper.GetFourEyes(Cuntry);
+    string file = Server.MapPath("~/App_Data/OnlineTrainingSchedule.json");
+    string Json = System.IO.File.ReadAllText(file);
+    System.Web.Script.Serialization.JavaScriptSerializer ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var _Model = ser.Deserialize<List<Koenig.Web.Models.OnlineTrainingScheduleBlockCountry>>(Json);
+    bool isDispayText = true;
+    if (VendorId == 3 && _Model.Where(x => x.CountryName.ToLower() == Cuntry.ToLower()).Any())
+    {
+        isDispayText = false;
+
+    }
+    foreach (var item in Model)
+    {
+        string ExamInclude = "";
+        var _content = "";
+        var fee = "";
+        var Online_fee = "";
+        string ILTIndiaUSD = "0";
+        string ILTIDubaiUSD = "0";
+        string DestinationFee = "0";
+
+        string NewFee = "";
+        bool IsGTR = false;
+        if (!string.IsNullOrEmpty(item.UploadFilePath))
+        {
+            _content = item.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/");
+        }
+        if (string.IsNullOrEmpty(item.Online_fee) == false)
+        {
+
+            Online_fee = item.Online_fee.Replace("INR", "₹").Replace("(Includes Taxes)", "").Replace("(Only for Delivery In India)", "").Replace("IncludesExam", "").Replace(",", "").Replace(" ", "").Replace("IncludesExam", "");
+            fee = Online_fee.Replace(Currency, "");
+            if (item.AutoFeeForSS3 != null)
+            {
+                var ttFee = clsCourseHelper.GetautoFeeForSS3(item.CourseId, 209);
+                if (item.AutoFeeForSS3.Show_domestic_or_international == "Domestic")
+                {
+
+                    if (!item.IsMO)
+                    {
+                        NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("INR", item.AutoFeeForSS3.Ps_Fee_1On1_Domestic.ToString(), Currency);
+                    }
+                    else
+                    {
+                        NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("INR", item.AutoFeeForSS3.Ps_Fee_Domestic_GT.ToString(), Currency);
+
+                    }
+
+                    if (item.AutoFeeForSS3 != null && item.AutoFeeForSS3.CourseWare_CostIndiaCWType != null && item.AutoFeeForSS3.CourseWare_CostIndiaCWType != null && item.AutoFeeForSS3.CourseWare_CostIndiaCWType.ToLower().Contains("w/exam"))
+                    {
+                        ExamInclude = "Include Exam";
+                    }
+                    DestinationFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", Convert.ToString(ttFee.ILO_Fee_1On1), Currency);
+                    ILTIndiaUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIndiaUSD.ToString(), Currency);
+                    ILTIDubaiUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIDubaiUSD.ToString(), Currency);
+
+                }
+                else
+                {
+                    NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILO_Fee_GT.ToString(), Currency);
+                    DestinationFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", Convert.ToString(ttFee.ILO_Fee_1On1), Currency);
+                    ILTIndiaUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIndiaUSD.ToString(), Currency);
+                    ILTIDubaiUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIDubaiUSD.ToString(), Currency);
+                    if (item.AutoFeeForSS3 != null && item.AutoFeeForSS3.MaxCWCostForILOCWType != null && item.AutoFeeForSS3.MaxCWCostForILOCWType.ToLower().Contains("w/exam"))
+                    {
+                        ExamInclude = "Include Exam";
+                    }
+                }
+            }
+        }
+        else
+        {
+
+
+            if (item.AutoFeeForSS3 != null)
+            {
+                var ttFee = clsCourseHelper.GetautoFeeForSS3(item.CourseId, 209);
+                if (item.AutoFeeForSS3.Show_domestic_or_international == "Domestic")
+                {
+
+                    if (!item.IsMO)
+                    {
+                        NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("INR", item.AutoFeeForSS3.Ps_Fee_1On1_Domestic.ToString(), Currency);
+                    }
+                    else
+                    {
+                        NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("INR", item.AutoFeeForSS3.Ps_Fee_Domestic_GT.ToString(), Currency);
+
+                    }
+
+                    if (item.AutoFeeForSS3 != null && item.AutoFeeForSS3.CourseWare_CostIndiaCWType != null && item.AutoFeeForSS3.CourseWare_CostIndiaCWType.ToLower().Contains("w/exam"))
+                    {
+                        ExamInclude = "Include Exam";
+                    }
+                    DestinationFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", Convert.ToString(ttFee.ILO_Fee_1On1), Currency);
+                    ILTIndiaUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIndiaUSD.ToString(), Currency);
+                    ILTIDubaiUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIDubaiUSD.ToString(), Currency);
+                }
+                else
+                {
+                    NewFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILO_Fee_GT.ToString(), Currency);
+                    DestinationFee = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", Convert.ToString(ttFee.ILO_Fee_1On1), Currency);
+                    ILTIndiaUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIndiaUSD.ToString(), Currency);
+                    ILTIDubaiUSD = ((Koenig.Web.Controllers.VendorController)this.ViewContext.Controller).GetvendorConvertedPrice("USD", item.AutoFeeForSS3.ILTIDubaiUSD.ToString(), Currency);
+                    if (item.AutoFeeForSS3 != null && item.AutoFeeForSS3.MaxCWCostForILOCWType != null && item.AutoFeeForSS3.MaxCWCostForILOCWType.ToLower().Contains("w/exam"))
+                    {
+                        ExamInclude = "Include Exam";
+                    }
+                }
+            }
+
+        }
+
+
+
+
+
+        <div class="containerW50">
+            <div class="MuiGrid-root">
+                <div class="jss100 MuiGrid-container">
+
+                    
+                    <a class="jss104 mb-4" href="@item.CourseURL">@(string.IsNullOrEmpty(item.Heading) ? item.CourseName : item.Heading)</a>
+                    <div class="jss103 MuiGrid-item MuiGrid-grid-xs-12 MuiGrid-grid-sm-12">
+
+                        @if (item.SsTable1 != null)
+                        {
+                            var _Month1 = item.SsTable1.OrderBy(x => x.StartDate).ToList().GroupBy(g => new { g.Month }).Select(x => x.FirstOrDefault()).FirstOrDefault().Month;
+                            Date = item.SsTable1.OrderBy(x => x.StartDate).GroupBy(g => new { g.Month }).Select(x => x.FirstOrDefault()).FirstOrDefault().StartDate;
+                            var Sedule = item.SsTable1.Where(x => x.Month == _Month1).ToList();
+                            IsGTR = item.SsTable1.Where(x => x.IsGTR == 1).Any();
+                            <div class="MuiGrid-container">
+                                <div class="MuiGrid-item MuiGrid-grid-sm-3 date-new-ven pl-3" style="padding: 0 0 0 13px;">
+                                    <a href="javascript:void(0);" onclick="fnGetDateDecrement('#CDSA_@(item.CourseId)','#CD_@(item.CourseId)','#CDS_@(item.CourseId)',@item.CourseId,'@Currency',@item.StDuration,'@NewFee')" class="fa fa-caret-up" style="font-size:20px"></a>
+                                    <input type="hidden" value="0" id="CDSA_@(item.CourseId)" />
+                                    <div id="CD_@(item.CourseId)" class="jss120 list-m-date">
+                                        <b>@Date.ToString("MMM")</b>
+                                        <b style="border-top:1px solid">@Date.ToString("yyyy")</b>
+                                    </div>
+                                    <a href="javascript:void(0);" onclick="fnGetDateIncrement('#CDSA_@(item.CourseId)','#CD_@(item.CourseId)','#CDS_@(item.CourseId)',@item.CourseId,'@Currency',@item.StDuration,'@NewFee')" class="fa fa-caret-down" style="font-size:20px"></a>
+                                </div>
+                                <div class="MuiGrid-item MuiGrid-grid-sm-9 occasion-dates" id="CDS_@(item.CourseId)">
+                                    @if (item.SsTable1 != null)
+                                    {
+
+                                        foreach (var item1 in Sedule)
+                                        {
+
+
+                                            if (item1.StartDate.ToString("ddMMyyyy") == item1.EndDate.ToString("ddMMyyyy"))
+                                            {
+                                                <a class="jss121 jss119" href="javascript:void(0);" onclick="DateBookNow(@item.CourseId,'@Currency',@item.StDuration,'@NewFee','@item1.StartDate.ToString("dd") @item1.StartDate.ToString("MMM")','@item1.StartTime.ToString("hh:mm") - @item1.EndTime.ToString("hh:mm") (@Zone.StandardName)')">
+                                                    <label class="MuiTypography-body1">@item1.StartDate.ToString("dd")</label>
+                                                    <span class="MuiTypography-caption">@item1.StartDate.ToString("MMM")</span>
+                                                    <span class="MuiTypography-caption">@item1.StartTime.ToString("hh:mm tt") - @item1.EndTime.ToString("hh:mm tt") (@Zone.StandardName)</span>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                if (item1.StartDate.ToString("MMM") == item1.EndDate.ToString("MMM"))
+                                                {
+                                                    <a class="jss121 jss119" href="javascript:void(0);" onclick="DateBookNow(@item.CourseId,'@Currency',@item.StDuration,'@NewFee','@item1.StartDate.ToString("dd")-@item1.EndDate.ToString("dd") @item1.StartDate.ToString("MMM")','@item1.StartTime.ToString("hh:mm") - @item1.EndTime.ToString("hh:mm") (@Zone.StandardName)')">
+                                                        <label class="MuiTypography-body1">@item1.StartDate.ToString("dd")-@item1.EndDate.ToString("dd")</label>
+                                                        <span class="MuiTypography-caption">@item1.StartDate.ToString("MMM")</span>
+                                                        <span class="MuiTypography-caption">@item1.StartTime.ToString("hh:mm tt") - @item1.EndTime.ToString("hh:mm tt") (@Zone.StandardName)</span>
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <a class="jss121 jss119" href="javascript:void(0);" onclick="DateBookNow(@item.CourseId,'@Currency',@item.StDuration,'@NewFee','@item1.StartDate.ToString("dd MMM")-@item1.EndDate.ToString("dd MMM")','@item1.StartTime.ToString("hh:mm") - @item1.EndTime.ToString("hh:mm") (@Zone.StandardName)')">
+                                                        <label class="MuiTypography-body1">@item1.StartDate.ToString("dd MMM")-@item1.EndDate.ToString("dd MMM")</label>
+                                                        
+                                                        <span class="MuiTypography-caption">@item1.StartTime.ToString("hh:mm tt") - @item1.EndTime.ToString("hh:mm tt") (@Zone.StandardName)</span>
+                                                    </a>
+                                                }
+                                            }
+
+                                        }
+                                    }
+                                </div>
+                            </div>
+
+                        }
+                        else
+                        {
+                            <p class="jss105 MuiTypography-body1 center">
+                                <label class="MuiTypography-root MuiTypography-body1">
+                                    Schedule : On Request
+                                </label>
+                            </p>
+                        }
+
+                    </div>
+
+                    <div class="MuiGrid-root jss106 MuiGrid-item MuiGrid-grid-sm-12 mdFixw50" align="left">
+                        <p class="MuiTypography-root MuiTypography-body1">
+                            
+                            <b style="font-size:16px" class="mr-3"><span class="">Duration: </span>@(item.StDuration*8) Hours</b>
+
+                            <svg class="MuiSvgIcon-root" focusable="false" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"></path>
+                            </svg>
+                            English
+                        </p>
+                    </div>
+                    <div class="fees-set-outer">
+                        <div class="fees-set">
+                            <div class="MuiGrid-root MuiPaper-root jss113 MuiGrid-item MuiGrid-grid-sm-3 MuiGrid-grid-md-6 mdFixw50">
+                                @if (isDispayText)
+                                {
+                                    <label class="MuiInputBase-input">Live Online</label>
+
+                                }
+                            </div>
+                            <div class="MuiGrid-root text-right jss111 MuiGrid-item MuiGrid-grid-sm-6 mdFixw50" align="center">
+
+
+                                @if (VendorId == 4 && ((Cuntry.ToLower() == "united states" && !IsGTR) || Cuntry.ToLower() == "australia" || Cuntry.ToLower() == "canada" || Cuntry.ToLower() == "united kingdom".ToLower() || Cuntry.ToLower() == "australia".ToLower() || Cuntry.ToLower() == "united arab emirates"))
+                                {
+                                    <label class="MuiTypography-root MuiTypography-body1 ">
+                                        Fee: On Request
+                                    </label>
+                                }
+                                else
+                                {
+
+                                    if (Display_Fee_From_SS3)
+                                    {
+                                        string _Formated_fee = "";
+                                        if (!string.IsNullOrEmpty(item.Formated_fee) && !string.IsNullOrEmpty(Currency))
+                                        {
+                                            _Formated_fee = item.Formated_fee.Replace(Currency, "").Replace(",", "").Trim();
+                                        }
+                                        int f2 = 0;
+
+                                        if (!string.IsNullOrEmpty(NewFee))
+                                        {
+                                            int.TryParse(NewFee.Replace(",", ""), out f2);
+                                        }
+
+                                        if (!string.IsNullOrEmpty(NewFee) && f2 > 0)
+                                        {
+                                            <label class="MuiTypography-root MuiTypography-body1 ">
+                                                @Currency @NewFee
+                                            </label>
+                                            <span class="MuiTypography-root MuiTypography-caption">@ExamInclude</span>
+                                        }
+                                        else
+                                        {
+
+                                            if (VendorId == 7 && f2 > 0)
+                                            {
+
+                                                NewFee = _Formated_fee;
+
+                                                <label class="MuiTypography-root MuiTypography-body1 ">
+                                                    @item.Formated_fee
+                                                </label>
+                                                <span class="MuiTypography-root MuiTypography-caption">@ExamInclude</span>
+                                            }
+                                            else
+                                            {
+                                                <label class="MuiTypography-root MuiTypography-body1 ">
+                                                    Fee: On Request
+                                                </label>
+
+                                            }
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        <label class="MuiTypography-root MuiTypography-body1">
+                                            @(string.IsNullOrEmpty(item.Formated_fee) ? "On Request" : item.Formated_fee.Replace("Online :", ""))
+                                        </label>
+                                        <span class="MuiTypography-root MuiTypography-caption">@ExamInclude</span>
+                                    }
+                                }
+
+
+                            </div>
+                        </div>
+                         
+
+                    </div>
+
+                     
+
+                    <div class="w-100 text-center">
+                        @if (Display_Fee_From_SS3)
+                        {
+                            <button onclick="fnByNow(@item.CourseId,'@item.country','co','ILO',@item.StDuration,'@NewFee','@Currency','@item.CourseName','@_content','@item.CourseURL');" class="btn btn-success MuiButton-label jss129" type="button" title="Enroll Me Now">
+                                Buy Now
+                            </button>
+                        }
+                        else
+                        {
+                            <button onclick="fnByNow(@item.CourseId,'@item.country','co','ILO',@item.StDuration,'@fee','@Currency','@item.CourseName','@_content','@item.CourseURL');" class="btn btn-success MuiButton-label jss129" type="button" title="Enroll Me Now">Buy Now</button>
+                        }
+                        
+                        @if (FourEyes)
+                        {
+                            <a class="scroll-link btn btn-primary" tabindex="0" role="button" aria-disabled="false" onclick="openRequestTrialClass(@item.CourseId,'@item.country','co','ILO','@item.Online_fee');">
+                                Request a Demo
+                            </a>
+                        }
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    }
+
+}
+

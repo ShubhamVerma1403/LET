@@ -1,0 +1,513 @@
+﻿@{
+    ViewBag.Title = "IT Training Courses | Corporate Training | Employee Training - Koenig Solutions";
+    ViewBag.MetaDescription = "Koenig Solutions offers corporate it training courses of leading vendors Microsoft, Cisco, Oracle, VMware, EC-Council etc for employee, staff via Classroom, Instructor Led Online, Fly-Me-A-Trainer, 1-on-1, Superior ILT Training modes.";
+    ViewBag.MetaKeyword = "it training, it courses, corporate training, employee training, staff training, information technology training";
+    Layout = "~/Views/Shared/_LayoutAllCourses.cshtml";
+    var ContinentName = Convert.ToString(ViewBag.Continent);
+    var country = Convert.ToString(ViewBag.country);
+    string ContinentNameImage = string.Empty;
+    string url = Convert.ToString(ViewBag.Url);
+    string isGTR = Convert.ToString(ViewBag.isGTR);
+}
+
+
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item IT Training Courses">
+        <a href="#">Corporate IT Training Courses</a>
+    </li>
+}
+
+
+@if (ContinentName.ToLower() == "asia")
+{
+    ContinentNameImage = "koenig-advantage-hjla.png";
+}
+else if (ContinentName.ToLower().Contains("africa") || ContinentName.ToLower().Contains("south america") || ContinentName.ToLower().Contains("Middle East".ToLower()))
+{
+    ContinentNameImage = "koenig-advantage-kmnh.png";
+}
+else
+{
+    ContinentNameImage = "koenig-advantage-ghac.png";
+}
+
+<style>
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        /*padding: unset !important;*/
+    }
+
+    .table-bordered {
+        border: none !important;
+    }
+
+    @@media (max-width: 767px) {
+        .formate-btn {
+            margin: 20px 0 -10px;
+        }
+
+            .formate-btn > form {
+                margin-left: 0 !important;
+            }
+    }
+
+    .dataTables_wrapper .dataTables_filter {
+        float: left !important;
+    }
+</style>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="main-heading">
+            <h1>
+                <img src="~/images/sun-icon.png" class="img-fluid lazy mr-1" style="margin-top: -8px;" width="50" height="26" alt=""> All Technologies Under the Sun
+            </h1>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="row mb-3 text-left">
+    @* <div class="col-md-12 usps-image-btn">
+            @Html.Partial(@"~/Views/Home/Partial/_usp.cshtml")
+        </div> *@
+
+    <h5 class="col-md-12 mx-auto">
+        Koenig prides itself in offering a wide variety of courses. If you do not find your course of interest listed here, contact us, we will add it for your benefit.<br>
+        @*<span class="d-block mt-2"><a href="javascript:void()" data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()" >Register Now!</a></span>*@
+        <br>
+        Koenig crafted courses have been developed by Koenig to meet customer needs which are not met by
+        standard vendor courses. Some are built from scratch and some are a tweak of the standard course.
+        <br><br>
+        Niche courses are courses run less than once in two months. Visit <a href="/niche-courses" target="_blank">Rare courses</a> page for the list.
+    </h5>
+
+</div>
+<hr>
+
+
+<div class="row mb-3" style="margin-top:5px;">
+    <div class="col-lg-12">
+        @*<div class="row">
+                <div class="col-md-3 ml-auto">
+                    @using (Html.BeginForm("GeneratePdfCorporateItTraining", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                    {
+                        @Html.Hidden("PageIndex")
+                        @Html.Hidden("Country")
+                        @Html.Hidden("Currency")
+                        <input type="submit" id="btndwnlod" class="btn btn-secondary dwn-pdf-button" value="Generate PDF" />
+                    }
+                </div>
+                <div class="input-group col-lg-8">
+                    @using (Html.BeginForm("AllCourseFormatPage", "AllCourse", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data", @style = "margin-left:13px;" }))
+                    {
+                        @Html.Hidden("Url", Url)
+                        @Html.Hidden("AllCourseFormat", "OldFormat")
+
+                        <input type="image" id="customBtn" class="btn btn-secondary" src="~/img/RowFrmat.png" style="height: 38px;" />
+                        <input type="image" id="customBtn" src="~/img/boxFrmat2.png" class="btn " disabled="disabled" style="height: 38px; color: #fff;background-color: #adaeaf;border-color: #adaeaf;" />
+
+                    }
+
+                </div>
+            </div>*@
+        <style>
+            .col {
+                flex-grow: 0 !important;
+                flex-basis: 1 !important;
+            }
+
+            #table_id_wrapper .row div[class^="col"]:first-child {
+                display: none !important;
+            }
+
+            @@media (max-width: 767px) {
+                .date-form-filter {
+                    bottom: -98px !important;
+                }
+
+                #table_id_filter {
+                    margin-bottom: 40px;
+                }
+            }
+
+            .date-form-filter {
+                margin-bottom: 5px !important;
+            }
+            .set {
+                margin-bottom: 5px;
+            }
+
+            @@media screen and (max-width: 580px) {
+              .set{
+                  margin-bottom:15px;
+              }
+
+                .mob-left{
+                    justify-content:flex-start!important;
+                }
+
+                .dwn-pdf-button {
+                    bottom: -90px !important;
+                }
+            }
+        </style>
+
+        <div class="row">
+            @*<div class="col-md-3 col-lg-3">
+                    @Html.Action("GetTechVendorAsync", "AllCourse", new { })
+                </div>*@
+            <div class="col-md-12 col-lg-12 course-table allcourse-table">
+                <div class="row">
+                    <div class="col-md-12 " style="text-align:right">
+                        <div class="row">
+                            <div class="set col-md-3" style="text-align:left">
+                                @*<label class="mb-0">From</label>*@
+                                <input class="form-control datepicker" autocomplete="off" id="txtfromDate" type="text" placeholder="From Date" />
+                            </div>
+                            <div class="set col-md-3" style="text-align:left">
+                                @*<label class="mb-0">To</label>*@
+                                <input class="form-control datepicker" id="txttoDate" autocomplete="off" type="text" placeholder="To Date" />
+                            </div>
+                            <div class="set col-md-3" style="text-align:left">
+                                @*Up to*@
+                                @Html.DropDownList("stDuration", new List<SelectListItem>
+          {
+              new SelectListItem{ Text="1", Value = "1" },
+               new SelectListItem{ Text="2", Value = "2" },
+               new SelectListItem{ Text="3", Value = "3" },
+               new SelectListItem{ Text="4", Value = "4" },
+               new SelectListItem{ Text="5", Value = "5" }
+           }, "Select up to Duration (Days)", new { @class = "form-control", onchange = "fngetDuration(this)" })
+                                @*Days*@
+                            </div>
+                            
+                            <div class="set col-md-3" style="text-align:left">
+                                @*<label class="mb-0">Budget</label>*@
+                                <input type="text" id="txtBudget" placeholder="Budget up to" class="form-control" onchange="fngetBudget(this)" />
+                            </div>
+
+                        </div>
+                        @using (Html.BeginForm("GeneratePdf", "AllCourse", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                        {
+                            @Html.Hidden("PageIndex")
+                            @Html.Hidden("Country")
+                            @Html.Hidden("Currency")
+                            @Html.Hidden("PFdate")
+                            @Html.Hidden("PTDate")                          
+                            @Html.Hidden("PGTBatch")
+                            @Html.Hidden("PILTGTBatch")
+                            @Html.Hidden("PBudget")
+                            @Html.Hidden("PCity")
+                            @Html.Hidden("PDuration")
+                            <button type="submit" class="btn btn-secondary pdf-btn" style="position: absolute; bottom: -132px; right: 10px;z-index:99999;">
+                                Generate PDF <i class="fa fa-download" aria-hidden="true"></i>
+                            </button>
+                           
+                        }
+                    <style>
+                            @@media only screen and (max-width: 700px) {
+                                .pdf-btn {
+                                    position: absolute;
+                                    bottom: -340px!important;
+                                    right: 33%!important;
+                                }
+
+                                #table_id_filter{
+                                    margin-bottom:0px!important
+                                }
+
+                                .allcourse-table .dataTables_wrapper .dataTables_filter input {
+                                    margin-bottom: 80px!important;
+                                }
+}
+                    </style>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 " style="text-align:right">
+                        <div class="row mb-5 mt-3">
+                            <div class="set col-md-3 mob-left" style="display:flex; justify-content:left; align-items:center;">
+                                @if (isGTR == "1")
+                                {
+                                    <input type="checkbox" id="isGTR" checked="checked" class="chb" />
+                                }
+                                else
+                                {
+                                    <input type="checkbox" id="isGTR" class="chb" />
+                                }
+                                <label class="mb-0" style="margin-left:5px;">Only Group Batches</label>
+                            </div>
+
+                            <div class="set col-md-3 mob-left" style="display:flex; justify-content:left; align-items:center">
+                                <input type="checkbox" id="isILT" class="chb" />
+                                <label class="mb-0" style="margin-left:5px;">Only Classroom</label>
+                            </div>
+                            <div class="set col-md-3" style="display:flex; justify-content:left; align-items:center;display:none;" id="_ILTCity">
+                                @Html.DropDownList("ILTCity", new List<SelectListItem>
+                                  {
+                                      new SelectListItem{ Text="Dubai", Value = "Dubai" },
+                                       new SelectListItem{ Text="Delhi", Value = "Delhi" },
+                                       new SelectListItem{ Text="Goa", Value = "Goa" },
+                                       new SelectListItem{ Text="Bangalore", Value = "Bangalore" },
+                                       new SelectListItem{ Text="Chennai", Value = "Chennai" },
+                                       new SelectListItem{ Text="London", Value = "London" },
+                                       new SelectListItem{ Text="New York", Value = "New York" },
+                                       new SelectListItem{ Text="Singapore", Value = "Singapore" },
+                                       new SelectListItem{ Text="Sydney", Value = "Sydney" },
+                                       new SelectListItem{ Text="Cape Town", Value = "Cape Town" },
+                                   }, "Select All (City)", new { @class = "form-control mt-2",  onchange = "fngetCity(this)" })
+
+                            </div>
+                            <div class="set col-md-3" style="display:flex; justify-content:left; align-items:center">
+                                <button onclick="AddFilter()" class="btn btn-primary">Filter</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <table id="table_id" class="Koenig-data-table table table-bordered table-condensed table-hover table-striped course-and-certifi" cellspacing="0">
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*<div class="modal fade" id="registerForm" tabindex="-1" role="dialog" aria-labelledby="registerForm" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header px-3" style="background: #008dd1; color: white;">
+                    <h5 class="modal-title" id="exampleModalLabel">Register Now</h5>
+                    <button style="color: #fff; opacity: 1;" type="button" id="webiclose1" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label>Name*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Email*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label>Phone No.*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Course*</label>
+                            <input type="text" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Remarks</label>
+                            <textarea type="text" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="text-right">
+                            <button class="btn btn-primary">Submit</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>*@
+@*<div class="col-lg-12 text-center btn-default mt-4 py-2" style="background: #ffd44f;">
+        E: Exam Included.
+    </div>*@
+<div id="dialog-edit-vender" style="display: none"></div>
+
+<script>
+    let Country = "@ViewBag.Country";
+    let NewVendorPopupSchduleUrl = "@Url.Action("ScheduleBookYourSet", "Vendor", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Vendor",Amount="AmountVal",Duration="Duration5"})";//$(this).attr('href');
+    let Continent = '@ViewBag.Continent';
+    let IsMobileDevice = "@Request.Browser.IsMobileDevice";
+    let VId = "";
+    let TId = "";
+
+</script>
+<script src="@Url.Content("~/Scripts/jquery-2.2.4.js")"></script>
+<link href="~/Content/comman.css" rel="stylesheet" />
+<link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+<script src="~/Scripts/app/Comman/DataTable/jquery.dataTables.min.js"></script>
+<script src="~/Scripts/app/Comman/DataTable/AllKoenigDataTables_v2.js"></script>
+<script src="~/AppJs/AllCorses_v1.js"></script>
+<script>
+      function openVendorPopupSchdule(courseId, Country, cType,TType,Amount)
+      {
+           if (Amount == "On Request") {
+                    Amount = "";
+                 }
+                var IsCurr = $("#CurrencyId").val() == $("#_Currency").val() ? false : true;
+
+        var url = "@Url.Action("ScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",IsChangeCurrency="IsChangeCurrencyVal",Amount="AmountVal"})";//$(this).attr('href');
+        url = url.replace("-16",courseId);
+          url = url.replace("indiaa",Country.replace(/ /g,"_"));
+                url = url.replace("typeCC", cType);
+          url = url.replace("TType", TType);
+          url = url.replace("AmountVal", Amount);
+                url = url.replace(/&amp;/g, "&");
+                url = url.replace("IsChangeCurrencyVal", IsCurr);
+
+        //alert(url);
+            $("#dialog-edit-vender").dialog({
+                title: 'Check Availability of Seat',
+                autoOpen: false,
+                resizable: false,
+                height: 480,
+                width: 700,
+                show: { effect: 'drop', direction: "up" },
+                modal: true,
+                draggable: true,
+                open: function (event, ui) {
+                    $(this).load(url);
+                },
+                close: function (event, ui) {
+                    $(this).dialog('close');
+                }
+            });
+
+                var EmailIcon = 'Check Availability of Seat &nbsp;&nbsp; <i class="fa fa-envelope-o" style="color:white;"></i> <a href="mailto:info@koenig-solutions.com" style="color:white;">info@koenig-solutions.com</a>';
+                $(".ui-dialog-title").html("");
+                $(".ui-dialog-title").append(EmailIcon);
+
+                 $("body").on("click",".ui-widget-overlay",function() {
+                   $('#dialog-edit-vender').dialog( "close" );
+                 });
+
+                $("#dialog-edit-vender").dialog('open');
+
+            return false;
+    }
+    $(".chb").change(function () {
+        if ($(this).is(":checked")) {
+            $(".chb").prop('checked', false);
+            $(this).prop('checked', true);
+        }
+
+        if ($("#isILT").prop('checked') == true) {
+            $("#_ILTCity").show();
+            $("#PILTGTBatch").val("IsILT");
+        } else {
+            $("#PILTGTBatch").val("");
+            $("#_ILTCity").hide();
+            $("#ILTCity").val("");
+            $("#PCity").val("");
+        }
+        if ($("#isGTR").prop('checked') == true) {
+            $("#PGTBatch").val("IsGTR");
+        } else {
+            $("#PGTBatch").val("IsNoGTR");
+        }
+
+
+    });
+
+    function fngetBudget(input) {
+        if ($(input).val()!="") {
+            $("#PBudget").val($(input).val());
+        } else {
+            $("#PBudget").val("");
+        }
+
+    }
+    function fngetDuration(input) {
+        if ($(input).val() != "") {
+            $("#PDuration").val($(input).val());
+        } else {
+            $("#PDuration").val("");
+        }
+    }
+
+        function fngetCity(input) {
+            if ($(input).val() != "") {
+                $("#PCity").val($(input).val());
+            } else {
+                $("#PCity").val("");
+            }
+    }
+    $(document).ready(function () {
+        //$('.Vchkclass').click(function () {
+        //    $('#Vchk0').prop('checked', false);
+        //    var sList = "";
+        //    $('.Vchkclass:input:checkbox:checked').each(function () {
+        //        if (this.checked) {
+        //            if (sList == "") {
+        //                sList += this.value
+        //            } else {
+        //                sList +=","+this.value
+        //            }
+        //          //  sList += this.value + ",";
+        //        }
+        //    });
+        //    VId = sList;
+        //    if (sList == "") {
+        //        $('#Vchk0').prop('checked', true);
+        //    }
+        //    AddFilter();
+
+        //});
+        //$('.Tchkclass').click(function () {
+        //    $('#Tchk0').prop('checked', false);
+        //    var sList = "";
+        //    $('.Tchkclass:input:checkbox:checked').each(function () {
+        //        if (this.checked) {
+        //            if (sList == "") {
+        //                sList += this.value
+        //            } else {
+        //                sList += "," + this.value
+        //            }
+        //            //  sList += this.value + ",";
+        //        }
+        //    });
+        //    TId = sList;
+        //    if (sList == "") {
+        //        $('#Tchk0').prop('checked', true);
+        //    }
+        //    AddFilter();
+
+        //});
+        //$('#Tchk0').click(function () {
+        //    TId = "";
+        //    if ($(this).is(':checked')) {
+        //        $('.Tchkclass').prop('checked', false)
+
+        //    }
+        //    AddFilter();
+
+        //});
+        //$('#Vchk0').click(function () {
+        //    VId = "";
+        //    if ($(this).is(':checked')) {
+        //        $('.Vchkclass').prop('checked', false);
+
+        //    }
+        //    AddFilter();
+
+        //});
+
+        var _minDate = new Date();
+        $("#txtfromDate").datepicker({
+            minDate: _minDate,
+            onSelect: function (dateText, inst) {
+                var date = $(this).val();
+               // alert(date);
+                $("#PFdate").val(date);
+            }
+        });
+
+        $("#txttoDate").datepicker({
+            minDate: _minDate,
+            onSelect: function (dateText, inst) {
+                var date = $(this).val();
+                // alert(date);
+                $("#PTDate").val(date);
+            }
+        });
+    });
+</script>

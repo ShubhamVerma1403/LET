@@ -1,0 +1,92 @@
+﻿
+@{
+    Layout = null;
+     ViewBag.Title = "UserFeedback";
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <script src="~/Scripts/jquery.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <script src='https://kit.fontawesome.com/a076d05399.js'></script>
+    <meta name="viewport" content="width=device-width" />
+    <title>Feedback</title>
+</head>
+<body>
+    <!--==========================
+      Feedback Section
+    ============================-->
+    <div class="container-fluid" style="height:20px;"></div>
+    <div class="container">
+        <div class="row">
+
+            <div class="col-lg-12 text-center">
+                <img src="@Url.Content("~/img/logo.png")"  alt="">
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-lg-12" style="height:100px;"></div>
+        </div>
+        <div class="row">
+
+            <div class="col-lg-12 text-center">
+                <h2 id="Status">Thanks for reaching us</h2>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-lg-12" style="height:60px;"></div>
+        </div>
+        <div class="row">
+
+            <div class="col-lg-12 text-center">
+                <button id="btnHappy" onclick="myFunction('1');" class="btn btn-md btn-info" style='font-size:24px'>I am happy
+                <i class='far fa-smile'></i></button>
+
+                <button id="btnUnhappy" onclick="myFunction(this, '0')" class="btn btn-md  btn-info" style='font-size:24px'>I am unhappy <i class='far fa-frown'></i></button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<script>
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            var results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        };
+       
+   
+   
+        function myFunction(UserFeedback) {
+          
+            //alert(clr);
+
+      var id = '';
+        id = getUrlParameter('id');
+            var obj = { Id: id, Feedback: UserFeedback }
+            console.log(id);
+             
+            $.ajax({
+                type: "POST",
+                url: "/Home/UserFeed",
+                data: JSON.stringify(obj),  
+                    dataType: "json",  
+                    contentType: 'application/json; charset=utf-8',  
+                success: function (data) {
+                    
+                     $("#Status").html(data);
+                    },  
+                    error: function() {  
+                       // alert("Error occured!!")  
+                    }  
+                });
+       
+}
+  
+</script>

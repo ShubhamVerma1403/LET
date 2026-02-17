@@ -1,0 +1,268 @@
+﻿@{
+    ViewBag.Title = "Feedback";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var CountryList = SelectHelper.ListCountry();
+    string CurrentYear = DateTime.Now.Year.ToString();
+    string SelectVal = DateTime.Now.ToString("MMMM yyyy");
+}
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item">
+        <a href="/">Home</a>
+    </li>
+}
+
+@*@{
+    var listItems = new List<SelectListItem>();
+    var listItemsAferCurrentMonth = new List<SelectListItem>();
+    var listItemsAferlastYears = new List<SelectListItem>();
+    var listItemsOrderd = new List<SelectListItem>();
+    var CurMonth = DateTime.Now.Month;
+    var CurYear = DateTime.Now.Year;
+
+    var lastMonths = Enumerable.Range(0, 11)
+                              .Select(i => DateTime.Now.AddMonths(i - 11))
+                              .Select(date => date.ToString("MMMM yyyy"));
+    var lastMonths2 = Enumerable.Range(0, CurMonth - 1)
+                              .Select(i => DateTime.Now.AddMonths(i - (CurMonth - 1)))
+                              .Select(date => date.ToString("MMMM yyyy"));
+
+
+
+
+    foreach (var item in Enumerable.Range(1, 12))
+    {
+        var _CurYear = CurYear;
+        if (item == CurMonth)
+        {
+
+
+            //_CurYear = CurYear - 1;
+            var Text = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(item) + " " + _CurYear.ToString();
+            var i = new SelectListItem
+            {
+                Text = Text,
+                Value = Text,
+                Selected = SelectVal == (item.ToString() + " " + CurrentYear) ? true : false
+            };
+            listItemsAferCurrentMonth.Add(i);
+        }
+    }
+
+    foreach (var Text in lastMonths2)
+    {
+        // var Text = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(item) + " " + _CurYear.ToString();
+        var i = new SelectListItem
+        {
+            Text = Text,
+            Value = Text,
+
+        };
+        listItemsAferCurrentMonth.Add(i);
+    }
+
+
+    var txt = listItemsAferCurrentMonth.Select(x => x.Text).ToList();
+
+    foreach (var Text in lastMonths.ToList().Where(x => !txt.Contains(x)))
+    {
+        // var Text = System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(item) + " " + _CurYear.ToString();
+        var i = new SelectListItem
+        {
+            Text = Text,
+            Value = Text,
+
+        };
+        listItemsAferlastYears.Add(i);
+    }
+    for (int i = listItemsAferlastYears.Count-1; i >= 0; i--)
+    {
+        var j = new SelectListItem
+        {
+            Text = listItemsAferlastYears[i].Text,
+            Value = listItemsAferlastYears[i].Text,
+
+        };
+        listItemsAferCurrentMonth.Add(j);
+    }
+
+
+
+    // listItemsOrderd.AddRange(listItems);
+    listItemsOrderd.AddRange(listItemsAferCurrentMonth);
+
+
+
+}*@
+
+<div class="container">
+    <div class="main-heading" style="margin-bottom:0px!important">
+        <h3 style="margin-bottom:0px!important">
+            Customer Testimonial (Video)
+        </h3>
+            @*<h3 style="margin-bottom:0px!important">
+                <div class="row">
+                    <div class="col-lg-4">
+                        Customer Feedbacks
+                    </div>
+                    <div class="col-lg-4" style="text-align:center">
+                        <select onchange="fnGetFeedbackbyFilter()" class="form-control" id="Coutry">
+                            <option value="">Select Country</option>
+                            @foreach (var item in CountryList)
+                            {
+                                <option value="@item.Text">@item.Text</option>
+                            }
+                        </select>
+
+
+                    </div>
+                    <div class="col-lg-4">
+                        <select onchange="fnGetFeedbackbyFilter()" class="form-control" id="Date">
+                            <option value="">Select Date</option>
+                            @foreach (var item in listItemsOrderd)
+                            {
+                                <option value="@item.Text">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+
+                </div>
+
+
+            </h3>*@
+
+    </div>
+    <div class="row" style="margin-right:0!important;margin-left:0!important;" id="Feedback">
+
+        @*@foreach (var Feedback in Model)
+            {
+                <div class="col-md-6">
+                    <div class="containerAditya">
+                        <div class="oneAditya slideAditya">
+                            <blockquote>
+                                <span class="leftq quotes">“</span>@MvcHtmlString.Create(Feedback.TextAnswer)
+                                <span class="rightq quotes">„ </span>
+                            </blockquote>
+
+                            <p class="h1aditya">@Feedback.StudentName  </p><div style="float:right;margin: 15px 0 5px;">  @Feedback.displaydate </div>
+                            <p class="h6aditya">
+                                @MvcHtmlString.Create(@Feedback.star)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            }*@
+    </div>
+    <div class="row">
+
+        <div class="col-md-12">
+            <div class="text-center">
+                <div id="loadingdiv_fqa" style="display:none;margin-bottom:20px;">
+                    <img src="~/img/ajax-loader.gif" />
+                </div>
+                @*<input type="button" class="btn btn-primary" value="View More" id="btnviewmore" onclick="fnGetFeedback();" />*@
+            </div>
+
+        </div>
+    </div>
+    <div class="w-100">&nbsp;</div>
+    <div class="row row-eq-height justify-content-center">
+    </div>
+</div>
+<style>
+    .blockquote {
+        margin: 0 0 0rem !important;
+        padding: 20px !important;
+       
+    }
+
+    blockquote:after {
+        top:0 !important;
+    }
+
+    div.oneAditya {
+        margin-bottom: 0 !important;
+    }
+
+    .h1aditya {
+        margin: 0px 0 5px !important;
+    }
+
+    .containerAditya {
+        min-height: 50px !important;
+    }
+
+    .left {
+        top: 0px !important;
+    }
+
+    .rightq {
+        bottom: 0px !important;
+    }
+</style>
+
+<script>
+     //   var pageindex = 1;
+    $(document).ready(function () {
+        $("#Feedback").empty();
+        fnGetFeedback();
+    })
+
+    function fnGetFeedback() {
+        $("#loadingdiv_fqa").show();
+        $.post("@Url.Action("GetPagewiseFeedBack","Course")", {},
+                    function (data) {
+
+                        $("#loadingdiv_fqa").hide();
+                        $("#Feedback").append(data);
+
+                    }
+        ).fail(function (response) {
+            $("#loadingdiv_fqa").hide();
+            bootbox.alert('Opps! some error occure please try after some time!');
+});
+    }
+
+     function fnGetFeedbackbyFilter() {
+         $("#loadingdiv_fqa").show();
+
+        $.post("@Url.Action("GetPagewiseFeedBack","Course")", {"Country":$("#Coutry").val(),"Date":$("#Date").val()},
+                    function (data) {
+                        $("#Feedback").html("");
+                        $("#loadingdiv_fqa").hide();
+                        $("#Feedback").append(data);
+
+                    }
+        ).fail(function (response) {
+            $("#loadingdiv_fqa").hide();
+            bootbox.alert('Opps! some error occure please try after some time!');
+});
+    }
+
+    function fnGetFeedbackPage(I, I1, I2,I3,I4) {
+
+          $(I3).show();
+        $.post("@Url.Action("GetPagewisePaginationFeedBack","Course")", { "QId": I, "PageIndex": $(I1).val(), "PageSize": 10,"Country":$("#Coutry").val(),"Date":$("#Date").val() },
+            function (data) {
+                
+                if (data == "") {
+                    $(I4).hide();
+                }
+                        $(I1).val(Number($(I1).val()) + 1);
+                       $(I3).hide();
+                        $(I2).append(data);
+                        //if (NoMoredata) {
+                        //    $("#loadingdiv_fqa").hide();
+                        //    $("#btnviewmore").hide();
+                        //}
+                    }
+        ).fail(function (response) {
+            $(I3).hide();
+            bootbox.alert('Opps! some error occure please try after some time!');
+});
+    }
+
+</script>

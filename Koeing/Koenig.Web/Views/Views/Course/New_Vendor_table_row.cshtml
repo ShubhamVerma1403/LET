@@ -1,0 +1,277 @@
+﻿
+@model List<Koenig.Web.Models.VendorCertCourModel>
+@{
+    System.Globalization.CultureInfo Indian = new System.Globalization.CultureInfo("hi-IN");
+    System.Globalization.CultureInfo USD = new System.Globalization.CultureInfo("en-US");
+    System.Globalization.CultureInfo GBP = new System.Globalization.CultureInfo("en-GB");
+}
+@{
+    int i = 0;
+}
+
+@{
+
+    foreach (var item in Model)
+    {
+        if (i == 10)
+        {
+            i = 0;
+            @*<tr class="four-point">
+                <td style="display:none!important;">hidetd</td>
+                <td colspan="6">
+                    <ul class="list-group list-group-horizontal desktop-center">
+                        <li class="list-group-item"><i class="fa fa-check" aria-hidden="true"></i> Best Price Guaranteed </li>
+                        <li class="list-group-item"><i class="fa fa-check" aria-hidden="true"></i> 4 Hours Time Slots</li>
+                        <li class="list-group-item"><i class="fa fa-check" aria-hidden="true"></i> Free Demo Classes</li>
+                        <li class="list-group-item"><i class="fa fa-check" aria-hidden="true"></i> Guaranteed Exam Passing Assistance</li>
+                    </ul>
+                </td>
+
+            </tr>*@
+            <tr>
+                <td></td>
+                <td>
+                    @if (item.cType.ToLower() == "co")
+                    {
+                        <a href='@Url.Action("Details", "Course", new { courseUrl = item.CourseURL.Replace(".aspx", "") })'> @item.CName</a>
+
+                    }
+                    else
+                    {
+                        <a href='@Url.Action("Details", "Course", new { courseUrl = item.CourseURL.Replace(".aspx", "") })'> @item.CName</a>
+                    }
+
+
+
+
+                </td>
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(item.UploadFilePath))
+                    {
+                        if (item.cType.ToLower() == "co")
+                        {
+                            <a href='@item.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                               target="_blank">
+
+                                <img src="~/images/download.png" />
+                            </a>
+                        }
+                        else
+                        {
+                            string[] ListUploadFilePath = item.UploadFilePath.Split('#');
+
+                            foreach (string Uploaditem in ListUploadFilePath)
+                            {
+                                <a href='@Uploaditem.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                                   target="_blank">
+
+                                    <img src="~/images/download.png" />
+                                </a>
+
+                            }
+                        }
+
+                    }
+                    else
+                    {
+                        <span>On Request</span>
+                    }
+
+                </td>
+                <td>
+                    @if (item.Duraion == null)
+                    {
+                        <span>On Request</span>
+                    }
+                    else if (item.Duraion == 1)
+                    {
+                        <span>1 Day</span>
+
+                    }
+                    else
+                    {
+                        @item.Duraion<span> Days</span>
+
+                    }
+
+                </td>
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(item.Formated_fee))
+                    {
+
+                        if (item.Formated_fee.Contains("^"))
+                        {
+                            string[] FeeArray = item.Formated_fee.Split('^');
+
+                            <div class="FeeWithGTR">
+
+                                @MvcHtmlString.Create(FeeArray[1].Replace("INR", "₹").Trim()) <span style="color:green"> [Non GTR]</span>
+                            </div>
+                            <div class="FeeWithOutGTR">
+                                @MvcHtmlString.Create(FeeArray[0].Replace("INR", "₹").Trim()) <span style="color:green"> [GTR]</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                @MvcHtmlString.Create(item.Formated_fee.Replace("INR", "₹").Trim())
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <span>On Request</span>
+                    }
+
+
+                </td>
+                <td><button type="button" class="btn btn-warning btn-sm" onclick="openVendorPopupSchdule(@item.courseId,'@item.Country','@item.cType','');">View Dates</button></td>
+            </tr>
+        }
+        else
+        {
+            <tr>
+                <td></td>
+                <td>
+                    @if (item.cType.ToLower() == "co")
+                    {
+                        <a href='@Url.Action("Details", "Course", new { courseUrl = item.CourseURL.Replace(".aspx", "") })'> @item.CName</a>
+
+                    }
+                    else
+                    {
+                        <a href='@Url.Action("Details", "Course", new { courseUrl = item.CourseURL.Replace(".aspx", "") })'> @item.CName</a>
+                    }
+
+
+
+
+                </td>
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(item.UploadFilePath))
+                    {
+                        if (item.cType.ToLower() == "co")
+                        {
+                            <a href='@item.UploadFilePath.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                               target="_blank">
+
+                                <img src="~/images/download.png" />
+                            </a>
+                        }
+                        else
+                        {
+                            string[] ListUploadFilePath = item.UploadFilePath.Split('#');
+
+                            foreach (string Uploaditem in ListUploadFilePath)
+                            {
+                                <a href='@Uploaditem.Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("~/Sync_Data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("/Sync_data/Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("../Sync_data/Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/Freelancer/", "/CourseContent/custom/").Replace("/Forms/CRM/Files/FreelancerCourseContent/", "/CourseContent/custom/").Replace("../Forms/CRM/Files/Freelancer", "/CourseContent/custom/").Replace("../Forms/CRM/Files/FreelancerCourseContent", "/CourseContent/custom/").Replace("/Sync_data/NCP/Content", "/CourseContent/custom/").Replace("~/Sync_data/Forms/CRM/Files/FreelancerCourseContent/", "/coursecontent/custom/").Replace("/Sync_data/Forms/CRM/Files/Freelancer/", "/coursecontent/custom/")'
+                                   target="_blank">
+
+                                    <img src="~/images/download.png" />
+                                </a>
+
+                            }
+                        }
+
+                    }
+                    else
+                    {
+                        <span>On Request</span>
+                    }
+
+                </td>
+                <td>
+                    @if (item.Duraion == null)
+                    {
+                        <span>On Request</span>
+                    }
+                    else if (item.Duraion == 1)
+                    {
+                        <span>1 Day</span>
+
+                    }
+                    else
+                    {
+                        @item.Duraion<span> Days</span>
+
+                    }
+
+                </td>
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(item.Formated_fee))
+                    {
+
+                        if (item.Formated_fee.Contains("^"))
+                        {
+                            string[] FeeArray = item.Formated_fee.Split('^');
+
+                            <div class="FeeWithGTR">
+
+                                @MvcHtmlString.Create(FeeArray[1].Replace("INR", "₹").Trim()) <span style="color:green"> [Non GTR]</span>
+                            </div>
+                            <div class="FeeWithOutGTR">
+                                @MvcHtmlString.Create(FeeArray[0].Replace("INR", "₹").Trim()) <span style="color:green"> [GTR]</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                @MvcHtmlString.Create(item.Formated_fee.Replace("INR", "₹").Trim())
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <span>On Request</span>
+                    }
+
+
+                </td>
+                <td><button type="button" class="btn btn-warning btn-sm" onclick="openVendorPopupSchdule(@item.courseId,'@item.Country','@item.cType','');">View Dates</button></td>
+            </tr>
+        }
+        i++;
+    }
+
+
+}
+
+<style>
+</style>
+
+
+<script>
+
+    var myVar = setInterval(fliptext, 5000);
+
+    window.onscroll = function () {
+        //alert('hi');
+        clearInterval(myVar);
+        //var myVar = setInterval(fliptext, 5000);
+    };
+
+    var counter = 1;
+    if (counter == 1) {
+        // alert('hi');
+        $(".FeeWithOutGTR").show();
+        $(".FeeWithGTR").hide();
+        counter += 1;
+    }
+
+    function fliptext() {
+
+        if (parseInt(counter % 2) == 0) {
+            $(".FeeWithOutGTR").show();
+            $(".FeeWithGTR").hide();
+        }
+        else {
+            $(".FeeWithGTR").show();
+            $(".FeeWithOutGTR").hide();
+        }
+        counter += 1;
+    }
+    //
+
+
+</script>
+

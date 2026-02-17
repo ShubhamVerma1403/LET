@@ -1,0 +1,129 @@
+﻿@model Koenig.Web.Models.SearchModel
+ 
+<style>
+    .search-option {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 0px 0px 0 10px
+    }
+
+    .search-option label {
+        font-size: 16px;
+        margin-right: 10px;
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-option label input {
+        margin-right: 5px;
+    }
+
+    .heder-search-form {
+        flex-grow: 1;
+    }
+    .heder-search-form .input-group {
+        justify-content: center;
+    }
+    .heder-search-form .input-group .form-control {
+        border: 2px solid #495057;
+        border-radius: 5px !important;
+    }
+    .heder-search-form .input-group>.form-control+.form-control {
+        margin-left: 0;
+    }
+
+    @@media (max-width: 992px) {
+        .search-option label {
+            font-size: 10px;
+        }
+    }
+
+    @@media (max-width: 500px) {
+        .search-option {
+            min-width: 100%;
+            max-width: 100%;
+            padding: 10px 0;
+            margin-left: 0;
+            justify-content: center;
+        }
+
+        .heder-search-form .input-group-btn .btn {
+            border-radius: 0.25rem !important;
+            display: block;
+            margin-top: 6px;
+        }
+
+        .heder-search-form .input-group > .custom-select:not(:last-child),
+        .heder-search-form .input-group > .form-control:not(:last-child) {
+            border-top-right-radius: .25rem;
+            border-bottom-right-radius: .25rem;
+            min-width: 100%;
+            max-width: 100%;
+        }
+
+        .search-option label {
+            font-size: 12px;
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+            margin-right: 10px;
+        }
+        .search-option label:last-child {
+            margin-right: 0;
+        }
+        .search-option label input {
+            margin-top: 2px;
+        }
+
+        .iconss {
+            position: absolute;
+            right: -8px;
+            top: 3px;
+        }
+
+        .iconss {
+            margin-top: 3px;
+        }
+        
+    }
+
+    .iconss {
+         background: white;
+     }
+
+    .ico-bo {
+        margin: 0px 0px 2px -43px;
+        z-index: 99;
+        padding: 0px 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .heder-search-form .input-group .form-control {
+        border: 2px solid #0000004f!important;
+    }
+</style>
+<form class="navbar-form heder-search-form" role="search" action="/search" id="refresh">
+    <div class="input-group">
+        @Html.TextBox("tag", "", new { @minlength = "2", @class = "form-control search-input qubitsSearch", @required = "required", @autocomplete = "off", @placeholder = "What do you want to learn?" })
+        <div class="ico-bo">
+            @*<img src="~/assets/media/img/search-icon.svg" class="iconss" style="width:22px;cursor:pointer" type="submit"/>*@
+            <input type="image" id="image" src="~/assets/media/img/search-icon.svg" class="iconss" style="width:22px;">
+        </div>
+        <input type="text" id="txtqubitsSearch" style="display:none" class="form-control search-input" autocomplete="off" />
+        <div class="search-option">
+            <label><input onchange="qubitsSearch(this)" type="radio" name="q" id="radio1" value="1" checked="checked" /> Search for a Course</label>
+            <label><input onchange="qubitsSearch(this)" type="radio" name="q" id="radio2" value="2" /> Search for a Technical Answer</label>
+        </div>
+
+        <div class="input-group-btn">
+            <button class="btn btn-default btn-search" type="submit">Start Search</button>
+        </div>
+    </div>
+
+</form>
+
+<script src="~/AppJs/QubitsSearch.js" data-cookieconsent="ignore" defer></script>

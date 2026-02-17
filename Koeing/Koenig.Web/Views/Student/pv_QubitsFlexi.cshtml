@@ -1,0 +1,328 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var sty = "";
+    var cnt = 0;
+}
+
+@if (Model != null)
+{
+    if (Model.qubitFlexiDailyTest.Count > 0 && Model.IsQubitsAvailable == true)
+    {
+        {
+            var vvList = ViewBag.ListQubits;
+            cnt = vvList.Count;
+        }
+
+        <input type="hidden" id="qbt_aid" name="qbt_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+        <input type="hidden" id="qbt_scid" name="qbt_scid" value="@Model.StudentAssignment.SCID" />
+        <input type="hidden" id="qbt_clientid" name="qbt_clientid" value="@Model.StudentAssignment.ClientId" />
+        <input type="hidden" id="qbt_mode" name="qbt_mode" value="@Model.StudentAssignment.Mode" />
+
+        <div class="col-md-12 bg-light-blue p-4">
+            <div class="row mb-9">
+                <div class="col-md-3">
+                    <h4 class="mb-0">
+                        <b>Qubits Tests</b>  
+                        <b>
+                            <font size="4px">
+                                <a class="grey-btns text-white" href="javascript:void(0);" id="downloadCertificate">Download Qubits Certificate</a>
+                            </font>
+                        </b>
+                    </h4>
+                </div>
+
+              
+                @*<div class="col-md-3 d-flex justify-content-end">
+            <div class="input-group flex-nowrap width-fit">
+                <input id="searchTechAns" type="search" class="form-control" name="q" placeholder="Search..." aria-bs-label="Search" aria-bs-describedby="addon-wrapping">
+                <span onclick="searchResult()" class="input-group-text" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+            </div>
+        </div>
+
+        <div class="col-md-3 d-flex justify-content-center">
+            <a href="" onclick="searchResult()" class="primary-theme-button" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false" style="height:30px;">Search for a Technical Answer</a>
+        </div>*@
+
+                @if (cnt > 2)
+                {
+                    <div class="col-md-3 d-flex justify-content-center">
+                        @Html.DropDownList("ListQubits", null, new { onchange = "getSelectedQubits(this.value)", @class = "form-select width-fit text-center", style = "font-size: 18px; background-color: #e9e9e9;width:300px;" })
+                    </div>
+                }
+
+                @*<div class="col-md-3 d-flex justify-content-end">
+            <div class="input-group flex-nowrap width-fit">
+                <input type="text" class="form-control " placeholder="Search" aria-bs-label="Search" aria-bs-describedby="addon-wrapping" style=" background-color: #e9e9e9; font-size:13px;">
+                <span class="input-group-text" id="addon-wrapping"><i class="fa-solid fa-magnifying-glass"></i></span>
+
+                <label class="pend-q-btn" style="float:right;">
+                    <div class="frm" role="search">
+                        <input id="searchTechAns" type="search" class="inputSearch" name="q" placeholder="Search..." aria-bs-label="Search through site content">
+                        <button onclick="searchResult()" class="srcBtn" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false">
+                            <svg class="svgSearch" viewBox="0 0 1024 1024"><path class="path1" d="M848.471 928l-263.059-263.059c-48.941 36.706-110.118 55.059-177.412 55.059-171.294 0-312-140.706-312-312s140.706-312 312-312c171.294 0 312 140.706 312 312 0 67.294-24.471 128.471-55.059 177.412l263.059 263.059-79.529 79.529zM189.623 408.078c0 121.364 97.091 218.455 218.455 218.455s218.455-97.091 218.455-218.455c0-121.364-103.159-218.455-218.455-218.455-121.364 0-218.455 97.091-218.455 218.455z"></path></svg>
+                        </button>
+                    </div>
+                </label>
+            </div>
+        </div>*@
+
+            </div>
+            <div class="overflow-auto">
+                <table class="table table-bordered custom-table mb-0">
+                    <tbody class="text-center">
+                        <tr style="background:white;">
+                            @*<td></td>*@
+                            <td><b>Module</b></td>
+                            <td><b>Correct</b></td>
+                            <td><b>Incorrect</b></td>
+                            <td><b>Unused</b></td>
+                            <td></td>
+                        </tr>
+
+                        @foreach (var qId in Model.qubitFlexiDailyTest)
+                        {
+                            try
+                            {
+                                if (qId.per > 80)
+                                {
+                                    sty = "#f0e68c";// "#FFD700";
+
+                                }
+                                else
+                                {
+                                    sty = "white";
+                                }
+                                <tr bgcolor="@sty">
+                                    <td style="text-align:left;" data-title="Type of Test">
+                                        <span>
+                                            @qId.Chapter_Name
+                                        </span>
+                                    </td>
+                                    @*<td style="text-align:center;" data-title="Date">
+                                            <span style="text-align:center;">@qId.qDate</span>
+                                        </td>*@
+                                    <td style="text-align:center;" data-title="Correct">@qId.correct (@qId.per%)</td>
+                                    <td style="text-align:center;" data-title="Incorrect">@qId.incorrect</td>
+                                    <td style="text-align:center;" data-title="Unused">@qId.notattempted</td>
+                                    <td style="text-align:center;">
+                                        @if (qId.correct == 0 && qId.incorrect == 0 && qId.notattempted == 0)
+                                        {
+                                            <span>Qubits not available for this module.</span>
+                                        }
+                                        else
+                                        {
+                                            if (qId.IsTestGenerated > 0)
+                                            {
+                                                if (qId.notattempted == 0)
+                                                {
+                                                    /// test / course_id / paperset
+                                                    <a class="primary-theme-button" id="@qId.paper_set" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">View Result</a>
+                                                    <a class="primary-theme-button" onclick="ResetPaperSet(@qId.t4h_client_id,@qId.paper_set, event,'Reset Qubits Button Flexi','Reset Module Button Clicked','Reset Button From Student Login Clicked','@qId.notattempted')">Reset</a>
+                                                }
+                                                else
+                                                {
+                                                    if (qId.correct > 0 && qId.incorrect > 0 && qId.notattempted > 0)
+                                                    {
+                                                        <a class="primary-theme-button" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">Resume</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a class="primary-theme-button" href="https://www.qubits42.com/My_tes?id=@qId.CId&trainerid=0&clientid=@qId.t4h_client_id&paperset=@qId.paper_set" target="_blank">Attempt Now</a>
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <a class="primary-theme-button" onclick="CreatePaperSet(@Model.StudentAssignment.TrainerBatchId, @qId.t4h_client_id,@qId.CId, '21',@qId.Chapter_Id,'@qId.Chapter_Name', event)">Attempt Now</a>
+                                            }
+                                        }
+                                    </td>
+
+                                </tr>
+                            }
+                            catch
+                            {
+
+                            }
+                        }
+
+                    </tbody>
+
+
+
+
+
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        @*<div class="modal fade" id="searchTA" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title" style="padding-left:20px;">Search Result</h4>
+                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                        </div>
+
+                        <div id="searchbody" class="modal-body" style="overflow-y: scroll; max-height:100%;  margin-top: -15px; margin-bottom:5px;">
+
+                        </div>
+                        <div class="modal-footer" id="f1">
+
+                        </div>
+                        <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                            <a href="javascript:void()" id="_btnNewSub1" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
+
+        @*<script>
+
+                function searchResult() {
+                    $('#searchbody').html("");
+
+
+                    $.ajax(
+                        {
+                            type: 'POST',
+                            url: '/StudentDetail/getSearch_TA',
+                            // data: "{'tag': '" + $('#searchTechAns').val() + "','qbt_aid': '" + $('#qbt_aid').val() + "','qbt_scid': '" + $('#qbt_scid').val() + "','qbt_clientid': '" + $('#qbt_clientid').val() + "','qbt_mode': '" + $('#qbt_mode').val() + "'}",
+                            //data: "{'tag': '" + $('#searchTechAns').val() + "','qbt_aid': '" + $('#qbt_aid').val() + "','qbt_scid':'" + $('#qbt_scid').val() + "','qbt_clientid':'" + $('#qbt_clientid').val() + "','qbt_mode':'" + $('#qbt_mode').val() + "'}",
+                            data: "{'tag': '" + $('#searchTechAns').val() + "','qbt_aid': '" + $('#qbt_aid').val() + "','qbt_scid':'" + $('#qbt_scid').val() + "','qbt_clientid':'" + $('#qbt_clientid').val() + "','qbt_mode':'" + $('#qbt_mode').val() + "'}",
+                            async: true,
+                            contentType: "application/json; charset=utf-8",
+                            beforeSend: function () {
+                                $.LoadingOverlay("show", {
+                                    image: "",
+                                    fontawesome: "fa fa-refresh fa-spin",
+                                    fontawesomeColor: "#468ac4"
+                                });
+                            },
+                            complete: function () {
+                                $.LoadingOverlay("hide");
+                            },
+                            success: function (data) {
+                                // $('#div-result') -> div in the main view
+                                $('#searchbody').html("");
+                                $('#searchbody').html(data);
+                            }
+                        });
+
+                }
+            </script>*@
+
+    }
+    else
+    {
+        <input type="hidden" id="qbt_aid" name="qbt_aid" value="@Model.StudentAssignment.TrainerBatchId" />
+        <input type="hidden" id="qbt_scid" name="qbt_scid" value="@Model.StudentAssignment.SCID" />
+        <input type="hidden" id="qbt_clientid" name="qbt_clientid" value="@Model.StudentAssignment.ClientId" />
+        <input type="hidden" id="qbt_mode" name="qbt_mode" value="@Model.StudentAssignment.Mode" />
+
+        <div class="col-md-12 bg-light-blue p-4">
+            <div class="row mb-3">
+                @*<div class="col-md-3 d-flex justify-content-end">
+                        <div class="input-group flex-nowrap width-fit">
+                            <input id="searchTechAns" type="search" class="form-control" name="q" placeholder="Search..." aria-bs-label="Search" aria-bs-describedby="addon-wrapping">
+                            <span onclick="searchResult()" class="input-group-text" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex justify-content-center">
+                        <a href="" onclick="searchResult()" class="primary-theme-button" data-bs-toggle="modal" data-bs-target="#searchTA" data-bs-backdrop="static" data-bs-keyboard="false" style="height:30px;">Search for a Technical Answer</a>
+                    </div>*@
+
+                @*<div class="col-md-3 d-flex justify-content-center">
+                        @Html.DropDownList("ListQubits", null, new { onchange = "getSelectedQubits(this.value)", @class = "form-select width-fit", style = "font-size: 13px; background-color: #e9e9e9;width:200px;" })
+                    </div>*@
+
+            </div>
+
+        </div>
+
+        <!-- Modal -->
+        @*<div class="modal fade" id="searchTA" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title" style="padding-left:20px;">Search Result</h4>
+                            <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 30px;margin-top: -10px;">&times;</button>
+                        </div>
+
+                        <div id="searchbody" class="modal-body" style="overflow-y: scroll; max-height:100%;  margin-top: -15px; margin-bottom:5px;">
+
+
+                        </div>
+
+
+                        <div class="modal-footer" id="f1">
+
+                        </div>
+                        <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                            <a href="javascript:void()" id="_btnNewSub1" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
+
+
+        @*<script>
+
+                function searchResult() {
+                    $('#searchbody').html("");
+
+
+                    $.ajax(
+                        {
+                            type: 'POST',
+                            url: '/StudentDetail/getSearch_TA',
+                            data: "{'tag': '" + $('#searchTechAns').val() + "','qbt_aid': '" + $('#qbt_aid').val() + "','qbt_scid':'" + $('#qbt_scid').val() + "','qbt_clientid':'" + $('#qbt_clientid').val() + "','qbt_mode':'" + $('#qbt_mode').val() + "'}",
+                            async: true,
+                            contentType: "application/json; charset=utf-8",
+                            beforeSend: function () {
+                                $.LoadingOverlay("show", {
+                                    image: "",
+                                    fontawesome: "fa fa-refresh fa-spin",
+                                    fontawesomeColor: "#468ac4"
+                                });
+                            },
+                            complete: function () {
+                                $.LoadingOverlay("hide");
+                            },
+                            success: function (data) {
+                                // $('#div-result') -> div in the main view
+                                $('#searchbody').html("");
+                                $('#searchbody').html(data);
+                            }
+                        });
+
+                }
+            </script>*@
+
+<script type="text/javascript">
+            $(function () {
+                $("#ListQubits").select2();
+            });
+
+             document.getElementById("downloadCertificate").addEventListener("click", function () {
+    var qubitsScore = @Model.QubitScore;  // Assuming the score is passed to the model
+    if (qubitsScore >= 40) {
+
+        window.location.href = "https://rms.koenig-solutions.com/Trainer/exportPdfQubits.aspx?cltid=@Model.StudentAssignment.ClientId&asid=@Model.StudentAssignment.TrainerBatchId&crseid=@Model.StudentAssignment.CourseId";
+        commonLOG('Qubits certificate download', 'Qubits certificate download', 'Qubits certificate download')
+
+    } else {
+
+        alert("Minimum 40% score is required to download Qubits certificate.");
+        commonLOG('Qubits certificate download clicked for less than 40%', 'Qubits certificate download', 'Qubits certificate download')
+
+    }
+});
+</script>
+    }
+}

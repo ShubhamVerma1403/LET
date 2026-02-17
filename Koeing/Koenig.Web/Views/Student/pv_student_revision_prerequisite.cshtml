@@ -1,0 +1,56 @@
+@model Koenig.Web.Models.StudentModel
+
+@if (Model != null)
+{
+    if (Model.TCStudentPreReqRevisionDetail != null && Model.TCStudentPreReqRevisionDetail.Count > 0)
+    {
+        <h4 class="headline-tc" style="float:left;">Pre-requisites and Revision Report</h4>
+
+        <span onclick="exportData('Revision-data')" title="Export to Excel"><i class="fas fa-file-excel" style="font-size:24px;color:green;cursor:pointer;margin-left:10px;"></i></span>
+
+            <table class="table table-stripped table-bordered" id="Revision-data">
+                <thead>
+                    <tr>
+                        <th class="include-in">Learner</th>
+                       
+                        <th style="display:none" class="include-in">Email</th>
+                        <th  class="include-in">Pre-Requisite Session Availed</th>
+                        <th  class="include-in">Revision Session Availed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vv in Model.TCStudentPreReqRevisionDetail)
+                    {
+                       
+                        <tr>
+                            <td>
+                                @vv.StudentName
+                            </td>
+
+                            
+                            <td style="display:none" class="include-in">@vv.Email</td>
+                            
+                            <td>@(vv.IsPrerequisite ? "Yes":"No")</td>
+                            <td>@(vv.IsRevision ? "Yes":"No")</td>
+                           
+
+                        </tr>
+
+                    }
+
+                </tbody>
+            </table>
+       
+
+    }
+}
+
+<script>
+
+        if (@Model.TCStudentPreReqRevisionDetail.Count > 0) {
+            $('#session-summary').css('display', 'block');
+        }
+        else {
+            $('#session-summary').css('display', 'none');
+        }
+</script>

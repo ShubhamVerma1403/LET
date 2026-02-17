@@ -1,0 +1,604 @@
+﻿@model Koenig.Web.Models.VendorCourseViewModel
+@{
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeywords;
+    //Layout = "~/Views/Shared/_NewLayoutVT.cshtml";
+    Layout = "~/Views/Shared/_LayoutVT.cshtml";
+
+    //var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.Headline;
+    ViewBag.Sdescription = Model.MetaDescription;
+    ViewBag.SURL = "https://www.koenig-solutions.com/" + Model.CUrl;
+    Koenig.Web.Utility.CustomCookies.PageName = @Model.Headline;
+    Koenig.Web.Utility.CustomCookies.Url = @Model.CUrl;
+    TempData["VMetaDescription"] = Model.MetaDescription;
+    TempData["VVendorName"] = Model.VendorName;
+
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeywords;
+    ViewBag.URL = @Model.CUrl;
+    ViewBag.VName = @Model.Headline;
+    string ContinentName = ViewBag.Continent;
+    bool FourEyes = ViewBag.FourEyes;
+
+    //<------------------------------------>//
+    string StartDay = "Sunday";
+    TempData["CUrl"] = Model.CUrl;
+}
+
+
+
+
+@if (Session["StartDay"] != null)
+{
+    StartDay = Session["StartDay"].ToString();
+    if (string.IsNullOrEmpty(StartDay))
+    {
+        StartDay = "Sunday";
+    }
+
+}
+
+@if (Model.WebinarTable != null && Model.WebinarTable.Count > 0)
+{
+    TempData["WebinarTable"] = Model.WebinarTable;
+}
+
+
+<link rel="preload" as="style" href="~/Content/NewVendorPage.css" onload="this.rel='stylesheet'" />
+<link rel="preload" as="style" href="~/Content/NewVendorPagefahim.css" onload="this.rel='stylesheet'" />
+
+
+<link href="~/Content/font-awesome.min.css" rel="stylesheet" />
+<link rel="preload" as="style" href="~/Content/font-awesome.min.css" onload="this.rel='stylesheet'" />
+
+<link rel="preload" as="font" type="font/woff2" crossorigin href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0&display=swap" />
+
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item">
+        <a href="#">@Model.Headline</a>
+    </li>
+}
+
+@if (Model != null)
+{
+<div class="container px-0">
+    <h1 class="main-heading">
+        @Model.Headline
+    </h1>
+    @*<p id="awsText" style="display:none;"><strong>This course we are not offering here.</strong></p>*@
+    <p id="awsText" style="display:none;"><strong></strong></p>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div id="div_logo" class="ven-cour-logo">
+                <div class="row exam-pass">
+                    <div class="col-12 mb-3">
+                        @if (!string.IsNullOrEmpty(Model.CertificateLink))
+                        {
+                            string logopath = "";
+                            if (!string.IsNullOrEmpty(Model.VLogoPath))
+                            {
+                                logopath = Model.VLogoPath.Split('/').LastOrDefault();
+                            }
+                            <a href="@Model.CertificateLink" target="_blank" id="HideImg">
+                                <img onerror="hideImg()" loading="lazy" src="@Url.Content("~/img/vendor_logo/"+logopath)" max-width="270">
+                            </a>
+
+                        }
+                        else if (!string.IsNullOrEmpty(Model.CertificateLogo))
+                        {
+                            string logopath = "";
+                            if (!string.IsNullOrEmpty(Model.VLogoPath))
+                            {
+                                logopath = Model.VLogoPath.Split('/').LastOrDefault();
+                            }
+                            var path = "";
+
+                            path = string.Concat("https://rms.koenig-solutions.com", Model.CertificateLogo.Replace("~", ""));
+                            <a href="@path" target="_blank" id="HideImg">
+                                <img onerror="hideImg()" loading="lazy" src="@Url.Content("~/img/vendor_logo/"+logopath)" max-width="270">
+                            </a>
+                        }
+                        else
+                        {
+                            string logopath = "";
+                            if (!string.IsNullOrEmpty(Model.VLogoPath))
+                            {
+                                logopath = Model.VLogoPath.Split('/').LastOrDefault();
+                            }
+
+                            <a href="@Model.CUrl" target="_blank" id="HideImg">
+                                <img onerror="hideImg()" loading="lazy" src="@Url.Content("~/img/vendor_logo/"+logopath)" max-width="270">
+                            </a>
+                        }
+                    </div>
+                    @*@if (Model.country.ToLower() != "india" && (!string.IsNullOrEmpty(ContinentName) && !ContinentName.ToLower().Contains("africa")))*@
+                    @if (FourEyes)
+                    {
+                        <div class="col-lg-6 mb-2">
+
+                            @using (Html.BeginForm("GeneratePdfVendor", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                            {
+                                @Html.Hidden("PageIndex")
+                                @Html.Hidden("Country")
+                                @Html.Hidden("VendorId")
+                                @Html.Hidden("Currency")
+                                @Html.Hidden("Url", Model.CUrl)
+                                @Html.Hidden("VendorName", Model.VendorName)
+
+                                <button class="btn btn-primary MuiButton-label jss129" type="button" onclick="dvalidation()">
+                                    @*CATALOGUE <i class="fa fa-download" aria-hidden="true"></i>*@
+                                    CALENDAR<i class="fa fa-download" aria-hidden="true"></i>
+                                </button>
+
+                                <input type="submit" id="btndwnlod" class="btn btn-secondary mb-2" style="display:none" value="Generate PDF" />
+
+                            }
+
+                            <script>
+
+
+                                function dvalidation() {
+                                    $("#btndwnlod").click();
+
+                                }
+
+                            </script>
+                        </div>
+                        <div class="col-lg-6 mb-2">
+                            <input type="button" id="book-now" value="REQUEST A DEMO" class="btn btn-primary btn-req" loading="lazy" id="book-now" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-lg-12 mb-2">
+
+                            @using (Html.BeginForm("GeneratePdfVendor", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                            {
+                                @Html.Hidden("PageIndex")
+                                @Html.Hidden("Country")
+                                @Html.Hidden("VendorId")
+                                @Html.Hidden("Currency")
+                                @Html.Hidden("Url", Model.CUrl)
+                                @Html.Hidden("VendorName", Model.VendorName)
+
+                                <button class="btn btn-primary MuiButton-label jss129" type="button" onclick="dvalidation()">
+                                    CALENDAR <i class="fa fa-download" aria-hidden="true"></i>
+                                </button>
+
+                                @*<a href="javascript:void(0)" onclick="dvalidation()">
+                                        Calendar    <i class="fa fa-download" aria-hidden="true"></i>
+                                        <img loading="lazy" src="~/img/pdfimg.png" width="94" height="40" />
+                                    </a>*@
+                                <input type="submit" id="btndwnlod" class="btn btn-secondary mb-2" style="display:none" value="Generate PDF" />
+
+                            }
+
+                            <script>
+
+
+                                function dvalidation() {
+                                    $("#btndwnlod").click();
+
+                                }
+
+                            </script>
+                        </div>
+
+                    }
+                </div>
+            </div>
+
+            @if (Model.VendorId == 1)
+            {
+                <div>
+                    Microsoft Certification Courses are the backbone of any organization across industry sectors. Without Microsoft products, individuals and enterprise teams can hardly perform their day-to-day activities. It is in this sense we see a great demand for Microsoft certified professionals worldwide across popular categories such as .NET, Microsoft365, Azure, MS Project, Office, Dynamics, Visual Studio, and more.
+                </div>
+            }
+            else
+            {
+                @MvcHtmlString.Create(@Model.TopText)
+
+            }
+        </div>
+    </div>
+
+    <div class="list-inline mb-4 mt-2">
+        @*<a class="btn btn-outline-primary mr-2" href="#viewcourse">View Courses</a>
+            <a class="btn btn-outline-primary mr-2" href="#divCourseList">View Training Dates & Prices</a>*@
+        @if (Model.VendorId == 1)
+        {
+            <a rel="nofollow" class="btn btn-outline-primary" target="_blank" href="https://techcommunity.microsoft.com/t5/microsoft-learn-blog/koenig-a-world-leader-in-delivering-microsoft-training-online/ba-p/1469331">Koenig—a world leader in delivering Microsoft training online</a>
+        }
+    </div>
+
+    <div class="stars mt-1">
+        <a href="https://www.trustpilot.com/review/www.koenig-solutions.com" target="_blank" rel="nofollow" style="cursor:pointer; text-decoration:underline;">
+
+            <img loading="lazy" src="~/img/star.jpg" width="116" height="20" style="vertical-align:top;" />
+            <label style="cursor:pointer; text-decoration:underline; margin-top:0;">
+                136 Reviews (4.5 Rating) on Trustpilot
+                <span class="tooltip-drop">
+                    <i class="fa fa-info-circle"></i>
+                    <div class="tooltip-drop-data">
+                        The TrustScore isn’t just a simple average of all reviews. It’s based on multiple factors like the age and number of reviews.
+                        Whether or not a business actively asks customers to write reviews also impacts the TrustScore.
+                    </div>
+                </span>
+            </label>
+        </a>
+
+    </div>
+
+
+
+    <div class="usps-image-btn mb-3">
+        @Html.Partial(@"~/Views/Home/Partial/_usp.cshtml")
+
+    </div>
+
+
+    @*<div class="pt-4 mb-4" id="viewcourse">
+
+
+            <h2 class="main-heading">Trending categories </h2>
+        </div>*@
+
+    @Html.Action("GetNewTechnology", "vendor", new { Id = Model.VendorId, Cuntry = Model.country })
+
+
+    @if (Model.VendorId != 1)
+    {
+
+        <div class="pt-4 pb-4">
+            @Html.Raw(Model.BottomText)
+        </div>
+
+    }
+
+    @if (!string.IsNullOrEmpty(Model.MiddleContent))
+    {
+        <div class="main-heading pb-4" id="viewcourse">
+            @Html.Raw(Model.MiddleContent)
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.RoadmapHeading))
+    {
+
+        <h2 class="main-heading">@Model.RoadmapHeading</h2>
+        <div class="text-center mb-5">
+            <img async class="img-fluid" loading="lazy" src="@Url.Content("~/images/Roadmap.svg")" alt="Microsoft Course Roadmap" width="1080" height="809">
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.BenefitsContent))
+    {
+        <h2 class="main-heading mb-3">Benefits of @Model.Vendor Certification to Individual Professional and Enterprises </h2>
+        @Html.Raw(Model.BenefitsContent)
+    }
+    @*<a class="my-3 d-block" href="@Url.Action("Details","Course",new {courseUrl="destination-training" })">
+            <img src="~/img/tt-banner-ico.png" class="w-100" alt="" />
+        </a>*@
+
+    @*<section id="learning-methods" class="mt-5 mb-4" style="background-color: #007bff;">*@
+    <section id="learning-methods" style="background-color: #007bff;margin-bottom:2%">
+        <div class="row counters text-center">
+            <div class="col">
+                <img class="count-img" loading="lazy" src="@Url.Content("~/images/courses-icon.svg")" alt="Microsoft courses icon" width="39" height="30">
+                <span data-toggle="counter-up">2000+</span>
+                <p>COURSES</p>
+            </div>
+
+            <div class="col">
+                <img class="count-img" loading="lazy" src="@Url.Content("~/images/learners-count-icon.svg")" alt="Microsoft course count icon" width="39" height="39">
+                <span data-toggle="counter-up">500+</span>
+                <p>LEARNERS</p>
+            </div>
+            <div class="col">
+                <img class="count-img" loading="lazy" src="@Url.Content("~/images/satisfaction-icon.svg")" alt="Microsoft course satisfaction icon" width="39" height="40">
+                <span data-toggle="counter-up">200+</span>
+                <p>TRAINING SATISFACTION</p>
+            </div>
+        </div>
+    </section>
+
+
+    <div id="faqV" style="display:none;">
+        <h3>FAQ's</h3>
+        <hr />
+    </div>
+
+    <div class="bs-example mb-3">
+        <div class="accordion faqV" id="accordionExample">
+            @if (Model.country.ToLower() != "india".ToLower())
+            {
+                <div class="card">
+                    <div class="card-header" id="headingOne0">
+                        <h2 class="mb-0">
+                            <button onclick="FAQClickTrack(this)" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                                <i class="fa fa-plus"></i>
+                                Is GST/ VAT applicable on the published fee?
+                            </button>
+                        </h2>
+                    </div>
+                    <div id="collapse0" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                        <div class="card-body">
+                            @if (Model.country.ToLower() == "united kingdom".ToLower() || Model.country.ToLower() == "australia".ToLower() || Model.country.ToLower() == "united states".ToLower() || Model.country.ToLower() == "canada".ToLower() || Model.country.ToLower() == "united arab emirates".ToLower())
+                            {
+                                <p>
+                                    Yes, fee excludes local taxes.
+                                </p>
+                            }
+                            else
+                            {
+                                <p>
+                                    No, the published fee includes all applicable taxes.
+                                </p>
+
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            @Html.Action("VendorFaq", "Home", new { Id = Model.VendorId })
+
+        </div>
+    </div>
+</div>
+}
+<div id="dialog-edit-vender" style="display: none"></div>
+<script data-cookieconsent="ignore" async src="~/Scripts/js/owl.carousel.min.js"></script>
+
+<div class="modal fade" id="webinorRegistraion" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Webinar Registration</h5>
+                <button type="button" id="webiclose" class="close" data-dismiss="modal" aria-label="Close" onclick="closeWebReg()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="_webinorRegistraion">
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Testimonials carousel (uses the Owl Carousel library)
+    $(document).ready(function () {
+
+
+        if ($('#accordionExample').html().trim() != "") {
+            $("#faqV").show();
+        }
+
+        $(".testimonials-carousel").owlCarousel({
+            autoplay: true,
+            dots: true,
+            //nav: true,
+            loop: true,
+            items: 1
+        });
+    });
+</script>
+
+
+<input type="hidden" id="_VId" value="@Model.VendorId" />
+<script>
+    var ClassRoomScheduleBookYourSet_Url = "@Url.Action("ClassRoomScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Course",Amount="AmountVal"})";
+    var ScheduleBookYourSet_Url = "@Url.Action("ScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Course",Amount="AmountVal"})";
+    let NewVendorPopupSchduleUrl= "@Url.Action("ScheduleBookYourSet", "Vendor", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Vendor",Amount="AmountVal",Duration="Duration5"})";//$(this).attr('href');
+    var BuyNow_Url = "@Url.Action("BuyNow", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",Duration="StDuration",Amount="AmountVal"})";
+    var RequestOnlineDemo_url = "@Url.Action("NewRequestOnlineDemo", "Course", new {country=Model.country,type="co",TrainingType="ILO"})";
+    var TrialClass_Url = "@Url.Action("RequestTrialClassILO", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType"})";
+    var _Country = '@Model.country';
+    let VendorId = @Model.VendorId;
+    let Continent = '@ViewBag.Continent';
+    var StartDay = '@StartDay';
+</script>
+<script data-cookieconsent="ignore" async src="~/AppJs/BuyNowJs.js"></script>
+<script data-cookieconsent="ignore" async src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+<script data-cookieconsent="ignore" async src="~/AppJs/NewVendor.js"></script>
+<script>
+    //setTimeout(function () {
+         
+    //    if (VendorId == 32) {
+    //        if (countryList.indexOf(_Country.toLowerCase()) == -1) {
+    //           // bootbox.alert("This course we are not offering here.")
+    //            $("#awsText").show();
+    //        }
+    //    }
+    //}, 100) 
+</script>
+
+<script>
+    $(function () {
+        if ($.trim($(".faqV").html()) == '') {
+            $("#faqV").hide();
+        }
+    });
+
+    function hideImg() {
+        document.getElementById("HideImg")
+            .style.display = "none";
+    }
+
+</script>
+
+
+
+
+
+<style>
+    .ui-dialog .ui-dialog-titlebar-close {
+        position: absolute;
+        background-image: url(https://www.koenig-solutions.com/images/cross.png);
+        background-repeat: no-repeat;
+        height: 23px !important;
+        width: 23px !important;
+    }
+
+    .form-control {
+        height: calc(2.25rem + 2px);
+    }
+
+    h2.content-heading {
+        margin-bottom: 20px;
+    }
+
+    .bg-shade2 {
+        border: 2px solid #dddddd;
+        background-color: #b7e9f7;
+        margin: 0 10px 10px 0;
+        max-width: 100%;
+        min-height: 190px;
+        padding: 15px;
+        border-radius: 4px;
+    }
+
+    .text-c {
+        color: #000000;
+        text-align: center;
+        padding: 0 15px;
+    }
+
+    .bg-shade2 h4.heading {
+        font-weight: normal;
+        font-size: 18px;
+    }
+
+    .btnJoin {
+        position: absolute;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin a {
+            background-color: #4caf50;
+            border: none;
+            border-radius: 2px;
+            color: #ffffff !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin a:hover {
+                background-color: #e0a800;
+            }
+
+
+
+    .btnJoin1 {
+        margin-top: 26%;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin1 a {
+            background-color: #4caf50;
+            border: none;
+            border-radius: 2px;
+            color: #ffffff !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin1 a:hover {
+                background-color: #e0a800;
+            }
+
+    .dur {
+        height: 70px;
+    }
+
+    .colsp {
+        position: absolute;
+        right: 12px;
+        top: 26px;
+        font-size: 30px !important;
+        color: #007bff;
+        margin-top: -13px;
+    }
+
+    .text-c a {
+        color: #000000;
+    }
+
+
+    @@media only screen and (min-device-width:320px) and (max-device-width:560px) {
+        .bg-shade2 {
+            /*max-width: 30%;*/
+            max-width: 100%;
+        }
+
+        .main-heading > h3 a {
+            float: left;
+            width: 100%;
+        }
+    }
+
+
+
+
+    @@media (max-device-width :768px) {
+        .bg-shade2 {
+            max-width: 98%;
+        }
+
+        .main-heading h3 {
+            float: left;
+            height: auto;
+            width: 100%;
+        }
+    }
+
+
+    @@media only screen and (min-device-width:960px) and (max-device-width:1199px) {
+        .bg-shade2 {
+            /*max-width: 30%;*/
+            max-width: 100%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :1023px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :990px) {
+        .bg-shade2 {
+            max-width: 48%;
+        }
+
+        .col-md-4 {
+            flex: 0 0 48%;
+        }
+    }
+</style>

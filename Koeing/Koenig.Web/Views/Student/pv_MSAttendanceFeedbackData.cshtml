@@ -1,0 +1,310 @@
+@model Koenig.Web.Models.StudentModel
+
+@{
+    var attendanceValue = 0;
+    var badges = 0;
+    if (Model != null && Model.TC_MSAttendance != null)
+    {
+        attendanceValue = Model.TC_MSAttendance.Attendance;
+        badges = Model.TC_MSAttendance.BadgeCount;
+    }
+}
+
+<style>
+    @@media(max-width: 700px) {
+        #modalTCFinalFeedback {
+            padding-right: 0px !important;
+        }
+    }
+</style>
+<div class="container-fluid">
+    <div class="row">
+        <div class="mslet-tab-container" style="margin-bottom:80px;">
+            <div class="mslet-tab-nav">
+                <button class="active" id="sessionTab">Session Data</button>
+                <button id="feedbackTab">Feedbacks</button>
+            </div>
+
+            <div class="mslet-tab-content" id="sessionContent">
+                <!-- Card 1 -->
+                <div class="w-100">
+                    <h2 class="heding">Participants Trained</h2>
+                    <div class="mslet-tab-card">
+
+                        <div class="mslet-tab-inner">
+                            <div class="mslet-tab-icon">
+                                <img src="../../assets/newimages/ms-let-session-attandance.png" width="126" height="" />
+                            </div>
+                            <div class="mslet-tab-icon" style="border-right: none;">
+                                <div class="mslet-tab-circle" data-value="{{attendenceValue}}">
+                                    <svg>
+                                        <circle class="mslet-tab-bg" cx="50" cy="50" r="45"></circle>
+                                        <circle class="mslet-tab-progress" cx="50" cy="50" r="45"></circle>
+                                    </svg>
+                                    <span id="attendanceValue">{{attendenceValue}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="w-100">
+                    <h2 class="heding">Participants Certified</h2>
+                    <div class="mslet-tab-card">
+
+                        <div class="mslet-tab-inner">
+                            <div class="mslet-tab-icon">
+                                <img src="../../assets/newimages/ms-let-no-of-badges.png" width="105" height="" />
+                            </div>
+                            <div class="mslet-tab-icon" style="border-right: none;">
+                                <div class="mslet-tab-circle" data-value="{{badges}}">
+                                    <svg>
+                                        <circle class="mslet-tab-bg" cx="50" cy="50" r="45"></circle>
+                                        <circle class="mslet-tab-progress" cx="50" cy="50" r="45"></circle>
+                                    </svg>
+                                    <span id="badgeValue">{{badges}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-none" id="feedbackContent">
+
+                <!-- Top Buttons -->
+                <div class="top-buttons">
+                    @if (Model != null && Model.AllStdFeedback != null && Model.AllStdFeedback.Count > 0)
+                    {
+                        <button class="btn-rounded" onclick="exportDataToExcel('FeedbackData_')">
+                            <i class="fa-solid fa-file-excel"></i> Download XLS
+                        </button>
+                    }
+                    <a href="" class="btn-rounded" style="text-decoration: none; margin-left: auto;" data-bs-toggle="modal" data-bs-target="#modalTCFinalFeedback" data-bs-backdrop="static" data-bs-keyboard="false">Provide your overall Feedback</a>
+
+                    @*<button class="btn-rounded">Provide your overall Feedback</button>*@
+                </div>
+
+
+                <!-- Feedback Cards -->
+                <div>
+                    <div class="row g-4 justify-content-center">
+                        @if (Model != null && Model.AllStdFeedback != null && Model.AllStdFeedback.Count > 0)
+                        {
+                            foreach (var feedback in Model.AllStdFeedback)
+                            {
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="feedback-card">
+                                        <h2>@feedback.StdName</h2>
+                                        <p class="feedback-text">
+                                            @feedback.TextAnswer
+                                        </p>
+                                        <button class="show-more-btn">
+                                            Show More <i class="fa-solid fa-circle-down"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="col-md-4 col-sm-6">
+                                <p class="MSLET-dropdown" style="justify-content:center">
+                                    No Records found
+                                </p>
+                                @*<div class="feedback-card">
+
+                                        <p class="feedback-text">
+                                            No Record found
+                                        </p>
+
+                                    </div>*@
+                            </div>
+                        }
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@using (Ajax.BeginForm("TCOverAllFeedback", "StudentDetail",
+                              new AjaxOptions
+                              {
+                                  OnSuccess = "ModuleListMailed",
+                                  OnFailure = "ModuleListMailedException",
+                                  HttpMethod = "Post",
+                                  OnBegin = "ShowLoader",
+                                  OnComplete = "HideLoader",
+                                  InsertionMode = InsertionMode.Replace,
+                              }
+                            )
+                          )
+{
+    <div class="modal fade" id="modalTCFinalFeedback" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="text-align:left;">
+                <div class="modal-header" style="">
+                    <h6 class="modal-title text-center">Your Feedback</h6>
+                    <button type="button" class="btn-close close-tc-popup" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;"></button>
+                </div>
+                <div class="modal-body" style="max-height:100%;color:black;">
+                    <textarea rows="5" cols="5" name="modal-tc-feedback" class="form-control" maxlength="1000"></textarea>
+                </div>
+                <div class="modal-footer" style="border-top:none;" id="f1">
+                    <input type="hidden" name="tcaf-scid" value="@Model.StudentAssignment.SCID" />
+                    <input type="hidden" name="tcaf-assignmentid" value="@Model.StudentAssignment.TrainerBatchId" />
+                    <input type="hidden" name="tcaf-courseid" value="@Model.StudentAssignment.CourseId" />
+                    <input type="hidden" name="tcaf-clientid" value="@Model.StudentAssignment.ClientId" />
+
+                    <div class="w-100 text-center">
+                        <button type="submit" class="btn-rounded m-auto sm-p40" style="margin-left:auto !important">Submit</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@*To export*@
+<table id="FeedbackData_" style="display:none;">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Feedback</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.AllStdFeedback != null && Model.AllStdFeedback.Count > 0)
+        {
+            foreach (var feedback in Model.AllStdFeedback)
+            {
+                <tr>
+                    <td>@feedback.StdName</td>
+                    <td>@feedback.TextAnswer</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<a href="" class="" data-bs-toggle="modal" data-bs-target="#msgUpdateSuccess1" data-bs-backdrop="static" data-bs-keyboard="false" style="display:none;"></a>
+<div class="modal fade modal-request-success" id="msgUpdateSuccess1" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="text-center">
+                    <h2 class="mb-0"><i class="fa-regular fa-circle-check mr-10 text-success"></i></h2>
+                    <p>Successfully Submitted</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Tab switching logic
+    var sessionTab = document.getElementById("sessionTab");
+    var feedbackTab = document.getElementById("feedbackTab");
+    var sessionContent = document.getElementById("sessionContent");
+    var feedbackContent = document.getElementById("feedbackContent");
+
+    sessionTab.addEventListener("click", () => {
+        sessionTab.classList.add("active");
+        feedbackTab.classList.remove("active");
+        sessionContent.classList.remove("d-none");
+        feedbackContent.classList.add("d-none");
+    });
+
+    feedbackTab.addEventListener("click", () => {
+        feedbackTab.classList.add("active");
+        sessionTab.classList.remove("active");
+        feedbackContent.classList.remove("d-none");
+        sessionContent.classList.add("d-none");
+    });
+
+    // Circular progress animation function
+    function updateProgress(circle, value) {
+        const progress = circle.querySelector(".mslet-tab-progress");
+        const radius = 45;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference - (value / 100) * circumference;
+        progress.style.strokeDashoffset = offset;
+    }
+
+
+
+    // Update DOM with dynamic values
+    document.getElementById("attendanceValue").innerText = @attendanceValue;
+    document.getElementById("badgeValue").innerText = @badges;
+
+    // Update progress circles
+    document.querySelectorAll(".mslet-tab-circle").forEach((circle) => {
+        const val =
+            circle.getAttribute("data-value") === "{{attendenceValue}}"
+                ? 100
+                : @badges;
+
+       // if (circle.getAttribute("data-value") != "{{attendenceValue}}") {
+            updateProgress(circle, val);
+        //}
+    });
+
+    try {
+
+    var buttons = document.querySelectorAll(".show-more-btn");
+
+    buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const text = btn.previousElementSibling;
+            const icon = btn.querySelector("i");
+            text.classList.toggle("expanded");
+            if (text.classList.contains("expanded")) {
+                btn.innerHTML = `Show Less <i class="fa-solid fa-circle-up"></i>`;
+            } else {
+                btn.innerHTML = `Show More <i class="fa-solid fa-circle-down"></i>`;
+            }
+        });
+    });
+    } catch { }
+
+
+    function exportDataToExcel(id) {
+        $("#" + id).table2excel({
+            name: "TableExcel",
+            filename: id + $("#hdnTrainerBatchId").val()
+        })
+    }
+
+    function ModuleListMailed(response) {
+        debugger
+        if (response.status ) {
+
+
+            if (response.status == "Failure" || response.status == "failure") {
+                alert(response.message);
+            }
+            else {
+                $(".close-tc-popup").click();
+                $('#msgUpdateSuccess1').modal('show');
+
+                setTimeout(function () {
+                    $('#msgUpdateSuccess1').modal('hide');
+                }, 5000);
+            }
+        } else {
+
+            $(".close-tc-popup").click();
+            bootbox.alert(response.message);
+        }
+    }
+
+</script>

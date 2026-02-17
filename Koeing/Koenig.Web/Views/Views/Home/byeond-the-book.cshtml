@@ -1,0 +1,82 @@
+﻿
+@{
+    ViewBag.Title = "Byeond the Book - Koenig Solutions";
+    Layout = "~/Views/Shared/_Layoutcommon.cshtml";
+
+}
+
+
+@section BreadCrumb
+{
+    <li class="breadcrumb-item"><a href="#">Byeond the Book</a></li>
+}
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+    body {
+        font-family: 'Montserrat', sans-serif !important;
+    }
+
+    .breadcrumb {
+        margin: 0px;
+    }
+</style>
+
+<div class="container pt-5 pb-5">
+    <div class="row">
+        <div class="col-md-12">
+            <img src="~/assets/media/img/btb/byeond-the-book.jpg" style="border-radius: 20px;" />
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-12 p-3">
+            <h5 style=" line-height: 32px;">
+                BTB sessions are for Koenig's students who have a query beyond the course curriculum. These
+                sessions are conducted by Koenig's Technical leads. For best results, send your queries in advance.
+                Upcoming BTB sessions for.
+            </h5>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-12 p-3">
+            @Html.Action("GetBTBSession", "BTBSession", new { Country = "" })
+        </div>
+    </div>
+</div>
+<div class="modal" id="RegistrationForm">
+
+</div>
+<script>
+
+    function GetBTBEnqueryForm(id, cid, tid, input) {
+      
+        var desc = $(input).attr("cName");
+        var time = $(input).attr("time");
+        var date = $(input).attr("date");
+        var TimeZoneName = $(input).attr("timezone");
+        $.ajax({
+                url: '@Url.Action("GetBTBSessionEnquery", "BTBSession")',
+            type: 'POST',
+            date: { Country:'india'},
+            success: function (data) {
+               
+                $("#RegistrationForm").html("");
+                $("#RegistrationForm").html(data);
+                $("#CourseId").val(cid);
+                $("#Id  ").val(id);
+                $("#CourseName").val(desc);
+                $("#Date").val(date);
+                $("#Time").val(time);
+                $("#TimeZoneName").val(TimeZoneName);
+            },
+                error: function (data) {
+
+            //        bootbox.alert(data.statusText);
+                }
+            });
+
+            $("#RegistrationForm").draggable({ handle: ".modal-header" });
+            $("#RegistrationForm").show();
+    }
+
+</script>

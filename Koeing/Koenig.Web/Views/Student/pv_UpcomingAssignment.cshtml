@@ -1,0 +1,60 @@
+﻿@model Koenig.Web.Models.EnqUpcomingAssignment
+@{
+    var timeZoneAbbreviation = "";
+    //var TimeZone = "India Standard Time";   
+
+    var startTime = "";
+    var endTime = "";
+}
+
+@if (Model != null)
+{
+    timeZoneAbbreviation = SelectHelper.GetStandardName(@Model.TimeZone);
+    if (Model.startTime != null)
+    {
+        {
+            try
+            {
+                startTime = @Model.startTime.Split(':')[0] + ":" + @Model.startTime.Split(':')[1];
+                DateTime d = new DateTime(2022, 1, 1, int.Parse(@Model.startTime.Split(':')[0]), int.Parse(@Model.startTime.Split(':')[1]), 0);
+                startTime = d.ToString("HH:mm tt");
+              
+                endTime = @Model.endTime.Split(':')[0] + ":" + @Model.endTime.Split(':')[1];
+                DateTime d1 = new DateTime(2022, 1, 1, int.Parse(@Model.endTime.Split(':')[0]), int.Parse(@Model.endTime.Split(':')[1]), 0);
+                endTime = d1.ToString("HH:mm tt");
+              
+            }
+            catch
+            {
+                startTime = @Model.startTime;
+                endTime = @Model.endTime;
+            }
+        }
+    <div class="row">
+        <div class="col-lg-12">
+            <label>
+                <b> Upcoming Classes </b> - Start Date : @Model.cDate.ToString("dd MMM yy") &nbsp;&nbsp;&nbsp;  @startTime to @endTime @timeZoneAbbreviation
+                &nbsp;&nbsp;
+                Training Mode:
+                @if (Model.training == "ILO")
+                {
+                    <b>Live Online</b>
+                }
+                else
+                {
+                    <b>@Model.training</b>
+                }
+                &nbsp;&nbsp;&nbsp;
+                @try
+                {
+                    <b> Duration : @int.Parse(Model.duration.Split(':')[0]) hours</b>
+                }
+                catch
+                {
+                    <b> Duration : Model.duration hours</b>
+                }
+            </label>
+        </div>
+    </div>
+    }
+}

@@ -1,0 +1,969 @@
+﻿
+@model Koenig.Web.Models.StudentModel
+@using reCAPTCHA.MVC
+
+
+@{
+    var isModalOpen = 0;
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    DateTime CurrentDate = DateTime.Now;
+
+    var isFeedbackProvided = Model.studentwebinar != null && (Model.studentwebinar[0].Attendance == 1 || Model.studentwebinar[0].FeedbackId > 0);
+
+    var vendorLogo = string.Empty;
+    if (Model != null && !string.IsNullOrEmpty(Model.studentwebinar[0].VLogo))
+    {
+        vendorLogo = Model.studentwebinar[0].VLogo.Replace("../course_logolp", "");
+    }
+
+    var date = Convert.ToDateTime(Model.studentwebinar[0].DATE);
+    string daySuffix;
+
+    int day = date.Day;
+    if (day % 10 == 1 && day != 11)
+    {
+        daySuffix = "st";
+    }
+    else if (day % 10 == 2 && day != 12)
+    {
+        daySuffix = "nd";
+    }
+    else if (day % 10 == 3 && day != 13)
+    {
+        daySuffix = "rd";
+    }
+    else
+    {
+        daySuffix = "th";
+    }
+
+
+    string formattedDate = $"{day}{daySuffix} {date:MMMM, yyyy}";
+    var timeZoneAbbreviation = SelectHelper.GetStandardName(Model.studentwebinar[0].TimeZone);
+}
+
+<style>
+    .oldLayout, #VideoDiv, .FAQBtn {
+        display: none;
+    }
+
+    .progress-step {
+        display: flex;
+        justify-content: center;
+        margin: auto;
+        margin-bottom: 20px;
+        gap: 100px;
+        margin-top: 20px;
+        position: relative;
+        width: 500px;
+        z-index: 2;
+    }
+
+    .LineHorizontal {
+        height: 1px;
+        background-color: #7A8C96;
+        width: 80%;
+        position: absolute;
+        top: 35%;
+        left: 50%;
+        z-index: -1;
+        transform: translate(-50%, -50%);
+    }
+
+    .progress-step div {
+        display: block;
+    }
+
+    .pos-set-head {
+        font-weight: 500;
+        font-size: 16px;
+        line-height: 100%;
+    }
+
+    .circle-div {
+        height: 60px;
+        width: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: auto;
+        margin-bottom: 7px;
+        border: 1px solid #7A8C96;
+        background-color: #fff;
+        cursor: pointer;
+    }
+
+    .active .circle-div {
+        background-color: #D0F1FF;
+        border: 1px solid #076D9D;
+    }
+
+    .active .pos-set-head {
+        color: #076D9D;
+    }
+
+    .tpIndication {
+        border: 1px solid #9DE0FF;
+        border-radius: 8px;
+        padding: 10px;
+        width: 100%;
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+        .tpIndication p {
+            font-weight: 500;
+            font-size: 18px !important;
+            line-height: 28px;
+            letter-spacing: 5%;
+            text-align: center;
+            color: #22262A;
+            font-family: 'GTWalsheimPro-Medium';
+        }
+
+            .tpIndication p:first-child {
+                color: #0694D1;
+                font-weight: 700;
+            }
+
+    .form-wrapper {
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+
+    .custom-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0px 6px 12px 0px #C8EDFF;
+        overflow: hidden;
+        border: 1px solid #91DEFF;
+    }
+
+    .card-header-custom, .price-header {
+        background: #F2FBFF;
+        padding: 15px 18px;
+        font-weight: 600;
+        color: #0694D1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid #d8edf9;
+        justify-content: center;
+        gap: 10px;
+        font-family: 'GTWalsheimPro-Medium';
+        font-weight: 500;
+        font-size: 24px !important;
+        line-height: 100%;
+    }
+
+    .price-header {
+        border-top: 1px solid #d8edf9;
+    }
+
+    .card-body-custom {
+        padding: 20px 18px;
+    }
+
+        .card-body-custom hr {
+            margin: 20px 0px !important;
+        }
+
+    .mb-15 {
+        margin-bottom: 25px !important;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .required {
+        color: red;
+    }
+
+    .custom-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #64CCF9;
+        border-radius: 4px;
+        font-size: 16px;
+        outline: none;
+        height: 45px;
+    }
+
+
+
+    .phone-wrapper {
+        display: flex;
+        align-items: center;
+        border: 1px solid #64CCF9;
+        border-radius: 4px;
+    }
+
+    .country-code {
+        padding: 10px 12px;
+    }
+
+    .phone-input {
+        flex: 1;
+    }
+
+    .recaptcha-box {
+        display: flex;
+        align-items: center;
+        width: fit-content;
+        margin: auto;
+    }
+
+        .recaptcha-box img {
+            width: 215px;
+        }
+
+    .pay-btn {
+        background: #0694D1;
+        color: white;
+        border: none;
+        width: fit-content;
+        padding: 15px 85px;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 22px;
+        line-height: 100%;
+        letter-spacing: 0%;
+        cursor: pointer;
+        transition: 0.3s;
+        display: block;
+        margin: auto;
+    }
+
+        .pay-btn:hover {
+            background: #093148;
+        }
+
+        .pay-btn svg {
+            margin-left: 15px;
+        }
+
+    .webinar-title {
+        color: #093148;
+        font-weight: 700;
+        font-size: 22px;
+        line-height: 100%;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .summary-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 100%;
+        color: #22262A;
+    }
+
+        .summary-item i {
+            color: #249cd4;
+            margin-right: 8px;
+        }
+
+
+    .note {
+        font-size: 12px;
+        color: #22262A;
+        margin-top: 8px;
+    }
+
+    .price {
+        font-family: 'GTWalsheimPro-Medium';
+        font-weight: 700;
+        font-size: 22px;
+        line-height: 100%;
+    }
+
+    .labelFloat {
+        display: block;
+        position: relative;
+        width: 100%;
+    }
+
+        .labelFloat label {
+            position: absolute;
+            background: #fff;
+            padding: 2px 5px;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            transition: 0.3s ease-in-out;
+            pointer-events: none;
+            color: #787878;
+        }
+
+        .labelFloat input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 16px;
+        }
+
+            .labelFloat input:focus + label,
+            .labelFloat input:not(:placeholder-shown) + label {
+                top: 00px;
+                font-size: 13px;
+            }
+
+            .labelFloat input:focus {
+                border: 1px solid #0694D1
+            }
+
+    .phone-wrapper:focus-within {
+        border: 1px solid #0694D1;
+    }
+
+    .p20 {
+        padding: 20px;
+    }
+
+    .ttlFont {
+        font-weight: 500;
+        font-family: 'GTWalsheimPro-Medium';
+        font-size: 18px;
+        line-height: 100%;
+        text-align: center;
+        color: #093148;
+    }
+
+    .floatEnd {
+        text-align: right;
+    }
+
+    .dlex {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 20px;
+    }
+
+    .paymentGatway {
+        width: 100%;
+        display: block;
+    }
+
+        .paymentGatway img {
+            width: 100%;
+            display: block;
+        }
+
+    .step2 {
+        display: none;
+    }
+
+    .step3 {
+        background: #F0FAFF;
+        display: none;
+    }
+
+    .thnksContainer img {
+        width: 516px;
+        display: block;
+        margin: auto;
+    }
+
+    .thksText {
+        text-align: center;
+        margin-top: 40px;
+    }
+
+        .thksText p {
+            font-weight: 400;
+            font-size: 28px !important;
+            line-height: 28px;
+            text-align: center;
+            color: #093148;
+            margin-bottom: 15px;
+        }
+
+    .securePaymentSm {
+        display: none;
+    }
+
+    .backtlet {
+        position: absolute;
+        top: 50%;
+        left: 0px;
+        transform: translateY(-50%);
+    }
+
+    .backtletBtn {
+        font-weight: 500;
+        font-size: 18px;
+        line-height: 100%;
+        letter-spacing: 0%;
+        padding: 12px 25px;
+        border-radius: 50px;
+        border: 1px solid #0694D1;
+        background-color: #F0FAFF;
+        color: #0694D1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        outline: none;
+        transition: 0.3s ease-in-out;
+    }
+
+        .backtletBtn:hover {
+            background-color: #0694D1;
+            color: #fff;
+        }
+
+    @@media(max-width: 992px) {
+        .progress-step {
+            gap: 50px;
+        }
+
+        .LineHorizontal {
+            width: 65%
+        }
+
+        .backtletBtn {
+            padding: 8px 10px;
+        }
+    }
+
+    @@media(max-width: 825px) {
+        .card-header-custom, .price-header {
+            font-size: 16px !important;
+        }
+
+        .webinar-title, .price {
+            font-size: 18px;
+        }
+
+        .tpIndication p, .thksText p {
+            font-size: 16px !important;
+        }
+
+        .thksText p {
+            margin-bottom: 0px;
+        }
+
+        .thnksContainer img {
+            width: 380px;
+        }
+
+        .webinar-title {
+            line-height: 35px;
+        }
+
+        .card-body-custom {
+            padding: 15px;
+        }
+    }
+
+    @@media(max-width: 700px) {
+        .progress-step {
+            gap: 30px;
+            width: 100%;
+        }
+
+        .backtlet {
+            position: static;
+            margin-top: 45px;
+            display: flex;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-card {
+            margin-top: 20px;
+        }
+
+        .tpIndication {
+            margin-bottom: 0px;
+            margin-top: 0px;
+        }
+
+        .dnoneSm {
+            display: none;
+        }
+
+        .securePaymentSm {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            bottom: 0px;
+            background: #fff;
+            height: 120px;
+            box-shadow: 0px -4px 4px 0px #94949440;
+        }
+
+        #smps {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        #smconf {
+            display: none;
+            margin: auto;
+            padding: 13px 100px;
+        }
+
+        .pay-btn {
+            font-size: 20px;
+            line-height: 100%;
+            margin: inherit;
+            padding: 13px 30px;
+            height: 46px;
+        }
+
+        .note {
+            margin-top: 0px;
+        }
+
+        .g-recaptcha {
+            -webkit-transform: scale(.66);
+            margin: auto !important;
+            display: block !important;
+            width: 200px !important;
+        }
+    }
+</style>
+
+
+<section>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12" style="position:relative;">
+
+                <div class="backtlet">
+                    <button class="backtletBtn" onclick="location.reload(); return false;"><i class="fa-solid fa-arrow-left-long"></i> Back to LET</button>
+                </div>
+                <div class="progress-step">
+                    <div class="LineHorizontal"></div>
+                    <div id="step-1-indicator" class="active" onclick="goToStep1()">
+                        <span class="circle-div">
+                            <img src="~/assets/newimages/LET-Registration.png" alt="LET-Registration" width="33" height="auto">
+                        </span>
+                        <span class="pos-set-head posSetActiv">Registration</span>
+                    </div>
+                    <div id="step-2-indicator">
+                        <span class="circle-div">
+                            <img id="srcchge" src="~/assets/newimages/Let-Secure-Payment.png" alt="Let-Secure-Payment.png" width="36" height="auto">
+                        </span>
+                        <span class="pos-set-head">Secure Payment</span>
+                    </div>
+                    <div id="step-3-indicator">
+                        <span class="circle-div">
+                            <img id="thnksimg" src="~/assets/newimages/Let-Thank-you.png" alt="Let-Thank-you" width="34" height="34">
+                        </span>
+                        <span class="pos-set-head">Thank You</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</section>
+
+<section class="step1" id="stepOne">
+    <div class="container">
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="tpIndication">
+                    <p>Thank you for attending our webinar!</p>
+                    <p>To access your Participation <b>Certificate</b> and <b>Credly Badge</b>, please proceed with the <b>payment below</b>.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-5">
+            <!-- Left Section -->
+            <div class="col-md-7">
+                <div class="custom-card">
+                    <div class="card-header-custom">
+                        <img src="~/assets/newimages/LET-yourDetails.png" alt="icon" width="32" height="32" /> Your Details
+                    </div>
+                    <div class="card-body-custom">
+                        <div class="mb-15 labelFloat">
+                            <input type="text" id="txtFullName" class="custom-input" placeholder="">
+                            <label>Full Name <span class="required">*</span></label>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-15">
+                                <div class="labelFloat">
+                                    <input type="email" id="txtEmail" class="custom-input" placeholder="">
+                                    <label>Email <span class="required">*</span></label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-15">
+                                <div class="phone-wrapper">
+                                    <span class="country-code">+91</span>
+                                    <div class="labelFloat">
+                                        <input type="tel" id="txtPhone" class="custom-input phone-input" placeholder="" style="border: none; outline: none">
+                                        <label>Phone <span class="required">*</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-15">
+                            <div class="recaptcha-box">
+                                @Html.Recaptcha(theme: CaptchaTheme.Light)
+                            </div>
+                        </div>
+                        <button class="pay-btn dnoneSm" id="btnPay">
+                            Pay Securely <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Section -->
+            <div class="col-md-5">
+                <div class="custom-card">
+                    <div class="card-header-custom">
+                        <img src="~/assets/newimages/LET-webinarSummary.png" alt="icon" width="32" height="32" /> Webinar Summary
+                    </div>
+                    <div class="card-body-custom" style="padding-bottom: 8px;">
+                        <h2 class="webinar-title">@Model.studentwebinar[0].Topic</h2>
+                        <hr />
+                        <div class="summary-item">
+                            <div>
+                                <i class="fa-regular fa-calendar"></i>
+                                <span>Date</span>
+                            </div>
+
+                            <span class="value">@formattedDate</span>
+                        </div>
+                        <div class="summary-item">
+                            <div>
+                                <i class="fa-regular fa-clock"></i>
+                                <span>Time</span>
+                            </div>
+                            <span class="value">@Model.studentwebinar[0].TIME @timeZoneAbbreviation</span>
+                        </div>
+                    </div>
+                    <div class="card-footer-custom dnoneSm">
+                        <div class="price-header">
+                            <img src="~/assets/newimages/LET-price.png" alt="icon" width="32" height="32" /> Price
+                        </div>
+                        <div class="dlex ">
+                            <div>
+                                <span class="ttlFont">Total</span>
+                            </div>
+                            <div class="floatEnd ">
+                                <span class="value price">@Model.studentwebinar[0].PriceCurrency @Model.studentwebinar[0].Price</span>
+                                <p class="note">Note:  <b>Including VAT/GST</b></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="step2" id="stepTwo">
+    <div class="container mb-5" style="min-height: 400px;">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="paymentGatway">
+
+                    @*<img src="~/assets/newimages/payment-gateway.png" alt="payment-gateway.png" />*@
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="step3" id="stepThree">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 mb-5">
+                <div class="thnksContainer">
+                    <img src="~/assets/newimages/Let-Thank-you-after-paymnt.png" alt="Let-Thank-you-after-paymnt" />
+                    <div class="thksText">
+                        <p>
+                            Thank you for your payment!
+                        </p>
+                        <p>Your <b>Participation Certificate</b> and <b>Credly Badge</b> are now available on the LET platform.</p>
+                        <p>
+                            Please <a href="#" onclick="location.reload(); return false;">return to LET</a> to claim them.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="row">
+            <div class="securePaymentSm" id="securePaymentSm">
+                <div id="smps">
+                    <div class="smttl">
+                        <p>Total</p>
+                        <p class="value price">USD 9</p>
+                        <p class="note">Note:  <b>Including VAT/GST</b></p>
+                    </div>
+                    <button class="pay-btn" onclick="goToStep2()">
+                        Pay Securely  <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+                <button class="pay-btn" onclick="goToStep3()" id="smconf">
+                    Confirm  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://js.stripe.com/v3/"></script>
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    try {
+        $("#stream-video").hide();
+    } catch { }
+    var step1 = document.getElementById('step-1-indicator');
+    var step2 = document.getElementById('step-2-indicator');
+    var step3 = document.getElementById('step-3-indicator');
+    function goToStep1() {
+        document.getElementById('stepOne').style.display = 'block';
+        document.getElementById('stepThree').style.display = 'none';
+        document.getElementById('stepTwo').style.display = 'none';
+        document.getElementById('srcchge').src = '/assets/newimages/Let-Secure-Payment.png';
+        document.getElementById('thnksimg').src = '/assets/newimages/Let-Thank-you.png';
+        step1.classList.add('active');
+        step2.classList.remove('active');
+        step3.classList.remove('active');
+        if (window.innerWidth <= 700) {
+            document.getElementById('smps').style.display = 'flex';
+            document.getElementById('smconf').style.display = 'none';
+            document.getElementById('securePaymentSm').style.display = 'flex';
+        }
+    }
+    function goToStep2() {
+        document.getElementById('stepOne').style.display = 'none';
+        document.getElementById('stepThree').style.display = 'none';
+        document.getElementById('stepTwo').style.display = 'block';
+        document.getElementById('srcchge').src = '/assets/newimages/Let-Secure-Payment-blue.png';
+        document.getElementById('thnksimg').src = '/assets/newimages/Let-Thank-you.png';
+        step2.classList.add('active');
+        step3.classList.remove('active');
+        if (window.innerWidth <= 700) {
+            document.getElementById('smps').style.display = 'none';
+            document.getElementById('smconf').style.display = 'flex';
+            document.getElementById('securePaymentSm').style.display = 'flex';
+        }
+    }
+    function goToStep3() {
+        document.getElementById('stepOne').style.display = 'none';
+        document.getElementById('stepThree').style.display = 'block';
+        document.getElementById('stepTwo').style.display = 'none';
+        document.getElementById('srcchge').src = '/assets/newimages/Let-Secure-Payment-blue.png';
+        document.getElementById('thnksimg').src = '/assets/newimages/Let-Thank-you-blue.png';
+        step1.classList.add('active');
+        step2.classList.add('active');
+        step3.classList.add('active');
+        if (window.innerWidth <= 700) {
+            document.getElementById('smps').style.display = 'none';
+            document.getElementById('smconf').style.display = 'none';
+            document.getElementById('securePaymentSm').style.display = 'none';
+        }
+    }
+
+    $('#btnPay').on('click', function (e) {
+
+        e.preventDefault();
+        commonLOG('Pay Securely Link Clicked', 'Pay Securely Link Clicked', 'Pay Securely Link Clicked via Webinar LOGIN')
+        var fullName = $('#txtFullName').val().trim();
+        var email = $('#txtEmail').val().trim();
+        var phone = $('#txtPhone').val().trim();
+
+        var response = grecaptcha.getResponse(); // get recaptcha response
+        if (response.length === 0) {
+            alert("Please verify the captcha");
+            e.preventDefault(); // stop form submission
+            return false;
+        }
+
+        if (fullName === "") {
+            alert("Please enter your full name.");
+            return;
+        }
+
+        if (email === "") {
+            alert("Please enter your email.");
+            return;
+        }
+
+        var emailPattern = new RegExp("^[^\\s]+[^\\s]+\\.[^\\s]+$");
+        if (!emailPattern.test(email)) {
+            alert("Please enter a valid email address.");
+            return;
+        }
+
+        if (phone === "") {
+            alert("Please enter your phone number.");
+            return;
+        }
+
+        var phonePattern = /^\d{10,15}$/;
+        if (!phonePattern.test(phone)) {
+            alert("Please enter a valid phone number (10-15 digits).");
+            return;
+        }
+
+        var details = {
+            FullName: fullName,
+            Email: email,
+            Phone: phone
+        };
+        ShowLoader();
+        $.ajax({
+            type: 'POST',
+            url: '/StudentDetail/ProceedPayment',
+            data: JSON.stringify(details),
+            contentType: 'application/json; charset=utf-8',
+            dataType: 'json',
+            success: function (response) {
+
+                if (response.status) {
+                    if (response.Payment.PaymentType == "Rozor") {
+                        HideLoader();
+                        $(".close").click();
+                        goToStep2();
+                        razorpay(response.Payment, response.Id);
+                    }
+                    else if (response.Payment.PaymentType == "Strip") {
+
+                        $(".paymentGatway").html(response.Payment.StripHTMLString);
+                        $("#sttempId").val(response.Id);
+                        goToStep2();
+
+                        setTimeout(
+                            function () {
+                                $(".stripe-button-el").click();
+                            }, 3000);
+
+                        HideLoader();
+                    }
+
+                } else {
+                    bootbox.alert("Thanks for your request. You will receive a reply within 2 hours, barring exceptional circumstances.");
+                    $(".close").click();
+
+                }
+                //if (response.success) {
+                //    alert('Saved!');
+                //    goToStep2();
+                //} else {
+                //    alert(response.message);
+                //}
+            },
+            error: function (err) {
+                console.log(err);
+            }
+        });
+    });
+
+    function razorpay(data1, Id) {
+     debugger
+        var options = {
+            "key": "rzp_live_0dHmzdWwAJRpnr",//"",
+            "amount": data1.amount * 100, // Amount is in currency subunits. Default currency is INR. Hence, 50000 refers to 50000 paise
+            "currency": "INR",
+            "name": "Koenig Solutions",
+            "description": "Payment Transaction",
+            "image": "https://www.koenig-solutions.com/img/kologo.png",
+            "order_id": data1.id,
+            "handler": function (response) {
+                $('#Order_Id').val(response.razorpay_order_id);
+                $('#Paymentid').val(response.razorpay_payment_id);
+                $('#Signature').val(response.razorpay_signature);
+                $('#Paymentstatus').val('succeeded');
+                commonLOG('Payment Clicked', 'Payment Clicked', 'Order Id -' + response.razorpay_order_id + " PaymentId: " + response.razorpay_payment_id + " Signature: " + response.razorpay_signature)
+                UpdatePayment(Id, "Completed",response.razorpay_payment_id);
+            },
+            "prefill": {
+                "name": $("#Name").val(),
+                "email": $("#Email").val(),
+                "contact": $("#Phone").val()
+            },
+            "notes": {
+                "address": "Razorpay Corporate Office"
+            },
+            "theme": {
+                "color": "#000080"
+            },
+            "modal": {
+                "ondismiss": function () {
+                    goToStep1();
+                    commonLOG('Payment Cancelled', 'Payment Cancelled', 'Payment Cancelled via Webinar LOGIN')
+
+                }
+            }
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+        rzp1.on('payment.failed', function (response) {
+            //$.ajax(
+            //    {
+            //        type: 'POST',
+            //        url: '/Comman/PaymentFailEmail',
+            //        data: { Name: Payment.name, Email: Payment.name, reason: response.error.reason },
+            //        async: true,
+            //        success: function (data) {
+            //        }
+            //        , error: function (data) {
+            //            console.log(data)
+            //        }
+            //    });
+            bootbox.alert("Payment failed");
+            UpdatePayment(Id, "Failed");
+        });
+
+    }
+
+    function UpdatePayment(Id, status, paymentId = "") {
+
+        $.ajax({
+            type: 'POST',
+            url: '/StudentDetail/UpdatePayment',
+            data: { Id: Id, paymentStatus: status, paymentId: paymentId },
+            dataType: 'json',
+            success: function (response) {
+                if (response.status == "Success" && status != "Failed") {
+                    goToStep3();
+                }
+                else {
+                    goToStep1();
+                    alert("Something went wrong. Please try again later !!")
+                }
+            }, error: function (response) {
+                goToStep1();
+                alert("Something went wrong. Please try again later !!");
+            }
+        })
+    }
+
+
+
+</script>

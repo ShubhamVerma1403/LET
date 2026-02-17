@@ -1,0 +1,287 @@
+﻿@*@model List<Koenig.Web.Models.SiteSearchModel>*@
+@model Koenig.Web.Models.SearchSiteModel
+@{
+    List<Koenig.Web.Models.SiteSearchModel> _Model = new List<Koenig.Web.Models.SiteSearchModel>();
+    string SearchString = Convert.ToString(ViewBag.Text);
+    string SearchString2 = "";
+    if (ViewBag.Serchkey2 != null)
+    {
+        SearchString = Convert.ToString(ViewBag.Serchkey2);
+        SearchString2 = ViewBag.Text;
+    }
+
+    string StripHTML(string input)
+    {
+        string re = @"<a [^>]+>(.*?)<\/a>(.*?)";
+        if (!string.IsNullOrEmpty(input))
+            //return System.Text.RegularExpressions.Regex.Replace(input, "<.*?>", String.Empty);
+            return System.Text.RegularExpressions.Regex.Replace(input, re, "$1");
+        else
+            return "";
+    }
+
+}
+
+@if (!string.IsNullOrEmpty(SearchString) && Model.SiteSearchList!=null)
+{
+    SearchString = SearchString.ToLower() == "redhat" ? "red hat" : SearchString;
+
+
+    foreach (var item in Model.SiteSearchList)
+    {
+        var _CourseIntro = StripHTML(item.CourseIntro);
+
+        if (!string.IsNullOrEmpty(_CourseIntro) && _CourseIntro.Length > 500)
+        {
+            _CourseIntro = _CourseIntro.Substring(0, 500);
+        }
+
+        var str = _CourseIntro + " " + item.CourseName;
+        var arr = SearchString.Trim().Split(' ');
+
+        bool a = true;
+        bool b = true;
+        string str1 = "Training & Certification Courses Course virtual Certified";
+        foreach (var ar in arr)
+        {
+
+            if (str.Replace("-", "").ToLower().Contains(ar.ToLower()))
+            {
+                a = true;
+                if (arr.Length == 1)
+                {
+                    if (item.CourseName.ToLower().Replace("-", "").Contains(ar.ToLower()))
+                    {
+                        if (SearchString.Length > 0)
+                        {
+                            char _SearchString = SearchString[SearchString.Length - 1];
+                            if (SearchString.ToLower().Contains("az") && char.IsNumber(_SearchString))
+                            {
+                                SearchString = item.CourseName.Split(' ')[0].Replace(":", "");
+                                SearchString = SearchString.TrimEnd('0');
+                            }
+                            else if (SearchString.ToLower().Contains("ms") && char.IsNumber(_SearchString))
+                            {
+                                SearchString = item.CourseName.Split(' ')[0].Replace(":", "");
+                            }
+                        }
+
+                    }
+                }
+            }
+            else if (str.ToLower().Contains(ar.Replace("-", "").ToLower()))
+            {
+                a = true;
+                SearchString = ar.Replace("-", "");
+            }
+            //else if (str.ToLower().Contains(ar.Replace("-", " ").ToLower()))
+            //{
+            //    a = true;
+            //    SearchString = ar.Replace("-", " ");
+            //}
+            else if (str.ToLower().Contains(ar.ToLower()) || str.Replace("-", "").ToLower().Contains(ar.ToLower()) || str1.ToLower().Contains(ar.ToLower()))
+            {
+                a = true;
+                if (arr.Length == 1)
+                {
+                    if (item.CourseName.ToLower().Replace("-", "").Contains(ar.ToLower()))
+                    {
+                        char _SearchString = SearchString[SearchString.Length - 1];
+                        if (SearchString.ToLower().Contains("az") && char.IsNumber(_SearchString))
+                        {
+                            SearchString = item.CourseName.Split(' ')[0].Replace(":", "");
+                            SearchString = SearchString.TrimEnd('0');
+                        }
+                        else if (SearchString.ToLower().Contains("ms") && char.IsNumber(_SearchString))
+                        {
+                            SearchString = item.CourseName.Split(' ')[0].Replace(":", "");
+                        }
+
+                    }
+                }
+
+            }
+            else
+            {
+                b = false;
+
+            }
+
+        }
+
+        if (a && b)
+        {
+            _Model.Add(item);
+
+        }
+        else
+        {
+            continue;
+        }
+    }
+}
+
+@if (_Model.Count == 0 && Model.SiteSearchList!=null && Model.SiteSearchList.Count > 0)
+{
+    if ((!string.IsNullOrEmpty(SearchString)))
+    {
+        while (SearchString.Length > 0)
+        {
+
+            _Model = Model.SiteSearchList.Where(x => x.CourseName.ToLower().Contains(SearchString) || x.CourseIntro.ToLower().Contains(SearchString) || x.Url.ToLower().Contains(SearchString.ToLower())).Select(x => new Koenig.Web.Models.SiteSearchModel
+            {
+
+                CourseId = x.CourseId,
+                CourseIntro = StripHTML(x.CourseIntro).Length > 500 ? StripHTML(x.CourseIntro).Substring(0, 500) : StripHTML(x.CourseIntro),
+                CourseName = x.CourseName,
+                Url = x.Url,
+                INDXVAL = x.INDXVAL,
+                ord = x.ord,
+                Priority = x.Priority,
+                Type = x.Type
+            }).ToList();
+            if (_Model != null && _Model.Count > 0)
+            {
+                break;
+            }
+            string _SearchString = SearchString.Substring(0, (SearchString.Length - 1));
+            SearchString = _SearchString;
+        }
+    }
+}
+
+
+@if (_Model.Count > 0)
+{
+    if (ViewBag.Serchkey2 != null && !string.IsNullOrEmpty(ViewBag.Serchkey2))
+    {
+        SearchString = ViewBag.Serchkey2;
+
+        <div class="wrapper row">
+            <div class="preview col-md-12" style="text-align:center!important">
+                <h3 style="font-size: 1.50rem!important;" class="product-title"> @_Model.Count Showing results for "<a onclick="updateText('@ViewBag.Serchkey2')" href="javascript:void(0)">@ViewBag.Serchkey2</a>"</h3>
+                <h5 id="h5sechtext" style="font-size: 1rem!important;" class="product-title">Search instead for "<a href="javascript:void(0)">@ViewBag.Serchkey</a>"</h5>
+            </div>
+        </div>
+    }
+    else
+    {
+
+        if (ViewBag.Text != null & !string.IsNullOrEmpty(ViewBag.Text))
+        {
+            <div class="wrapper row">
+                <div class="preview col-md-12" style="text-align:center!important">
+                    <h3 style="font-size: 1.50rem!important;" class="product-title"> @_Model.Count Search Results found for "@ViewBag.Text"</h3>
+                </div>
+            </div>
+        }
+    }
+    <div id="pageging" class="list-wrapper">
+        @foreach (var item in _Model)
+        {
+            var _CourseIntro = StripHTML(item.CourseIntro);
+
+            @*<div class="list-item" style="cursor: pointer!important;" onclick="fnRedirect('/@item.Url')">*@
+            <div class="list-item">
+                <div class="wrapper row">
+
+
+                    <div class="details col-md-11">
+                        <a href="/@item.Url?searchid=@ViewBag.SearchId ">
+                            <h3 class="product-title" style="font-size: 1.20rem!important;">@item.CourseName</h3>
+
+                            @*<div class="rdiv">@Html.Raw(item.CourseIntro)</div>*@
+                            @*<div style="color:black" class="rdiv">@Html.Raw(_CourseIntro)</div>*@
+                            @*<div style="color:black">@Html.Raw(item.Url)</div>*@
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="wrapper row">
+        <div class="preview col-md-12" style="text-align:center!important">
+            <h3 style="font-size: 1.40rem;" class="product-title"> No Results found for "@ViewBag.Text"</h3>
+        </div>
+    </div>
+
+    @*<div class="row">
+        <div class="col-md-3"></div>
+        <div class="col-md-6">
+
+
+            @using (Ajax.BeginForm("SerachEnquery", "Home",
+                       new AjaxOptions
+                       {
+                           OnSuccess = "SerachOnSuccess"
+
+
+                       }, new { id = "form" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(x => x.CountryName)
+                @Html.HiddenFor(x => x.SerachKey, new { Value = ViewBag.Text })
+                <div class="container">
+                    <div class="form-row">
+                        <div class="form-group col-lg-12">
+                          
+                            <label>
+                                Koenig provides virtually every course.Inform us the course you are interested in and we will get back with our offer.You can fill the below form or email<a href="mailto: info@koenig-solutions.com"> info@koenig-solutions.com</a>
+                            </label>
+                        </div>
+                        <div class="form-group col-lg-12">
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group col-lg-12">
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group col-lg-12">
+                            @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                            @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group col-lg-12">
+                            @Html.TextBoxFor(m => m.Remark, new { @class = "form-control", @autocomplete = "off", @placeholder = "Course of your interest" })
+                            @Html.ValidationMessageFor(m => m.Remark, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group col-lg-12">
+                            <button type="submit" class="btn btn-warning btn-block">Submit</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-3"></div>
+    </div>
+    <script src="~/Scripts/jquery.validate.min.js">
+    </script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+    <script>
+        $(function () {
+            $('input').on('keypress', function (e) {
+                if (e.which == 32) {
+                    if ($(this).val().trim() == "") {
+                        $(this).val("");
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }
+            });
+        });
+    </script>*@
+}
+
+@if (!string.IsNullOrEmpty(SearchString2))
+{
+    <input id="_tag3" type="hidden" value="@ViewBag.Text" />
+}
+<input id="_tag2" type="hidden" value="@SearchString" />
+<input id="SearchCount" type="hidden" value="@_Model.Count" />
+
+

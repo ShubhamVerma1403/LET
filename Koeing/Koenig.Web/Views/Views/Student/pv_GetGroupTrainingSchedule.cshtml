@@ -1,0 +1,1311 @@
+@model  List<Koenig.Web.Models.GroupTrainingAssignmentModel>
+@{
+    int Id = Convert.ToInt16(ViewBag.CourseId);
+    int VId = Convert.ToInt16(ViewBag.VendorId);
+    string country = Convert.ToString(ViewBag.country);
+    int Duration = Convert.ToInt16(ViewBag.stDuration);
+    string Hours = Convert.ToString(ViewBag.Hours);
+    var Re = Convert.ToString(Request.Browser.IsMobileDevice);
+    //------------------------
+    bool FlagFeeFromSS3 = Convert.ToBoolean(ViewBag.FlagFeeFromSS3);
+    bool IsFourHoursShow = Convert.ToBoolean(ViewBag.IsFourHoursShow);
+    string Online_GT_fee = Convert.ToString(ViewBag.Online_GT_fee);
+    string Online_1_On_1_fee = Convert.ToString(ViewBag.Online_1_On_1_fee);
+    string _PSFeeAsPerFormula = Convert.ToString(ViewBag.PSFeeAsPerFormula);
+    string Show_domestic_or_international = "";
+    string _UltrComrt = Convert.ToString(ViewBag.UltrComrt);
+    string NewCourseName = Convert.ToString(ViewBag.Course_Name);
+    string NewMetaDescription = Convert.ToString(ViewBag.Meta_Description);
+    string Currency = Convert.ToString(ViewBag.CurrencyId);
+    string ExamInclude = Convert.ToString(ViewBag.ExamInclude);
+    string FlexiSampleUrl = Convert.ToString(ViewBag.FlexiSampleUrl);
+    string OfficialCoursewar = Convert.ToString(ViewBag.OfficialCoursewar);
+    string file = Server.MapPath("~/App_Data/OnlineTrainingSchedule.json");
+    string Json = System.IO.File.ReadAllText(file);
+    List<SelectListItem> CityList = new List<SelectListItem>();
+    CityList = SelectHelper.ListCity();
+
+    System.Web.Script.Serialization.JavaScriptSerializer ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var _Model = ser.Deserialize<List<Koenig.Web.Models.OnlineTrainingScheduleBlockCountry>>(Json);
+    bool isDispayText = true;
+    if (VId == 3 && _Model.Where(x => x.CountryName.ToLower() == country.ToLower()).Any())
+    {
+        isDispayText = false;
+
+    }
+
+
+
+    string res = "width: 50%;";
+    string resclss = "";
+    if (!Request.Browser.IsMobileDevice)
+    {
+        res = "width: 45%;";
+
+        resclss = "col-lg-4";
+    }
+    else
+    {
+        resclss = "col-6";
+    }
+
+    if (string.IsNullOrEmpty(Hours) || Hours == "0")
+    {
+        Hours = "On Request";
+    }
+    else
+    {
+        Hours = Hours + " Hours";
+    }
+
+    bool IsGTR = Model.Where(x => x.IsGTR == 1).Any();
+    bool IsReseller = Model.Where(x => x.IsReseller == true).Any();
+    int hdnhidesh = 0;
+    string TaxText = "& excluding VAT/GST";
+
+}
+
+@if (Model != null && Model.Count > 0)
+{
+
+    var NotTentative = Model.Where(x => x.SCStatus == "NotTentative").Distinct().ToList();
+    var Tentative = Model.Where(x => x.SCStatus == "Tentative").ToList();
+    var ScheduleDate = Model.Where(x => x.SCStatus == "ScheduleDate").ToList();
+    List<Koenig.Web.Models.GroupTrainingListAssignmentModel> GroupTrainingList = new List<Koenig.Web.Models.GroupTrainingListAssignmentModel>();
+    List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel> SortGroupTrainingList = new List<Koenig.Web.Models.SortGroupTrainingListAssignmentModel>();
+    List<Koenig.Web.Models.DateSheduleListModel> DateSheduleList = new List<Koenig.Web.Models.DateSheduleListModel>();
+
+    if (NotTentative != null && NotTentative.Count() > 0)
+    {
+        foreach (var item1 in NotTentative)
+        {
+
+
+            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+            {
+                CId = item1.CId,
+                StartDate = item1.StartDate,
+                EndDate = item1.EndDate,
+                StartTime = item1.StartTime,
+                EndTime = item1.EndTime,
+                ToatlHour = item1.ToatlHour,
+                SCStatus = item1.SCStatus,
+                TrainerBatchId = item1.TrainerBatchId,
+                TimeZone = item1.TimeZone,
+                Mode = item1.Mode,
+                Location = item1.Location,
+                TotalStudentCount = item1.TotalStudentCount,
+                Type = item1.Type,
+                Currency = item1.Currency,
+                Price = item1.Price
+
+            };
+            if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+            {
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.EndDate == _item.EndDate && Convert.ToDateTime(x.StartTime) == Convert.ToDateTime(_item.StartTime) && Convert.ToDateTime(x.EndTime) == Convert.ToDateTime(_item.EndTime) && x.Location == _item.Location).Any())
+                { GroupTrainingList.Add(_item); }
+            }
+            else if (country.ToLower() != "canada" && country.ToLower() != "united states")
+            {
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.EndDate == _item.EndDate && Convert.ToDateTime(x.StartTime) == Convert.ToDateTime(_item.StartTime) && Convert.ToDateTime(x.EndTime) == Convert.ToDateTime(_item.EndTime) && x.Location == _item.Location).Any())
+                { GroupTrainingList.Add(_item); }
+            }
+
+
+
+        }
+    }
+    if (Tentative != null && Tentative.Count() > 0)
+    {
+        var date = GroupTrainingList.Select(x => x.StartDate).ToList();
+
+        foreach (var item1 in Tentative.Where(x => !date.Contains(x.StartDate)).ToList())
+        {
+
+
+            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+            {
+                CId = item1.CId,
+                StartDate = item1.StartDate,
+                EndDate = item1.EndDate,
+                StartTime = item1.StartTime,
+                EndTime = item1.EndTime,
+                ToatlHour = item1.ToatlHour,
+                SCStatus = item1.SCStatus,
+                TrainerBatchId = item1.TrainerBatchId,
+                TimeZone = item1.TimeZone,
+                Mode = "2",
+                Location = item1.Location
+            };
+            if (Convert.ToDateTime(item1.StartTime) >= Convert.ToDateTime("08:00 AM") && Convert.ToDateTime("11:00 PM") > Convert.ToDateTime(item1.EndTime) && Convert.ToDateTime(item1.StartTime) < Convert.ToDateTime(item1.EndTime) && (country.ToLower() == "canada" || country.ToLower() == "united states"))
+            {
+                GroupTrainingList.Add(_item);
+            }
+            else if (country.ToLower() != "canada" && country.ToLower() != "united states")
+            {
+                GroupTrainingList.Add(_item);
+            }
+
+
+
+
+        }
+    }
+    if (ScheduleDate != null && ScheduleDate.Count() > 0)
+    {
+
+
+
+
+        foreach (var item1 in ScheduleDate)
+        {
+
+            var _GroupTrainingList = GroupTrainingList.Select(x => x.Month).ToList();
+            string Time = "";
+            var _Month = item1.GroupTrainingList.Where(x => !_GroupTrainingList.Contains(x.Month)).Select(x => x.Month).Distinct().ToList();
+
+            foreach (var item2 in _Month)
+            {
+
+
+
+                if (Id == 9542 || Id == 8973 || Id == 9396 || Id == 8522 || Id == 8507 || Id == 9012)
+                {
+                    var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Distinct().ToList();
+                    foreach (var item in Sedule)
+                    {
+
+                        var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                        {
+                            CId = item.CId,
+                            StartDate = item.StartDate,
+                            EndDate = item.EndDate,
+                            //StartTime = "09:00 AM",
+                            //EndTime = " 05:00 PM",
+                            StartTime = string.IsNullOrEmpty(item.StartTime) ? "09:00 AM" : Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"),
+                            EndTime = string.IsNullOrEmpty(item.StartTime) ? "05:00 PM" : Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"),
+                            ToatlHour = "08:00",
+                            SCStatus = item.SCStatus,
+                            TrainerBatchId = item.TrainerBatchId,
+                            TimeZone = item.TimeZone,
+                            Mode = "2",
+                            Location = item.Location
+                        };
+                        GroupTrainingList.Add(_item);
+
+
+                    }
+                }
+                else
+                {
+
+                    if (VId == 39)
+                    {
+                        //var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+                        var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).Take(2).ToList();//GroupBy(g => new { g.Month }).ToList();//.Select(g => g.First()).ToList();
+                        foreach (var item in Sedule)
+                        {
+
+                            var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                            {
+                                CId = item.CId,
+                                StartDate = item.StartDate,
+                                EndDate = item.EndDate,
+                                StartTime = string.IsNullOrEmpty(item.StartTime) ? "09:00 AM" : Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"),
+                                EndTime = string.IsNullOrEmpty(item.StartTime) ? "05:00 PM" : Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"),
+                                ToatlHour = "08:00",
+                                SCStatus = item.SCStatus,
+                                TrainerBatchId = item.TrainerBatchId,
+                                TimeZone = item.TimeZone,
+                                Mode = "2",
+                                Location = item.Location
+                            };
+                            GroupTrainingList.Add(_item);
+
+
+                        }
+                    }
+                    else
+                    {
+
+
+                        var Sedule = item1.GroupTrainingList.Where(y => y.Month == item2 && !_GroupTrainingList.Contains(y.Month) && y.StartDate <= System.DateTime.Now.Date.AddDays(90)).GroupBy(g => new { g.Month }).Select(g => g.First()).ToList();
+                        foreach (var item in Sedule)
+                        {
+                            if (Hours == "4" || Hours == "04 Hours")
+                            {
+                                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                {
+                                    CId = item.CId,
+                                    StartDate = item.StartDate,
+                                    EndDate = item.EndDate,
+                                    StartTime = string.IsNullOrEmpty(item.StartTime) ? "09:00 AM" : Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"),
+                                    EndTime = string.IsNullOrEmpty(item.EndTime) ? "01:00 PM" : Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"),
+                                    ToatlHour = "04:00",
+                                    SCStatus = item.SCStatus,
+                                    TrainerBatchId = item.TrainerBatchId,
+                                    TimeZone = item.TimeZone,
+                                    Mode = "2",
+                                    Location = item.Location
+                                };
+                                GroupTrainingList.Add(_item);
+                            }
+                            else
+                            {
+
+                                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                                {
+                                    CId = item.CId,
+                                    StartDate = item.StartDate,
+                                    EndDate = item.EndDate,
+                                    StartTime = string.IsNullOrEmpty(item.StartTime) ? "09:00 AM" : Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"),
+                                    EndTime = string.IsNullOrEmpty(item.StartTime) ? "05:00 PM" : Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"),
+                                    ToatlHour = "08:00",
+                                    SCStatus = item.SCStatus,
+                                    TrainerBatchId = item.TrainerBatchId,
+                                    TimeZone = item.TimeZone,
+                                    Mode = "2",
+                                    Location = item.Location
+                                };
+                                GroupTrainingList.Add(_item);
+                            }
+
+                        }
+                    }
+                }
+
+
+            }
+
+        }
+    }
+
+    if (country.ToLower() == "india")
+    {
+        if (Id == 9693 || Id == 9681 || Id == 9680)
+        {
+            if (DateTime.Now < Convert.ToDateTime("1-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("1-Jul-24"),
+                    EndDate = Convert.ToDateTime("1-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("8-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("8-Jul-24"),
+                    EndDate = Convert.ToDateTime("8-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("15-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("15-Jul-24"),
+                    EndDate = Convert.ToDateTime("15-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("22-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("22-Jul-24"),
+                    EndDate = Convert.ToDateTime("22-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("29-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("29-Jul-24"),
+                    EndDate = Convert.ToDateTime("29-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+        }
+        if (Id == 13846 || Id == 9705 || Id == 9704)
+        {
+            if (DateTime.Now < Convert.ToDateTime("1-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("1-Jul-24"),
+                    EndDate = Convert.ToDateTime("5-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("8-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("8-Jul-24"),
+                    EndDate = Convert.ToDateTime("12-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("15-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("15-Jul-24"),
+                    EndDate = Convert.ToDateTime("19-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("22-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("22-Jul-24"),
+                    EndDate = Convert.ToDateTime("26-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("29-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("29-Jul-24"),
+                    EndDate = Convert.ToDateTime("2-Aug-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+        }
+        if (Id == 9696)
+        {
+            if (DateTime.Now < Convert.ToDateTime("1-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("1-Jul-24"),
+                    EndDate = Convert.ToDateTime("3-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("8-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("8-Jul-24"),
+                    EndDate = Convert.ToDateTime("10-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("15-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("15-Jul-24"),
+                    EndDate = Convert.ToDateTime("17-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("22-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("22-Jul-24"),
+                    EndDate = Convert.ToDateTime("24-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+            if (DateTime.Now < Convert.ToDateTime("29-Jul-24"))
+            {
+                var _item = new Koenig.Web.Models.GroupTrainingListAssignmentModel
+                {
+                    CId = Id,
+                    StartDate = Convert.ToDateTime("29-Jul-24"),
+                    EndDate = Convert.ToDateTime("31-Jul-24"),
+                    StartTime = "09:00 AM",
+                    EndTime = "05:00 PM",
+                    ToatlHour = "08:00",
+                    TimeZone = "IST",
+                    Mode = "2",
+                    Location = "Online"
+                };
+                if (!GroupTrainingList.Where(x => x.StartDate == _item.StartDate && x.Mode == "2").Any())
+                {
+                    GroupTrainingList.Add(_item);
+                }
+
+            }
+        }
+
+    }
+
+
+
+    if (GroupTrainingList.Count > 0)
+    {
+        int index = 0;
+
+
+
+        foreach (var item in GroupTrainingList.Where(x => x.StartDate != null).OrderBy(x => x.StartDate).ToList().Distinct().ToList())
+        {
+
+
+            string GetGtrdate = "";
+            string WeekEnd = "";
+            string CoStudent = "";
+            string price = "";
+            string fee = "";
+            if (item.SCStatus == "NotTentative")
+            {
+                GetGtrdate = "GTR";
+                if (VId != 4 && item.TotalStudentCount > 0)
+                {
+                    //CoStudent = "<span class='CoStudent' asign='" + item.TrainerBatchId.ToString() + "'>Co-Students</span>";
+                }
+            }
+            if (item.SCStatus == "Tentative")
+            {
+
+                if (VId != 4 && item.TotalStudentCount > 0)
+                {
+                    //CoStudent = "<span class='CoStudent' asign='" + item.TrainerBatchId.ToString() + "'>Co-Students</span>";
+                }
+            }
+
+
+            if (item != null)
+            {
+
+                Koenig.Web.Models.DateSheduleListModel obj = new Koenig.Web.Models.DateSheduleListModel { StartDate = item.StartDate.GetValueOrDefault(), EndDate = item.EndDate.GetValueOrDefault() };
+                DateSheduleList.Add(obj);
+
+                var today = (item.EndDate.GetValueOrDefault() - item.StartDate.GetValueOrDefault()).TotalDays + 1;
+                if (item.ToatlHour == "04:00")
+                {
+                    WeekEnd = (Duration * 2 != today && (item.StartDate.GetValueOrDefault().ToString("dddd").ToLower() == "saturday" || item.StartDate.GetValueOrDefault().ToString("dddd").ToLower() == "sunday")) ? "(Weekend)" : "";
+                }
+                else
+                {
+                    WeekEnd = (Duration != today && (item.StartDate.GetValueOrDefault().ToString("dddd").ToLower() == "saturday" || item.StartDate.GetValueOrDefault().ToString("dddd").ToLower() == "sunday")) ? "(Weekend)" : "";
+                }
+            }
+
+            if (item.Type == 4)
+            {
+                WeekEnd = "(Classroom)";
+            }
+
+            <div class="row" id="group-detail">
+
+                @if (item.StartDate == item.EndDate)
+                {
+                    string DateShedule = "";
+                    if (item.Mode == "1")
+                    {
+
+                        DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", "09 AM", " - ", "05 PM", " " + item.TimeZone + "_" + Convert.ToDateTime(item.StartTime).ToString("ddd") + "_" + Convert.ToDateTime(item.EndDate).ToString("ddd") + "_" + Convert.ToDateTime(item.StartDate).ToString("yyyy") + "_" + Convert.ToDateTime(item.EndDate).ToString("yyyy") + "_" + Convert.ToDateTime(item.StartDate).ToString("MMM") + "_" + Convert.ToDateTime(item.EndDate).ToString("MMM"));
+                    }
+                    else
+                    {
+                        DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone + "_" + Convert.ToDateTime(item.StartTime).ToString("ddd") + "_" + Convert.ToDateTime(item.EndDate).ToString("ddd") + "_" + Convert.ToDateTime(item.StartDate).ToString("yyyy") + "_" + Convert.ToDateTime(item.EndDate).ToString("yyyy") + "_" + Convert.ToDateTime(item.StartDate).ToString("MMM") + "_" + Convert.ToDateTime(item.EndDate).ToString("MMM") + "_" + item.TimeZone);
+                    }
+
+
+                    <div class="col-md-11 bg-box-grey" id="bg-box-grey1">
+
+                        <div class="row">
+                            <div class="col-xxl-5">
+                                <div class="form-check">
+                                    <div class="checkbox-wrapper-16">
+
+                                        @if (index == 0)
+                                        {
+                                            <input class="checkbox-input form-check-input chb" cttype="@item.Type" ctprice="@item.Price" ctcurrency="@item.Currency" type="checkbox" checked="checked" price="@fee" location="@item.Location" traingmode="@item.Mode" asign="@(item.TrainerBatchId ?? 0)" name="rdoGroupTraining" value="@DateShedule" aria-label="@DateShedule" />
+
+                                        }
+                                        else
+                                        { <input class="checkbox-input form-check-input chb" cttype="@item.Type" ctprice="@item.Price" ctcurrency="@item.Currency" type="checkbox" price="@fee" location="@item.Location" traingmode="@item.Mode" asign="@(item.TrainerBatchId ?? 0)" name="rdoGroupTraining" value="@DateShedule" aria-label="@DateShedule" />
+
+                                        }
+
+                                        <label class="checkbox-wrapper form-check-label target-class" for="flexCheckDefault">
+
+                                            <i class="fa-regular fa-calendar-check"></i>
+                                            &nbsp;@MvcHtmlString.Create(string.Format("{0} {1}", item.StartDate.GetValueOrDefault().ToString("dd MMM"), WeekEnd))
+                                            <br />
+                                            @if (item.Location == "Online")
+                                            {
+                                                <span> <i class="fas fa-laptop online-icon"></i>  @item.Location</span>
+                                            }
+                                            else
+                                            {
+                                                <span> <i class="fa-solid fa-location-dot"></i>  <b>@item.Location</b></span>
+                                            }
+                                            @if (!string.IsNullOrEmpty(item.Location) && item.Location != "Online")
+                                            {<sup>&#9841;</sup>
+                                            }
+
+                                        </label>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-xxl-7">
+                                <div class="sec-time-hour">
+                                <span class="i-icon"><i class="far fa-clock"></i></span>&nbsp;<p class="target-class tag">  @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone))</p>
+                                @if (!string.IsNullOrEmpty(item.StartTime) && !string.IsNullOrEmpty(item.EndTime))
+                                {
+                                    if (item.ToatlHour == "04:00")
+                                    {
+                                        <p class="target-class time-class">  <span class="i-icon"><img src="~/assets/CourseImagesNew/ClockClockwise.svg" /></span> <span class="space-shift">(4 Hours/Day)</span></p>
+                                    }
+                                    else
+                                    { <p class="target-class time-class">  <span class="i-icon"><img src="~/assets/CourseImagesNew/ClockClockwise.svg" /></span> <span class="space-shift">(8 Hours/Day)</span></p>
+
+                                    }
+
+                                }
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    @*<div class="col-md-3">
+
+
+                        </div>*@
+                    if (!string.IsNullOrEmpty(GetGtrdate))
+                    {
+                        <div class="col-md-2">
+                            <p>Guaranteed-to-Run</p>
+                        </div>
+                    }
+
+                }
+                else
+                {
+                    if (item.StartDate.GetValueOrDefault().Month == item.EndDate.GetValueOrDefault().Month)
+                    {
+                        string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone + "_" + Convert.ToDateTime(item.StartTime).ToString("ddd") + "_" + Convert.ToDateTime(item.EndDate).ToString("ddd") + "_" + Convert.ToDateTime(item.StartDate).ToString("yyyy") + "_" + Convert.ToDateTime(item.EndDate).ToString("yyyy") + "_" + Convert.ToDateTime(item.StartDate).ToString("MMM") + "_" + Convert.ToDateTime(item.EndDate).ToString("MMM") + "_" + item.TimeZone);
+
+                        <div class="col-md-11 bg-box-grey" id="bg-box-grey1">
+                            <div class="row">
+                                <div class="col-xxl-5">
+                                    <div class="form-check">
+                                        <div class="checkbox-wrapper-16">
+
+                                            @if (index == 0)
+                                            {
+                                                <input class="checkbox-input form-check-input custom-checkbox chb" cttype="@item.Type" ctprice="@item.Price" ctcurrency="@item.Currency" checked="checked" type="checkbox" price="@fee" location="@item.Location" traingmode="@item.Mode" asign="@(item.TrainerBatchId ?? 0)" name="rdoGroupTraining" value="@DateShedule" aria-label="@DateShedule" />
+
+                                            }
+                                            else
+                                            { <input class="checkbox-input form-check-input custom-checkbox chb" cttype="@item.Type" ctprice="@item.Price" ctcurrency="@item.Currency" type="checkbox" price="@fee" location="@item.Location" traingmode="@item.Mode" asign="@(item.TrainerBatchId ?? 0)" name="rdoGroupTraining" value="@DateShedule" aria-label="@DateShedule" />
+
+                                            }
+
+
+                                            <label class="form-check-label target-class" for="flexCheckDefault">
+                                                <i class="fa-regular fa-calendar-check"></i>
+                                                &nbsp;@MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), WeekEnd))
+
+                                                <br />
+                                                @if (item.Location == "Online")
+                                                {
+                                                    <span> <i class="fas fa-laptop online-icon"></i>  @item.Location</span>
+                                                }
+                                                else
+                                                {
+                                                    <span> <i class="fa-solid fa-location-dot"></i> <b> @item.Location</b> </span>
+                                                }
+                                                @if (!string.IsNullOrEmpty(item.Location) && item.Location != "Online")
+                                                {<sup>&#9841;</sup>
+                                                }
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="col-xxl-7">
+                                    <div class="sec-time-hour">
+                                    <span class="i-icon"><i class="far fa-clock"></i></span>&nbsp;<p class="target-class tag">    @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone))</p>
+                                    @if (!string.IsNullOrEmpty(item.StartTime) && !string.IsNullOrEmpty(item.EndTime))
+                                    {
+                                        if (item.ToatlHour == "04:00")
+                                        {
+                                            <p class="target-class time-class">  <span class="i-icon"><img src="~/assets/CourseImagesNew/ClockClockwise.svg" /></span> <span class="space-shift">(4 Hours/Day)</span></p>
+                                        }
+                                        else
+                                        { <p class="target-class time-class">  <span class="i-icon"><img src="~/assets/CourseImagesNew/ClockClockwise.svg" /></span> <span class="space-shift">(8 Hours/Day)</span></p>
+
+                                        }
+
+                                    }
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+
+                        @*<div class="col-md-3">
+
+
+                            </div>*@
+                        if (!string.IsNullOrEmpty(GetGtrdate))
+                        {
+                            <div class="col-md-11 text-center guaranted-to-run">
+                                <p>Guaranteed-to-Run</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        string DateShedule = string.Concat(item.StartDate.GetValueOrDefault().ToString("dd MMM"), "-", item.EndDate.GetValueOrDefault().ToString("dd MMM"), "_", Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone + "_" + Convert.ToDateTime(item.StartTime).ToString("ddd") + "_" + Convert.ToDateTime(item.EndDate).ToString("ddd") + "_" + Convert.ToDateTime(item.StartDate).ToString("yyyy") + "_" + Convert.ToDateTime(item.EndDate).ToString("yyyy") + "_" + Convert.ToDateTime(item.StartDate).ToString("MMM") + "_" + Convert.ToDateTime(item.EndDate).ToString("MMM") + "_" + item.TimeZone);
+
+
+                        <div class="col-md-11 bg-box-grey" id="bg-box-grey1">
+                            <div class="row">
+                                <div class="col-xxl-5">
+                                    <div class="form-check">
+                                        <div class="checkbox-wrapper-16">
+
+
+                                            @if (index == 0)
+                                            {
+                                                <input class="checkbox-input form-check-input custom-checkbox chb" cttype="@item.Type" ctprice="@item.Price" ctcurrency="@item.Currency" checked="checked" type="checkbox" price="@fee" location="@item.Location" traingmode="@item.Mode" asign="@(item.TrainerBatchId ?? 0)" name="rdoGroupTraining" value="@DateShedule" aria-label="@DateShedule" />
+
+                                            }
+                                            else
+                                            { <input class="checkbox-input form-check-input custom-checkbox chb" cttype="@item.Type" ctprice="@item.Price" ctcurrency="@item.Currency" type="checkbox" price="@fee" location="@item.Location" traingmode="@item.Mode" asign="@(item.TrainerBatchId ?? 0)" name="rdoGroupTraining" value="@DateShedule" aria-label="@DateShedule" />
+
+                                            }
+
+
+                                            <label class="form-check-label target-class" for="flexCheckDefault">
+                                                <i class="fa-regular fa-calendar-check"></i>
+                                                &nbsp;@MvcHtmlString.Create(string.Format("{0} - {1} {2}", item.StartDate.GetValueOrDefault().ToString("dd"), item.EndDate.GetValueOrDefault().ToString("dd MMM"), WeekEnd))
+
+                                                <br />
+                                                @if (item.Location == "Online")
+                                                {
+                                                    <span> <i class="fas fa-laptop online-icon"></i> @item.Location </span>
+                                                }
+                                                else
+                                                {
+                                                    <span> <i class="fa-solid fa-location-dot"></i> <b> @item.Location</b></span>
+                                                }
+                                                @if (!string.IsNullOrEmpty(item.Location) && item.Location != "Online")
+                                                {<sup>&#9841;</sup>
+                                                }
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="col-xxl-7">
+                                    <div class="sec-time-hour">
+                                    <span class="i-icon"><i class="far fa-clock"></i></span>&nbsp;<p class="target-class tag">    @MvcHtmlString.Create(string.Concat(Convert.ToDateTime(item.StartTime).ToString("hh:mm tt"), " - ", Convert.ToDateTime(item.EndTime).ToString("hh:mm tt"), " " + item.TimeZone))</p>
+                                    @if (!string.IsNullOrEmpty(item.StartTime) && !string.IsNullOrEmpty(item.EndTime))
+                                    {
+                                        if (item.ToatlHour == "04:00")
+                                        {
+                                            <p class="target-class time-class">  <span class="i-icon"><img src="~/assets/CourseImagesNew/ClockClockwise.svg" /></span> <span class="space-shift">(4 Hours/Day)</span></p>
+                                        }
+                                        else
+                                        { <p class="target-class time-class">  <span class="i-icon"><img src="~/assets/CourseImagesNew/ClockClockwise.svg" /></span>  <span class="sapce-shift">(8 Hours/Day)</span></p>
+
+                                        }
+
+                                    }
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        @*<div class="col-md-3">
+
+
+                            </div>*@
+                        if (!string.IsNullOrEmpty(GetGtrdate))
+                        {
+                            <div class="col-md-11 text-center guaranted-to-run">
+                                <p>Guaranteed-to-Run</p>
+                            </div>
+                        }
+
+                    }
+                }
+
+            </div>
+            index = index + 1;
+        }
+
+
+
+        TempData["CourseShedule"] = DateSheduleList;
+    }
+    else
+    {
+        <div class="mt-5 mb-5">
+            @*<b class="w-100" style="cursor:pointer !important;" onclick="getDateOnRequestForm(@Id,'@NewCourseName',@VId,'@country')" data-toggle="modal" data-target="#DateOnrequestRegistraion">
+                    Date On Request
+                </b>*@
+            <b class="w-100" style="cursor:pointer !important;" id="ctDateOnRequest">
+                Date On Request
+            </b>
+        </div>
+    }
+
+}
+else
+{
+    <div class="mt-5 mb-5">
+        <b class="w-100" style="cursor:pointer !important;" id="ctDateOnRequest">
+            Date On Request
+        </b>
+    </div>
+}
+<input type="hidden" id="hdnhidesh" value="@hdnhidesh" />
+<script>
+    //var checkboxes = document.querySelectorAll('.custom-checkbox');
+    //$(".chb").change(function () {
+    //    $(".chb").prop('checked', false);
+    //    $(this).prop('checked', true);
+    //    var location = $("input[name='rdoGroupTraining']:checked").attr("traingmode");
+    //    $("#btnct").hide();
+    //    $("#btngt").hide();
+    //    if (Number(location) == 1) {
+    //        $("#btnct").show();
+
+    //    } else {
+    //        $("#btngt").show();
+
+    //    }
+    //   // $(".target-class").css("color", "");
+    //    //var column = this.closest('.col-md-3');
+    //   // var paragraph = column.querySelector('.target-class'); // Find the paragraph in the same column
+    //    //if (this.checked) {
+    //       // paragraph.style.color = '#0694D1'; // Change color to blue
+    //   // } else {
+    //       /// paragraph.style.color = ''; // Reset to default color (or specify another default color)
+    //   // }
+
+    //    var ctype = $(this).attr("cttype");
+    //    if (ctype === "4") {
+    //        var ctprice = $(this).attr("ctprice");
+    //        var ctcurrency = $(this).attr("ctcurrency");
+    //        $(".gt").hide();
+    //        $("#spnctprice").html(ctprice);
+    //        $("#ctcur").html(ctcurrency);
+    //        $(".ct").show();
+    //    } else {
+    //        $(".gt").show();
+    //        $(".ct").show();
+    //    }
+
+    //});
+</script>
+
+
+
+<style>
+
+    #group-detail .col-md-7 {
+        width: 55%;
+    }
+
+    #group-detail span b {
+        padding-left: 7px;
+        font-weight: 700;
+    }
+
+    #group-detail .col-md-2 {
+        margin-top: 30px;
+    }
+
+    #group-detail .col-md-6 .tag {
+        font-size: 15px !important;
+        color: #22262A;
+    }
+
+    #group-detail .col-md-6 .time-class {
+        font-size: 15px !important;
+        padding-top: 4px;
+        color: #22262A;
+    }
+
+
+    .bg-box-grey {
+        border-radius: 8px;
+        background: #f4f4f4;
+        padding: 15px 12px;
+    }
+
+    .i-icon i {
+        color: #22262A;
+    }
+
+    .time-class .i-icon img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .col-md-6 .time-class {
+        padding-left: 0px;
+        margin-left: -1px;
+    }
+
+    .bg-box-grey .col-md-6 .form-check-input:checked {
+        background-color: #0694d1;
+        border-radius: 50%;
+        border-color: #0d6efd;
+        /*  position: absolute;*/
+        /* left: 23px; */
+        z-index: 99999999;
+        margin-left: -43px;
+        margin-top: 17px;
+        position: relative;
+        border: 1px solid #000;
+        border: hidden;
+        width: 18px;
+        height: 18px;
+    }
+
+
+        .bg-box-grey .col-md-6 .form-check-input:checked .bg-box-grey {
+            border: 1px solid #0694d1 !important;
+        }
+
+    .bg-box-grey .col-md-6 .form-check-input {
+        background-color: #0694d1;
+        border-radius: 50%;
+        border-color: #0d6efd;
+        z-index: 99999999;
+        margin-left: -44px;
+        margin-top: 17px;
+        position: relative;
+    }
+
+    .bg-box-grey:hover {
+        border: 1px solid #0694d1;
+    }
+
+
+    .bg-box-grey {
+        border: 1px solid #dedede !important;
+        box-shadow: 0px 4px 4px 0px rgba(209, 209, 209, 0.25);
+    }
+
+    #group-detail .form-check-input:checked[type=checkbox] {
+    }
+
+
+    #course-pages #group-detail .form-check-label {
+        padding-left: 0px !important;
+    }
+
+
+    .visible-scroll {
+        padding: 0px 20px;
+    }
+
+
+    .form-check-input:checked[type=checkbox] {
+        background-image: url(data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10l3 3l6-6'/%3e%3c/svg%3e) !important;
+    }
+
+
+    .space-shift {
+        padding-left: 1.7px;
+    }
+
+    .bg-box-grey:hover {
+        border: 1px solid #0694d1 !important;
+        cursor: pointer;
+    }
+
+    #course-pages #group-detail .form-check-label:hover {
+        cursor: pointer;
+    }
+
+    /*resposnive*/
+
+    @@media only screen and (min-width:320px) and (max-width:480px) {
+
+        #group-detail .col-md-7 {
+            width: 100%;
+        }
+
+
+        #group-detail .form-check-label {
+            font-size: 18px !important;
+        }
+
+
+        #group-detail .col-md-7 .col-md-6:nth-child(2) {
+            margin-left: 12px;
+            margin-top: 5px;
+        }
+
+        .i-icon img {
+            display: none;
+        }
+
+        .space-shift {
+            margin-left: -20px;
+        }
+
+        .bg-box-grey .col-md-6 .form-check-input:checked {
+            width: 19px;
+            height: 19px;
+            top: 26px;
+        }
+
+
+
+        #group-detail .col-md-6 .tag {
+            padding-left: 3px;
+        }
+
+        #group-detail .col-md-2 {
+            margin-top: 22px;
+            padding-left: 50px;
+            margin-bottom: 10px;
+        }
+
+
+        #course-pages #group-detail .form-check-label {
+            margin-left: -12px;
+        }
+    }
+
+
+    @@media only screen and (min-width:720px) and (max-width:1024px) {
+
+        #group-detail .col-md-7 {
+            width: 74%;
+        }
+
+        #group-detail .form-check-label {
+            font-size: 18px !important;
+        }
+    }
+
+
+    @@media only screen and (min-width:1190px) and (max-width:1390px) {
+
+        #group-detail .col-md-7 {
+            width: 66%;
+        }
+    }
+</style>
+
+<script>
+
+    $(document).ready(function () {
+        // Initially hide the checkbox inputs
+         $('.bg-box-grey .chb').hide();
+ $(".chb").prop('checked', false);
+        // // Ensure the first bg-box-grey is always checked initially
+        // var firstBgBoxGrey = $('.bg-box-grey').first();
+        // var firstCheckbox = firstBgBoxGrey.find('.chb');
+        // firstCheckbox.prop('checked', true).show();
+        // firstBgBoxGrey.css('background-color', '#f0faff');
+        // firstBgBoxGrey.attr('style', firstBgBoxGrey.attr('style') + '; border: 1px solid #0694d1 !important;');
+        // firstBgBoxGrey.find('.tag, .time-class, .i-icon i').css('color', '#0694d1');
+        // firstBgBoxGrey.find('.i-icon svg path').css('fill', '#0694d1');
+        // firstBgBoxGrey.find('.time-class .i-icon img').attr('src', '/assets/CourseImagesNew/Vector.svg').css({
+        //     'width': '16.5px',
+        //     'margin-left': '2px'
+        // });
+        // firstBgBoxGrey.find('.space-shift').css('padding-left', '3px'); // Add padding-left
+
+        // Function to update buttons based on the checked input's traingmode
+        function updateButtons() {
+            var location = $("input[name='rdoGroupTraining']:checked").attr("traingmode");
+            $("#btnct").hide();
+            $("#btngt").hide();
+            if (Number(location) == 1) {
+                $("#btnct").show();
+            } else {
+                $("#btngt").show();
+            }
+            if ($(".btngtDateOnRequest").length > 0) {
+                if ($("#group-detail").length > 0) {
+                    $("#btngt").text("Request Price");
+                } else {
+                    $("#btngt").text("Request Price/Date");
+                }
+                $("#btngt").css("width", 326);
+            }
+        }
+
+        // Event handler for bg-box-grey click
+        $('.bg-box-grey').click(function () {
+            // Find the checkbox input within the clicked .bg-box-grey element
+            var checkbox = $(this).find('.chb');
+            $('.i-icon svg path').css('fill', '#22262A');
+            // Uncheck and hide all checkboxes, reset styles
+            $('.bg-box-grey .chb').prop('checked', false).hide();
+            $('.bg-box-grey').css({
+                'background-color': '#f4f4f4', // Reset background color for all elements
+                'border': 'none' // Remove border for all elements
+            });
+            $('.bg-box-grey .tag, .bg-box-grey .time-class, .bg-box-grey .i-icon i').css('color', ''); // Reset text color for all elements
+            $('.bg-box-grey .time-class .i-icon img').attr('src', '/assets/CourseImagesNew/ClockClockwise.svg').css({
+                'width': '',
+                'margin-left': ''
+            }); // Reset image and width
+            $('.bg-box-grey .space-shift').css('padding-left', ''); // Reset padding-left
+
+            // Toggle checkbox visibility and check the clicked checkbox
+            checkbox.show().prop('checked', true);
+            $(this).css('background-color', '#f0faff');
+            $(this).attr('style', $(this).attr('style') + '; border: 1px solid #0694d1 !important;');
+            $(this).find('.tag, .time-class, .i-icon i').css('color', '#0694d1');
+            $(this).find('.i-icon svg path').css('fill', '#0694d1');
+            $(this).find('.time-class .i-icon img').attr('src', '/assets/CourseImagesNew/Vector.svg').css({
+                'width': '16.5px',
+                'margin-left': '2px'
+            });
+            $(this).find('.space-shift').css('padding-left', '3px'); // Add padding-left
+
+  if ($(this).find('.online-training').length == 0) {
+      $("#gtprice").hide();
+      $("#crtprice").show();
+      $("#btngt1").text('Request Price');
+      $(".fee-table").hide();
+      $("#PopupBookNow").text('Request Price');
+      $("#Reservationchbx").hide();
+  }
+  else {
+      $("#gtprice").show();
+      $("#crtprice").hide();
+      $("#btngt1").text('Enroll Now');
+      $(".fee-table").show();
+      $("#PopupBookNow").text('Enroll Now');
+      $("#Reservationchbx").show();
+  }
+            //------------
+            var ctype = $(checkbox).attr("cttype");
+            if (ctype === "4") {
+                var ctprice = $(checkbox).attr("ctprice");
+                var ctcurrency = $(checkbox).attr("ctcurrency");
+                $(".gt").hide();
+                $("#spnctprice").html(ctprice);
+                $("#ctcur").html(ctcurrency);
+                $(".ct").show();
+            } else {
+                $(".gt").show();
+                $(".ct").show();
+
+                $("#spnctprice").html("");
+                $("#ctcur").html("");
+            }
+            //------------
+            // Update buttons
+            updateButtons();
+        });
+
+        // Event handler for checkbox change
+        $('.chb').change(function () {
+            var bgBoxGrey = $(this).closest('.bg-box-grey');
+            if ($(this).is(':checked')) {
+                bgBoxGrey.css('background-color', '#f0faff');
+                bgBoxGrey.attr('style', bgBoxGrey.attr('style') + '; border: 1px solid #0694d1 !important;');
+                bgBoxGrey.find('.tag, .time-class, .i-icon i').css('color', '#0694d1');
+                bgBoxGrey.find('.time-class .i-icon img').attr('src', '/assets/CourseImagesNew/Vector.svg').css({
+                    'width': '16.5px',
+                    'margin-left': '2px'
+                });
+                bgBoxGrey.find('.space-shift').css('padding-left', '3px'); // Add padding-left
+            } else {
+                bgBoxGrey.css('background-color', '#f4f4f4'); // Default background color
+                bgBoxGrey.attr('style', bgBoxGrey.attr('style').replace('border: 1px solid #0694d1 !important;', ''));
+                bgBoxGrey.css('border', 'none'); // Remove border
+                bgBoxGrey.find('.tag, .time-class, .i-icon i').css('color', ''); // Reset text color
+                bgBoxGrey.find('.time-class .i-icon img').attr('src', '/assets/CourseImagesNew/ClockClockwise.svg').css({
+                    'width': '',
+                    'margin-left': ''
+                }); // Reset image and width
+                bgBoxGrey.find('.space-shift').css('padding-left', ''); // Reset padding-left
+            }
+
+            // Update buttons
+            updateButtons();
+        });
+
+        // Initial call to update buttons based on the initially checked input
+        updateButtons();
+    });
+
+
+
+</script>
+
+
+
+

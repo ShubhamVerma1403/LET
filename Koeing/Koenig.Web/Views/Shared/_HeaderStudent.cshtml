@@ -1,0 +1,1245 @@
+﻿@{
+    Koenig.Web.Helpers.SessionHelper sessionHelper = new SessionHelper();
+    var src = !string.IsNullOrEmpty(Model.ProfilePath) ? Url.Content("~/CourseContent/ProfilePictures/" + Model.ProfilePath) : Url.Content("~/assets/newimages/header-profile.svg");
+    src = Url.Content("~/assets/newimages/header-profile.svg");
+    string file = Server.MapPath("~/App_Data/MeneData.json");
+    string Json = System.IO.File.ReadAllText(file);
+    System.Web.Script.Serialization.JavaScriptSerializer ser = new System.Web.Script.Serialization.JavaScriptSerializer();
+    var _Model = ser.Deserialize<Koenig.Web.Models.ParentMenu>(Json);
+    //string country = SelectHelper.GetCountryName();
+}
+<!-- Start Header Top Area -->
+<!---------New Header------>
+
+<style>
+    .EditProfileBtn {
+        border-radius: 25px;
+        border: 1px solid #0694D1;
+        color: #0694D1 !important;
+        padding: 0px 8px !important;
+        background-color: #fff;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.5s ease-in-out;
+        margin-right: 20px;
+    }
+
+    .FAQBtn {
+        border-radius: 25px;
+        border: 1px solid #0694D1;
+        color: #0694D1;
+        padding: 0px 15px !important;
+        background-color: #fff;
+        height: 38px;
+        width: 83px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: 0.5s ease-in-out;
+    }
+
+        .EditProfileBtn:hover, .FAQBtn:hover {
+            background-color: #0694D1;
+            color: #fff !important;
+        }
+
+        .EditProfileBtn p, .FAQBtn p {
+            color: #0694D1;
+            font-size: 15px !important;
+        }
+
+    .phoneDFlex {
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        margin-top: 15px;
+    }
+
+        .phoneDFlex div:nth-child(1) {
+            margin-right: 13.25px;
+            width: 40.1px;
+        }
+
+        .phoneDFlex div:last-child {
+            width: 100%;
+        }
+
+        .phoneDFlex div:nth-child(1) input {
+            padding: 0px 5px;
+            text-align: center;
+        }
+
+    .arrBtnyrs.hide-important {
+        display: none !important;
+    }
+
+    .mrgn {
+        margin-bottom: 15px;
+    }
+
+    .faqMain {
+        position: fixed;
+        top: 0px;
+        left: 0px;
+        height: 100%;
+        background-color: rgba(0,0,0,0.7);
+        width: 100%;
+        z-index: 999;
+        display: none;
+    }
+
+    .faq-boxx {
+        width: 1100px;
+        max-height: 693.5px;
+        border-radius: 24px;
+        overflow: hidden;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .faqHeader {
+        background-color: #0694D1;
+        padding: 19px;
+        text-align: center;
+        position: relative;
+    }
+
+        .faqHeader button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 22px;
+            right: 20px;
+        }
+
+        .faqHeader h2 {
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 27.48px;
+            color: #fff;
+            text-align: center;
+            margin: 0px !important
+        }
+
+    #accordionExample {
+        background: #fff !important;
+        height: 450px;
+        overflow: auto;
+        border: 1px solid #ddd;
+        border-radius: 24px;
+        padding: 15px;
+    }
+
+    .accordion-button {
+        transition: none;
+        background: #EEF8FF !important;
+        margin-bottom: 15px;
+    }
+
+    .accordion-item {
+        border: none;
+    }
+
+    .bs-example {
+        margin: 0px;
+        padding: 20px;
+        background: #fff;
+    }
+
+    .dropdownCoursess {
+        padding: 8px 12px !important;
+    }
+
+    .upcmingTrselect {
+        display: block;
+        position: relative;
+    }
+
+        .upcmingTrselect button {
+            display: block;
+            position: relative;
+            border: 1px solid #818181;
+            border-radius: 50px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            background-color: #fff;
+            color: #818181;
+            width: 100%;
+            justify-content: center;
+            z-index: 2;
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 100%;
+        }
+
+            .upcmingTrselect button svg {
+                margin-left: 15px;
+            }
+
+    .upcmingTrselect-Drop {
+        background-color: #fff;
+        box-shadow: 0px 15px 9px 0px #2A2A2A40;
+        border-bottom-right-radius: 8px;
+        border-bottom-left-radius: 8px;
+        border-top-left-radius: 26px;
+        border-top-right-radius: 26px;
+        height: 275px;
+        overflow: hidden;
+        width: 100%;
+        position: absolute;
+        top: 0px;
+        z-index: 1;
+        left: 0px;
+        padding-top: 50px;
+        display: none;
+    }
+
+    .upcmingTrselectSrch {
+        width: 100%;
+        position: sticky;
+        top: 0px;
+        height: 40px;
+        margin-top: 11px;
+        padding: 0px 11px;
+    }
+
+        .upcmingTrselectSrch input {
+            border: 1px solid #818181;
+            border-radius: 0px;
+        }
+
+    .upcmingTrselect ul {
+        list-style: none;
+        display: block;
+        padding: 0px;
+        margin: 0px;
+        height: 170px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+        .upcmingTrselect ul li a {
+            font-weight: 400;
+            font-size: 15px !important;
+            line-height: 22px;
+            color: #000000;
+            transition: 0.5s ease-in-out;
+            text-decoration: none;
+            padding: 9px 20px;
+            text-align: left;
+            display: block;
+        }
+
+        .upcmingTrselect ul li:hover a {
+            background-color: #F0FAFF;
+            color: #000000;
+        }
+
+    .crticn {
+        font-size: 20px;
+        margin-right: 15px;
+    }
+
+    .utTextarea {
+        margin-top: 20px;
+        margin-bottom: 16px;
+    }
+
+        .utTextarea textarea {
+            border: 1px solid #DEDEDE;
+            min-height: 125px;
+        }
+
+    .certificateBtn:hover {
+        border: 1px solid #093148 !important;
+    }
+
+    .submitbtn button {
+        padding: 10px 50px;
+        font-weight: 500;
+        font-size: 18px;
+        line-height: 100%;
+    }
+
+    .Selctr {
+        margin-top: 20px;
+    }
+
+        .Selctr label {
+            margin-bottom: 13px;
+            font-weight: 400;
+            font-size: 14px;
+            line-height: 100%;
+        }
+
+    .month-dropdown {
+        width: 240px;
+        border-radius: 14px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: 1px solid #ddd;
+    }
+
+    .month-toggle {
+        background-color: #fff;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .month-menu {
+        padding: 0px 16px;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .year-selector {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        padding: 5px 0px;
+    }
+
+    #upcmingTrselecttw {
+        overflow: unset;
+        height: auto;
+        padding-bottom: 16px;
+    }
+
+    .months {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 10px;
+        justify-items: center;
+    }
+
+    #yearDisplay {
+        box-shadow: 0px 1px 1px 0px #000E330D;
+        background: #fff;
+        padding: 8px;
+        border-radius: 4px;
+        color: #22262A;
+    }
+
+    .months button {
+        border: none;
+        background: #fff;
+        padding: 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.2s;
+        box-shadow: 0px 0.7px 0.7px 0px #000E330D;
+        width: 44px;
+        height: 32px;
+        font-weight: 500;
+        font-size: 15.49px;
+        line-height: 100%;
+        text-align: center;
+        color: #22262A;
+    }
+
+        .months button:hover {
+            background: #F0FAFF;
+            border: 1px solid #8BD9FB;
+        }
+
+        .months button.selected {
+            border: 1px solid #0694D1;
+            background-color: #0694D1;
+            color: #fff;
+        }
+
+    .done-btn {
+        background: #0694D1 !important;
+        color: #fff !important;
+        border: none !important;
+        border-radius: 50px !important;
+        padding: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        margin-top: 16px;
+        width: 100%;
+    }
+
+    .months button.range {
+        background-color: #F0FAFF !important;
+        border: 1px solid #8BD9FB;
+    }
+
+    .months button.edge {
+        border: 1px solid #0694D1 !important;
+        background-color: #0694D1 !important;
+        color: #fff !important;
+    }
+
+    .arrBtnyrs {
+        background: #fff !important;
+        cursor: pointer;
+        padding: 0px;
+        width: fit-content;
+        border-radius: 50%;
+        box-shadow: 0px 0.7px 0.7px 0px #000E330D;
+        width: 40px;
+        height: 40px;
+        color: #000000;
+        width: 40px !important;
+        height: 40px;
+        color: #000000 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center;
+        border: none !important
+    }
+
+        .arrBtnyrs svg {
+            margin: 0px !important;
+        }
+
+    @@media(max-width:1025px) {
+        .faq-boxx {
+            width: 95%;
+        }
+    }
+</style>
+<section id="lgMenu">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="logoMain">
+                    <div class="logoDiv">
+                        <a href="/" name="link" aria-label="link to home page"> <img src="~/assets/newimages/koenig-logo.svg" alt="koenig-logo" width="129" height="45" loading="lazy" /></a>
+                    </div>
+                </div>
+            </div>
+            @*<div class="col-auto">
+                    <div class="logo30yearMain">
+                        <div class="logo30yearDiv">
+                            <img src="~/assets/newimages/koenig-30-yrs-logo.png" width="120" height="25" alt="logo-30-years" loading="lazy" />
+                        </div>
+                    </div>
+                </div>*@
+            <div class="col">
+                <div class="navLinks">
+                    <ul>
+                        <li class="dropdownCourses dropTrigger" id="dropTrigger">
+                            <a href="https://www.koenig-solutions.com/corporate-it-training-courses" target="_blank" name="link" aria-label="link to all courses" id="courseLink" class="dropdownCoursess">Explore All Courses  @*<i class="fa-solid fa-angle-down"></i>*@ </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+
+
+
+            <div class="col-auto Student-nav">
+                <div class="d-flex align-items-center">
+                    <div id="VideoDiv">
+                        <a href="javascript:void(0)" name="link" aria-label="link to email" class="btn-rounded-border-icon LETVideo" id="openModal" data-bs-toggle="modal" data-bs-target="#getLETVideo" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('LET Video Clicked', 'LET Video Clicked', 'LET Video Clicked')"><span>How LET Works</span> <i class="fa-solid fa-circle-play"></i></a>
+                        @Html.Hidden("LetVideoLink", "")
+                        @{ var link = Model != null && Model.StudentAssignment != null && Model.StudentAssignment.Mode == "1" ? "https://youtube.com/embed/atWY5l7hzg0" : "https://www.youtube.com/embed/B8VhT4JgzAA"; }
+                    </div>
+                    <!--<button id="playVideoBtn">Play Video</button>-->
+
+                    <!-- Video element -->
+                    <!--<video id="videoPlayer" width="640" height="360" controls style="display:none;">
+                      
+                    </video>-->
+                    <div class="navLinks">
+                        @*  <p class="EditProfileBtn"> Edit Your Profile </p>*@
+                        <a href="" class="dropdown-item EditProfileBtn" data-bs-toggle="modal" id="EditProfilebtn" data-bs-target="#popupEditProfile" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Edit your Profile clicked','Edit your Profile clicked','Edit your Profile clicked')">Edit your Profile</a>
+                    </div>
+
+                    <div class="navLinks">
+                        <p class="FAQBtn" onclick="faqPop();"> FAQ </p>
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-auto text-center">
+                <div><span class="text-theme-blue">Welcome</span></div>
+                <div><span id="studentName"><b>@sessionHelper.Name</b></span></div>
+                <div class="d-flex align-items-center"><small>(</small><small id="lblLearnerID" class="cls-lblLearnerID lblLearnerID"></small><small>)</small></div>
+            </div>
+
+            <div class="col-auto" style="text-align:right">
+                <a class="dropdown-toggle btn-profile-dropdown" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="@src" /><i class="fa-solid fa-chevron-down"></i>
+                </a>
+
+                @*<a href="@src" target="_blank" id="clientProfilePic1" onclick="commonLOG('Profile pic clicked','Profile pic clicked','Profile pic clicked')">
+                        <img src="@src" width="30" id="clientProfilePic" class="float-left">
+                    </a>*@
+
+                <div class="dropdown">
+                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <li>
+                            <a href="" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#popupChangePassword" data-bs-backdrop="static" data-bs-keyboard="false">Change Password</a>
+                        </li>
+                        <li class="Student-nav">
+                            <a href="javascript:void(0);" class="dropdown-item beforeTrainingShow" style="display:none;"  onclick="openUpcomingRequirements()">Upcoming Requirements</a>
+                        </li>
+
+                        @*<li>
+                                <a href="" class="dropdown-item dropdown-Upcoming" data-bs-toggle="modal" data-bs-target="#popupUpcomingReq" data-bs-backdrop="static" data-bs-keyboard="false">Upcoming Requirements</a>
+                            </li>*@
+                        @*<li>
+                                <a href="" class="dropdown-item" data-bs-toggle="modal" id="EditProfilebtn" data-bs-target="#popupEditProfile" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Edit your Profile clicked','Edit your Profile clicked','Edit your Profile clicked')">Edit your Profile</a>
+                            </li>
+                            <li>
+                                <a href="" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#popupUpdateSecondaryEmail" data-bs-backdrop="static" data-bs-keyboard="false">Update Secondary Email</a>
+                            </li>*@
+                        <li>
+                            <a href="" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#PopUpRateYourEnq" data-bs-backdrop="static" data-bs-keyboard="false">
+                                Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section id="SmMenu">
+    <div class="container-fluid">
+        <div class="row align-items-center smhtWebinar">
+            <div class="col-auto">
+                <div class="logoMain">
+                    <div class="logoDiv">
+                        <a href="/" name="link" aria-label="link to home page"> <img src="~/assets/newimages/koenig-logo.svg" alt="koenig-logo" width="129" height="45" loading="lazy" /></a>
+                    </div>
+                </div>
+            </div>
+            @*<div class="col-6 col-sm-auto">
+                    <div class="logo30yearMain">
+                        <div class="logo30yearDiv">
+                            <img src="~/assets/newimages/koenig-30-yrs-logo.png" width="120" height="25" alt="logo-30-years" loading="lazy" />
+                        </div>
+                    </div>
+                </div>*@
+            <div class="col-auto webAllCrs dropTrigger">
+                <a href="https://www.koenig-solutions.com/corporate-it-training-courses" target="_blank" name="link" aria-label="link to all courses" id="courseLink" class="dropdownCoursess w-100">Explore All Courses  </a>
+            </div>
+
+            <div class="col-auto dropTrigger">
+                <a href="javascript:void(0)" name="link" aria-label="link to email" class="btn-rounded-border-icon w-100 LETVideo" id="openModal" data-bs-toggle="modal" data-bs-target="#getLETVideo" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('LET Video Clicked', 'LET Video Clicked', 'LET Video Clicked')"><span class="w-100">How LET Works</span> <i class="fa-solid fa-circle-play"></i></a>
+            </div>
+            <div class="col-auto webedtprfl Student-nav">
+                <div class="d-flex align-items-center">
+                    <div class="navLinks smrtmrgin">
+                        @*<p class="EditProfileBtn"> Edit Your Profile </p>*@
+                        <a href="" class="dropdown-item EditProfileBtn" data-bs-toggle="modal" id="EditProfilebtn" data-bs-target="#popupEditProfile" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Edit your Profile clicked','Edit your Profile clicked','Edit your Profile clicked')">Edit your Profile</a>
+                    </div>
+
+                    <div class="navLinks">
+                        <p class="FAQBtn" onclick="faqPop();"> FAQ </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+        <div class="row align-items-center mt-2 pb-3">
+            <div class="col wenrCrnterTextSm">
+                <div><span class="text-theme-blue webfntSm">Welcome</span></div>
+                <div><span><b class="webfntSmsev">@sessionHelper.Name</b></span></div>
+                <div class="d-flex align-items-center jcc webfntSm"><small>(</small><small id="lblLearnerID" class="cls-lblLearnerID lblLearnerID"></small><small>)</small></div>
+            </div>
+
+            <div class="col-auto">
+                <a class="dropdown-toggle btn-profile-dropdown" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="~/assets/newimages/header-profile.svg" /><i class="fa-solid fa-chevron-down"></i>
+                </a>
+
+                <div class="dropdown">
+                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <li>
+                            <a href="" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#popupChangePassword" data-bs-backdrop="static" data-bs-keyboard="false">Change Password</a>
+                        </li>
+                        <li class="Student-nav">
+                            <a href="" class="dropdown-item beforeTrainingShow" data-bs-toggle="modal" data-bs-target="#popupUpCmingRequirments" data-bs-backdrop="static" data-bs-keyboard="false">Upcoming Requirements </a>
+                        </li>
+                        @*<li>
+                                <a href="" class="dropdown-item" data-bs-toggle="modal" id="EditProfilebtn" data-bs-target="#popupEditProfile" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Edit your Profile clicked','Edit your Profile clicked','Edit your Profile clicked')">Edit your Profile</a>
+                            </li>
+                            <li>
+                                <a href="" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#popupUpdateSecondaryEmail" data-bs-backdrop="static" data-bs-keyboard="false">Update Secondary Email</a>
+                            </li>*@
+                        <li>
+                            <a href="" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#PopUpRateYourEnq" data-bs-backdrop="static" data-bs-keyboard="false">
+                                Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="getLETVideo" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true" onhidden="stopVideo()">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">How LET works</h6>
+                <button type="button" class="btn-close" id="closeButton" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="LETVideo">
+                <div id="video-container">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div id="upcomingRequirementsContainer"></div>
+
+@*Popup for upcoming Requiremnt*@
+
+<!---------Header------>
+<div class="primary-clr">
+    <div class="container-fluid">
+        <div class="row">
+            @using (Ajax.BeginForm("RequestAssistance", "StudentDetail",
+            new AjaxOptions
+            {
+                OnSuccess = "AssistanceSubmitted",
+                HttpMethod = "Post",
+                OnBegin = "ShowLoader",
+                OnComplete = "HideLoader",
+                InsertionMode = InsertionMode.Replace,
+            }))
+            {
+                <div class="modal fade" id="ModalAssistance" tabindex="-1" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel"></h5>
+                                <button type="button" onclick="clear()" id="btnclose" class="close" data-bs-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <textarea name="_fbAsst_student-feedback" placeholder="Type here.." id="_fbAsst_student-feedback" style="width:100%;" rows="8"></textarea>
+                                <input type="hidden" name="_fbAsst_aid" id="_fbAsst_aid" value="" />
+                                <input type="hidden" name="_fbAsst_tid" id="_fbAsst_tid" value="" />
+                                <input type="hidden" name="_fbAsst_clientId" id="_fbAsst_clientId" value="" />
+                                <input type="hidden" name="_fbAsst_clientEmail" id="_fbAsst_clientEmail" value="" />
+                                <input type="hidden" name="_fbAsst_cceEmail" id="_fbAsst_cceEmail" value="" />
+                                <input type="hidden" name="_fbAsst_TrainerType" id="_fbAsst_TrainerType" value="" />
+                                <input type="hidden" name="_fbAsst_scid" id="_fbAsst_scid" value="" />
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" onclick="commonLOG('Feedback submitted via Need Assistance via LET','Feedback submitted via Need Assistance via LET','LET')">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+
+    <script>
+        function showhidprof() {
+            var prf = document.getElementById('smprof');
+            var mrgn = document.getElementById('responsive-class');
+            var stle = document.getElementsByClassName('profile-icon')[0];
+            if (prf.style.display === "block") {
+                prf.style.display = "none";
+                prf.style.position = "absolute";
+                prf.style.width = "100%";
+                prf.style.left = "0px";
+                prf.style.backgroundColor = "#fff";
+                mrgn.style.margin = "0px";
+                mrgn.style.position = "static";
+                stle.style.position = "static";
+            } else {
+                prf.style.display = "block";
+            }
+        }</script>
+
+    @using (Ajax.BeginForm("ChangePassword", "StudentDetail",
+new AjaxOptions
+{
+    OnSuccess = "ReferenceSaved",
+    OnFailure = "ReferenceThrownException",
+    HttpMethod = "Post",
+    OnBegin = "ShowLoader",
+    OnComplete = "HideLoader",
+    InsertionMode = InsertionMode.Replace,
+}
+)
+)
+    {
+        <div class="modal fade" id="popupChangePassword" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+            <div class="modal-dialog modal-custom-width-355 modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Change Password</h5>
+                        <button type="button" class="btn-close popup-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-1">
+                                    <input type="password" required name="old-password" id="old-password" class="did-floating-input th-input-custom" placeholder="" />
+                                    <label class="did-floating-label">Old Password <span class="required-text">*</span></label>
+                                </div>
+                                <div class="mb-1">
+                                    <input type="password" required id="new-password" name="new-password" class="did-floating-input th-input-custom" placeholder="" />
+                                    <label class="did-floating-label">New Password <span class="required-text">*</span></label>
+                                </div>
+                                <div class="mb-1">
+                                    <input type="password" required id="confirm-password" name="confirm-password" class="did-floating-input th-input-custom" placeholder="" />
+                                    <label class="did-floating-label">Confirm Password <span class="required-text">*</span></label>
+                                </div>
+                                <div class="text-center mt-1">
+                                    <button type="submit" class="btn btn-new-wide">Submit</button>
+                                    <input type="hidden" name="chg-pwd-clientID" value="@Model.StudentAssignment.ClientId" />
+                                    <input type="hidden" name="chg-pwd-Email" value="@Model.StudentAssignment.StdEmail" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @using (Ajax.BeginForm("SubmitSecondaryEmail", "StudentDetail",
+     new AjaxOptions
+     {
+         OnSuccess = "HeaderCommonMsg",
+         OnFailure = "HeaderCommonMsg",
+         HttpMethod = "Post",
+         OnBegin = "ShowLoader",
+         OnComplete = "HideLoader",
+         InsertionMode = InsertionMode.Replace,
+     }
+)
+)
+    {
+        <div class="modal fade" id="popupUpdateSecondaryEmail" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Update Secondary Email Address</h5>
+                        <button type="button" class="btn-close popup-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        @Html.AntiForgeryToken()
+                        <div class="row">
+                            <div class="mb-1">
+                                <input type="email" name="secondaryEmail" id="secondaryEmail" class="did-floating-input th-input-custom" placeholder="" />
+                                <label class="did-floating-label">Secondary Email <span class="required-text">*</span></label>
+                            </div>
+                            <div class="mb-1">
+                                <input type="email" id="confirmSecondaryEmail" name="confirmSecondaryEmail" class="did-floating-input th-input-custom" placeholder="" />
+                                <label class="did-floating-label">Confirm Secondary Email <span class="required-text">*</span></label>
+                            </div>
+                            <div class="text-center mt-1">
+                                <button type="submit" class="btn btn-new-wide" id="btnSubmitSecondaryEmail">Submit</button>
+                                <input type="hidden" name="sec-stdid-upd" value="@Model.StudentAssignment.ClientId" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                        <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="modal fade" id="popupEditProfile" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-custom-width-355 modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit your Profile</h5>
+                    <button type="button" class="btn-close popup-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    @Html.AntiForgeryToken()
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <input type="text" name="studentProfileName" id="studentProfileName" class="did-floating-input th-input-custom" value="@sessionHelper.Name" placeholder="" />
+                                <label class="did-floating-label">Name <span class="required-text">*</span></label>
+                                <span id="nameError" style="color:red; "></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3 drop">
+                                <div class="input-group">
+                                    <select name="country" id="country" class="form-select th-input-custom">
+                                        @foreach (var country in Model.ListCountry)
+                                        {
+                                            <option value="@country.Value" @(country.Selected ? "selected" : "")>@country.Text</option>
+                                        }
+                                    </select>
+                                    <label class="user-label">Country </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <input type="text" name="studentCompanyName" id="studentCompanyName" class="did-floating-input th-input-custom" value="@Model.CompanyName" placeholder="" />
+                                <label class="did-floating-label">Company Name</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <input type="text" name="studentDesignationName" id="studentDesignationName" class="did-floating-input th-input-custom" value="@Model.Designation" placeholder="" />
+                                <label class="did-floating-label">Designation</label>
+                                <span id="designationError" style="color:red; "></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <input type="text" name="studentSecondaryEmail" id="studentSecondaryEmail" class="did-floating-input th-input-custom" value="@sessionHelper.SecondaryEmail" placeholder="Your Secondary Email" />
+                                <label class="did-floating-label">Your Secondary Email</label>
+
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <input type="text" name="studentSecondaryEmail" id="studentCSecondaryEmail" class="did-floating-input th-input-custom" value="@sessionHelper.SecondaryEmail" placeholder="Confirm Secondary Email" />
+                                <label class="did-floating-label">Confirm Secondary Email</label>
+                                @*<span id="nameError" style="color:red; "></span>*@
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <p>Update your Phone to help us communicate urgent information related to your training.</p>
+                                <div class="phoneDFlex">
+                                    <div>
+                                        <input type="text" name="studentPhone" id="studentPhonecode" class="did-floating-input th-input-custom" value="@Model.StudentAssignment.TelCode" placeholder="+91" />
+                                    </div>
+                                    <div>
+                                        <input type="text" name="studentPhone" id="studentPhone" class="did-floating-input th-input-custom" value="@Model.StudentAssignment.TelNo" placeholder="Phone Number" />
+                                        <label class="did-floating-label">Phone Number</label>
+                                        <span id="nameError" style="color:red; "></span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        @if (Model.StudentAssignment.Mode != "21" && Model.StudentAssignment.Mode != "23" && Model.StudentAssignment.Mode != "-9999")
+                        {
+                            <div class="col-md-6">
+                                <div class="mb-1 ">
+                                    <p class="mrgn">
+                                        Your Preferred Language (we will try to
+                                        allocate a trainer who speaks your language)
+                                    </p>
+                                    <span id="spnPreferedLang">
+
+                                    </span>
+                                    @*<input type="text" name="studentlang" id="studentlang" class="did-floating-input th-input-custom" value="" placeholder="English" />
+                                        <span id="nameError" style="color:red; "></span>*@
+                                </div>
+                            </div>
+
+                        }
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label>Upload Image</label>
+                                <input type="file" name="profileImage" id="profileImage" class="form-control th-input-custom" accept="image/*" />
+                                <span id="fileError" style="color:red; "></span>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="text-center mt-4">
+                                <p id="emailError" style="color:red; "></p>
+                                <button type="submit" class="btn btn-new-wide" id="btnEditProfileSubmit">Submit</button>
+                                <input type="hidden" id="sec-stdid-upd1" name="sec-stdid-upd1" value="@Model.StudentAssignment.ClientId" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3" id="fileInfo" style="margin-top:10px; display:none;font-size:13px;">
+                                <span style="color: #0793d1;">File selected:</span><br />
+                                <span id="stfileName" style="margin-right:10px;"></span>
+                                <button type="button" id="cancelButton" class="btn btn-link btn-sm" style="padding: 0; font-size: 14px; color: red;">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="text-align:center;display:none;" id="f2">
+                    <a href="javascript:void()" id="_btnNewSub" class="btn-block">Processing <img src="../img/ajax-loader.gif" /></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<a href="" class="" data-bs-toggle="modal" data-bs-target="#msgUpdateSuccess" data-bs-backdrop="static" data-bs-keyboard="false" style="display:none;"></a>
+<div class="modal fade modal-request-success" id="msgUpdateSuccess" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="text-center">
+                    <h2 class="mb-0"><i class="fa-regular fa-circle-check mr-10 text-success"></i></h2>
+                    <p>Updated Successfully</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="" class="" data-bs-toggle="modal" data-bs-target="#msgUpdateSuccessFeedback" data-bs-backdrop="static" data-bs-keyboard="false" style="display:none;"></a>
+<div class="modal fade modal-request-success" id="msgUpdateSuccessFeedback" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <div class="text-center">
+                    <h2 class="mb-0"><i class="fa-regular fa-circle-check mr-10 text-success"></i></h2>
+                    <p>Request Submitted Successfully</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.js"></script>
+
+
+<script type="text/javascript">
+
+    //var yearDisplay = document.getElementById('yearDisplay');
+    //yearDisplay.innerText = currentYear;
+    //updatePrevButtonState(currentYear);
+
+    function faqPop() {
+        document.getElementById('faqMain').style.display = 'block';
+    }
+    function faqPopClose() {
+        document.getElementById('faqMain').style.display = 'none';
+    }
+
+
+
+    try {
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "lk2ogvcvsb");
+    } catch (error) {
+        console.error("Error loading Clarity script:", error);
+    }</script>
+
+<script>
+    function HeaderCommonMsg(response) {
+        if (response.status == "Success") {
+            $(".close").click();
+            $(".popup-close").click();
+            UpdatePopup();
+           // bootbox.alert(response.message);
+        } else {
+            bootbox.alert(response.message);
+        }
+    }
+
+    function UpdatePopup() {
+        $('#msgUpdateSuccess').modal('show');
+
+
+        setTimeout(function () {
+            $('#msgUpdateSuccess').modal('hide');
+        }, 5000);
+    }
+
+    function UpdateFeedbackPopup() {
+        $('#msgUpdateSuccessFeedback').modal('show');
+
+
+        setTimeout(function () {
+            $('#msgUpdateSuccessFeedback').modal('hide');
+        }, 5000);
+    }
+
+    function stopVideoOnModalClose() {
+        var videoIframe = document.getElementById('yt-player');
+        if (videoIframe && videoIframe.src) {
+            videoIframe.src = '';
+        }
+    }
+
+    var modal = document.getElementById('getLETVideo');
+    modal.addEventListener('hidden.bs.modal', stopVideoOnModalClose);
+    modal.addEventListener('shown.bs.modal', resetVideoOnModalOpen);
+
+    function resetVideoOnModalOpen() {
+        var videoIframe = document.getElementById('yt-player');
+        if (videoIframe) {
+            videoIframe.src = $("#LetVideoLink").val();;
+        }
+    }
+
+    function AssistanceSubmitted(response) {
+        if (response.Status == "Success") {
+            $(".close").click();
+            $("#_fbAsst_student-feedback").val("");
+            bootbox.alert("Your request has been received. Koenig Team will resolve as soon as possible.");
+        } else {
+            bootbox.alert("Oops! Something went wrong");
+        }
+    }
+
+    $(function () {
+        $('#btnEditProfileSubmit').on('click', function () {
+
+            commonLOG('Profile updated', 'Profile updated', 'Profile updated');
+
+            var name = $('#studentProfileName').val();
+            var country = $('#country').val();
+            var countryName = $('#country option:selected').text();
+            var lang = $('#StudentLang option:selected').val();
+            var profileImage = $('#profileImage')[0].files[0];
+            var secStdIdUpd = $("#sec-stdid-upd1").val();
+            var Company = $("#studentCompanyName").val();
+            var designation = $("#studentDesignationName").val();
+            var telCode = $("#studentPhonecode").val();
+            var telNumber = $("#studentPhone").val();
+            var mode = '@Model.StudentAssignment.Mode';
+            var isImageUpdate = false;
+
+            var secondaryEmail = $("#studentSecondaryEmail").val();
+            var csecondaryEmail = $("#studentCSecondaryEmail").val();
+
+            if ($('#fileInfo').is(':hidden')) {
+                isImageUpdate = true;
+                profileImage = '';
+            }
+            else
+            {
+                if (profileImage != undefined && profileImage != null && profileImage != '') {
+                    isImageUpdate = true;
+                }
+                else {
+                    isImageUpdate = false;
+                }
+            }
+
+    lang = lang == undefined ? 0 : lang;
+
+            $('#nameError').text('');
+            $('#fileError').text('');
+            $('#emailError').text('');
+
+
+            var isValid = true;
+
+            if (!name.trim()) {
+                $('#nameError').text('Name is required.');
+                isValid = false;
+            }
+
+            if (!profileImage) {
+
+            }
+            else {
+                var validExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+                var imageExtension = profileImage.name.split('.').pop().toLowerCase();
+                if ($.inArray(imageExtension, validExtensions) == -1) {
+                    $('#fileError').text('Please upload a valid image file (jpg, jpeg, png, gif).');
+                    isValid = false;
+                }
+            }
+
+             if(secondaryEmail != csecondaryEmail){
+                 isValid=false;
+                 $("#emailError").text('Email and confirm email did not match.');
+            }
+            else if (secondaryEmail && ( secondaryEmail.indexOf("") === -1 || secondaryEmail.indexOf(".") === -1 || secondaryEmail.indexOf("@@") === -1)) {
+                 document.getElementById("emailError").textContent = "Please enter a valid Email Address.";
+                isValid = false;
+            }
+
+
+            if (!isValid) {
+                return false;
+            }
+
+            var formData = new FormData();
+            formData.append('studentName', name);
+            formData.append('country', country);
+            formData.append('countryName', countryName);
+            formData.append('profileImage', profileImage);
+            formData.append('secStdIdUpd', secStdIdUpd);
+            formData.append('companyName', Company);
+            formData.append('designation', designation);
+            formData.append('isImageUpdate', isImageUpdate);
+            formData.append('secondaryEmail', secondaryEmail);
+            formData.append('telCode', telCode);
+            formData.append('telNumber', telNumber);
+            formData.append('lang', lang);
+            formData.append('mode', mode);
+
+             $.ajax({
+            url: '@Url.Action("EditProfile", "StudentDetail")',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            beforeSend: function () {
+                ShowLoader();
+            },
+            success: function (response) {
+                HideLoader();
+                if (response.success) {
+                    $("#studentName").text(response.name);
+
+                    if (isImageUpdate && response.image != null && response.image != undefined) {
+                        if (response.image == "") {
+                            var path1 = "/assets/img/profilePic.jpg" ;
+                            $("#clientProfilePic").attr("src", path1);
+                            $("#clientProfilePic1").attr("href", path1);
+                            ShowHide('');
+                        }
+                        else {
+                            var path = "/CourseContent/ProfilePictures/" + response.image;
+                            $("#clientProfilePic").attr("src", path);
+                            $("#clientProfilePic1").attr("href", path);
+                            ShowHide(response.image);
+                        }
+
+                    }
+                    HeaderCommonMsg(response);
+
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            },
+            error: function () {
+                HideLoader();
+                alert('Error: Failed to submit form.');
+            },
+            complete: function () {
+                HideLoader();
+            }
+        });
+
+        });
+    });
+
+    var stimage = '@Model.ProfilePath';
+    ShowHide(stimage);
+
+    function ShowHide(image) {
+        var fileNameSpan = document.getElementById('stfileName');
+        if (image != null && image != undefined && image.trim() != '') {
+            $("#fileInfo").show();
+            fileNameSpan.textContent = image;
+            stimage = image;
+        }
+        else {
+            $("#fileInfo").hide();
+            fileNameSpan.textContent = '';
+            stimage = '';
+        }
+    }
+
+    function openUpcomingRequirements() {
+        ShowLoader();
+        $.ajax({
+            url: '/StudentDetail/GetAllCourse', 
+            type: 'GET',
+            success: function (response) {
+                $('#upcomingRequirementsContainer').html(response); 
+                $('#popupUpCmingRequirments').modal('show'); 
+                HideLoader();
+            },
+            error: function () {
+                alert('Failed to load upcoming requirements.');
+            }
+        });
+    }
+
+    $(document).ready(function () {
+
+        function handleFileInputChange(event) {
+            var fileInput = event.target;
+            var file = fileInput.files[0];
+            var fileNameSpan = document.getElementById('stfileName');
+            var fileInfoDiv = document.getElementById('fileInfo');
+            var fileErrorSpan = document.getElementById('fileError');
+
+            if (file) {
+                fileNameSpan.textContent = file.name;
+                fileInfoDiv.style.display = 'block';
+                fileErrorSpan.textContent = '';
+            } else {
+                fileNameSpan.textContent = '';
+                fileInfoDiv.style.display = 'none';
+            }
+        }
+
+        function handleCancelButtonClick() {
+            var fileInput = document.getElementById('profileImage');
+            var fileNameSpan = document.getElementById('stfileName');
+            var fileInfoDiv = document.getElementById('fileInfo');
+            var fileErrorSpan = document.getElementById('fileError');
+
+            fileInput.value = '';
+            fileNameSpan.textContent = '';
+            fileInfoDiv.style.display = 'none';
+        }
+
+        $('#popupEditProfile').on('shown.bs.modal', function () {
+            ShowHide(stimage);
+            document.getElementById('profileImage').addEventListener('change', handleFileInputChange);
+            document.getElementById('cancelButton').addEventListener('click', handleCancelButtonClick);
+        });
+
+        $('#popupEditProfile').on('hidden.bs.modal', function () {
+            document.getElementById('profileImage').removeEventListener('change', handleFileInputChange);
+            document.getElementById('cancelButton').removeEventListener('click', handleCancelButtonClick);
+        });
+    });
+</script>
+
+
+@*<script>
+    debugger
+    const video = document.getElementById("videoPlayer");
+    const btn = document.getElementById("playVideoBtn");
+
+    btn.addEventListener("click", function() {
+   
+        const source = document.createElement("source");
+        source.src = '@Url.Action("Video", "Student", new { id = 1 })';
+        source.type = "video/mp4";
+
+        video.appendChild(source);
+
+        video.style.display = "block";
+
+        // Play the video
+        video.load(); // load the source
+        video.play();
+
+        // Hide the button
+        //btn.style.display = "none";
+    });
+</script>*@

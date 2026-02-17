@@ -1,0 +1,214 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var cityName = "City";
+    var assignmentId = 0;
+}
+
+@if (Model != null)
+{
+    assignmentId = Model.StudentAssignment.TrainerBatchId;
+    if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.trainingLocation))
+    {
+
+        <tr>
+            @if (Model.CountryID > 0 && Model.iltDetail[0].googleMapDetail.Country > 0 && Model.CountryID != Model.iltDetail[0].googleMapDetail.Country)
+            {
+                <td id="destination-td1" style="border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 22px;border-top:none;">
+                    <b><i class="fa-solid fa-user"></i>&nbsp;<a href="https://www.koenig-solutions.com/destination-training" target="_blank" rel="noopener noreferrer" onclick="commonLog('DT page link','DT page link clicked via LET','DT page link clicked via LET')">Destination Training Location</a></b>
+                </td>
+            }
+            else
+            {
+                <td id="destination-td" style="border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;">
+                    <b><span><i class="fa-solid fa-user"></i>&nbsp;Training Location</span></b>
+                </td>
+            }
+            <td style="border-top: none;">
+                <ul style="list-style-type:none;" class="p-0">
+
+                    <li>
+                        @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.trainingLocation))
+                        {
+                            cityName = Model.iltDetail[0].googleMapDetail.trainingLocation;
+
+
+                            <div style="display: flex; align-items: center;">
+                                <label style="margin-right: 10px;">City : @cityName</label>
+                                @if (!string.IsNullOrEmpty(Model.iltDetail[0].CityPdf))
+                                {
+                                    <a href="@Model.iltDetail[0].CityPdf" target="_blank" onclick="commonLog('City pdf Link clicked','City Pdf Link clicked','City PDF Link clicked')">Know the city</a>
+                                }
+                                @*<label style="margin-right: 10px;">City : @cityName</label>
+        @if (Model.iltDetail[0].CityPDFs != null && Model.iltDetail[0].CityPDFs.Count > 0)
+        {
+            using (Html.BeginForm("DownloadKnowTheCityPdf", "StudentDetail", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+            {
+                @Html.Hidden("AssignmentId", assignmentId)
+                <input type="submit" style="display: none;" />
+                <a href="#" id="download-link">Know the city</a>
+            }
+        }*@
+                            </div>
+                        }
+
+                    </li>
+                    <li>
+                        @if (Model.iltDetail[0].googleMapDetail.labNo > 0)
+                        {
+                            <label>
+                                Room No. : @Model.iltDetail[0].googleMapDetail.labNo
+                                @if (!String.IsNullOrEmpty(@Model.iltDetail[0].googleMapDetail.buildingName))
+                                {
+                                    <span> (@Model.iltDetail[0].googleMapDetail.buildingName)</span>
+                                }
+                            </label>
+                        }
+                    </li>
+                    <li>
+                        @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.googleMapAddress))
+                        {
+                            <label>Use this link for reaching the center : <a href="@Model.iltDetail[0].googleMapDetail.googleMapAddress" target="_blank">Link</a></label>
+                        }
+                    </li>
+
+                </ul>
+
+            </td>
+        </tr>
+        @*<tr>
+                <td width="532px" style="border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 22px;border-top:none;width:23%;">
+                    <b><img src="/assets_TC/img/meeting-link-01.svg" width="15" />Training Location PDF</b>
+                </td>
+                <td>
+                    @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.urlLocationWise))
+                    {
+                        <label><a href="@Model.iltDetail[0].googleMapDetail.urlLocationWise" target="_blank">Link</a></label>
+                    }
+
+                </td>
+            </tr>*@
+    }
+
+    if (!String.IsNullOrEmpty(Model.iltDetail[0].accomodationDetail.accomodationName))
+    {
+        <tr>
+            <td width="532px" id="acmd-td" style="border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 22px;border-top:none;width:23%;">
+                <b><i class="fa-solid fa-user"></i> Accomodation Details</b>
+            </td>
+            <td style="border-top: none;">
+                <ul style="list-style-type:none;" class="p-0">
+                    <li>
+                        @if (!String.IsNullOrEmpty(Model.iltDetail[0].accomodationDetail.accomodationName))
+                        {
+                            <label>Name : @Model.iltDetail[0].accomodationDetail.accomodationName</label>
+                        }
+                    </li>
+                    <li>
+                        @if (!String.IsNullOrEmpty(Model.iltDetail[0].accomodationDetail.roomNumber))
+                        {
+                            <label>Room No. : @Model.iltDetail[0].accomodationDetail.roomNumber</label>
+                        }
+                    </li>
+                    @*<li>
+                            @if (!String.IsNullOrEmpty(Model.iltDetail[0].accomodationDetail.MapAddress))
+                            {
+                                <label>Address :<a href=" @Model.iltDetail[0].accomodationDetail.MapAddress" target="_blank">Link</a></label>
+                            }
+                        </li>*@
+                    <li>
+                        @if (!String.IsNullOrEmpty(Model.iltDetail[0].googleMapDetail.googleMapAddress))
+                        {
+                            <label>Use this link for reaching the center : <a href="@Model.iltDetail[0].googleMapDetail.googleMapAddress" target="_blank">Link</a></label>
+                        }
+                    </li>
+
+                    <li>
+                        @if (!String.IsNullOrEmpty(Model.iltDetail[0].FCR_Doc_Link))
+                        {
+                            <label>Koenig Follows <a href="@Model.iltDetail[0].FCR_Doc_Link" target="_blank"> Fluid Class room </a> approach in which Training is conducted using Microsoft Teams. Please carry your laptop for the class.</label>
+                        }
+                    </li>
+
+                    @*<li>
+                            @if (!String.IsNullOrEmpty(Model.iltDetail[0].accomodationDetail.FilePath))
+                            {
+                                <label>File : <a href="@Model.iltDetail[0].accomodationDetail.FilePath" target="_blank">Link</a></label>
+                            }
+                        </li>
+
+                        <li>
+                            @if (!String.IsNullOrEmpty(Model.iltDetail[0].accomodationDetail.location))
+                            {
+                                <label>Location : @Model.iltDetail[0].accomodationDetail.location</label>
+                            }
+                        </li>*@
+
+
+                </ul>
+
+
+            </td>
+        </tr>
+    }
+
+    if (Model.iltDetail[0].flightDetail != null)
+    {
+        <tr>
+            <td width="532px" id="flight-dtls" style="border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 22px;border-top:none;width:23%;">
+                <b><i class="fa fa-plane" aria-hidden="true"></i> Flight Details</b>
+            </td>
+            <td style="border-top: none;">
+                <ul style="list-style-type:none;" class="p-0">
+                    <li>
+                        <label>Departure Date & Time : @Model.iltDetail[0].flightDetail.departureDate.ToString("dd MMM yyyy") , @Model.iltDetail[0].flightDetail.departureTime.ToString("HH:mm tt") </label>
+                    </li>
+                    <li>
+
+                    </li>
+                    <li>
+                        <label>Arrival Date & Time : @Model.iltDetail[0].flightDetail.arrivalDate.ToString("dd MMM yyyy") , @Model.iltDetail[0].flightDetail.arrivalTime.ToString("HH:mm tt")</label>
+                    </li>
+                </ul>
+            </td>
+        </tr>
+    }
+
+
+}
+
+
+
+
+<script>
+    //try {
+    //    var width = $("#BYOL-TD").width() != null ? $("#BYOL-TD").width() + 31 : 532;
+    //    $("#destination-td1").attr("style", "width: " + width + "px !important;border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;");
+    //    $("#destination-td").attr("style", "width: " + width + "px !important;border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;");
+    //    $("#flight-dtls").attr("style", "width: " + width + "px !important;border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;");
+    //    $("#acmd-td").attr("style", "width: " + width + "px !important;border-right:solid 0.5px #dee2e6;padding: 0px 0px 0px 0px;border-top:none;");
+    //} catch { }
+
+    $("#_fbt_location").val('@cityName');
+    $("#CityLocation").val('@cityName');
+    if (document.getElementById("download-link") != null) {
+        document.getElementById("download-link").addEventListener("click", function (event) {
+            event.preventDefault();
+
+            var form = document.createElement("form");
+            form.setAttribute("method", "post");
+            form.setAttribute("action", "/StudentDetail/CityDetailsPDF");
+            form.setAttribute("target", "_blank");
+
+            var input = document.createElement("input");
+            input.setAttribute("type", "hidden");
+            input.setAttribute("name", "AssignmentId");
+            input.setAttribute("value", @assignmentId);
+
+            form.appendChild(input);
+
+            document.body.appendChild(form);
+            form.submit();
+        });
+    }
+
+</script>

@@ -1,0 +1,96 @@
+﻿@{
+    ViewBag.Title = "AWS Cloud Awareness Initiative";
+    Layout = "~/Views/Shared/_LayoutESIAWS.cshtml";
+    string aw = Convert.ToString(ViewBag.aw);
+
+    int CourseId = 0;
+    int.TryParse(aw, out CourseId);
+
+}
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+<script src="//code.jquery.com/jquery-1.10.2.js"></script>
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+<script type="text/javascript" src='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.0.3/js/bootstrap.min.js'></script>
+<script src="~/Scripts/App/bootbox.min.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+<div class="">
+    <div class="col-sm-12 col-md-12 marbot">
+        <img src="~/assets/media/awsWeek/aws-cloud-week-content.png" style="max-width:100%;"/>
+        @*<img class="img-responsive MobS1" src="~/assets/media/awsWeek/aws-awareness-initiative.png" alt="microsoft banner">
+        <img class="img-responsive MobS2" src="~/assets/media/awsWeek/aws-awareness-initiative-mob.png" alt="microsoft banner">*@
+    </div>
+    @*<div class="col-sm-12 col-md-12 marbot">
+            <div class="morInfoBox">
+                <div class="row">
+                    <div class="infoimg">
+                        <img class="img-responsive" src="~/assets/img/blueinfo.jpg" alt="microsoft banner">
+                    </div>
+
+                    <div class="infoText">
+                        <p class="fontSet">For more information or registration contact:</p>
+                        <ul>
+                            <li>@(string.IsNullOrEmpty(Name) == true ? "xxx" : Name) </li>
+                            <li><a href="mailto:@(string.IsNullOrEmpty(Email) == true ? "XXX" : Email)" target="_top">@(string.IsNullOrEmpty(Email) == true ? "XXX" : Email)</a></li>
+                            <li><a href="tel:@(string.IsNullOrEmpty(Phone) == true ? "XXX" : Phone)">@(string.IsNullOrEmpty(Phone) == true ? "XXX" : Phone) </a></li>
+
+                        </ul>
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        </div>*@
+
+
+    @Html.Action("GetAWSCourseList", "WebpageESIIndia", new { country = "india" })
+</div>
+<style>
+
+    .table > thead > tr > th, .table > tbody > tr > th, .table > tfoot > tr > th, .table > thead > tr > td, .table > tbody > tr > td, .table > tfoot > tr > td {
+        padding: 8px;
+        line-height: 1.42857143;
+        border-top: 1px solid #ddd;
+        border: 1px solid #ddd;
+    }
+    .bgSit {
+        padding-bottom: 4px !important;
+    }
+</style>
+
+
+@if (CourseId > 0)
+{
+    <script>
+    $(document).ready(function () {
+        getEnquryForm();
+    })
+
+        function getEnquryForm() {
+             $.ajax({
+                    url: '@Url.Action("GetPDFAWSEnqueryForm", "WebpageESIIndia")',
+              type: 'POST',
+              data:{ CourseId:@CourseId},
+                 success: function (data) {
+                     debugger;
+                       $("#RegistrationForm").html("");
+                       $("#RegistrationForm").html(data);
+
+                    },
+                    error: function (data) {
+
+                        bootbox.alert(data.statusText);
+                    }
+             });
+
+            $("#RegistrationForm").draggable({ handle: ".modal-header" });
+            $("#RegistrationForm").show();
+        }
+
+    </script>
+}

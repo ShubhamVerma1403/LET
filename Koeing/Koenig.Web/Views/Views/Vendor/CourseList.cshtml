@@ -1,0 +1,824 @@
+﻿@model Koenig.Web.Models.VendorCourseViewModel
+
+
+@{
+
+
+    ViewBag.Title = @Model.MetaTitle;
+    ViewBag.MetaDescription = @Model.MetaDescription;
+    ViewBag.MetaKeyword = @Model.MetaKeywords;
+    Layout = "~/Views/Shared/_LayoutVT.cshtml";
+
+    //var CUrl = Request.Url.AbsoluteUri;
+    ViewBag.SName = Model.Headline;
+    ViewBag.Sdescription = Model.MetaDescription;
+    ViewBag.SURL = "https://www.koenig-solutions.com/" + Model.CUrl;
+    // Koenig.Web.Utility.CustomCookies.PageName = @Model.Headline;
+    // Koenig.Web.Utility.CustomCookies.Url = @Model.CUrl;
+
+    //<------------------------------------>//
+
+    ViewBag.NewTitle = @Model.MetaTitle;
+    ViewBag.NewMetaDescription = @Model.MetaDescription;
+    ViewBag.NewMetaKeyword = @Model.MetaKeywords;
+    ViewBag.URL = @Model.CUrl;
+    ViewBag.VName = @Model.Headline;
+    string _url = "https://www.koenig-solutions.com/" + Model.CUrl;
+
+    //<------------------------------------>//
+
+
+
+    var ContinentName = Convert.ToString(ViewBag.Continent);
+    string ContinentNameImage = string.Empty;
+    string gclid = Convert.ToString(Session["gclid"]);
+    string referenceNumber = DateTime.Now.ToString("ddMMyyhhmmss");
+    string CurrencyName = SelectHelper.GetCurrencyName(Model.country);
+}
+
+@if (string.IsNullOrEmpty(gclid))
+{
+    // gclid = "https://www.koenig-solutions.com/" + Model.CUrl + "," + Convert.ToString(Session["IsNotGclid"]); ;
+    gclid = Convert.ToString(Session["IsNotGclid"]); ;
+}
+@section BreadCrumb
+    {
+    <li class="breadcrumb-item">
+        <a href="#">@Model.Headline</a>
+    </li>
+}
+@{
+    string WebPhone = "";
+    string WebPho = "";
+    string WebPhoText = "";
+    string WebWhatAppNo = "";
+}
+
+
+@if (ContinentName.ToLower() == "asia" && Model.country.ToLower() == "india")
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+91 80950 73333";
+    WebPho = "(24x7)";
+}
+else if (ContinentName.ToLower().Contains("europe"))
+{
+    WebWhatAppNo = "+447786378779";
+    WebPhone = "+44 7723 051585";
+    WebPhoText = "London";
+}
+else if (ContinentName.ToLower().Contains("oceania"))
+{
+    //WebWhatAppNo = "+61478075980";
+    //WebPhone = " +61 416190484, +61 423059782";
+
+    WebWhatAppNo = "+61 416190484";
+    WebPhone = "+61 416190484";
+    WebPhoText = "Sydney";
+
+}
+else if (ContinentName.ToLower().Contains("north america"))
+{
+    //WebWhatAppNo = "+1(604)8251567";
+    //WebPhone = " +1 404-220-7461";
+
+    WebWhatAppNo = "+1 404-220-7461";
+    WebPhone = "+1 404-220-7461";
+    WebPhoText = "USA/Canada";
+
+}
+else if (Model.country.ToLower() == "dubai".ToLower())
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "Dubai +971 505024568";
+    WebPho = "(24x7)";
+
+}
+else if (ContinentName.ToLower().Contains("Middle East".ToLower()))
+{
+
+
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+971 505024568";
+    WebPhoText = "Dubai";
+}
+else
+{
+    WebWhatAppNo = "+91 70425 93729";
+    WebPhone = "+91 80950 73333";
+    WebPho = "(24x7)";
+}
+
+@if (ContinentName.ToLower() == "asia")
+{
+    //ContinentNameImage = "koenig-advantage-hjla.png";
+    ContinentNameImage = "koenig-advantage-glan.png";
+}
+else if (ContinentName.ToLower().Contains("africa") || ContinentName.ToLower().Contains("south america") || ContinentName.ToLower().Contains("Middle East".ToLower()))
+{
+    ContinentNameImage = "koenig-advantage-kmnh.png";
+}
+else
+{
+    ContinentNameImage = "koenig-advantage-ghac.png";
+}
+
+<style>
+    .main-heading {
+        background: #008dd1 !important;
+        padding: 10px 20px;
+        margin-bottom: 20px;
+        color: #fff;
+        font-size: 1.16rem !important;
+        font-weight: 500;
+        line-height: 24px;
+    }
+
+        .main-heading span {
+            display: inline-block;
+        }
+
+        .main-heading h1, h1.main-heading {
+            display: inline-block;
+            padding: 0;
+            margin-bottom: 0;
+        }
+</style>
+<style>
+    @@media only screen and (max-width: 600px) {
+        .opti-mobile-img {
+            display: block !important;
+        }
+
+        .opti-dekstop-img {
+            display: none !important;
+        }
+    }
+
+    .opti-dekstop-img {
+        display: block;
+    }
+
+    .opti-mobile-img {
+        display: none;
+    }
+
+    @@media (max-width: 992px) {
+        .pills-section a {
+            font-size: 14px;
+        }
+
+        .social-media {
+            position: fixed;
+            left: 0;
+            white-space: break-spaces;
+            z-index: 999;
+        }
+    }
+
+    @@media (min-width: 992px) {
+        .social-media {
+            position: fixed;
+            left: 0;
+            white-space: break-spaces;
+            z-index: 999;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .pills-section {
+            padding-top: 10px;
+        }
+
+            .pills-section a {
+                font-size: 12px;
+                margin-bottom: 10px;
+                flex: 0 0 calc(50% - 10px);
+                max-width: calc(50% - 10px);
+            }
+
+        .social-media {
+            position: fixed;
+            left: -4%;
+            white-space: break-spaces;
+            z-index: 999;
+        }
+    }
+
+    .social-media a i {
+        width: 35px;
+        height: 40px;
+        text-align: center;
+        margin: 0;
+        color: white;
+        font-size: 20px;
+        padding: 13px 0px;
+    }
+</style>
+@*<div class="social-media">
+    <a href="javascript:void(0);" onclick="ShareViaFacebook('@_url')"><i class="fa fa-facebook fas after-body-icon" style="background: #0070a7;"></i></a>
+    <a href="javascript:void(0);" onclick="ShareViaTwitter('@_url')"><i class="fa fa-twitter fas" style="background: #51c6ff;"></i></a>
+    <a href="javascript:void(0);" onclick="ShareViaLinkedIn('@_url')"><i class="fa fa-linkedin fas" style="background: #0066ff;"></i></a>
+    <a href="mailto:info@koenig-solutions.com?body=@_url" onclick="ShareClickTrack('VendorUrlShare', 23);"><i class="fa fa-envelope-o fas" style="background: #51c6ff;"></i></a>
+
+</div>*@
+@if (Model != null)
+{
+    @*<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.2/css/all.min.css" />*@
+
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="main-heading">
+                @if (!string.IsNullOrWhiteSpace(@Model.Headline))
+                {
+                    @*if (Model.VendorId == 32)
+                        {
+                            <h1>
+                                <span> @Model.Headline</span>
+                            </h1>
+                            <span>
+                                (Coming soon to Australia & New Zealand)
+                            </span>
+                        }
+                        else
+                        {
+                            <h1>
+                                <span> @Model.Headline</span>
+                            </h1>
+                        }*@
+                    <h1>
+                        <span> @Model.Headline</span>
+                    </h1>
+
+                }
+            </div>
+            <p id="awsText" style="display:none;"><strong></strong></p>
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+
+            <style>
+                .vendor-overview {
+                    width: 100%;
+                }
+
+                    .vendor-overview h3 {
+                    }
+            </style>
+            <style>
+                .sidebar-item {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    /* Position the items */
+                }
+
+                .make-me-sticky {
+                    position: -webkit-sticky;
+                    position: sticky;
+                    top: 45px;
+                    padding: 0 15px;
+                }
+
+                .bgsp {
+                    border: 1px solid #cccccc;
+                    background-color: #f9fdff;
+                    padding: 15px;
+                    margin-bottom: 20px;
+                }
+
+                .col-lg-4 form {
+                    display: inline-block;
+                }
+
+                .sample-video {
+                    padding: 10px;
+                    border-radius: 10px;
+                    border: 1px solid #00000042;
+                    box-shadow: 0px 1px 3px 1px #00000033;
+                }
+
+                .course-headline {
+                    background: #007bff;
+                    padding: 10px 20px;
+                    color: white;
+                    width: fit-content;
+                    border-radius: 5px;
+                }
+            </style>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="vendor-overview">
+
+                        <h3>Overview</h3>
+
+                    </div>
+                    <br />
+                    <div id="div_logo" class="ven-cour-logo">
+                        <ul class="exam-pass">
+                            <li>
+                                @if (!string.IsNullOrEmpty(Model.CertificateLink))
+                                {
+                                    string logopath = "";
+                                    if (!string.IsNullOrEmpty(Model.VLogoPath))
+                                    {
+                                        logopath = Model.VLogoPath.Split('/').LastOrDefault();
+
+                                        <a href="@Model.CertificateLink" target="_blank" id="HideImg">
+                                            <img src="@Url.Content("~/img/vendor_logo/" + logopath)" onerror="hideImg()" />
+                                        </a>
+                                    }
+
+                                }
+                                else if (!string.IsNullOrEmpty(Model.CertificateLogo))
+                                {
+                                    string logopath = "";
+                                    if (!string.IsNullOrEmpty(Model.VLogoPath))
+                                    {
+                                        logopath = Model.VLogoPath.Split('/').LastOrDefault();
+
+                                        var path = "";
+
+                                        path = string.Concat("https://rms.koenig-solutions.com", Model.CertificateLogo.Replace("~", ""));
+                                        <a href="@path" target="_blank" id="HideImg">
+                                            <img src="@Url.Content("~/img/vendor_logo/" + logopath)" onerror="hideImg()" />
+                                        </a>
+                                    }
+                                }
+                                else
+                                {
+                                    string logopath = "";
+                                    if (!string.IsNullOrEmpty(Model.VLogoPath))
+                                    {
+                                        logopath = Model.VLogoPath.Split('/').LastOrDefault();
+
+
+                                        <a href="@Model.CUrl" target="_blank" id="HideImg">
+                                            <img src="@Url.Content("~/img/vendor_logo/" + logopath)" onerror="hideImg()" />
+                                        </a>
+                                    }
+                                }
+                            </li>
+                        </ul>
+                    </div>
+                    @MvcHtmlString.Create(@Model.TopText)
+
+                </div>
+            </div>
+            <div class="stars mt-1">
+                <a href="https://www.trustpilot.com/review/www.koenig-solutions.com" target="_blank" rel="nofollow" style="cursor:pointer; text-decoration:underline;">
+
+                    <img loading="lazy" src="~/img/star.jpg" width="116" height="20" style="vertical-align:top;" />
+                    <label style="cursor:pointer; text-decoration:underline; margin-top:0;">
+                        136 Reviews (4.5 Rating) on Trustpilot
+                        <span class="tooltip-drop">
+                            <i class="fa fa-info-circle"></i>
+                            <div class="tooltip-drop-data">
+                                The TrustScore isn’t just a simple average of all reviews. It’s based on multiple factors like the age and number of reviews.
+                                Whether or not a business actively asks customers to write reviews also impacts the TrustScore.
+                            </div>
+                        </span>
+                    </label>
+                </a>
+
+            </div>
+
+            @if (Model.VendorId != 7)
+            {
+                <div class="row justify-content-center mb-3">
+
+                    <div class="col-md-12 usps-image-btn">
+                        @Html.Partial(@"~/Views/Home/Partial/_usp.cshtml")
+
+
+                    </div>
+                </div>
+            }
+
+
+
+            <div class="row" style="margin-top:10px;">
+
+                <div class="col-lg-12">
+                    <div class="row">
+
+                        @if (Request.Browser.IsMobileDevice)
+                        {
+                            <div class="col-lg-6"> <h2 class="course-headline">@Model.VendorName Courses</h2></div>
+                            <div class="col-lg-6">
+                                @using (Html.BeginForm("GeneratePdfVendor", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                                {
+                                    @Html.Hidden("PageIndex")
+                                    @Html.Hidden("Country")
+                                    @Html.Hidden("VendorId")
+                                    @Html.Hidden("Currency")
+                                    @Html.Hidden("Url", Model.CUrl)
+                                    @Html.Hidden("VendorName", Model.Headline)
+                                    <input type="submit" id="btndwnlod" class="btn btn-secondary mb-2" value="Generate PDF" />
+                                }
+                                <script>
+                                    function dvalidation() {
+                                        $("#btndwnlod").click();
+
+                                    }
+                                </script>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-lg-8"> <h2 class="course-headline">@Model.VendorName Courses</h2></div>
+                            <div class="col-lg-4" style="text-align:right!important">
+                                @using (Html.BeginForm("GeneratePdfVendor", "Course", FormMethod.Post, new { id = "form-download", enctype = "multipart/form-data" }))
+                                {
+                                    @Html.Hidden("PageIndex")
+                                    @Html.Hidden("Country")
+                                    @Html.Hidden("VendorId")
+                                    @Html.Hidden("Currency")
+                                    @Html.Hidden("Url", Model.CUrl)
+                                    @Html.Hidden("VendorName", Model.Headline)
+                                    <input type="submit" id="btndwnlod" class="btn btn-secondary mb-2" value="Generate PDF" />
+                                }
+
+                                <script>
+
+                                    function dvalidation() {
+                                        $("#btndwnlod").click();
+
+                                    }
+                                </script>
+
+
+                            </div>
+                        }
+
+                    </div>
+                    @if (Request.Browser.IsMobileDevice)
+                    {
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <ul class="list-group list-group-horizontal desktop-center mb-3">
+                                    <li class="list-group-item">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                        <a href="javascript:void(0);" data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()">Get Quote</a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                        <a href="mailto:info@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">info@koenig-solutions.com</a>
+                                    </li>
+                                    @*@if (!string.IsNullOrEmpty(WebPhone))
+                                        {
+                                            <li class="list-group-item">
+                                                <i class="fa fa-check" aria-hidden="true"></i>
+                                                <a href="tel:@WebPhone.Replace(" ","").Replace("-","")">@WebPhoText @WebPhone @WebPho</a>
+                                            </li>
+                                        }
+                                        @if (!string.IsNullOrEmpty(WebWhatAppNo))
+                                        {
+                                            <li class="list-group-item">
+                                                <i class="fa fa-check" aria-hidden="true"></i>
+                                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=@WebWhatAppNo.Replace(" ","").Replace("-","")&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                                    <img width="15" height="15" class="whatsap-icon" src="/images/whatsapp.svg">@WebWhatAppNo
+                                                </a>
+                                            </li>
+                                        }*@
+                                </ul>
+                            </div>
+                        </div>
+                    }
+
+
+                    <table id="table_id" class="Koenig-data-table table table-condensed table-striped table-bordered course-and-certifi" cellspacing="0">
+                    </table>
+                    @Html.Action("GetVEventSchema", "vendor", new { Id = Model.VendorId, Date = DateTime.Now.ToShortDateString(), Cuntry = Model.country })
+                    @if (Request.Browser.IsMobileDevice)
+                    {
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <ul class="list-group list-group-horizontal desktop-center mb-3">
+                                    <li class="list-group-item">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                        <a href="javascript:void(0);" data-toggle="modal" data-target="#CourseenqueryModal" onclick="EnqueryForm()">Get Quote</a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="fa fa-check" aria-hidden="true"></i>
+                                        <a href="mailto:info@koenig-solutions.com?body=@("Reference Number : " +referenceNumber)" onclick="addInfoGCLReference('@gclid','@referenceNumber')">info@koenig-solutions.com</a>
+                                    </li>
+                                    @*@if (!string.IsNullOrEmpty(WebPhone))
+                                            {
+                                                <li class="list-group-item">
+                                                    <i class="fa fa-check" aria-hidden="true"></i>
+                                                    <a href="tel:@WebPhone.Replace(" ","").Replace("-","")">@WebPhoText @WebPhone @WebPho</a>
+                                                </li>
+                                            }
+                                        @if (!string.IsNullOrEmpty(WebWhatAppNo))
+                                        {
+                                            <li class="list-group-item">
+                                                <i class="fa fa-check" aria-hidden="true"></i>
+                                                <a rel="nofollow" onclick="addWhatsappReference('@referenceNumber')" href="https://api.whatsapp.com/send?phone=@WebWhatAppNo.Replace(" ","").Replace("-","")&text=Hello%20I%20am%20looking%20for%20training%20and%20My%20reference%20number%20is @referenceNumber" target="_blank">
+                                                    <img width="15" height="15" class="whatsap-icon" src="/images/whatsapp.svg">@WebWhatAppNo
+                                                </a>
+                                            </li>
+                                        }*@
+                                </ul>
+                            </div>
+                        </div>
+                    }
+                    <div id="loadingdiv" style="text-align:center;display:none;margin-bottom:20px;">
+                        <img src="~/img/ajax-loader.gif" />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-12">
+                            E: Exam Included.
+                        </div>
+                    </div>
+
+                    @if (Model.country == "india")
+                    {
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <span><span style="color:#e44848">*</span> Prices applicable only for Indian residents with residency proof. 18% GST additional.</span>
+
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.country != "india")
+                    {
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <span><span>†</span> 1-on-1 training (private class) – convenient start time, flexible timings.</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+            </div>
+            @*<a class="my-3 d-block" href="@Url.Action("Details","Course",new {courseUrl="destination-training" })">
+                    <img src="~/img/tt-banner-ico.png" class="w-100" alt="" />
+                </a>*@
+            <div class="row mt-3">
+                <div class="col-lg-12">
+
+                    <h3>Request More Information</h3>
+                    <div class="enq-right enq-popup" id="frmeeq">
+                        @Html.Action("GetNewButtomEnquery", "Course", new { Country = Model.country })
+                    </div>
+                </div>
+            </div>
+            <div class="w-100">&nbsp;</div>
+            @if (!string.IsNullOrWhiteSpace(Model.BottomText))
+            {
+                <div class="row" style="margin-right: 0px;margin-left: 0px;">
+                    <div class="col-lg-12 bgsp">
+                        @MvcHtmlString.Create(Model.BottomText)
+                    </div>
+                </div>
+            }
+            <div id="div-Feedback">
+                @try
+                {
+                    @Html.Action("GetVendorFeedback", "Home", new { VendorId = Model.VendorId, Type = "Category", country = Model.country })
+                }
+                catch (Exception ex)
+                {
+
+
+                }
+
+            </div>
+            <div id="div-job"></div>
+            @*<div id="faqval" class="faqval" style="display:none;">*@
+            <div id="faqval" class="faqval">
+                <div>
+                    <h3>FAQ's</h3>
+                </div>
+                <hr />
+
+                <div class="bs-example">
+                    <div class="accordion faqval" id="accordionExample">
+                        @if (Model.country.ToLower() != "india".ToLower())
+                        {
+                            <div class="card">
+                                <div class="card-header" id="headingOne0">
+                                    <h2 class="mb-0">
+                                        <button onclick="FAQClickTrack(this)" type="button" class="btn btn-link" data-toggle="collapse" data-target="#collapse0">
+                                            <i class="fa fa-plus"></i>
+                                            Is GST/ VAT applicable on the published fee?
+                                        </button>
+                                    </h2>
+                                </div>
+                                <div id="collapse0" class="collapse" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                    <div class="card-body">
+                                        <p>
+                                            No, the published fee includes all applicable taxes.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @try
+                        {
+                            @Html.Action("VendorFaq", "Home", new { Id = Model.VendorId })
+                        }
+                        catch (Exception ex)
+                        {
+
+
+                        }
+
+
+                    </div>
+                </div>
+                @*}*@
+            </div>
+        </div>
+
+
+    </div>
+}
+<div class="w-100">&nbsp;</div>
+<input type="hidden" id="_VId" value="@Model.VendorId" />
+<div id="dialog-edit-vender" style="display: none"></div>
+<script src="~/Scripts/jquery-2.2.4.min.js"></script>
+<link href="~/Content/jquery.dataTables.css" rel="stylesheet" />
+<script src="~/Scripts/app/Comman/DataTable/jquery.dataTables.min.js"></script>
+<script src="~/Scripts/app/Comman/DataTable/KoenigDataTables.js"></script>
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
+
+<script>
+    $(function () { // document ready
+        if ($('#sticky').length) { // make sure "#sticky" element exists
+            var el = $('#sticky');
+            var stickyTop = $('#sticky').offset().top; // returns number
+            var stickyHeight = $('#sticky').height();
+
+            $(window).scroll(function () { // scroll event
+                var limit = $('#footer').offset().top - stickyHeight - 25;
+
+                var windowTop = $(window).scrollTop(); // returns number
+
+                if (stickyTop < windowTop) {
+                    el.css({
+                        position: 'fixed',
+                        top: 0,
+                        width: 350
+                    });
+                } else {
+                    el.css('position', 'static');
+                }
+
+                if (limit < windowTop) {
+                    var diff = limit - windowTop;
+                    el.css({
+                        top: diff
+                    });
+                }
+            });
+        }
+    });
+</script>
+
+<script>
+    let Thankyou = "@Url.Action("Thankyou", "Home")";
+    let VendorId = @Model.VendorId;
+    let country = "@Model.country";
+    let ChangeCurrencyUrl = "@Url.Action("InfiniteScroll","Course")";
+    let VendorPopupSchduleUrl = "@Url.Action("ScheduleBookYourSet", "Course", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Vendor",Amount="AmountVal",VendorId="VendorIdVal"})";//$(this).attr('href');
+    let NewVendorPopupSchduleUrl= "@Url.Action("ScheduleBookYourSet", "Vendor", new {courseId="-16",country="indiaa",type="typeCC",TrainingType="TType",ChangeCurrency="ChangeCurrencyVal",IsChangeCurrency="IsChangeCurrencyVal",PageName="Vendor",Amount="AmountVal",Duration="Duration5"})";//$(this).attr('href');
+    let InfiniteScrollUrl = "@Url.Action("InfiniteScroll","Course")";
+    let Continent = '@ViewBag.Continent';
+    let IsMobileDevice = "@Request.Browser.IsMobileDevice";
+    let CurrencyName = '@CurrencyName';
+
+</script>
+<script src="@Url.Content("~/AppJs/VendorJs_v3.js")"></script>
+@*<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+<script>
+        window.fbAsyncInit = function () {
+            FB.init({
+                appId: '1532437750532887',
+                autoLogAppEvents: true,
+                xfbml: true,
+                version: 'v15.0'
+            });
+        };
+
+        function ShareViaFacebook(url) {
+            ShareClickTrack('VendorFaceBookShare', 20);
+            FB.ui({
+                method: 'share',
+                href: url
+            }, function (response) { });
+        }
+        function ShareViaLinkedIn(url) {
+            ShareClickTrack('VendorLinkedinShare', 21);
+            myPopup('https://www.linkedin.com/shareArticle?mini=true&url=' + url, 'web', 550, 450);
+        }
+        function ShareViaTwitter(url) {
+            ShareClickTrack('VendorTwitterShare', 22);
+            myPopup('https://twitter.com/intent/tweet?url=' + url, 'web', 550, 450);
+        }
+        function myPopup(myURL, title, myWidth, myHeight) {
+            var left = (screen.width - myWidth) / 2;
+            var top = (screen.height - myHeight) / 4;
+            var myWindow = window.open(myURL, title, 'toolbar=no, location=no, directories=no, status=no, menubar=no, scrollbars=no, resizable=no, copyhistory=no, width=' + myWidth + ', height=' + myHeight + ', top=' + top + ', left=' + left);
+        }
+         function ShareClickTrack(_PageType, _PageTypeId) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/FAQClickTrack',
+                data: { PageId: @Model.VendorId, PageType: _PageType, PageTypeId: _PageTypeId, FAQId: @Model.VendorId },
+                async: true,
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+</script>*@
+
+<script>
+
+    $(".card-header").click(function () {
+
+        //var hasClass = $(this).find(".fa").prop('class').includes('fa-minus')
+        $(".card-header").find(".fa").removeClass("fa-minus").addClass("fa-plus")
+        //if (hasClass) {
+        //    $(this).find(".fa").removeClass("fa-minus").addClass("fa-plus");
+        //} else {
+        //    $(this).find(".fa").removeClass("fa-plus").addClass("fa-minus");
+        //}
+
+        $(this).find(".fa").removeClass("fa-plus").addClass("fa-minus");
+    })
+
+    setTimeout(
+        function () {
+            AzureWhatsappReference()
+        }, 10000);
+
+    function hideImg() {
+        document.getElementById("HideImg")
+            .style.display = "none";
+    }
+
+
+    function AzureWhatsappReference() {
+        if ($('#accordionExample').html().trim() != "") {
+            $(".faqval").show();
+        }
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/AzureWhatsappReference',
+                data: { ReferenceNumber: '@referenceNumber' },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+    function addInfoGCLReference(_GCLId, _ReferenceNumber) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/InfoGCLReference',
+                data: { ReferenceNumber: _ReferenceNumber, GCLId: _GCLId },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+    function addWhatsappReference(_ReferenceNumber) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/Comman/WhatsappReference',
+                data: { ReferenceNumber: _ReferenceNumber },
+                success: function (data) {
+                }
+                , error: function (data) {
+                    console.log(data)
+                }
+            });
+    }
+
+</script> 

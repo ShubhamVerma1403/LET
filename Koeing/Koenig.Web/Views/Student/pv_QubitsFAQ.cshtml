@@ -1,0 +1,949 @@
+﻿@model Koenig.Web.Models.StudentModel
+@{
+    var i = 0;
+    var j = 0;
+}
+
+
+
+@if (Model != null)
+{
+    if (Model.qubitFAQ.Count > 0)
+    {
+        <style>
+
+            .share-modal {
+                z-index: 100000000;
+            }
+
+            .longAnswerTbl {
+                display: block;
+                border-radius: 12px;
+                overflow-x: auto;
+                scrollbar-width: thin;
+                border: 1px solid #0694D1;
+                box-shadow: 0px 4px 12px 0px #DADADA26;
+                background-color: #fff;
+            }
+
+            .share-modal .content-mod {
+                max-width: 500px;
+                margin: auto;
+                border-radius: 6px;
+            }
+
+            .btn.active.btn-enquiry .fa-thumbs-o-up:before {
+                content: "\f164";
+            }
+
+            .btn.active.btn-enquiry .fa-thumbs-o-down:before {
+                content: "\f165";
+            }
+
+            .content-mod-outer1 {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                display: none;
+                background: rgba(0, 0, 0, 0.9);
+            }
+
+            .custom-table tr {
+                width: 100%;
+            }
+
+                .custom-table tr td {
+                    width: 50%;
+                }
+        </style>
+
+        <div class="row txtDecoNone">
+            @*<div class="col-md-5 p--5 p-sm-0">
+                    <img src="/assets/img/Student-login/programer.png" style="width: 100%;">
+                </div>*@
+            <div class="col-md-7 p--5 p-sm-0 d-flex align-items-center justify-content-center ">
+                <div>
+                    <h4>Qubits Long Answers</h4>
+
+                    @*Hidden as per annexure 2575*@
+                    @*<a href="" style="float:right;" class="txtDecoNone1" data-bs-toggle="modal" data-bs-target="#askQuestionPopup" data-bs-backdrop="static" data-bs-keyboard="false">Ask a Question</a>*@
+
+
+                    @using (Ajax.BeginForm("AskFAQ", "StudentDetail",
+                    new AjaxOptions
+                    {
+                        OnSuccess = "QLA_Res",
+                        OnFailure = "QLA_ResException",
+                        HttpMethod = "Post",
+                        OnBegin = "ShowLoader",
+                        OnComplete = "HideLoader",
+                        InsertionMode = InsertionMode.Replace,
+                    }
+                    )
+                    )
+                    {
+                        <div class="modal fade" id="askQuestionPopup" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h6 class="modal-title"></h6>
+                                        <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                    </div>
+                                    <div class="modal-body" style="max-height:100%;">
+                                        @Html.AntiForgeryToken()
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-xs-12 mb-2">
+                                                <textarea placeholder="Ask A Question" rows="5" cols="5" name="ask-a-query" class="form-control"></textarea>
+                                            </div>
+                                            <br />
+                                            <br />
+
+                                            <br />
+                                            <div class="col-12 col-xs-4 col-xs-offset-4">
+                                                <div class="col-4 col-xs-4 col-xs-offset-4" style="float:right;">
+                                                    <input type="hidden" name="_g_c_id_1" value="@Model.StudentAssignment.CourseId" />
+                                                    <input type="hidden" name="_g_a_id_1" value="@Model.StudentAssignment.TrainerBatchId" />
+
+                                                    <button type="submit" class="primary-theme-button form-control">Submit</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-12 col-sm-12 col-xs-12 mb-2">
+                                                <div class="col-12 col-sm-12 col-xs-12 mb-2">
+                                                    <label id="ResAns"></label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                    </div>
+                                    <div class="modal-footer" style="border-top:none;" id="f1">
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+
+                    <div style="height:400px;" class="longAnswerTbl">
+
+                        <table class="table table-bordered custom-table mb-0 " style="width: 100%; overflow: scroll;height:373px;">
+                            <tbody class="text-center">
+                                <tr>
+                                    <td>
+                                        <b>Modules</b>
+                                    </td>
+                                    <td>
+                                    </td>
+                                </tr>
+
+                                @if (Model.qubitFAQByClient.Count > 0)
+                                {
+                                    foreach (var qId in Model.qubitFAQByClient)
+                                    {
+                                        try
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <span id="@qId.Faq_QuesId">@qId.Question </span> <b> &#8220; Submitted by your colleague @qId.submittedByClient &#8221;</b>
+                                                </td>
+                                                <td class="d-flex">
+                                                    <a href="" onclick="OpenSubjectiveAnswerSheet(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Id,@qId.NoOfLikes,@qId.NoOfDislikes,@qId.NoOfShares,@qId.Faq_QuesId,'2')" class="primary-theme-button mr-3" data-bs-toggle="modal" data-bs-target="#popupSubjectiveQubit" data-bs-backdrop="static" data-bs-keyboard="false">Attempt Answer</a>
+                                                    @if (!String.IsNullOrEmpty(qId.Answer))
+                                                    {
+                                                        <a href="" onclick="GetSubjectiveAnswer(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Faq_QuesId)" class="danger-theme-button-1" data-bs-toggle="modal" data-bs-target="#popupSubjectiveAnswerQubit" data-bs-backdrop="static" data-bs-keyboard="false">View Correct Answer</a>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                        catch
+                                        {
+                                        }
+                                    }
+                                }
+
+
+                                @foreach (var qId in Model.qubitFAQ)
+                                {
+                                    try
+                                    {
+                                        if (i < 5)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <span id="@qId.QuesId">@qId.Question</span>
+                                                </td>
+                                                <td class="d-flex">
+                                                    <a href="" onclick="OpenSubjectiveAnswerSheet(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Id,@qId.NoOfLikes,@qId.NoOfDislikes,@qId.NoOfShares,@qId.Faq_QuesId,'1')" class="primary-theme-button mr-3" data-bs-toggle="modal" data-bs-target="#popupSubjectiveQubit" data-bs-backdrop="static" data-bs-keyboard="false">Attempt Answer</a>
+                                                    @if (!String.IsNullOrEmpty(qId.Answer))
+                                                    {
+                                                        <a href="" onclick="GetSubjectiveAnswer(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Faq_QuesId)" class="danger-theme-button-1" data-bs-toggle="modal" data-bs-target="#popupSubjectiveAnswerQubit" data-bs-backdrop="static" data-bs-keyboard="false">View Correct Answer</a>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                        else
+                                        {
+                                            <tr class="hideFAQ" style="display:none;">
+                                                <td>
+                                                    <span id="@qId.QuesId">@qId.Question</span>
+                                                </td>
+                                                <td class="d-flex">
+                                                    <a href="" onclick="OpenSubjectiveAnswerSheet(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Id,@qId.NoOfLikes,@qId.NoOfDislikes,@qId.NoOfShares,@qId.Faq_QuesId,'1')" class="primary-theme-button mr-3" data-bs-toggle="modal" data-bs-target="#popupSubjectiveQubit" data-bs-backdrop="static" data-bs-keyboard="false">Attempt Answer</a>
+                                                    @if (!String.IsNullOrEmpty(qId.Answer))
+                                                    {
+                                                        <a href="" onclick="GetSubjectiveAnswer(@Model.StudentAssignment.SCID,@Model.StudentAssignment.TrainerBatchId,@Model.StudentAssignment.CourseId,@Model.StudentAssignment.ClientId,@qId.QuesId,@qId.Faq_QuesId)" class="danger-theme-button-1" data-bs-toggle="modal" data-bs-target="#popupSubjectiveAnswerQubit" data-bs-backdrop="static" data-bs-keyboard="false">View Correct Answer</a>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                    catch
+                                    {
+                                    }
+                                    { i = i + 1; }
+                                }
+                            </tbody>
+                        </table>
+                        <div class="col-12 col-sm-12 col-xs-12 mb-20">
+                            @if (Model.qubitFAQ.Count > 5)
+                            {
+                                <a id="btnShowHideFAQ" onclick="showAllFAQ()" style="float:left;color:blue;">More Questions....</a>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row text-right mt-3">
+                        <a class="mb-0 danger-theme-color" href="https://rms.koenig-solutions.com/LET/PDFFaqQubitsAnswered.aspx?stdid=@Model.StudentAssignment.ClientId&&cid=@Model.StudentAssignment.CourseId" target="_blank" onclick="commonLOG('Download PDF of Attempted Questions Clicked', 'Download PDF of Attempted Questions Clicked', 'Download PDF of Attempted Questions')">
+                            Download PDF of Attempted Questions
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+        @*<div class="col-12 col-sm-12 col-xs-12">
+                <label>
+                    Test Your Friends. Send them a question & see who all are able to answer.
+                    <a href="" data-bs-toggle="modal" data-bs-target="#popupSubjectiveClientQuestionQubit" data-bs-backdrop="static" data-bs-keyboard="false">Ask Now</a>
+                </label>
+            </div>*@
+
+
+
+
+        @*using (Ajax.BeginForm("", "StudentDetail",
+            new AjaxOptions
+            {
+                OnSuccess = "FAQShareRequested",
+                OnFailure = "FAQReferenceThrownException",
+                HttpMethod = "Post",
+                OnBegin = "ShowLoader",
+                OnComplete = "HideLoader",
+                InsertionMode = InsertionMode.Replace,
+            }
+            )
+            )
+               {
+                   <div class="share-modal content-mod-outer1" id="Faq-share" style="display:none;">
+                       <div class="content-mod">
+                           <div>
+                               <button type="button" onclick="" class="close-btn-module">&times;</button>
+                               <h4 class="modal-title"><b>Share with</b></h4>
+                           </div>
+                           <hr />
+                           <div style="max-height:100%;">
+                               <label>Enter Email of Receiver</label>
+                               <input type="text" name="faq-share-r-email" class="form-control" />
+                               <br />
+                               <input type="hidden" name="faq-share-course-id" id="faq-share-course-id" value="@Model.StudentAssignment.CourseId" />
+                               <input type="hidden" name="faq-share-name" id="faq-share-name" value="@Model.StudentAssignment.StdName" />
+                               <input type="hidden" name="faq-share-y-email" id="faq-share-y-email" value="@Model.StudentAssignment.StdEmail" />
+                               <input type="hidden" name="faq-share-ques-id" id="pop-share-id" value="" />
+                               <button id="btnShareQuestion" type="submit" class="btn btn-primary form-control">Share</button>
+                           </div>
+                       </div>
+                   </div>
+               }*@
+
+
+
+        using (Ajax.BeginForm("shareQubitSubjectiveAnswer", "StudentDetail",
+        new AjaxOptions
+        {
+            OnSuccess = "FAQShareRequested",
+            OnFailure = "FAQReferenceThrownException",
+            HttpMethod = "Post",
+            OnBegin = "ShowLoader",
+            OnComplete = "HideLoader",
+            InsertionMode = InsertionMode.Replace,
+        }
+        )
+        )
+        {
+            <div class="share-modal content-mod-outer1" id="Faq-share" style="display:none;">
+                <div class="content-mod">
+                    <div>
+                        <h4 class="modal-title"><b>Share with</b></h4>
+                        <button type="button" onclick="toggleFaqPopup_1()" class="close-btn-module">&times;</button>
+                    </div>
+                    <hr />
+                    <div style="max-height:100%;">
+                        <label>Enter Email of Receiver</label>
+                        <input type="text" name="faq-share-r-email" class="form-control" />
+                        <br />
+                        <input type="hidden" name="faq-share-course-id" id="faq-share-course-id" value="@Model.StudentAssignment.CourseId" />
+                        <input type="hidden" name="faq-share-name" id="faq-share-name" value="@Model.StudentAssignment.StdName" />
+                        <input type="hidden" name="faq-share-y-email" id="faq-share-y-email" value="@Model.StudentAssignment.StdEmail" />
+                        <input type="hidden" name="faq-share-ques-id" id="pop-share-id" value="" />
+                        <button id="btnShareQuestion" type="submit" class="btn btn-primary form-control">Share</button>
+                    </div>
+                </div>
+            </div>
+        }
+
+
+        <div class="modal fade" id="popupSubjectiveQubit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog  modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLabel"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="modal-footer">
+                        <div style="width: 100%;">
+                            <div class="col-md-12 form-group" style="text-align:left;">
+                                <div class="row">
+                                    <div class="col-7 col-sm-7 col-xs-12">
+                                        <label>Question : <span id="qSubjectiveSelected"></span></label>
+                                    </div>
+                                    <div class="col-5 col-sm-5 lds-q-btn">
+                                        @*<a class="btn btn-enquiry btn btn-primary" onclick="toggleFaqPopup()" style="float: right;margin-left: 10px;">
+                                                Share
+                                                <i class="fa fa-share-alt " aria-hidden="true"></i>
+                                            </a>*@
+                                        <a class="primary-theme-button mr-3" id="BtnLike" style="float:right;">
+                                            Like
+                                            <i class="fa fa-thumbs-o-up" aria-hidden="true"></i>
+                                            <label id="Faq_Like"></label>
+                                        </a>
+                                        <a class="primary-theme-button mr-3" id="BtnDisLike" style="float:right;">
+                                            Dislike
+                                            <i class="fa fa-thumbs-o-down" aria-hidden="true"></i>
+                                            <label id="Faq_Dislike"></label>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12 form-group" style="text-align:left;">
+                                <label>Your Answer</label>
+                                <textarea rows="5" cols="5" name="pop-student-Answer" required id="pop-student-Answer" class="form-control"></textarea>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <input type="hidden" name="pop-sub-scid" id="pop-sub-scid" value="@Model.StudentAssignment.SCID" />
+                                <input type="hidden" name="pop-sub-course-id" id="pop-sub-course-id" value="@Model.StudentAssignment.CourseId" />
+                                <input type="hidden" name="pop-sub-client-id" id="pop-sub-client-id" value="@Model.StudentAssignment.ClientId" />
+                                <input type="hidden" name="pop-sub-assignment-id" id="pop-sub-assignment-id" value="@Model.StudentAssignment.TrainerBatchId" />
+                                <input type="hidden" name="pop-sub-ques-id" id="pop-sub-ques-id" value="" />
+                                <input type="hidden" name="pop-sub-id" id="pop-sub-id" value="" />
+                                <input type="hidden" name="pop-client-name" id="pop-client-name" value="" />
+                                <input type="hidden" name="pop-trainer-email" id="pop-trainer-email" value="@Model.StudentAssignment.TrainerEmail" />
+                                <input type="hidden" name="pop-trainer-EmpId" id="pop-trainer-EmpId" value="@Model.StudentAssignment.TrainerEmpId" />
+                                <input type="hidden" name="pop-faq-quesId" id="pop-faq-quesId" value="" />
+                                <input type="hidden" name="pop-value-like" id="pop-value-like" value="0" />
+                                <input type="hidden" name="pop-value-dislike" id="pop-value-dislike" value="0" />
+                                <input type="hidden" name="pop-faq-type" id="pop-faq-type" value="0" />
+                            </div>
+                        </div>
+                        <a class="certificateBtn" onclick="toggleFaqPopupFinalSubmit()" style="float: right;margin-left: 10px;">
+                            Submit
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        using (Ajax.BeginForm("CommonSaveQubitSubjectiveAnswer", "StudentDetail",
+           new AjaxOptions
+           {
+               OnSuccess = "FAQSubmittedRequested",
+               OnFailure = "FAQSubReferenceThrownException",
+               HttpMethod = "Post",
+               OnBegin = "ShowLoader",
+               OnComplete = "HideLoader",
+               InsertionMode = InsertionMode.Replace,
+           }
+           )
+           )
+        {
+            <div class="share-modal content-mod-outer1 row" id="Faq-final-submit" style="display:none;">
+                <div class="content-mod" style="height:inherit; background:white;">
+                    <div class="row">
+                        <div class="col-md-10" style="text-align:left;">
+                            <h5 class="modal-title"><b>Review</b></h5>
+                        </div>
+                        <div class="col-md-2" style="text-align:right;">
+                            <button type="button" onclick="toggleFaqPopupFinalSubmit_1()" class="close-btn-module" style="font-size: 10px;margin-top: 5px;">&times;</button>
+                        </div>
+                    </div>
+                    <hr />
+                    <div style="max-height:100%;">
+                        <div class="col-md-12 form-group" style="text-align:left;">
+                            <label style="color:green;">Your Answer</label>
+                        </div>
+                        <div class="col-md-12 form-group" style="text-align:left;">
+                            <textarea rows="5" cols="5" class="form-control" id="faqYourAnswer" name="faqYourAnswer"></textarea>
+
+                        </div>
+                        <div id="noAnswer" class="col-md-12 form-group mb-3" style="text-align:left;padding-left:0px;">
+                            <div class="col-md-12 form-group" style="text-align:left;">
+                                <label style="color:green;">Correct Answer</label>
+                            </div>
+                            <div class="col-md-12 form-group" style="text-align:left;">
+                                <label id="faqCorrectAnswer"></label>
+                            </div>
+                        </div>
+                        <div class="col-md-12 form-group" style="text-align:left;">
+                            <label>Do you think your answer is correct?</label>
+                        </div>
+                        <div class="col-md-12 form-group row" style="text-align:left;">
+                            <div class="col-4 col-sm-4 col-xs-4" style="text-align:left;">
+                                <button id="btnSubjectiveAndSubmitYes" type="submit" class="btn btn-primary" name="final-faq-Ans-submit" style="width:100px;" value="yes">Yes</button>
+                            </div>
+                            <div class="col-4 col-sm-4 col-xs-4" style="text-align:left;">
+                                <button id="btnSubjectiveAndSubmitNo" type="submit" class="btn btn-danger" name="final-faq-Ans-submit" style="width:100px;" value="no">No</button>
+                            </div>
+                            <div class="col-4 col-sm-4 col-xs-4 mb-20" style="text-align:left;">
+                                <button id="btnSubjectiveAndSubmitMaybe" type="submit" class="btn btn-warning" name="final-faq-Ans-submit" style="width:100px;" value="maybe">May be</button>
+                            </div>
+                        </div>
+                        <input type="hidden" name="pop-sub-scid1" id="pop-sub-scid1" value="@Model.StudentAssignment.SCID" />
+                        <input type="hidden" name="pop-sub-course-id1" id="pop-sub-course-id1" value="@Model.StudentAssignment.CourseId" />
+                        <input type="hidden" name="pop-sub-client-id1" id="pop-sub-client-id1" value="@Model.StudentAssignment.ClientId" />
+                        <input type="hidden" name="pop-sub-assignment-id1" id="pop-sub-assignment-id1" value="@Model.StudentAssignment.TrainerBatchId" />
+                        <input type="hidden" name="pop-sub-ques-id1" id="pop-sub-ques-id1" value="" />
+                        <input type="hidden" name="pop-sub-id1" id="pop-sub-id1" value="" />
+                        <input type="hidden" name="pop-client-name1" id="pop-client-name1" value="" />
+                        <input type="hidden" name="pop-trainer-email1" id="pop-trainer-email1" value="@Model.StudentAssignment.TrainerEmail" />
+                        <input type="hidden" name="pop-trainer-EmpId1" id="pop-trainer-EmpId1" value="@Model.StudentAssignment.TrainerEmpId" />
+                        <input type="hidden" name="pop-faq-type1" id="pop-faq-type1" value="0" />
+                        <input type="hidden" name="pop-faq-quesId1" id="pop-faq-quesId1" value="0" />
+
+                    </div>
+                </div>
+            </div>
+        }
+
+
+
+
+
+        @*using (Ajax.BeginForm("saveQubitSubjectiveAnswer1", "StudentDetail",
+            new AjaxOptions
+            {
+                OnSuccess = "FAQRequested",
+                OnFailure = "FAQReferenceThrownException",
+                HttpMethod = "Post",
+                OnBegin = "ShowLoader",
+                OnComplete = "HideLoader",
+                InsertionMode = InsertionMode.Replace,
+            }
+            )
+            )
+             {
+                 <div class="modal fade" id="popupSubjectiveQubit1" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+
+                     <div class="modal-dialog  modal-lg" role="document">
+                         <div class="modal-content">
+                             <div class="modal-header">
+                                 <h5 class="modal-title" id="exampleModalLabel"></h5>
+                                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                                     <span aria-hidden="true">&times;</span>
+                                 </button>
+                             </div>
+                             <div class="modal-footer">
+                                 <div>
+                                     <div class="col-md-12 form-group" style="text-align:left;">
+                                         <div class="col-7 col-sm-7 col-xs-12" style="padding-left:0px;">
+                                             <label>Question : <span id="qSubjectiveSelected1"></span></label>
+                                         </div>
+                                         <div class="col-5 col-sm-5 lds-q-btn">
+                                             <a class="btn btn-enquiry btn btn-primary" onclick="toggleFaqPopup()" style="float: right;margin-left: 10px;">
+                                                 Share
+                                                 <i class="fa fa-share-alt " aria-hidden="true"></i>
+                                             </a>
+                                             <a class="btn btn-enquiry btn btn-primary" id="BtnLike" style="float:right;">
+                                                 Like
+                                                 <i class="fa fa-thumbs-o-up" aria-hidden="true"></i>
+                                                 <label id="Faq_Like1"></label>
+                                             </a>
+                                             <a class="btn btn-enquiry btn btn-primary" id="BtnDisLike" style="float:right;">
+                                                 Dislike
+                                                 <i class="fa fa-thumbs-o-down" aria-hidden="true"></i>
+                                                 <label id="Faq_Dislike1"></label>
+                                             </a>
+                                         </div>
+
+                                     </div>
+                                     <div class="col-md-12 form-group" style="text-align:left;">
+                                         <label>Your Answer</label>
+                                         <textarea rows="5" cols="5" name="pop-student-Answer1" required id="pop-student-Answer" class="form-control"></textarea>
+                                     </div>
+                                     <div class="col-md-12 form-group">
+                                         <input type="hidden" name="pop-sub-scid1" id="pop-sub-scid1" value="@Model.StudentAssignment.SCID" />
+                                         <input type="hidden" name="pop-sub-course-id1" id="pop-sub-course-id1" value="@Model.StudentAssignment.CourseId" />
+                                         <input type="hidden" name="pop-sub-client-id1" id="pop-sub-client-id1" value="@Model.StudentAssignment.ClientId" />
+                                         <input type="hidden" name="pop-sub-assignment-id1" id="pop-sub-assignment-id1" value="@Model.StudentAssignment.TrainerBatchId" />
+                                         <input type="hidden" name="pop-sub-ques-id1" id="pop-sub-ques-id1" value="" />
+                                         <input type="hidden" name="pop-sub-id1" id="pop-sub-id1" value="" />
+                                         <input type="hidden" name="pop-client-name1" id="pop-client-name1" value="" />
+                                         <input type="hidden" name="pop-trainer-email1" id="pop-trainer-email1" value="@Model.StudentAssignment.TrainerEmail" />
+                                         <input type="hidden" name="pop-trainer-EmpId1" id="pop-trainer-EmpId1" value="@Model.StudentAssignment.TrainerEmpId" />
+                                         <input type="hidden" name="pop-faq-quesId1" id="pop-faq-quesId1" value="" />
+                                         <input type="hidden" name="pop-value-like1" id="pop-value-like1" value="0" />
+                                         <input type="hidden" name="pop-value-dislike1" id="pop-value-dislike1" value="0" />
+
+                                     </div>
+                                 </div>
+
+                                 <button id="btnSubjectiveAndSubmit1" type="submit" class="btn btn-primary">Submit</button>
+                             </div>
+                         </div>
+                     </div>
+                 </div>
+             }*@
+
+
+
+        <!--using (Ajax.BeginForm("saveQubitSubjectiveAnswerFromStudent", "StudentDetail",
+        new AjaxOptions
+        {
+            OnSuccess = "FAQRequested",
+            OnFailure = "FAQReferenceThrownException",
+            HttpMethod = "Post",
+            OnBegin = "ShowLoader",
+            OnComplete = "HideLoader",
+            InsertionMode = InsertionMode.Replace,
+        }
+        )
+        )
+        {
+            <div class="modal fade" id="popupSubjectiveClientQuestionQubit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="exampleModalLabel"></h5>
+                            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>-->
+        @*<div class="modal-body">
+
+            </div>*@
+        <!-- <div class="modal-footer">
+             <div>
+                <div class="col-md-12 form-group" style="text-align:left;">
+                    <label>Your Question</label>
+                    <textarea rows="5" cols="5" name="pop-student-c-Question" required id="pop-student-c-Question" class="form-control"></textarea>
+                </div>
+                <div class="col-md-12 form-group">
+                    <input type="hidden" name="pop-sub-course-c-id" value="@Model.StudentAssignment.CourseId" />
+                    <input type="hidden" name="pop-sub-client-c-id" value="@Model.StudentAssignment.ClientId" />-->
+
+        @*<button id="btnSubjectiveAndSubmit" class="btn btn-primary form-control">Submit</button>*@
+
+        <!--</div>
+                            </div>
+
+                            <button id="btnSubjectiveAndSubmit" type="submit" class="btn btn-primary">Submit</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }-->
+
+        <div class="modal fade" id="popupSubjectiveAnswerQubit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Answer</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 10px;margin-top: -5px;">
+                            @*<span aria-hidden="true">&times;</span>*@
+                        </button>
+                    </div>
+                    <div class="modal-footer">
+                        <div>
+                            <div class="col-md-12 form-group" style="text-align:left;">
+                                <label><span id="qSubjectiveAnswerSelected"></span></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <script>
+            function OpenSubjectiveAnswerSheet(SCID, TrainerBatchId, CourseId, ClientId, QuesId, Id, NoOfLikes, NoOfDislikes, NoOfShares, Faq_QuesId, typ) {
+
+                $('#pop-student-Answer').val('');
+                $('#pop-sub-ques-id').val(QuesId);
+                $('#pop-sub-id').val(Id);
+
+                $('#pop-client-name').val($('#hdnClientName').val());
+                $('#Faq_Like').text(NoOfLikes);
+                $('#Faq_Dislike').text(NoOfDislikes);
+                $('#pop-share-id').val(Faq_QuesId);
+                $('#pop-faq-quesId').val(Faq_QuesId);
+                $('#pop-value-like').val('0');
+                $('#pop-value-dislike').val('0');
+                $('#faq-share-name').val($('#hdnClientName').val());
+                $('#faq-share-y-email').val($('#hdnClientEmail').val());
+
+                if (typ == '1') {
+
+                    $('#qSubjectiveSelected').text($('#' + QuesId).text());
+                    $('#pop-faq-type').val('1');
+                }
+                else if (typ == '2') {
+                    // dynamic insert
+                    $('#qSubjectiveSelected').text($('#' + Faq_QuesId).text());
+                    $('#pop-faq-type').val('2');
+                }
+            }
+
+
+            //function OpenSubjectiveAnswerSheet1(SCID, TrainerBatchId, CourseId, ClientId, QuesId, Id, NoOfLikes, NoOfDislikes, NoOfShares, Faq_QuesId) {
+            //    debugger;
+            //    $('#pop-sub-ques-id1').val(QuesId);    // it will be null as dynamic
+            //    $('#pop-sub-id1').val(Id);   // it will be null as dynamic
+            //    $('#qSubjectiveSelected1').text($('#' + Faq_QuesId).text());   // select  this id to display
+            //    $('#pop-client-name1').val($('#hdnClientName').val());
+            //    $('#Faq_Like1').text(NoOfLikes);
+            //    $('#Faq_Dislike1').text(NoOfDislikes);
+            //    $('#pop-share-id').val(Faq_QuesId);
+            //    $('#pop-faq-quesId1').val(Faq_QuesId);
+            //    $('#pop-value-like').val('0');
+            //    $('#pop-value-dislike').val('0');
+            //    $('#faq-share-name').val($('#hdnClientName').val());
+            //    $('#faq-share-y-email').val($('#hdnClientEmail').val());
+            //}
+
+            function GetSubjectiveAnswer(SCID, TrainerBatchId, CourseId, ClientId, QuesId, Faq_QuesId) {
+                debugger;
+                $('#qSubjectiveAnswerSelected').html('');
+
+                $.ajax({
+                    url: '/StudentDetail/getQubitSubjectiveAnswer',
+                    type: 'POST',
+                    data: "{'assignmentId': '" + TrainerBatchId + "','scid': '" + SCID + "','courseId': '" + CourseId + "', 'quesId' :'" + QuesId + "', 'Faq_QuesId' :'" + Faq_QuesId + "'} ",
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data) {
+                        $('#qSubjectiveAnswerSelected').html(data);
+
+                        commonLOG('Qubits Long Answer View Correct Answer', 'Qubits Long Answer View Correct Answer Clicked', 'Qubits Long Answer View Correct Answer Clicked');
+
+                    },
+                    error: function () {
+                        alert("Something goes wrong, please try again later");
+                    }
+                });
+            }
+
+            function FAQRequested(response) {
+                if (response.Status == 'Success') {
+                    $('#pop-student-Answer').val('');
+                    HideLoader();
+                    alert("Submitted Successfully !!!!");
+                    $(".close").click();
+
+                } else {
+                    alert("Something Went Wrong !!!! Try Again");
+                }
+
+            }
+
+            function FAQReferenceThrownException() {
+                if (response.Status == 'Success') {
+                    $('#pop-student-Answer').val('');
+                    HideLoader();
+                    alert("Submitted Successfully !!!!");
+                    $(".close").click();
+
+                } else {
+                    alert("Something goes wrong, please try again later");
+                }
+
+            }
+
+
+
+            function FAQSubmittedRequested(response) {
+                if (response.Status == 'Success') {
+                    toggleFaqPopupFinalSubmit_1();
+                    $('#pop-student-Answer').val('');
+                    HideLoader();
+                    //alert("Your response submitted successfully !!!!");
+                    $(".close").click();
+                    commonLOG('Qubits Long Answer - Submitted Button Clicked', 'Qubits Long Answer - Submitted Button Clicked', 'Qubits Long Answer - Submitted Button Clicked');
+                }
+                else if (response.Status == 'Correct') {
+                    toggleFaqPopupFinalSubmit_1();
+                    $('#pop-student-Answer').val('');
+                    HideLoader();
+                    //alert("Your answer is Correct !!!!");
+                    $(".close").click();
+                    commonLOG('Qubits Long Answer - Submitted Button Clicked', 'Qubits Long Answer - Submitted Button Clicked', 'Qubits Long Answer - Submitted Button Clicked');
+                }
+                else if (response.Status == 'Incorrect') {
+                    toggleFaqPopupFinalSubmit_1();
+                    $('#pop-student-Answer').val('');
+                    HideLoader();
+                    //alert("Your answer is not Correct !!!!");
+                    $(".close").click();
+                    commonLOG('Qubits Long Answer - Submitted Button Clicked', 'Qubits Long Answer - Submitted Button Clicked', 'Qubits Long Answer - Submitted Button Clicked');
+                }
+                else {
+                    toggleFaqPopupFinalSubmit_1();
+                    $('#pop-student-Answer').val('');
+                    HideLoader();
+                    alert("Something goes wrong, please try again later");
+                    $(".close").click();
+                }
+
+
+            }
+
+            function FAQSubReferenceThrownException() {
+                if (response.Status == 'Success') {
+                    toggleFaqPopupFinalSubmit_1();
+                    $('#pop-student-Answer').val('');
+                    HideLoader();
+                    alert("Your answer has been submitted Successfully !!!!");
+                    $(".close").click();
+
+                } else {
+                    toggleFaqPopupFinalSubmit_1();
+                    $('#pop-student-Answer').val('');
+                    HideLoader();
+                    alert("Something goes wrong, please try again later");
+                    $(".close").click();
+
+                }
+
+            }
+
+
+            function FAQShareRequested() {
+
+                if (response.Status == 'Success') {
+                    HideLoader();
+                    alert("Shared Succesfully");
+                    $('#Faq-share').toggle();
+                    $('#popupSubjectiveQubit').toggle();
+
+                } else {
+                    alert("Something goes wrong, please try again later");
+                }
+            }
+
+
+            function toggleFaqPopup() {
+                $('#Faq-share').toggle();
+                $('#popupSubjectiveQubit').toggle();
+            }
+
+            function toggleFaqPopup_1() {
+                $('#Faq-share').toggle();
+                $('#popupSubjectiveQubit').toggle();
+            }
+
+
+
+            function toggleFaqPopupFinalSubmit() {
+                $('#noAnswer').hide();
+                if ($('#pop-student-Answer').val() == '') {
+                    alert('Enter Answer !!!!');
+                }
+                else {
+
+                    $('#Faq-final-submit').toggle();
+                    $('#popupSubjectiveQubit').toggle();
+                    $('#noAnswer').hide();
+                    $('#pop-sub-ques-id1').val($('#pop-sub-ques-id').val());
+                    $('#pop-sub-id1').val($('#pop-sub-id').val());
+                    $('#pop-client-name1').val($('#pop-client-name').val());
+                    $('#pop-faq-type1').val($('#pop-faq-type').val());
+                   // $('#faqYourAnswer').text($('#pop-student-Answer').val());
+                    $('#faqYourAnswer').val($('#pop-student-Answer').val());
+                    $('#pop-faq-quesId1').val($('#pop-faq-quesId').val());
+
+                    $('#faqCorrectAnswer').text('');
+
+                    $.ajax({
+                        url: '/StudentDetail/getQubitSubjectiveAnswer',
+                        type: 'POST',
+                        data: "{'assignmentId': '" + @Model.StudentAssignment.TrainerBatchId + "','scid': '" + @Model.StudentAssignment.SCID + "','courseId': '" + @Model.StudentAssignment.CourseId + "', 'quesId' :'" + $('#pop-sub-ques-id').val() + "', 'Faq_QuesId' :'" + $('#pop-faq-quesId').val() + "'} ",
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (data) {
+
+                            if (data.length > 0) {
+                                $('#noAnswer').show();
+                                $('#faqCorrectAnswer').text(data);
+                            }
+                            else {
+                                $('#noAnswer').hide();
+                                $('#faqCorrectAnswer').text('');
+                            }
+
+                            commonLOG('Qubits Long Answer - Attempt Button Clicked', 'Qubits Long Answer - Attempt Button Clicked', 'Qubits Long Answer - Attempt Button Clicked');
+                        },
+                        error: function () {
+
+                        }
+                    });
+
+                }
+            }
+
+            function toggleFaqPopupFinalSubmit_1() {
+                $('#Faq-final-submit').toggle();
+                $('#popupSubjectiveQubit').toggle();
+            }
+
+
+            $("#BtnLike").click(function () {
+                ShowLoader();
+                like();
+
+                if ($('#pop-value-dislike').val() == '1') {
+                    dislike();
+                }
+            });
+
+
+            $("#BtnDisLike").click(function () {
+
+                ShowLoader();
+                dislike();
+
+                if ($('#pop-value-like').val() == '1') {
+                    like();
+                }
+            });
+
+
+            function like() {
+                $.ajax({
+                    url: '/StudentDetail/likeQubitSubjectiveAnswer',
+                    type: 'POST',
+                    data: "{'courseId': '" + $('#CourseId').val() + "', 'quesId' :'" + $('#pop-faq-quesId').val() + "', 'queslike' :'" + $('#pop-value-like').val() + "'} ",
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data) {
+                        $('#Faq_Like').text('0');
+                        HideLoader();
+                        $('#Faq_Like').text(data.count);
+                        debugger;
+
+                        if ($('#pop-value-like').val() == '0') {
+                            $('#pop-value-like').val('1');
+                            debugger;
+                            $('#BtnLike').addClass('active');
+                            //$('#BtnDisLike').removeClass('active');
+                        }
+                        else {
+                            $('#pop-value-like').val('0');
+                            $('#BtnLike').removeClass('active');
+                            debugger;
+                        }
+                    },
+                    error: function () {
+                        HideLoader();
+                        alert("Something goes wrong, please try again later");
+                    }
+                });
+            }
+
+            function dislike() {
+                $.ajax({
+                    url: '/StudentDetail/dislikeQubitSubjectiveAnswer',
+                    type: 'POST',
+                    data: "{'courseId': '" + $('#CourseId').val() + "', 'quesId' :'" + $('#pop-faq-quesId').val() + "', 'quesdislike' :'" + $('#pop-value-dislike').val() + "'} ",
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data) {
+                        $('#Faq_Dislike').text('0');
+                        HideLoader();
+                        $('#Faq_Dislike').text(data.count);
+                        debugger;
+                        if ($('#pop-value-dislike').val() == '0') {
+                            $('#pop-value-dislike').val('1');
+                            $('#BtnDisLike').addClass('active');
+                            //$('#BtnLike').removeClass('active');
+                            debugger;
+                        }
+                        else {
+                            $('#pop-value-dislike').val('0');
+                            $('#BtnDisLike').removeClass('active');
+                            debugger;
+                        }
+                    },
+                    error: function () {
+                        HideLoader();
+                        alert("Something goes wrong, please try again later");
+                    }
+                });
+
+
+            }
+
+            function showAllFAQ() {
+                $(".hideFAQ").toggle();
+
+                if ($('#btnShowHideFAQ').text() == 'More Questions....') {
+                    document.getElementById("btnShowHideFAQ").text = "Less....";
+                }
+                else {
+                    document.getElementById("btnShowHideFAQ").text = "More Questions....";
+                }
+            }
+
+
+
+            function QLA_Res(response) {
+                HideLoader();
+
+                if (response.status == 'Success') {
+                    $('#ResAns').html("<b>Answer</b></br> "+ response.message);
+                } else {
+                    alert("Something went wrong, please try again !!!!");
+                }
+            }
+
+            function QLA_ResException(response) {
+                HideLoader();
+                if (response.status == 'Success') {
+                    $('#ResAns').html("<b>Answer</b></br> " + response.message);
+                } else {
+                    alert("Something went wrong, please try again later !!!!");
+                }
+            }
+
+        </script>
+    }
+}

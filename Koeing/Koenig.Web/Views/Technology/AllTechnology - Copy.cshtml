@@ -1,0 +1,207 @@
+﻿@{
+    Layout = "~/Views/Shared/_LayoutCourse.cshtml";
+}
+@section BreadCrumb
+{
+    <li class="breadcrumb-item">
+        <a href="#">All Technology</a>
+    </li>
+}
+
+<!------ Include the above in your HEAD tag ---------->
+
+<style>
+    /*body{
+    background: #eee;
+}*/
+span{
+    font-size:15px;
+}
+
+/*.box{
+    padding:60px 0px;
+}*/
+
+.border_Color{
+   border-top: 1px solid #5b5858;
+    border-left: 1px solid #5b5858;
+    border-right: 1px solid #5b5858;
+    border-bottom: 1px solid #5b5858;
+}
+.box-part{
+    background:#FFF;
+    border-radius:0;
+    padding:60px 10px;
+    margin:30px 0px;
+    height:400px!important;
+    
+}
+.text{
+    margin:20px 0px;
+}
+
+.fa{
+     color:#4183D7;
+}
+</style>
+
+
+<div class="box">
+    <div class="container">
+        <div class="row">
+
+            <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 ">
+
+                <div class="box-part text-center border_Color">
+
+                    <img src="https://www.koenig-solutions.com/vendor_logo/oracle.png" />
+                    <img src="https://www.koenig-solutions.com/vendor_logo/oracle.png" />
+
+                    <div class="title">
+                        <h4>Oracle Database Administration Training & Certification Courses</h4>
+                    </div>
+
+                    <div class="text">
+                        <span>Course:20</span>
+                    </div>
+                    <div class="text">
+                        <span>Vendor:test</span>
+                    </div>
+
+                    <a href="#">Learn More</a>
+
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 ">
+
+                <div class="box-part text-center border_Color">
+
+                    <i class="fa fa-twitter fa-3x" aria-hidden="true"></i>
+
+                    <div class="title">
+                        <h4>Twitter</h4>
+                    </div>
+
+                    <div class="text">
+                        <span>Lorem ipsum dolor sit amet, id quo eruditi eloquentiam. Assum decore te sed. Elitr scripta ocurreret qui ad.</span>
+                    </div>
+
+                    <a href="#">Learn More</a>
+
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 ">
+
+                <div class="box-part text-center border_Color">
+
+                    <i class="fa fa-facebook fa-3x" aria-hidden="true"></i>
+
+                    <div class="title">
+                        <h4>Facebook</h4>
+                    </div>
+
+                    <div class="text">
+                        <span>Lorem ipsum dolor sit amet, id quo eruditi eloquentiam. Assum decore te sed. Elitr scripta ocurreret qui ad.</span>
+                    </div>
+
+                    <a href="#">Learn More</a>
+
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 ">
+
+                <div class="box-part text-center border_Color">
+
+                    <i class="fa fa-pinterest-p fa-3x" aria-hidden="true"></i>
+
+                    <div class="title">
+                        <h4>Pinterest</h4>
+                    </div>
+
+                    <div class="text">
+                        <span>Lorem ipsum dolor sit amet, id quo eruditi eloquentiam. Assum decore te sed. Elitr scripta ocurreret qui ad.</span>
+                    </div>
+
+                    <a href="#">Learn More</a>
+
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 ">
+
+                <div class="box-part text-center border_Color">
+
+                    <i class="fa fa-google-plus fa-3x" aria-hidden="true"></i>
+
+                    <div class="title">
+                        <h4>Google</h4>
+                    </div>
+
+                    <div class="text">
+                        <span>Lorem ipsum dolor sit amet, id quo eruditi eloquentiam. Assum decore te sed. Elitr scripta ocurreret qui ad.</span>
+                    </div>
+
+                    <a href="#">Learn More</a>
+
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-4 col-sm-4 col-xs-12 ">
+
+                <div class="box-part text-center border_Color">
+
+                    <i class="fa fa-github fa-3x" aria-hidden="true"></i>
+
+                    <div class="title">
+                        <h4>Github</h4>
+                    </div>
+
+                    <div class="text">
+                        <span>Lorem ipsum dolor sit amet, id quo eruditi eloquentiam. Assum decore te sed. Elitr scripta ocurreret qui ad.</span>
+                    </div>
+
+                    <a href="#">Learn More</a>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="divTech">
+
+</div>
+
+<script>
+    window.onload = function () {
+    fnGetLogo();
+    
+    }
+
+    function fnGetLogo() {
+    $.ajax({
+        type: "POST",
+        url: '/Course/GetTechnology',
+        data: { Index: 1}, //input parameters to action
+        beforeSend: function () {
+            var img = '<img src="../img/ajax-loader.gif" />';
+            $('#divTech').html(img);
+        },
+        success: function (data) {
+            // $('#div-result') -> div in the main view
+            $("#divTech").html(data.HTMLString);
+        }
+        , error: function (data) {
+            console.log(data)
+
+        }
+    });
+}
+
+
+
+</script>

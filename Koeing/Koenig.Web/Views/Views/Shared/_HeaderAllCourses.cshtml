@@ -1,0 +1,388 @@
+﻿@{
+    System.Globalization.TextInfo textInfo1 = new System.Globalization.CultureInfo("en-US", false).TextInfo;
+    string country = string.Empty;
+    if (Request.UrlReferrer != null)
+    {
+        if (!string.IsNullOrEmpty(Request.UrlReferrer.Query))
+        {
+
+            var Query = Request.UrlReferrer.Query.Replace("?", "");
+            var Queryarr = Query.Split('&');
+            var QueryValue = Queryarr.Where(x => x.ToLower().Contains("country")).FirstOrDefault();
+            if (!string.IsNullOrEmpty(QueryValue))
+            {
+                country = QueryValue.Split('=')[1];
+
+            }
+        }
+    }
+
+    if (string.IsNullOrEmpty(country))
+    {
+        if (Request.QueryString != null)
+        {
+            country = Request.QueryString["country"];
+        }
+    }
+
+    if (!string.IsNullOrEmpty(country))
+    {
+
+        if (country.ToLower() == "uk")
+        { country = "united kingdom"; }
+        else if (country.ToLower() == "nz")
+        { country = "new zealand"; }
+        else if (country.ToLower() == "us")
+        { country = "united states"; }
+        else if (country.ToLower() == "usa")
+        { country = "united states"; }
+    }
+
+    if (string.IsNullOrEmpty(country))
+    {
+        country = SelectHelper.GetCountryName().ToLower();
+    }
+
+    var ContinentName = SelectHelper.GetContinentName(country);
+
+
+    //var VisitedPages = Koenig.Web.Utility.CustomCookies.GetCookie().Select(x => new { x.Name, x.Url }).Distinct().ToList();
+    var _PageName = Koenig.Web.Utility.CustomCookies.PageName;
+    var _Url = Koenig.Web.Utility.CustomCookies.Url;
+    if (!string.IsNullOrEmpty(_PageName) && !string.IsNullOrEmpty(_Url))
+    {
+        Koenig.Web.Utility.CustomCookies.AddCookie(_PageName, _Url);
+    }
+    else if (_PageName == "Home" && _Url == "")
+    {
+        Koenig.Web.Utility.CustomCookies.AddCookie(_PageName, _Url);
+    }
+
+}
+
+<header class="main-header">
+
+    <style>
+        .countryChang {
+            display: inline;
+            margin-left: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6b777e;
+        }
+        .padsk {
+            padding: 0 0 0 5px;
+        }
+    </style>
+    <section id="topbar" class="">
+        <div class="container clearfix">
+            <div class="contact-info text-center">
+                <ul class="ul-topbar">
+                    <li>
+                        @*@if (ViewBag.country != null)
+                            {
+                                if (ViewBag.country == "canada" || ViewBag.country == "united states")
+                                {
+                                    <a href="https://api.whatsapp.com/send?phone=+1(604)8251567" target="_blank">
+                                        <img class="whatsap-icon" src="~/images/whatsapp.svg" />+1(604)8251567
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a href="https://api.whatsapp.com/send?phone=917042593729" target="_blank">
+                                        <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                                    </a>
+                                }
+
+                            }
+                            else
+                            {
+                                <a href="https://api.whatsapp.com/send?phone=917042593729" target="_blank">
+                                    <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                                </a>
+                            }*@
+
+                        @if (ContinentName.ToLower() == "asia" && country == "india")
+                        {
+                            <a href="https://api.whatsapp.com/send?phone=917042593729" target="_blank">
+                                <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                            </a>
+                        }
+                        else if (ContinentName.ToLower().Contains("europe"))
+                        {
+                            <a href="https://api.whatsapp.com/send?phone=+447786378779" target="_blank">
+                                <img class="whatsap-icon" src="~/images/whatsapp.svg" /> +447786378779
+                            </a>
+
+                        }
+                        else if (ContinentName.ToLower().Contains("oceania"))
+                        {
+                            <a href="https://api.whatsapp.com/send?phone=+61478075980" target="_blank">
+                                <img class="whatsap-icon" src="~/images/whatsapp.svg" /> +61478075980
+                            </a>
+
+                        }
+                        else if (ContinentName.ToLower().Contains("north america"))
+                        {
+                            <a href="https://api.whatsapp.com/send?phone=+1(604)8251567" target="_blank">
+                                <img class="whatsap-icon" src="~/images/whatsapp.svg" />+1(604)8251567
+                            </a>
+
+                        }
+                        else if (country.ToLower() == "dubai".ToLower())
+                        {
+                            <a href="https://api.whatsapp.com/send?phone=917042593729" target="_blank">
+                                <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                            </a>
+
+
+                        }
+                        else if (ContinentName.ToLower().Contains("Middle East".ToLower()))
+                        {
+                            <a href="https://api.whatsapp.com/send?phone=917042593729" target="_blank">
+                                <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                            </a>
+
+                        }
+                        else
+                        {
+
+                            <a href="https://api.whatsapp.com/send?phone=917042593729" target="_blank">
+                                <img class="whatsap-icon" src="~/images/whatsapp.svg" />+91 70425 93729
+                            </a>
+                        }
+
+                    </li>
+                    <li>
+                        <i class="fa fa-envelope-o"></i>
+                        <a href="mailto:info@koenig-solutions.com">info@koenig-solutions.com</a>
+                    </li>
+
+                    @if (ContinentName.ToLower().Contains("asia") && country == "india")
+                    {
+                        <li>
+                            <i class="fa fa-phone"></i>
+                            <a href="tel:+918095073333"> +91 80950 73333 (24x7)</a>
+                        </li>
+                    }
+                    else if (ContinentName.ToLower().Contains("europe"))
+                    {
+                        <li>
+                            <i class="top-head-text">London</i>
+                            <a href="tel:+447786378779"> +447786378779</a>
+                        </li>
+
+                    }
+                    else if (ContinentName.ToLower().Contains("oceania"))
+                    {
+                        <li>
+                            <i class="top-head-text">Sydney</i>
+                            <a href="tel:+61290995670"> +61290995670</a>
+                        </li>
+
+                    }
+                    else if (ContinentName.ToLower().Contains("north america"))
+                    {
+                        <li>
+                            <i class="top-head-text">USA/Canada</i>
+                            <a href="tel:+16048251567"> +1(604)8251567</a>
+                        </li>
+
+                    }
+                    else if (country.ToLower().Contains("dubai".ToLower()))
+                    {
+                        @*<li>
+                                <i class="top-head-text">Dubai</i>
+                                <a href="tel:+16048251567"> +1(604)8251567</a>
+                            </li>*@
+                        <li>
+                            <i class="fa fa-phone"></i>
+                            <a href="tel:+918095073333"> +91 80950 73333 (24x7)</a>
+                        </li>
+
+                    }
+                    else if (ContinentName.ToLower().Contains("Middle East".ToLower()))
+                    {
+                        @*<li>
+                                <i class="top-head-text">Dubai</i>
+                                <a href="tel:+16048251567"> +1(604)8251567</a>
+                            </li>*@
+                        <li>
+                            <i class="fa fa-phone"></i>
+                            <a href="tel:+918095073333"> +91 80950 73333 (24x7)</a>
+                        </li>
+
+                    }
+                    else
+                    {
+                        <li>
+                            <i class="fa fa-phone"></i>
+                            <a href="tel:+918095073333"> +91 80950 73333 (24x7)</a>
+                        </li>
+                    }
+
+
+
+                </ul>
+            </div>
+        </div>
+    </section>
+    <section id="menu-sec">
+
+        <div class="container">
+            <div class="row">
+
+                <div class="col-md-6 padsk">
+                    <div class="logo float-left">
+                        <!-- Uncomment below if you prefer to use an image logo -->
+                        @*<a href="https://www.koenig-solutions.com/" class="scrollto"><img src="@Url.Content("~/img/logo.png")" alt="" class="img-fluid"></a>*@
+                        <a href="/" class="scrollto">
+                            @*<img src="@Url.Content("~/img/logo-v1.png")" alt="" class="img-fluid">*@
+                            <img src="@Url.Content("~/img/logo.png")" alt="" class="img-fluid">
+                        </a>
+                        <!--p style="display: inline;
+    font-weight: 500;
+    color: #6b777e;
+    padding-left:20px">Since 1993</p-->
+                        <p class="countryChang">@textInfo1.ToTitleCase(country)</p>
+                        @*<a href="https://www.koenig-solutions.com/login" class="btn btn-outline-primary login-btn d-inline-block d-sm-none login-btn-mobile" target="_blank">Login</a>*@
+                        <a href="https://www.mykoenig.com" class="btn btn-outline-primary login-btn d-inline-block d-sm-none login-btn-mobile" target="_blank">Login</a>
+                    </div>
+                </div>
+                @*<div class="mobile-btn"></div>*@
+                <div class="col-md-6">
+                    <nav class="main-nav w-100">
+                        @{ Html.RenderAction("TopMenu", "Navigation"); }
+                    </nav><!-- .main-nav -->
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+
+
+    <!-- #header -->
+
+
+    <style>
+        @@media only screen and (min-device-width :320px) and (max-device-width :480px) {
+            .horizontal-menu-mobile {
+                background-color: #efecec;
+                display: flex;
+                /*width: 342px;*/
+                overflow-x: scroll;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 3px;
+                margin-bottom: 10px;
+            }
+
+                .horizontal-menu-mobile li:not(:last-child) {
+                    border-right: 1px solid rgba(114, 124, 135, 0.2);
+                }
+
+            .main-nav a {
+                padding: 12px 11px;
+                color: #4e72b5;
+            }
+
+            .horizontal-menu-mobile li {
+            }
+
+            #menu-sec {
+                height: auto;
+                /*float: left;*/
+            }
+
+            .main-nav .sub-menu-big > a:after {
+                content: "\f107";
+                display: none;
+            }
+
+            .flip-horizontal-top {
+                font-size: 20px;
+            }
+        }
+    </style>
+
+
+    <section id="search-bar" class="">
+        <div class="container clearfix">
+            <div class="col-md-7 offset-md-2">
+                <div class="social-links">
+                    @Html.Partial("~/Views/Home/Partial/_SearchBar.cshtml", null, new ViewDataDictionary())
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="hederVendor" class="d-none d-lg-block">
+        <div class="container clearfix">
+            <div class="col-md-12">
+
+                <div id="poptagsindia" class="pop-tags">
+                    <ul class="vendor-ul">
+                        
+
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "corporate-it-training-courses"})">All</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "fundamentals-certification-training-courses"})">Fundamental Series</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "microsoft-training-certification-courses"})">Microsoft</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "vmware-training-certification-courses"})">VMware</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "cisco-training-certification-courses"})">Cisco</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "open-source-training-and-certification-courses"})">Open Source</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "oracle-training-certification-courses"})">Oracle</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "axelos-training-certification-courses"})">Axelos</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "ec-council-training-certification-courses"})">EC-Council</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "aws-training"})">AWS</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "comptia-training-certification-courses"})">CompTIA</a></li>
+                        <li><a href="@Url.Action("Details","Course",new {courseUrl= "isaca-information-systems-audit-control-association-training-courses"})">ISACA</a></li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+</header>
+
+<div id="DemoRequest" style="display: none"></div>
+<link  type="text/css" rel="preload" as="style" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css" onload="this.rel='stylesheet'" />
+<script>
+
+
+    function openRequestTrialClass() {
+
+        var TrialClass_Url = "@Url.Action("RequestOnlineDemo", "Course", new {country=@country,type="co",TrainingType="ILO"})";
+    var url = TrialClass_Url;
+
+    //alert(url);
+    $("#DemoRequest").html("");
+    $("#DemoRequest").dialog({
+        title: 'Request a Demo Class in ILO section',
+        autoOpen: false,
+        resizable: true,
+        height: 480,
+        width: 700,
+        show: { effect: 'drop', direction: "up" },
+        modal: true,
+        draggable: true,
+        open: function (event, ui) {
+            $(this).load(url);
+        },
+        close: function (event, ui) {
+            $(this).dialog('close');
+        }
+    });
+    var EmailIcon = 'Request a Demo Class &nbsp;&nbsp; <i class="fa fa-envelope-o" style="color:white;"></i> <a href="mailto:info@koenig-solutions.com" style="color:white;">info@koenig-solutions.com</a> ';
+    $(".ui-dialog-title").html("");
+    $(".ui-dialog-title").append(EmailIcon);
+    $("#dialog-edit-vender").dialog('open');
+    return false;
+
+}
+
+
+
+</script>
+

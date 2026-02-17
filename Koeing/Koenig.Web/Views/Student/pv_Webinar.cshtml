@@ -1,0 +1,777 @@
+﻿
+@model Koenig.Web.Models.StudentModel
+
+@{
+    Koenig.Web.Helpers.SessionHelper _SessionHelper = new Koenig.Web.Helpers.SessionHelper();
+    DateTime CurrentDate = DateTime.Now;
+
+    //string url = string.Empty;
+    //if (Model.StudentAssignment.ClientId > 0 && Model.StudentAssignment.SCID > 0 && Model.StudentAssignment.CourseId > 0)
+    //{
+    //    string parameter = "Id=" + Model.StudentAssignment.ClientId + "&SCID=" + Model.StudentAssignment.SCID + "&CID=" + Model.StudentAssignment.CourseId + "";
+    //    url = EnDeFile.EnDec.EncryptRoleId(parameter);
+    //}
+
+}
+
+<input type="hidden" id="hdnClientName" value="@Model.StudentAssignment.StdName" />
+<input type="hidden" id="hdnClientEmail" value="@Model.StudentAssignment.StdEmail" />
+<input type="hidden" id="CourseId" value="@Model.StudentAssignment.CourseId" />
+<input type="hidden" id="hdnVendorId" value="@Model.vendorId" />
+<input type="hidden" id="hdnTrainerBatchId" value="@Model.StudentAssignment.TrainerBatchId" />
+<input type="hidden" id="hdnClientId" value="@Model.StudentAssignment.ClientId" />
+<input type="hidden" id="hdnScid" value="@Model.StudentAssignment.SCID" />
+<input type="hidden" id="hdnCName" value="@Model.StudentAssignment.CName" />
+<input type="hidden" id="hdnMode" value="@Model.StudentAssignment.Mode" />
+
+@{
+    var vendorId = Model.studentwebinar[0].Vid;
+}
+<div class="container-fluid">
+    <div class="row main-box mb-4 justify-content-around">
+
+        <div class="col-md-12 ">
+            <div class="gridContainer ">
+                <table class="table table-bordered custom-table mb-0">
+                    <tbody>
+                        <tr>
+                            <td><b><i class="fa-solid fa-book"></i> Webinar  Topic:</b></td>
+                            <td>
+                                @Model.studentwebinar[0].Topic
+                            </td>
+                        </tr>
+
+                        @{ int checkCourseware = 0;}
+
+                        @if (!string.IsNullOrEmpty(Model.studentwebinar[0].DMOCCode))
+                        {
+                            <tr>
+                                <td><b><i class="fa-solid fa-book"></i> Course-book Code:</b></td>
+                                <td>
+                                    <label>
+
+                                        @if (!String.IsNullOrEmpty(Model.studentwebinar[0].DMOCCode))
+                                        {
+                                            <b>@Model.studentwebinar[0].DMOCCode</b>
+                                            <b>
+                                                &nbsp;
+                                                (Code Expiry Date:  @Convert.ToDateTime(@Model.studentwebinar[0].ExpiryForCode).Date.ToString("dd MMM yyyy"))
+                                            </b>
+                                        }
+
+                                        <br />
+
+                                        @if (Model.StudentAssignment.SCID == 176143)
+                                        {
+                                            <label>
+                                                <b><a href="https://learn.microsoft.com/en-us/training/courses/MB-240T00?WT.mc_id=ilt_partner_webpage_wwl&ocid=508978&GTLPROG=DEPR%20#study-guide">Course-Book Access Link. </a>  </b>
+                                            </label>
+                                            <br />
+                                            <b>Please note MS has changed course material access from skillpipe to MS learn. Now all your learning will be added to learn account, as you have purchased it from a Learning Partner you are eligible to get one achievement code on completing the course. This code will be added to your login after 3 days, use that to add these badges and credentials to your account.</b>
+                                        }
+                                        else if (vendorId == 1 && !String.IsNullOrEmpty(Model.studentwebinar[0].Course_learn_Num) && (Model.studentwebinar[0].DATE.Date < DateTime.Now.Date))  // for microsoft display common Courseware code
+                                        {
+                                            <label>
+                                                <b><a href="https://docs.microsoft.com/training/courses/@Model.studentwebinar[0].Course_learn_Num?WT.mc_id=ilt_partner_webpage_wwl&ocid=508978" onclick="commonLOG('Courseware Access Clicked', 'Courseware Access Clicked', 'Courseware Access Clicked by Webinar Login')">Course Book Access Link. </a>  </b>
+                                            </label>
+                                            <br />
+                                            <b>Please note MS has changed course material access from skillpipe to MS learn. Now all your learning will be added to learn account, as you have purchased it from a Learning Partner you are eligible to get one achievement code on completing the course. This code will be added to your login after 3 days, use that to add these badges and credentials to your account.</b>
+                                        }
+
+                                        &nbsp;
+                                        @if (vendorId == 1)
+                                        {
+                                            <a href="" data-bs-toggle="modal" data-bs-target="#redeemCourseware" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Instructions to access Course-Book/ Azure pass', 'Instructions to access Course-Book/ Azure pass Link Clicked', 'LET Webinar LOGIN')">(Instructions to access Course-Book/ Azure pass)</a>
+                                        }
+                                        else if (vendorId == 85 || vendorId == 46)   // Axelos and The open Group.
+                                        {
+                                            <a href="" data-bs-toggle="modal" data-bs-target="#infoCourseware" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Reset Password / Access Content', 'Reset Password / Access Content Link Clicked', 'LET Webinar LOGIN')">(Reset Password / Access Content)</a>
+                                        }
+                                        else if (vendorId == 3 || vendorId == 10)
+                                        {
+
+                                        }
+                                        else
+                                        {
+                                            <a href="" data-bs-toggle="modal" data-bs-target="#redeemCourseware" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('How to redeem course-book', 'How to redeem course-book Link Clicked', 'LET Webinar LOGIN')"> (How to redeem course-book)> (How to redeem course-book)</a>
+                                        }
+                                    </label>
+                                    @*@if (vendorId == 1)
+                    {
+                        <b>
+                            Please use your personal Microsoft accounts (Outlook/Live/Hotmail) while redeeming Azure Pass
+                        </b>
+
+                    }*@
+
+                                    <br />
+
+                                    <b>    For any issues related to Course-Book – please contact courseware@koenig-solutions.com</b><br />
+
+
+                                    @if (Model.coursecontent != null)
+                                    {
+                                        if (Model.coursecontent.Count > 0)
+                                        {
+                                            foreach (var s in Model.coursecontent)
+                                            {
+                                                if (s.ToString().Contains("ppt") || s.ToString().Contains("pptx"))
+                                                {
+                                                    <label>
+                                                        <a title="Content" href="@s.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('PPT', 'PPT Clicked', 'Download PPT Clicked')"><i class="fa fa-download" aria-bs-hidden="true"></i></a>
+                                                    </label>
+                                                }
+                                            }
+                                        }
+                                    }
+
+
+                                    <div class="modal fade" id="infoCourseware" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" style="text-align:center">Access course book content and Reset Password</h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                </div>
+                                                <div class="modal-body">
+
+                                                    @if (vendorId == 85 || vendorId == 46)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[0].HtmlContent);
+                                                    }
+                                                </div>
+                                                <div class="modal-footer" id="f1">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="modal fade" id="redeemCourseware" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                        <div class="modal-dialog  modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" style="text-align:center">Course book Code Redemption Process</h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                </div>
+                                                <div class="modal-body">
+
+                                                    @if (vendorId == 17)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[0].HtmlContent);
+                                                    }
+                                                    else if (vendorId == 1)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[1].HtmlContent);
+                                                    }
+                                                    else if (vendorId == 19)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[2].HtmlContent);
+                                                    }
+                                                    else if (vendorId == 32)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[3].HtmlContent);
+                                                    }
+                                                    else if (vendorId == 1140)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[4].HtmlContent);
+                                                    }
+                                                    else if (vendorId == 38)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[5].HtmlContent);
+                                                    }
+                                                    else if (vendorId == 39)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[7].HtmlContent);
+                                                    }
+                                                    else if (vendorId == 24)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[8].HtmlContent);
+                                                    }
+                                                    else if (vendorId == 8)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[9].HtmlContent);
+                                                    }
+
+                                                </div>
+                                                <div class="modal-footer" id="f1">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </td>
+                            </tr>
+                        }
+                        else if (vendorId == 20) // Android ATC
+                        {
+                            <tr>
+                                <td><b>Courseware Code:</b></td>
+                                <td>
+                                    Check your inbox or spam for mail received from androidatc.com with an email including username and password and how to access your e-book portal.
+                                    <br />
+                                    <a href="~/CourseContent/Courseware/Courseware_android_ATC.pdf" target="_blank" onclick="commonLOG('Guideline for Course Book Redemption Android ATC', 'Guideline for Course Book Redemption Android ATC Link Clicked', 'LET Webinar LOGIN')"> Guideline for Course Book Redemption. </a>
+                                </td>
+                            </tr>
+                        }
+                        else if (vendorId == 87) // BCS
+                        {
+                            <tr>
+                                <td><b>Course Book Code:</b></td>
+                                <td>
+                                    Check your inbox or spam for voucher code from ebook.com ,once you have received a gift voucher via email, simply open the email and click on the "Redeem Now" button
+                                    <br />
+                                    <a href="~/CourseContent/Courseware/Courseware_bcs.pdf" target="_blank" onclick="commonLOG('Guideline for Course Book Redemption BCS', 'Guideline for Course Book Redemption BCS Link Clicked', 'LET Webinar LOGIN')"> Guideline for Course Book Redemption. </a>
+                                </td>
+                            </tr>
+                        }
+                        else if (vendorId == 14) // 14 SCRUMstudy
+                        {
+                            <tr>
+                                <td><b>Course Book Code:</b></td>
+                                <td>
+                                    Check your inbox or spam for mail received from noreply@trainingmailserver.com with an email with login credentials and redemption guide. Sample email is attached.
+                                    <br />
+                                    <a href="~/CourseContent/Courseware/Courseware_scrum_study.pdf" target="_blank" onclick="commonLOG('Guideline for Course Book Redemption 14 SCRUMstudy', 'Guideline for Course Book Redemption 14 SCRUMstudy Link Clicked', 'LET Webinar LOGIN')"> Guideline for Course Book Redemption. </a>
+                                </td>
+                            </tr>
+                        }
+                        else if (vendorId == 85) // open group.
+                        {
+                            <tr>
+                                <td><b>Course Book Code:</b></td>
+                                <td>
+                                    Check your inbox or spam for mail received from shine.itpreneurs.com with login credential and redemption guide.
+                                    <br />
+                                    <a href="~/CourseContent/Courseware/Courseware_The_open_group.pdf" target="_blank" onclick="commonLOG('Guideline for Course Book Redemption open group', 'Guideline for Course Book Redemption open group Link Clicked', 'LET Webinar LOGIN')"> Guideline for Course Book Redemption. </a>
+                                </td>
+                            </tr>
+                        }
+                        else if (vendorId == 46) // Axelos
+                        {
+                            <tr>
+                                <td><b>Course Book Code:</b></td>
+                                <td>
+                                    Check your inbox or spam for mail received from shine.itpreneurs.com or mail shared from Koenig  with login credential and redemption guide.
+                                    <br />
+                                    <a href="~/CourseContent/Courseware/Courseware_Redeem_ITIL_exam_voucher.pdf" target="_blank" onclick="commonLOG('Guideline for Course Book Redemption Axelos', 'Guideline for Course Book Redemption Axelos Link Clicked', 'LET Webinar LOGIN')"> Guideline for Course Book Redemption. </a>
+                                </td>
+                            </tr>
+                        }
+                        else if (vendorId == 16) // 16 APM
+                        {
+                            <tr>
+                                <td><b>Course Book Code:</b></td>
+                                <td>
+                                    Check for codes on your LET portal  and follow the redemption guide.
+                                    <br />
+                                    <a href="~/CourseContent/Courseware/Courseare_Redeem_a_Code_apm.pdf" target="_blank" onclick="commonLOG('Guideline for Course Book Redemption 16 APM', 'Guideline for Course Book Redemption 16 APM Link Clicked', 'LET Webinar LOGIN')"> Guideline for Course Book Redemption. </a>
+                                </td>
+                            </tr>
+                        }
+                        else if (vendorId == 85 || vendorId == 46)   // Axelos and The open Group.
+                        {
+                            <tr>
+                                <td><b><i class="fa-solid fa-book"></i> Course Book Code:</b></td>
+                                <td>
+                                    <a href="" data-bs-toggle="modal" data-bs-target="#infoCourseware" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('Reset Password / Access Content', 'Reset Password / Access Content Link Clicked', 'LET Webinar LOGIN')">(Reset Password / Access Content)</a>
+
+                                    <div class="modal fade" id="infoCourseware" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" style="text-align:center">Access Course Book content and Reset Password</h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                </div>
+                                                <div class="modal-body">
+
+                                                    @if (vendorId == 85 || vendorId == 46)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[6].HtmlContent);
+                                                    }
+                                                </div>
+                                                <div class="modal-footer" id="f1">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+                        else if (vendorId == 32)
+                        {
+                            <tr>
+                                <td><b><i class="fa-solid fa-book"></i> Course Book Code:</b></td>
+                                <td>
+                                    @if (Model.studentwebinar[0].DATE.Date <= DateTime.Now.Date)
+                                    {
+                                        <label>Course Book will be accessible on first day of training.</label>
+                                    }
+                                    <a href="" data-bs-toggle="modal" data-bs-target="#redeemCourseware" data-bs-backdrop="static" data-bs-keyboard="false" onclick="commonLOG('How to redeem Course Book', 'How to redeem Course Book Link Clicked', 'LET Webinar LOGIN')">(How to redeem Course Book)</a>
+
+                                    <div class="modal fade" id="redeemCourseware" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+                                        <div class="modal-dialog  modal-lg" role="document">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" style="text-align:center">Course Book Code Redemption Process</h5>
+                                                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    @if (vendorId == 32)
+                                                    {
+                                                        @MvcHtmlString.Create(Model.studentwebinar[0].redeemProcess[3].HtmlContent);
+                                                    }
+                                                </div>
+                                                <div class="modal-footer" id="f1">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            if (Model.coursecontent != null)
+                            {
+                                if (Model.coursecontent.Count > 0)
+                                {
+                                    checkCourseware = 1;
+                                    <tr>
+                                        <td>
+                                            <b class="heading-label">Your Course Material : </b>
+                                        </td>
+                                        <td>
+                                            @foreach (var s in Model.coursecontent)
+                                            {
+                                                <label>
+                                                    <a title="Content" href="@s.ToString().Replace("~/", "https://rms.koenig-solutions.com/").Replace("../", "https://rms.koenig-solutions.com/")" target="_blank" onclick="commonLOG('Download Course Content', 'Download Course Content Link Clicked', 'LET Webinar LOGIN')"><i class="fa fa-download" aria-bs-hidden="true"></i></a>
+                                                </label>
+                                            }
+                                            @if (vendorId == 109 || vendorId == 100)
+                                            {
+                                                <a href="~/CourseContent/LabAccessFile/CKAD_Lab_Guide.docx" target="_blank" onclick="commonLOG('Download CKAD_Lab_Guide', 'Download CKAD_Lab_Guide Link Clicked', 'LET Webinar LOGIN')"><i class="fa fa-download" aria-bs-hidden="true"></i></a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                                else if (vendorId == 109 || vendorId == 100)
+                                {
+                                    <tr>
+                                        <td>
+                                            <b><i class="fa-solid fa-computer"></i> Your Course Material</b>
+                                        </td>
+                                        <td>
+                                            <a href="~/CourseContent/LabAccessFile/CKAD_Lab_Guide.docx" target="_blank" onclick="commonLOG('Download CKAD_Lab_Guide', 'Download CKAD_Lab_Guide Link Clicked', 'LET Webinar LOGIN')"><i class="fa fa-download" aria-bs-hidden="true"></i></a>
+                                        </td>
+                                    </tr>
+                                }
+
+                            }
+                            else if (vendorId == 109 || vendorId == 100)
+                            {
+                                <tr>
+                                    <td>
+                                        <b><i class="fa-solid fa-computer"></i> Your Course Material</b>
+                                    </td>
+                                    <td>
+                                        <a href="~/CourseContent/LabAccessFile/CKAD_Lab_Guide.docx" target="_blank" onclick="commonLOG('Download CKAD_Lab_Guide', 'Download CKAD_Lab_Guide Link Clicked', 'LET Webinar LOGIN')"><i class="fa fa-download" aria-bs-hidden="true"></i></a>
+                                    </td>
+                                </tr>
+                            }
+
+                        }
+
+
+                        @if (vendorId == 1 && !String.IsNullOrEmpty(Model.studentwebinar[0].Course_learn_Num) && !String.IsNullOrEmpty(Model.studentwebinar[0].AchievementURL) && Model.studentwebinar[0].DATE.Date < DateTime.Now.Date)  // for microsoft display common Courseware code
+                        {
+                            <tr>
+                                <td><b><i class="fa-solid fa-book"></i>Access Achievement Code:</b></td>
+                                <td>
+                                    <label>
+                                        <b><a href="@Model.studentwebinar[0].AchievementURL" onclick="commonLOG('Achievement Code', 'Achievement Code URL Clicked', 'LET Webinar LOGIN')">link</a>  </b>
+                                    </label>
+                                </td>
+                            </tr>
+                        }
+
+
+                        @if (!string.IsNullOrEmpty(Model.studentwebinar[0].WebinarUrl) && DateTime.Now.Date <= Model.studentwebinar[0].DATE)
+                        {
+                            <tr>
+                                <td>
+                                    <b><img src="/assets_TC/img/meeting-link-01.svg" width="15" /> Webinar Link </b>
+                                </td>
+                                <td>
+                                    <label>
+                                        <a href="@Model.studentwebinar[0].WebinarUrl" style="text-decoration:none !important" class="primary-theme-button txtDecoNone1" target="_blank" onclick="commonLOG('Webinar Link', 'Webinar Link Clicked', 'LET Webinar LOGIN')">Join</a>
+                                    </label>
+                                </td>
+                            </tr>
+                        }
+
+
+                        @if (!String.IsNullOrEmpty(Model.studentwebinar[0].CCEName))
+                        {
+                            <tr>
+                                <td>
+                                    <b><i class="fa-solid fa-user"></i> Customer Success Manager </b>
+                                </td>
+                                <td>
+                                    <label>
+                                        @Model.studentwebinar[0].CCEName (@Model.studentwebinar[0].CCEEmail)
+                                        @if (!string.IsNullOrEmpty(Model.studentwebinar[0].CceContactNumber) && Model.studentwebinar[0].CceContactNumber != "0")
+                                        {
+                                            var cceOrgNo = Model.studentwebinar[0].CceContactNumber;
+
+                                            if (cceOrgNo.Contains(','))
+                                            {
+                                                cceOrgNo = cceOrgNo.Split(',')[0];
+                                            }
+
+                                            if (cceOrgNo.Length > 0)
+                                            {
+                                                if (cceOrgNo.Contains("+91"))
+                                                {
+                                                    cceOrgNo = cceOrgNo.Replace("+91", "").Replace("-", "").Replace(" ", "");
+                                                }
+                                                else
+                                                {
+                                                    cceOrgNo = cceOrgNo.Replace("-", "").Replace(" ", "");
+                                                }
+                                            }
+
+                                            if (Model.studentwebinar[0].CceContactNumber.Contains("+91"))
+                                            {
+                                                <span>,&nbsp;</span>
+                                                <span>
+                                                    <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">
+                                                    <a link="" href="https://wa.me/@cceOrgNo" target="_blank" onclick="commonLOG('CCE Contact Number', 'CCE Contact Number Clicked', 'LET Webinar LOGIN')">
+                                                        @Model.studentwebinar[0].CceContactNumber
+                                                    </a>
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span>,&nbsp;</span>
+                                                <span>
+                                                    <img style="width: 15px; margin-right: 5px;margin-top: -3px;" src="/images/whatsapp.svg">
+                                                    <a link="" href="https://wa.me/@cceOrgNo" target="_blank" onclick="commonLOG('CCE Contact Number', 'CCE Contact Number Clicked', 'LET Webinar LOGIN')">
+                                                        @Model.studentwebinar[0].CceContactNumber
+                                                    </a>
+                                                </span>
+                                            }
+                                        }
+                                    </label>
+
+                                </td>
+                            </tr>
+                        }
+                        <tr>
+                            <td>
+                                <b>
+                                    <i class="fa fa-calendar" aria-hidden="true"></i>  Webinar Date & Time
+                                </b>
+                            </td>
+                            <td>
+                                @Convert.ToDateTime(Model.studentwebinar[0].DATE).Date.ToString("dd MMM yyyy") @Model.studentwebinar[0].TIME @Model.studentwebinar[0].TimeZone
+                            </td>
+                        </tr>
+
+                        @if (!String.IsNullOrEmpty(Model.studentwebinar[0].recLink))
+                        {
+                            <tr>
+                                <td>
+                                    <b>
+                                        <i class="fa fa-record-vinyl" aria-hidden="true"></i>  Webinar Recording
+                                    </b>
+                                </td>
+                                <td>
+                                    <a href="@Model.studentwebinar[0].recLink" target="_blank" style="text-decoration:none !important" class="primary-theme-button txtDecoNone1" onclick="commonLOG('Webinar Recording Link Clicked', 'Webinar Recording Link Clicked', 'Webinar Recording Link Clicked via Webinar LOGIN')">Link</a>
+                                </td>
+                            </tr>
+                        }
+
+                        @if ((Model.studentwebinar[0].Attendance == 0 && Model.studentwebinar[0].FeedbackId == 0) && Convert.ToDateTime(Model.studentwebinar[0].DATE).Date <= DateTime.Now.Date)
+                        {
+                            <tr>
+                                <td>
+                                    <b>
+                                        <i aria-hidden="true"></i> Provide Feedback
+                                    </b>
+                                </td>
+                                <td>
+                                    <a href="@Model.studentwebinar[0].StudentFeedbackURL" target="_blank" style="text-decoration:none !important" class="primary-theme-button txtDecoNone1" 
+                                       onclick="commonLOG('Webinar Feedback Link Clicked', 'Webinar Feedback Link Clicked', 'Webinar Feedback Link Clicked via Webinar LOGIN')">Link</a>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <b>
+                                        <i class="fa fa-calendar" aria-hidden="true"></i>  Certificate
+                                    </b>
+                                </td>
+                                <td>
+                                    <span>
+                                        Webinar Participation Certificate can be downloaded after submitting feedback.
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (Model.studentwebinar[0].Attendance == 1 || Model.studentwebinar[0].FeedbackId > 0)
+                        {
+                            <tr>
+                                <td>
+                                    <b>
+                                        <i aria-hidden="true"></i> Provide Feedback
+                                    </b>
+                                </td>
+                                <td>
+                                    <span>Feedback Received</span>
+                                </td>
+                            </tr>
+
+
+                            <tr>
+                                <td>
+                                    <b>
+                                        <i class="fa fa-calendar" aria-hidden="true"></i>  Certificate
+                                    </b>
+                                </td>
+                                <td>
+                                    @if (Model.studentwebinar[0].WebinarID == 1091 ||
+                                        Model.studentwebinar[0].WebinarID == 1111 ||
+                                        Model.studentwebinar[0].WebinarID == 1131 ||
+                                        Model.studentwebinar[0].WebinarID == 1121 ||
+                                        Model.studentwebinar[0].WebinarID == 1187 ||
+                                        Model.studentwebinar[0].WebinarID == 1188 ||
+                                        Model.studentwebinar[0].WebinarID == 1189 ||
+                                        Model.studentwebinar[0].WebinarID == 1109 ||
+                                        Model.studentwebinar[0].WebinarID == 1113 ||
+                                        Model.studentwebinar[0].WebinarID == 1115 ||
+                                        Model.studentwebinar[0].WebinarID == 1050 ||
+                                        Model.studentwebinar[0].WebinarID == 1123 ||
+                                        Model.studentwebinar[0].WebinarID == 1117 ||
+                                        Model.studentwebinar[0].WebinarID == 1119)
+                                    {
+                                        <a href="https://rms.koenig-solutions.com/Trainer/WebinarCertificateNew.aspx?stdid=@Model.StudentAssignment.ClientId&&wid=@Model.studentwebinar[0].WebinarID" style="text-decoration:none !important" class="primary-theme-button txtDecoNone1" target="_blank" onclick="commonLOG('Webinar Download Certificate', 'Webinar Download Certificate link Clicked', 'LET Webinar LOGIN')">Download Certificate</a>
+                                    }
+                                    else
+                                    {
+                                        <a href="https://rms.koenig-solutions.com/Trainer/WebinarCertificate.aspx?stdid=@Model.StudentAssignment.ClientId&&wid=@Model.studentwebinar[0].WebinarID" style="text-decoration:none !important" class="primary-theme-button txtDecoNone1" target="_blank" onclick="commonLOG('Webinar Download Certificate', 'Webinar Download Certificate link Clicked', 'LET Webinar LOGIN')">Download Certificate</a>
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+
+
+                        @if (!string.IsNullOrEmpty(Model.studentwebinar[0].WebinarHandbookURL))
+                        {
+                            string _UploadFilePath = @Model.studentwebinar[0].WebinarHandbookURL.Replace("~", "").ToString();
+                            <tr>
+                                <td>
+                                    <b>Webinar Handbook</b>
+                                </td>
+                                <td>
+
+                                    <a id="IDCourseContent" href='@MvcHtmlString.Create(string.Format("{0}{1}", "https://rms.koenig-solutions.com/", _UploadFilePath))' onclick="commonLOG('Koenig Webinar handbook link clicked', 'Koenig Webinar handbook  Link Clicked', 'LET Webinar LOGIN')" target="_blank">
+
+                                        <i class="fa fa-download" aria-bs-hidden="true"></i>
+                                    </a>
+                                </td>
+                            </tr>
+
+                        }
+
+
+                        <tr>
+                            <td>
+                                <b>Upcoming Webinars</b>
+                            </td>
+                            <td>
+                                <label>
+                                    <a href="https://www.koenig-solutions.com/upcoming-webinars" target="_blank" onclick="commonLOG('Koenig Webinars', 'Koenig Webinars Link Clicked', 'LET Webinar LOGIN'')">Koenig Webinars</a>
+                                </label>
+
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @*<div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-12 main-card mb-1 p-2 d-flex justify-content-center align-items-center">
+                        <div>
+                            <h6 class="text-center border-btm-white blue-text-box padding-5">
+                                <label>Feel free to share <a href="https://www.koenig-solutions.com/upcoming-webinars" target="_blank" onclick="commonLOG('Koenig Webinars', 'Koenig Webinars Link Clicked', 'LET Webinar LOGIN')">Koenig Webinars</a> with others.</label>
+                            </h6>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
+
+    </div>
+</div>
+
+@*<div class="modal fade" id="ModalMoreInfo" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+        <div class="modal-dialog  modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="text-align:center">Connect with our Customer Success Manager</h5>
+                    <button type="button" class="close" data-bs-dismiss="modal" style="font-size: 15px;margin-top: -10px;">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div>
+                        <div class="container">
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>*@
+
+<script>
+    $('#lblLearnerID').html("Your Learner ID is <b>" + $('#hdnClientId').val() + "</b>");
+    $("#request-more-info").show();
+    $(".need-assistance-class").addClass("display-none");
+    $(".FAQBtn").addClass("display-none");
+
+    function ShowLoader() {
+        $.LoadingOverlay("show", {
+            image: "",
+            fontawesome: "fa fa-refresh fa-spin",
+            fontawesomeColor: "#468ac4"
+        });
+    }
+
+    function HideLoader() {
+        $.LoadingOverlay("hide");
+    }
+</script>
+
+
+<script>
+
+    $(function () {
+
+        if ($('#hdnMode').val() == "21" || $('#hdnMode').val() == "22" || $('#hdnMode').val() == "18") {
+
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white-flexi-logo.svg');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/flexi');
+            $('#dvFAQopt').show();
+        }
+        else if ($('#hdnMode').val() == "-9999") {
+
+            $('#dvFAQopt').hide();
+        }
+        else {
+
+            $('#dvFAQopt').show();
+            $('#LET-lOGO').attr('src', '/assets_TC/img/white_logo1.png');
+            $('#logo-url').attr('href', 'https://www.koenig-solutions.com/');
+        }
+    });
+
+
+    function createModal() {
+        var modalContent = `
+                <div class="modal fade" id="ModalMoreInfo" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-xl" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header" style="background-color:#0793d1; color:white">
+                                <h5 class="modal-title" style="text-align:center">Connect with our Customer Success Manager</h5>
+                                <button type="button" class="close closeEnquireModalButton" data-dismiss="modal" style="font-size: 15px; margin-top: -10px;">&times;</button>
+                            </div>
+                            <div class="modal-body" style="background-color:#0793d1; color:white">
+                                <div class="container">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        $('body').append(modalContent);
+    }
+
+
+
+    $('#request-more-info').on('click', function () {
+        ShowLoader();
+        if (!$('#ModalMoreInfo').length) {
+            createModal();
+        }
+        $('.closeEnquireModalButton').on('click', function () {
+            $('#ModalMoreInfo').modal('hide');
+        });
+
+        $.ajax({
+            url: '/StudentDetail/GetMoreInfoPopupData',
+            type: 'GET',
+            success: function (data) {
+                HideLoader();
+
+                $('#ModalMoreInfo .modal-body .container').html(data);
+
+
+                $('#ModalMoreInfo').modal('show');
+
+            },
+            error: function (error) {
+                console.error('Error:', error);
+            }
+        });
+    });
+
+</script>
+
+
+
+<script>
+
+    $(".oldLayout").css("display", "block");
+    $("#kcflexidropdown").hide();
+    function getBody() {
+        return 'Hi,%0D%0AVisit the following to get more information:%0D%0A' + window.location.href;
+    }
+
+
+    function toggleTag(input) {
+
+        if ($(input).find("i").hasClass('fa-caret-down')) {
+            $(input).find(".fa").addClass("fa-caret-up").removeClass("fa-caret-down");
+        } else {
+            $(input).find(".fa").addClass("fa-caret-down").removeClass("fa-caret-up");
+        }
+    }
+
+    function newRediect(input) {
+        window.location.href = $(input).val();
+    }
+</script>
+
+
+<script type="text/javascript">
+    try {
+        (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+        })(window, document, "clarity", "script", "lk2ogvcvsb");
+    } catch (error) {
+        console.error("Error loading Clarity script:", error);
+    }
+</script>

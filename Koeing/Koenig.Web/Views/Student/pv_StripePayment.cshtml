@@ -1,0 +1,246 @@
+@model Koenig.Web.Utility.RazorpayOrder
+@{
+    var DataKey = "";
+    string country = "";
+    if (string.IsNullOrEmpty(Model.country))
+    {
+        country = Model.country;
+    }
+    else
+    {
+        country = SelectHelper.GetCountryName();
+    }
+
+
+    Koenig.Web.Models.CurrenyWithDisplyFromSS3Model CountryDetail = clsCourseHelper.getCountryDetail(country);
+
+    var BankId = Koenig.Web.Helpers.clsCourseHelper.GetBankId(Model.currency);
+
+    if (BankId != null && !string.IsNullOrEmpty(BankId.BankName))
+    {
+        if (BankId.BankId == 67)
+        {
+            DataKey = "STRIPE_PK_DUBAI_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 60)
+        {
+            DataKey = "STRIPE_PK_SINGAPORE_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 57)
+        {
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 58)
+        {
+            DataKey = "STRIPE_PK_UK_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 62)
+        {
+            DataKey = "STRIPE_PK_AUSTRALIA_PLACEHOLDER";
+        }
+        else if (BankId.BankId == 91)
+        {
+            DataKey = "STRIPE_PK_DMCC_PLACEHOLDER";
+
+        }
+        else if (BankId.BankId == 97)
+        {
+            DataKey = "STRIPE_PK_NZ_PLACEHOLDER";
+
+        }
+        else if (BankId.BankId == 98)
+        {
+            DataKey = "STRIPE_PK_NZ2_PLACEHOLDER";
+
+        }
+        else
+        {
+            DataKey = "STRIPE_PK_USA_PLACEHOLDER";
+
+        }
+      //  DataKey = "STRIPE_PK_TEST_PLACEHOLDER";
+    }
+
+
+}
+
+
+
+
+@if (Model.currency != "INR")
+{
+    <div class="row">
+        <div class="col-md-6 m-auto">
+            <div class="paymentDiv">
+                <form action="/StudentDetail/StripeCharge" method="POST" id="payment-form">
+
+                    @Html.HiddenFor(x => x.currency, new { Value = Model.currency })
+                    @Html.HiddenFor(x => x.email, new { Value = Model.email , id="stripeEmail", name ="stripeEmail"})
+                    @Html.HiddenFor(x => x.name, new { Value = Model.name, id="stripeName" })
+                    @Html.HiddenFor(x => x.amount, new { id = "stAmount", Value = Model.amount })
+                    <input type="hidden" id="sttempId" name="sttempId" value="" />
+                 
+                    <style>
+                        .paymentDiv {
+                            background-color: #fff;
+                            padding: 15px;
+                            border-radius: 15px;
+                            box-shadow: rgba(14, 63, 126, 0.04) 0px 0px 0px 1px, rgba(42, 51, 69, 0.04) 0px 1px 1px -0.5px, rgba(42, 51, 70, 0.04) 0px 3px 3px -1.5px, rgba(42, 51, 70, 0.04) 0px 6px 6px -3px, rgba(14, 63, 126, 0.04) 0px 12px 12px -6px, rgba(14, 63, 126, 0.04) 0px 24px 24px -12px;
+                        }
+
+                        .blueBtn {
+                            background-color: #0694d1;
+                            color: #fff;
+                            padding: 6px 20px;
+                            border-radius: 50px;
+                            border: none;
+                            outline: none;
+                            transition: 0.3s ease-in-out;
+                        }
+
+                            .blueBtn:hover {
+                                background-color: #093148;
+                            }
+
+                        .sbtnMain {
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            gap: 10px;
+                        }
+
+                        .error {
+                            color: red;
+                        }
+
+                        .formField {
+                            border: 1px solid #ddd;
+                            border-radius: 5px;
+                            height: auto;
+                            width: 100%;
+                            padding: 0px 21px;
+                        }
+                    </style>
+                    <div class="card-num">
+                        <label for="card-number">Card Number</label>
+                        <div class="formField">
+                            <div id="card-number-element" class="field input"></div>
+                        </div>
+                    </div>
+                    <div class="expiry-cvv">
+                        <div class="expiry mt-3">
+                            <label for="card-number">Expiry Date</label>
+                            <div class="formField">
+                                <div id="card-expiry-element" class="input cardExp"></div>
+                            </div>
+                        </div>
+
+                        <div class="cvv mt-3">
+                            <label for="card-number">CVV</label>
+                            <div class="formField">
+                                <div id="card-cvc-element" class="input"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="error"></div>
+                    <div class="sbtnMain">
+                        <div class="mt-3"><button type="submit" class="blueBtn">Pay</button></div>
+                        <div class="mt-3"><button type="button" class="blueBtn" onclick="goToStep1()">Cancel</button></div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+        var stripe = Stripe('@DataKey'); // your stripe key
+        var elements = stripe.elements();
+        var style = {
+            base: {
+                iconColor: '#666EE8',
+                color: '#31325F',
+                lineHeight: '40px',
+                fontWeight: 300,
+                fontFamily: 'Helvetica Neue',
+                fontSize: '15px',
+                '::placeholder': { color: '#ddd' }
+            }
+        };
+
+        var cardNumberElement = elements.create('cardNumber', { style: style });
+        cardNumberElement.mount('#card-number-element');
+
+        var cardExpiryElement = elements.create('cardExpiry', { style: style });
+        cardExpiryElement.mount('#card-expiry-element');
+
+        var cardCvcElement = elements.create('cardCvc', { style: style });
+        cardCvcElement.mount('#card-cvc-element');
+
+        function showError(message) {
+            var errorElement = document.querySelector('.error');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function clearError() {
+            var errorElement = document.querySelector('.error');
+            errorElement.textContent = '';
+            errorElement.style.display = 'none';
+        }
+
+        [cardNumberElement, cardExpiryElement, cardCvcElement].forEach(function (el) {
+            el.on('change', function (event) {
+                if (event.error) showError(event.error.message);
+                else clearError();
+            });
+        });
+
+        $("#payment-form").submit(function (e) {
+            e.preventDefault();
+            clearError();
+           
+            ShowLoader();
+            stripe.createToken(cardNumberElement, {
+                name: $("#stripeName").val(),
+                email: $("#stripeEmail").val()
+            }).then(function (result) {
+                HideLoader();
+                if (result.error) {
+                    showError(result.error.message);
+                } else {
+                    var tokenInput = $('<input type="hidden" name="stripeToken">').val(result.token.id);
+
+                    $("#payment-form").append(tokenInput);
+                    //$("#payment-form").append(
+                    //    $('<input type="hidden" name="stripeEmail">').val($("#stripeEmail").val())
+                    //);
+
+
+                   
+                    $.ajax({
+                        url: '/Comman/StripeCharge',
+                        type: 'POST',
+                        data: $("#payment-form").serialize(),
+                        success: function (response) {
+                            if (response.status === "success") {
+                                goToStep3();
+                            } else {
+                                goToStep1();
+                                bootbox.alert(response.Message || "Payment failed");
+                            }
+                        },
+                        error: function () {
+                            goToStep1();
+                            bootbox.alert("Server error. Please try again");
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+
+

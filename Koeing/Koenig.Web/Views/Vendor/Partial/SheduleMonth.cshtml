@@ -1,0 +1,11 @@
+﻿@model List<Koenig.Web.Models.CourseSsTable1>
+
+@if (Model != null && Model.Count>0)
+{
+    var _Month1 = Model.GroupBy(g => new { g.Month }).Select(x => x.FirstOrDefault()).FirstOrDefault().Month;
+    var Date = Model.GroupBy(g => new { g.Month }).Select(x => x.FirstOrDefault()).FirstOrDefault().StartDate;
+    <div class="jss120">
+        <b>@Date.ToString("MMM")</b>
+    </div>
+    <div class="jss120"><b style="border-top:1px solid">@Date.ToString("yyyy")</b></div>
+}

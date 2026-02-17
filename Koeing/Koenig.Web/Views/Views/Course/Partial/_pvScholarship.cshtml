@@ -1,0 +1,96 @@
+﻿@model Koenig.Web.Models.ScholarshipModel
+@using reCAPTCHA.MVC
+@{
+    var CId = SelectHelper.ListCountry().Where(x => x.Text.ToLower() == Model.CountryName).Select(x => x.Value).FirstOrDefault();
+    Model.CountryId = CId != null ? Convert.ToInt32(CId) : 0;
+}
+
+
+@using (Ajax.BeginForm("Scholarship", "course", new AjaxOptions() { HttpMethod = "POST", OnSuccess = "OnSCSuccess" }))
+{
+    @Html.AntiForgeryToken()
+
+
+    <div class="container">
+        <div class="form-row">
+
+            <div class="form-group col-lg-12">
+                @*<label>Name</label>*@
+                @Html.TextBoxFor(m => m.Name, new { @class = "form-control", @autocomplete = "off", @placeholder = "Name" })
+                @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+                @*<label>Email address</label>*@
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", @autocomplete = "off", @placeholder = "Email" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+                @*<label>Phone</label>*@
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", @autocomplete = "off", @placeholder = "Phone" })
+                @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+                @*<label>Phone</label>*@
+                @Html.DropDownListFor(x => x.CountryId, SelectHelper.ListCountry(), "Select Country", new { @class = "form-control", @id = "CountryEnquiryform" })
+                @Html.ValidationMessageFor(m => m.CountryId, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+                @*<label>Phone</label>*@
+                @Html.TextBoxFor(m => m.CollageName, new { @class = "form-control", @autocomplete = "off", @placeholder = "College Name" })
+                @Html.ValidationMessageFor(m => m.CollageName, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-lg-12">
+                @*<label>Phone</label>*@
+                @Html.TextBoxFor(m => m.LinkUrl, new { @class = "form-control", @autocomplete = "off", @placeholder = "Link/URL Or Publish Article" })
+                @Html.ValidationMessageFor(m => m.LinkUrl, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group col-md-12">
+                @Html.CheckBoxFor(x => x.IsTermsConditions, new { @class = "form-control", @Style = "height: 24px;position: absolute;width: 22px;margin: 0 0 0 5px;" })
+                <div style="margin:0 0 0 31px; color:black;">I agree to all <a href="#">Terms and Conditions</a> of Scholarship</div>
+                @Html.ValidationMessageFor(x => x.IsTermsConditions)
+            </div>
+
+            <div class="form-group col-lg-12">
+                @Html.Recaptcha(theme: CaptchaTheme.Light)
+            </div>
+            <div class="form-group col-lg-12">
+                <button type="submit" class="btn btn-warning btn-block">Submit</button>
+            </div>
+        </div>
+    </div>
+}
+
+
+<script src="~/Scripts/jquery.validate.min.js"></script>
+<script src="~/Scripts/jquery.validate.unobtrusive.js"></script>
+
+
+
+<script>
+    // extend jquery range validator to work for required checkboxes
+    var defaultRangeValidator = $.validator.methods.range;
+    $.validator.methods.range = function (value, element, param) {
+        if (element.type === 'checkbox') {
+            // if it's a checkbox return true if it is checked
+            return element.checked;
+        } else {
+            // otherwise run the default validation function
+            return defaultRangeValidator.call(this, value, element, param);
+        }
+    }
+
+    $(function () {
+        $('input').on('keypress', function (e) {
+            if (e.which == 32) {
+                if ($(this).val().trim() == "") {
+                    $(this).val("");
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+        });
+
+
+    });
+</script>

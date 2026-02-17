@@ -1,0 +1,380 @@
+<style>
+    #changeCourseBtn {
+        /*max-width: 200px;*/
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .disabled-month[disabled] {
+        cursor: not-allowed;
+        opacity: 0.5;
+        pointer-events: none; /* ensures no click events */
+    }
+
+</style>
+
+<div class="modal fade" id="popupUpCmingRequirments" role="dialog" aria-bs-labelledby="exampleModalLabel" aria-bs-hidden="true">
+    <div class="modal-dialog modal-custom-width-355 modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header justify-content-center">
+                <h5 class="modal-title  text-center w-100">Tell Us About Your Upcoming Requirements</h5>
+                <button type="button" class="btn-close popup-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <p class="upcmingTrainingText">
+                            Please inform us about your upcoming training requirements and receive
+                            a surprise gift when you register for it
+                        </p>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="Selctr">
+                            <label> Select the Course </label>
+
+                            <div class="upcmingTrselect" style="z-index: 999">
+                                <button type="button" id="changeCourseBtn">
+                                    Change Course <i class="fa-solid fa-chevron-down" id="UtCcIcon"></i>
+                                </button>
+
+                                <div class="upcmingTrselect-Drop" id="courseDropdown" style="display: none;">
+                                    <div class="upcmingTrselectSrch">
+                                        <input type="text" id="courseSearch" class="form-control" placeholder="Search course..." />
+                                    </div>
+                                    <ul id="courseList">
+                                        @if (ViewBag.CourseListData != null)
+                                        {
+                                            foreach (var course in ViewBag.CourseListData as List<SelectListItem>)
+                                            {
+                                                <li>
+                                                    <a href="#" class="course-item" data-value="@course.Value">@course.Text</a>
+                                                </li>
+                                            }
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="Selctr">
+                            <label> Preferred Date </label>
+                            <div class="upcmingTrselect">
+                                <button onclick="UtChangeCourseDates()"><i class="fa-regular crticn fa-calendar-check"></i> <span id="dateRangeText">Select Date Range</span> <i class="fa-solid fa-caret-down" id="UtCcIcontw"></i> </button>
+                                <div class="upcmingTrselect-Drop" id="upcmingTrselecttw" style="background-color: #F4F4F4">
+                                    <div class="month-menu">
+                                        <div class="year-selector">
+                                            @*<span id="yearDisplay">2024</span>*@
+                                            <div class="year-selector">
+                                                <button id="prevBtn"
+                                                        onclick="prevYear()"
+                                                        class="arrBtnyrs"
+                                                        style="display: none;">
+                                                    <i class="fa fa-chevron-left"></i>
+                                                </button>
+
+                                                <span id="yearDisplay">@DateTime.Now.Year</span>
+
+                                                <button onclick="nextYear()" class="arrBtnyrs">
+                                                    <i class="fa fa-chevron-right"></i>
+                                                </button>
+                                            </div>
+
+                                            @*<button onclick="nextYear()" class="arrBtnyrs"><i class="fa fa-chevron-right"></i></button>*@
+                                        </div>
+                                        <div class="months" id="monthButtons">
+                                            <button data-month="Jan">Jan</button><button data-month="Feb">Feb</button>
+                                            <button data-month="Mar">Mar</button><button data-month="Apr">Apr</button>
+                                            <button data-month="May">May</button><button data-month="Jun">Jun</button>
+                                            <button data-month="Jul">Jul</button><button data-month="Aug">Aug</button>
+                                            <button data-month="Sep">Sep</button><button data-month="Oct">Oct</button>
+                                            <button data-month="Nov">Nov</button><button data-month="Dec">Dec</button>
+                                        </div>
+                                        <button class="done-btn" onclick="resetSelection()">Done</button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="selectedCourseId" name="selectedCourseId" />
+                    <input type="hidden" id="selectedCourseText" name="selectedCourseText" />
+                    <input type="hidden" id="selectedDateRange" name="selectedDateRange" />
+
+                    <div class="col-md-12">
+                        <div class="utTextarea">
+                            <textarea id="add-remarks" placeholder="Additional Remarks" class="form-control"></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="submitbtn text-center">
+                            <button class="certificateBtn">Submit</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    $(document).ready(function () {
+
+       
+        $('.certificateBtn').on('click', function (e) {
+            var courseId = $('#selectedCourseId').val();
+            var dateRange = $('#dateRangeText').text();
+            var remarks = $("#add-remarks").val();
+
+            //if ((!courseId || courseId =='-1' || courseId == "") && !dateRange && (!remarks || remarks == '')) {
+            //    alert("Please select at least a course, a date range, or enter remarks.");
+            //    return;
+            //}
+
+            if ((!courseId || courseId == '-1' || courseId == "") && (!remarks || remarks == '')) {
+                alert("Please select at least a course or enter remarks.");
+                return;
+            }
+
+            if (dateRange == 'Select Date Range') {
+                dateRange = "";
+            }
+            
+            console.log(courseId);
+            console.log(dateRange);
+            console.log(remarks);
+
+            // add logs
+            ShowLoader();
+            $.ajax(
+                {
+                    type: 'POST',
+                    url: '/StudentDetail/SubmitClientRequest',
+                    data: {
+                        assignmentId: $('#hdnTrainerBatchId').val(),
+                        clientId: $('#hdnClientId').val(),
+                        SCID: $("#hdnScid").val(),
+                        courseId: courseId,
+                        dateRange: dateRange,
+                        remarks: remarks,
+                        CSMEmail: $("#hdnCCEEMail").val()
+                    }, 
+                    complete: function () {
+                       
+                    },
+                    success: function (result) {
+                        HideLoader();
+                        if (result.data) {
+                            $(".popup-close").click();
+                            bootbox.alert("Submitted Successfully !!")
+                        }
+                        else {
+                            bootbox.alert("Something went wrong !!!! Please try again");
+                        }
+                       
+                    },
+                    error: function (xhr, status, error) {
+                    }
+
+                })
+        });
+
+
+        const $dropdown = $('#courseDropdown');
+        const $searchInput = $('#courseSearch');
+        const $listItems = $('#courseList li');
+
+        $listItems.each(function () {
+            const text = $(this).text().toLowerCase();
+            $(this).data('searchText', text);
+        });
+
+        $('#changeCourseBtn').on('click', function () {
+            $dropdown.toggle();
+        });
+
+        $searchInput.on('input', function () {
+            const search = $(this).val().toLowerCase();
+
+            $listItems.each(function () {
+                const match = $(this).data('searchText').includes(search);
+                $(this).toggle(match);
+            });
+        });
+
+        $listItems.on('click', 'a.course-item', function (e) {
+            e.preventDefault();
+            const selectedText = $(this).text();
+            const selectedValue = $(this).data('value');
+
+            $('#changeCourseBtn').html(`${selectedText} <i class="fa-solid fa-chevron-down" id="UtCcIcon"></i>`);
+            $('#selectedCourseId').val(selectedValue);
+            $('#selectedCourseText').val(selectedText);
+
+            console.log("Selected:", selectedText, selectedValue);
+
+            $dropdown.hide();
+        });
+
+
+
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('.upcmingTrselect').length) {
+                $dropdown.hide();
+            }
+        });
+    });
+
+    var selectedIndices = [];
+    var monthButtons = document.querySelectorAll('#monthButtons button');
+    monthButtons.forEach((button, index) => {
+        button.addEventListener('click', (e) => {
+            debugger
+            const alreadySelected = button.classList.contains('edge') || button.classList.contains('range');
+
+            if (!e.shiftKey && alreadySelected) {
+                clearSelections();
+                $('#dateRangeText').text('Select Date Range');
+                selectedIndices = [];
+                return;
+            }
+
+            else if (e.shiftKey && selectedIndices.length > 0) {
+                clearSelections();
+                
+                const start = selectedIndices[0];
+                const end = index;
+                const [from, to] = [Math.min(start, end), Math.max(start, end)];
+
+                monthButtons[from].classList.add('edge');
+                monthButtons[to].classList.add('edge');
+
+                for (let i = from + 1; i < to; i++) {
+                    monthButtons[i].classList.add('range');
+                }
+
+                selectedIndices = [from, to];
+            } else {
+                clearSelections();
+                button.classList.add('edge');
+                selectedIndices = [index];
+            }
+            const selectedMonth = $(e.currentTarget).data('month');
+            const selectedYear = $('#yearDisplay').text();
+          //  $('#dateRangeText').text(`${selectedMonth}, ${selectedYear}`);
+        });
+    });
+
+
+
+    function clearSelections() {
+        var monthButtons = document.querySelectorAll('#monthButtons button');
+        monthButtons.forEach(btn => {
+            btn.classList.remove('selected', 'range', 'edge');
+        });
+    }
+
+    function resetSelection() {
+       // clearSelections();
+        // selectedIndices = [];.
+        const selectedMonthBtn = document.querySelector('#monthButtons button.edge');
+        const selectedYear = document.getElementById('yearDisplay').textContent;
+
+        let selectedText = 'Select Date Range';
+        if (selectedMonthBtn) {
+            const selectedMonth = selectedMonthBtn.dataset.month;
+            selectedText = `${selectedMonth}, ${selectedYear}`;
+        }
+
+        document.getElementById('dateRangeText').textContent = selectedText;
+        document.getElementById('upcmingTrselecttw').style.display = 'none';
+    }
+
+
+       function UtChangeCourse() {
+       const utbtnDrop = document.getElementById('upcmingTrselect');
+       const UtCcIconn = document.getElementById('UtCcIcon');
+
+       const isVisible = utbtnDrop.style.display === 'block';
+       utbtnDrop.style.display = isVisible ? 'none' : 'block';
+
+       UtCcIconn.classList.toggle('fa-chevron-up', !isVisible);
+       UtCcIconn.classList.toggle('fa-chevron-down', isVisible);
+   }
+
+   function UtChangeCourseDates() {
+       const utbtnDroptw = document.getElementById('upcmingTrselecttw');
+       const UtCcIconntw = document.getElementById('UtCcIcontw');
+
+       const isVisible = utbtnDroptw.style.display === 'block';
+       utbtnDroptw.style.display = isVisible ? 'none' : 'block';
+
+       UtCcIconntw.classList.toggle('fa-caret-up', !isVisible);
+       UtCcIconntw.classList.toggle('fa-caret-down', isVisible);
+   }
+
+
+
+   function toggleMonthMenu() {
+       const menu = document.getElementById('upcmingTrselect');
+       menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    var currentYear = @DateTime.Now.Year;
+    var currentMonth = new Date().getMonth();
+
+    updatePrevButtonState(currentYear);
+    updateMonthButtons(currentYear);
+
+    function updateMonthButtons(year) {
+        $("#monthButtons button").each(function (index) {
+            if (year === currentYear && index < currentMonth) {
+                $(this).prop("disabled", true).addClass("disabled-month");
+            } else {
+                $(this).prop("disabled", false).removeClass("disabled-month");
+            }
+        });
+    }
+
+    function updatePrevButtonState(year) {       
+       var prevBtn = document.getElementById('prevBtn');
+        if (year <= currentYear) {
+            $('#prevBtn').addClass('hide-important');
+       } else {
+            $('#prevBtn').removeClass('hide-important');
+       }
+   }
+
+   function nextYear() {
+       var yearDisplay = document.getElementById('yearDisplay');
+       var selectedYear = parseInt(yearDisplay.innerText);
+       selectedYear += 1;
+       yearDisplay.innerText = selectedYear;
+       updatePrevButtonState(selectedYear);
+       updateMonthButtons(selectedYear);
+   }
+
+   function prevYear() {
+       var yearDisplay = document.getElementById('yearDisplay');
+       var selectedYear = parseInt(yearDisplay.innerText);
+       if (selectedYear > currentYear) {
+           selectedYear -= 1;
+           yearDisplay.innerText = selectedYear;
+           updatePrevButtonState(selectedYear);
+           updateMonthButtons(selectedYear);
+       }
+   }
+</script>

@@ -1,0 +1,1178 @@
+﻿
+@model List<Koenig.Web.Models.WebinarTableModel>
+@{
+    ViewBag.Title = "Microsoft Security Workshop - Koenig Solutions";
+    Layout = "~/Views/Shared/_staticpagelayout.cshtml";
+    ViewBag.MetaDescription = "Get updated with the upcoming webinars/seminars at Koenig Solutions. Read more at our website about upcoming technology sessions & register online.";
+
+
+    string Country = Convert.ToString(ViewBag.country);
+    var CurrentDate = DateTime.Now;
+    var UpcomingWebinars = Model.Where(x => x.Date.GetValueOrDefault().Date >= CurrentDate.Date).ToList();
+
+}
+
+@section BreadCrumb
+
+{
+    <li class="breadcrumb-item"><a href="#">Microsoft Workshops</a></li>
+}
+<link href="~/Content/Upcoming.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<style>
+    .form-control {
+        height: calc(2.25rem + 2px);
+    }
+
+    h2.content-heading {
+        margin-bottom: 20px;
+    }
+
+    .breadcrumb-item {
+        display: block;
+    }
+
+    .bg-shade2 {
+        border: 1px solid #dddddd;
+        margin: 0 7px 16px 7px;
+        max-width: 32%;
+        min-height: 190px;
+        padding: 15px;
+        border-radius: 4px;
+        box-shadow: 1px 1px 1px #b1b1b1;
+        background: #f2fcff;
+        background: -moz-radial-gradient(center, ellipse cover, #f2fcff 1%, #b7e9f7 100%);
+        background: -webkit-radial-gradient(center, ellipse cover, #f2fcff 1%,#b7e9f7 100%);
+        background: radial-gradient(ellipse at center, #f2fcff 1%,#b7e9f7 100%);
+        filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#f2fcff', endColorstr='#b7e9f7',GradientType=1 );
+    }
+
+    .text-c {
+        color: #000000;
+        text-align: center;
+    }
+
+    .bg-shade2 h4.heading {
+        font-weight: normal;
+        font-size: 18px;
+    }
+
+    .btnJoin {
+        position: absolute;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin a {
+            background-color: #ffc107;
+            border: none;
+            border-radius: 2px;
+            color: #212529 !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin a:hover {
+                background-color: #e0a800;
+            }
+
+
+
+    .btnJoin1 {
+        margin-top: 26%;
+        margin-bottom: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+        .btnJoin1 a {
+            background-color: #ffc107;
+            border: none;
+            border-radius: 2px;
+            color: #212529 !important;
+            padding: 5px 10px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: normal;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+            bottom: 20px;
+        }
+
+            .btnJoin1 a:hover {
+                background-color: #e0a800;
+            }
+
+    .dur {
+        height: 70px;
+    }
+
+    @@media only screen and (min-device-width:320px) and (max-device-width:560px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+
+        .main-heading > h3 a {
+            float: left;
+            width: 100%;
+        }
+    }
+
+
+
+
+    @@media (max-device-width :768px) {
+        .bg-shade2 {
+            max-width: 98%;
+        }
+
+        .main-heading h3 {
+            float: left;
+            height: auto;
+            width: 100%;
+        }
+    }
+
+
+    @@media only screen and (min-device-width:960px) and (max-device-width:1199px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :1023px) {
+        .bg-shade2 {
+            max-width: 30%;
+        }
+    }
+
+    @@media only screen and (min-device-width :769px) and (max-device-width :990px) {
+        .bg-shade2 {
+            max-width: 48%;
+        }
+
+        .col-md-4 {
+            flex: 0 0 48%;
+        }
+    }
+</style>
+<style>
+    #introPay {
+        width: 100%;
+        background: url(../img/gs-banner.jpg) center top no-repeat;
+        padding: 15px 15px 50px;
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 40px;
+    }
+
+
+    .md {
+        background: rgba(255, 255, 255, 0.95);
+        margin: auto;
+        border-radius: 10px;
+        padding: 30px 15px;
+        color: #008dd1;
+        width: 60%;
+        float: left;
+    }
+
+        .md h1 {
+            margin: 15px 0;
+            font-size: 32px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .md .btn {
+            font-size: 18px !important;
+            padding: 10px 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+
+        .md p {
+            font-size: 18px !important;
+        }
+
+    .events-card .card-footer .btn {
+        border-radius: 0;
+        font-size: 22px !important;
+    }
+
+    .events-card .card {
+        margin-bottom: 20px;
+        color: #000;
+    }
+    .events-card .card .card-header h3 {
+        font-size: 26px !important;
+        text-align: center
+    }
+
+
+    .events-card .card-content {
+        font-size: 20px;
+    }
+
+        .events-card .card-content label {
+            padding-right: 10px;
+            margin-right: 10px;
+            border-right: 1px solid rgba(0,0,0,0.125);
+            width: 130px;
+            font-weight: bold;
+        }
+
+    .information-note {
+        background: yellow;
+        width: 100%;
+        border-radius: 10px;
+        padding: 15px;
+        color: #e00;
+        margin: 15px 0 30px;
+        text-align: center;
+        box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+        -webkit-box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+        -moz-box-shadow: 2px 3px 5px 0px rgba(0,0,0,0.4);
+    }
+
+    .flag {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        overflow: hidden;
+        z-index: 1;
+    }
+    .flag.flag2 {
+        left: auto;
+        right: calc(50% - 60px);
+    }
+
+    .main-section {
+        font-size: 16px;
+    }
+
+    .ko-logo {
+        background: #fff;
+        border-radius: 6px;
+        align-self: flex-start;
+    }
+
+        .ko-logo .col-12 {
+            border-bottom: 1px solid #ccc;
+        }
+
+        .ko-logo .row .col-12:last-child {
+            border-bottom: none;
+        }
+
+    body {
+        background: #3e3e3e;
+        color: #fff;
+    }
+
+    #breadcrumb + section {
+        position: relative;
+    }
+
+        #breadcrumb + section::after {
+            content: "";
+            display: block;
+            position: absolute;
+            background: url(https://www.pinclipart.com/picdir/big/37-378233_best-free-globe-png-images-of-globe-clipart.png) center 30% no-repeat;
+            background-size: 100%;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+    .subscribe-form {
+        background-color: #212e3f;
+        padding: 22px 30px 30px;
+        border-radius: 100px;
+        max-width: 665px;
+        margin: 0 auto;
+    }
+
+        .subscribe-form .input-group .form-control {
+            font-size: 18px !important;
+            border-top-left-radius: 23px;
+            border-bottom-left-radius: 23px;
+        }
+
+        .subscribe-form .input-group > .input-group-append > .btn {
+            font-size: 18px !important;
+            border-top-right-radius: 23px;
+            border-bottom-right-radius: 23px;
+            padding-left: 50px;
+            padding-right: 50px;
+            background: #f79400;
+            border-color: #f79400;
+            color: #fff;
+        }
+
+        .subscribe-form h3 {
+            font-size: 18px;
+            text-align: center;
+            color: #f79400;
+            font-weight: bold;
+        }
+
+        .subscribe-form .input-group {
+            width: 100%;
+            margin: 0 auto
+        }
+
+    .field-validation-error {
+        position: absolute;
+        bottom: -25px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .mail-link, .mail-link:hover {
+        color: #f79400;
+        display: inline-block;
+    }
+
+    @@media(max-width: 767px) {
+        #introPay {
+            padding: 0;
+        }
+
+
+        .md {
+            padding: 15px;
+            width: 100%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.60);
+        }
+
+            .md h1 {
+                margin: 10px 0;
+                font-size: 22px;
+            }
+
+            .md .btn {
+                font-size: 16px !important;
+            }
+    }
+
+    @@media (max-width: 520px) {
+        .subscribe-form {
+            padding: 15px 25px 30px;
+        }
+
+            .subscribe-form .input-group > .input-group-append > .btn {
+                font-size: 14px !important;
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .subscribe-form h3 {
+                font-size: 14px;
+            }
+
+            .subscribe-form .input-group .form-control {
+                font-size: 14px !important;
+            }
+
+        .btn-search {
+            padding: .350rem .75rem !important;
+            border-radius: 0 .25rem .25rem 0 !important;
+        }
+    }
+</style>
+
+<section id="contant" class="main-section">
+
+    <div class="container px-0">
+        <div class="main-heading">
+            <h3>Protect Your World : Stay One Step Ahead of Cybersecurity Attacks </h3>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+
+                <section id="introPay" class="clearfix">
+
+                    <div class="md">
+                        <span><img src="~/img/Microsoft_Logo.png" width="200" height="43"></span>
+                        <h1>
+                            Microsoft’s new Security, Compliance, and Identity (SCI) certifications
+                        </h1>
+
+                        <p>
+                            <a target="_blank" href="https://www.koenig-solutions.com/microsoft-training-certification-courses" class="btn btn-primary">Start Learning</a>
+                        </p>
+
+                    </div>
+
+
+                </section>
+                <div class="text-center py-3">
+                    <img src="~/images/gs-pic-1.png" width="" height="">
+                </div>
+
+                <p>
+                    Microsoft offers a comprehensive suite of courses to implement security controls and threat protection, manage identity and access, protect data,applications and networks.
+                    Koenig is offering a worldwide schedule for SC-900 Microsoft Security, Compliance, and Identity Fundamentals. This course provides foundational level knowledge on security, compliance, and identity concepts and related cloud-based Microsoft solutions. Session will help you prepare for the exam.
+                </p>
+
+                <h5>Koenig’s Goal is to train 10,000 IT Professionals on SC-900.</h5>
+
+                <h3 class="information-note">1 Day | Instructor Led Live Online Training | Fundamental Series</h3>
+                <div class="row">
+                    <div class="col-md-9">
+                        <h3>What you will learn</h3>
+                        <ul>
+                            <li>Describe basic concepts of security, compliance, and identity.</li>
+                            <li>Describe the concepts and capabilities of Microsoft identity and access management solutions.</li>
+                            <li>Describe the capabilities of Microsoft security solutions.</li>
+                            <li>Describe the compliance management capabilities in Microsoft.</li>
+                        </ul>
+
+                        <h3>Prerequisites</h3>
+                        <p>Before attending this course, students must have:</p>
+                        <ul>
+                            <li>General understanding of networking and cloud computing concepts.</li>
+                            <li>General IT knowledge or any general experience working in an IT environment.</li>
+                            <li>General understanding of Microsoft Azure and Microsoft 365.</li>
+                        </ul>
+                    </div>
+                    <div class="col-sm-3 pl-3 pl-sm-5">
+                        <div class="ko-logo py-4 overflow-hidden ml-0 ml-sm-3">
+                            <div class="row">
+                                <div class="col-12 d-flex align-items-center justify-content-center pb-3">
+                                    <img src="~/img/logo.png" alt="koenig" width="auto" height="auto" style="background: #fff; padding: 5px 0;" />
+                                </div>
+                                <div class="col-12 d-flex align-items-center justify-content-center pt-3">
+                                    <img src="~/img/vendor_logo/microsoft.png" alt="koenig" width="auto" height="auto" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p>The content for this course aligns to the SC-900 exam objective domain.</p>
+
+
+
+                <div class="row events-card">
+                    @if (UpcomingWebinars != null && UpcomingWebinars.Count > 0)
+                    {
+                        foreach (var item in UpcomingWebinars)
+                        {
+
+                            var Convertdatetime = ((Koenig.Web.Controllers.CourseController)this.ViewContext.Controller).GetConvertedTime(item.Date.GetValueOrDefault(), item.Time, item.TimeZone, Country);
+                            var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+                            string Duration = Convert.ToString(item.Duration);
+                            int _Duration = 0;
+                            if (!string.IsNullOrEmpty(Duration))
+                            {
+                                int.TryParse(Duration.Split('.').FirstOrDefault(), out _Duration);
+                            }
+
+
+                            string date = "";
+                            date = "<span>" + item.Date.GetValueOrDefault().ToString("dd") + "</span><span>" + item.Date.GetValueOrDefault().ToString(" MMM yyyy ") + "</span>at<span>" + Convertime.ToString(" hh: mm tt ") + Convertdatetime.TimeZone + "</span></br> <b>Duration: </b><span>";
+                            if (item.Duration == null || item.Duration == 1)
+                            {
+                                date = date + "<span>1 Hour</span>";
+                            }
+                            else
+                            {
+                                date = date + "<span>" + _Duration.ToString() + " Hours</span>";
+                            }
+
+                            if (item.WebinarID == 780)
+                            {
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header px-3">
+                                            <h3 class="m-0">US / Canada</h3>
+                                        </div>
+                                        <div class="card-body p-0 position-relative">
+                                            <span class="flag"><img src="~/images/gs-gal/us.jpg" alt="usa" width="100%" height="100%" /></span>
+                                            <span class="flag flag2"><img src="~/images/gs-gal/cn.jpg" alt="canada" width="100%" height="100%" /></span>
+                                            <div class="row">
+                                                <div class="col-6 pr-0"><img src="~/images/gs-gal/gs-9.jpg" alt="usa" width="100%" height="100%" /></div>
+                                                <div class="col-6 pl-0"><img src="~/images/gs-gal/gs-8.jpg" alt="canada" width="100%" height="100%" /></div>
+                                            </div>
+                                        </div>
+                                        <div class="card-content p-3">
+                                            <label>Date & time</label> <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone </span><br>
+                                            <label>Duration</label> @if (item.Duration == null || item.Duration == 1)
+                                            {
+
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+
+                                                <span>@_Duration Hours</span>
+                                            }
+                                        </div>
+                                        <div class="card-footer p-0">
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" onclick="WebRegForm(@item.WebinarID,'@date')" class="btn btn-primary btn-block">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else if (item.WebinarID == 782)
+                            {
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-header px-3">
+                                            <h3 class="m-0">Australia Event</h3>
+                                        </div>
+                                        <div class="card-body p-0 position-relative">
+                                            <span class="flag"><img src="~/images/gs-gal/aus.jpg" alt="australia" width="100%" height="100%" /></span>
+                                            <img src="~/images/gs-gal/gs-2.jpg" alt="australia" width="100%" height="100%" />
+                                        </div>
+                                        <div class="card-content p-3">
+                                            <label>Date & time</label>
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone </span>
+                                            <br>
+                                            <label>Duration</label> @if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Duration Hours</span>
+                                            }
+                                        </div>
+                                        <div class="card-footer p-0">
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" onclick="WebRegForm(@item.WebinarID,'@date')" class="btn btn-primary btn-block">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            else if (item.WebinarID == 784)
+                            {
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-header px-3">
+                                            <h3 class="m-0">India Event</h3>
+                                        </div>
+                                        <div class="card-body p-0 position-relative">
+                                            <span class="flag"><img src="~/images/gs-gal/in.jpg" alt="australia" width="100%" height="100%" /></span>
+                                            <img src="~/images/gs-gal/gs-3.jpg" alt="australia" width="100%" height="100%" />
+                                        </div>
+                                        <div class="card-content p-3">
+                                            <label>Date & time</label>
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                            <br>
+                                            <label>Duration</label> @if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Duration Hours</span>
+                                            }
+                                        </div>
+                                        <div class="card-footer p-0">
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" onclick="WebRegForm(@item.WebinarID,'@date')" class="btn btn-primary btn-block">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            else if (item.WebinarID == 790)
+                            {
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-header px-3">
+                                            <h3 class="m-0">UK Event</h3>
+                                        </div>
+                                        <div class="card-body p-0 position-relative">
+                                            <span class="flag"><img src="~/images/gs-gal/uk.jpg" alt="australia" width="100%" height="100%" /></span>
+                                            <img src="~/images/gs-gal/gs-4.jpg" alt="australia" width="100%" height="100%" />
+                                        </div>
+                                        <div class="card-content p-3">
+                                            <label>Date & time</label>
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                            <br>
+                                            <label>Duration</label>
+                                            @if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Duration Hours</span>
+                                            }
+                                        </div>
+                                        <div class="card-footer p-0">
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" onclick="WebRegForm(@item.WebinarID,'@date')" class="btn btn-primary btn-block">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            else if (item.WebinarID == 792)
+                            {
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-header px-3">
+                                            <h3 class="m-0">USA Event</h3>
+                                        </div>
+                                        <div class="card-body p-0 position-relative">
+                                            <span class="flag"><img src="~/images/gs-gal/us.jpg" alt="australia" width="100%" height="100%" /></span>
+                                            <img src="~/images/gs-gal/gs-9.jpg" alt="australia" width="100%" height="100%" />
+                                        </div>
+                                        <div class="card-content p-3">
+                                            <label>Date & time</label>
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                            <br>
+                                            <label>Duration</label>
+                                            @if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Duration Hours</span>
+                                            }
+                                        </div>
+                                        <div class="card-footer p-0">
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" onclick="WebRegForm(@item.WebinarID,'@date')" class="btn btn-primary btn-block">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            else if (item.WebinarID == 795)
+                            {
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header px-3">
+                                            <h3 class="m-0">Australia / New Zealand</h3>
+                                        </div>
+                                        <div class="card-body p-0 position-relative">
+                                            <span class="flag"><img src="~/images/gs-gal/aus.jpg" alt="australia" width="100%" height="100%" /></span>
+                                            <span class="flag flag2"><img src="~/images/gs-gal/nz.jpg" alt="newzealand" width="100%" height="100%" /></span>
+                                            <div class="row">
+                                                <div class="col-6 pr-0"><img src="~/images/gs-gal/gs-2.jpg" alt="australia" width="100%" height="100%" /></div>
+                                                <div class="col-6 pl-0"><img src="~/images/gs-gal/gs-5.jpg" alt="newzealand" width="100%" height="100%" /></div>
+                                            </div>
+                                        </div>
+                                        <div class="card-content p-3">
+                                            <label>Date & time</label>
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                            <br />
+                                            <label>Duration</label> @if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Duration Hours</span>
+                                            }
+                                        </div>
+                                        <div class="card-footer p-0">
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" onclick="WebRegForm(@item.WebinarID,'@date')" class="btn btn-primary btn-block">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            else if (item.WebinarID == 797)
+                            {
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header px-3">
+                                            <h3 class="m-0">India / UAE</h3>
+                                        </div>
+                                        <div class="card-body p-0 position-relative">
+                                            <span class="flag"><img src="~/images/gs-gal/in.jpg" alt="india" width="100%" height="100%" /></span>
+                                            <span class="flag flag2"><img src="~/images/gs-gal/uae.jpg" alt="uae" width="100%" height="100%" /></span>
+                                            <div class="row">
+                                                <div class="col-6 pr-0"><img src="~/images/gs-gal/gs-3.jpg" alt="india" width="100%" height="100%" /></div>
+                                                <div class="col-6 pl-0"><img src="~/images/gs-gal/gs-7.jpg" alt="UAE" width="100%" height="100%" /></div>
+                                            </div>
+                                        </div>
+                                        <div class="card-content p-3">
+                                            <label>Date & time</label>
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone</span>
+                                            <br />
+                                            <label>Duration</label> @if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Duration Hours</span>
+                                            }
+                                        </div>
+                                        <div class="card-footer p-0">
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" onclick="WebRegForm(@item.WebinarID,'@date')" class="btn btn-primary btn-block">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            else if (item.WebinarID == 799)
+                            {
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header px-3">
+                                            <h3 class="m-0">UK / Netherlands</h3>
+                                        </div>
+                                        <div class="card-body p-0 position-relative">
+                                            <span class="flag"><img src="~/images/gs-gal/uk.jpg" alt="australia" width="100%" height="100%" /></span>
+                                            <span class="flag flag2"><img src="~/images/gs-gal/nth.jpg" alt="neatherland" width="100%" height="100%" /></span>
+                                            <div class="row">
+                                                <div class="col-6 pr-0"><img src="~/images/gs-gal/gs-4.jpg" alt="india" width="100%" height="100%" /></div>
+                                                <div class="col-6 pl-0"><img src="~/images/gs-gal/gs-6.jpg" alt="neatherland" width="100%" height="100%" /></div>
+                                            </div>
+                                        </div>
+                                        <div class="card-content p-3">
+                                            <label>Date & time</label>
+                                            <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                            at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone </span>
+                                            <br />
+                                            <label>Duration</label>  @if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                <span>1 Hour</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@_Duration Hours</span>
+                                            }
+                                        </div>
+                                        <div class="card-footer p-0">
+                                            <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" onclick="WebRegForm(@item.WebinarID,'@date')" class="btn btn-primary btn-block">Register Now !</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    }
+                    @*else
+                    {
+                        <div class="col-12"> Not Webinar available</div>
+                    }*@
+                </div>
+                <div class="text-center py-3">
+                    <img src="~/images/gs-pic-2.jpg" width="" height="">
+                </div>
+
+                <div class="text-center py-3">
+                    <img src="~/images/gs-pic-3.png" width="100%" height="">
+                </div>
+                <p class="my-4 text-center">For any query please email to <a class="mail-link" href="mailto: info@koenig-solutions.com">info@koenig-solutions.com</a></p>
+                <div class="container">
+                    <div class="row" id="accordion" role="tablist" aria-multiselectable="true">
+
+
+
+                        <div class="col-md-12" style="margin-bottom:20px; margin-top:10px; display: none;">
+                            <table class="table table-bordered table-condensed table-hover table-striped  no-footer">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (UpcomingWebinars != null && UpcomingWebinars.Count > 0)
+                                    {
+                                        foreach (var item in UpcomingWebinars)
+                                        {
+
+                                            var Convertdatetime = ((Koenig.Web.Controllers.CourseController)this.ViewContext.Controller).GetConvertedTime(item.Date.GetValueOrDefault(), item.Time, item.TimeZone, Country);
+                                            var Convertime = Convert.ToDateTime(Convertdatetime.Time);
+                                            string Duration = Convert.ToString(item.Duration);
+                                            int _Duration = 0;
+                                            if (!string.IsNullOrEmpty(Duration))
+                                            {
+                                                int.TryParse(Duration.Split('.').FirstOrDefault(), out _Duration);
+                                            }
+
+
+                                            string date = "";
+                                            date = "<span>" + item.Date.GetValueOrDefault().ToString("dd") + "</span><span>" + item.Date.GetValueOrDefault().ToString(" MMM yyyy ") + "</span>at<span>" + Convertime.ToString(" hh: mm tt ") + Convertdatetime.TimeZone + "</span></br> <b>Duration: </b><span>";
+                                            if (item.Duration == null || item.Duration == 1)
+                                            {
+                                                date = date + "<span>1 Hour</span>";
+                                            }
+                                            else
+                                            {
+                                                date = date + "<span>" + _Duration.ToString() + " Hours</span>";
+                                            }
+
+                                            if (item.WebinarID == 780)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone (US/Canada Event)</span>
+                                                        <br />
+                                                        <b>Duration:</b><span>
+
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+
+                                                                <span>@_Duration Hours</span>
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID,'@date')">Register Now !</a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else if (item.WebinarID == 782)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                        at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone (Australia Event)</span>
+                                                        <br />
+                                                        <b>Duration:</b><span>
+
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@_Duration Hours</span>
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID,'@date')">Register Now !</a>
+                                                        @*<a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(2,'7th October GMT+1 | 9 AM to 5 PM')">Register Now !</a>*@
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else if (item.WebinarID == 784)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                        at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone (India Event)</span>
+                                                        <br />
+                                                        <b>Duration:</b><span>
+
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@_Duration Hours</span>
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        @*<a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(2,'7th October GMT+1 | 9 AM to 5 PM')">Register Now !</a>*@
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID,'@date')">Register Now !</a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else if (item.WebinarID == 790)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                        at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone (UK Event) </span>
+                                                        <br />
+                                                        <b>Duration:</b><span>
+
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@_Duration Hours</span>
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        @*<a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(2,'7th October GMT+1 | 9 AM to 5 PM')">Register Now !</a>*@
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID,'@date')">Register Now !</a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else if (item.WebinarID == 792)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                        at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone (US/Canada Event)</span>
+                                                        <br />
+                                                        <b>Duration:</b><span>
+
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@_Duration Hours</span>
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        @*<a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(2,'7th October GMT+1 | 9 AM to 5 PM')">Register Now !</a>*@
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID,'@date')">Register Now !</a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else if (item.WebinarID == 795)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                        at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone (New Zealand Event)</span>
+                                                        <br />
+                                                        <b>Duration:</b><span>
+
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@_Duration Hours</span>
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        @*<a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(2,'7th October GMT+1 | 9 AM to 5 PM')">Register Now !</a>*@
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID,'@date')">Register Now !</a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else if (item.WebinarID == 797)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                        at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone (UAE Event)</span>
+                                                        <br />
+                                                        <b>Duration:</b><span>
+
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@_Duration Hours</span>
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        @*<a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(2,'7th October GMT+1 | 9 AM to 5 PM')">Register Now !</a>*@
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID,'@date')">Register Now !</a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                            else if (item.WebinarID == 799)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span>@item.Date.GetValueOrDefault().ToString("dd")</span><span>@item.Date.GetValueOrDefault().ToString(" MMM yyyy ")</span>
+                                                        at<span>@Convertime.ToString(" hh:mm tt ") @Convertdatetime.TimeZone (Netherlands Event) </span>
+                                                        <br />
+                                                        <b>Duration:</b><span>
+
+                                                            @if (item.Duration == null || item.Duration == 1)
+                                                            {
+                                                                <span>1 Hour</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span>@_Duration Hours</span>
+                                                            }
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        @*<a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(2,'7th October GMT+1 | 9 AM to 5 PM')">Register Now !</a>*@
+                                                        <a href="javascript:void()" data-toggle="modal" data-backdrop="static" data-keyboard="false" data-target="#webinorRegistraion" class="book-btn-mobile" onclick="WebRegForm(@item.WebinarID,'@date')">Register Now !</a>
+                                                    </td>
+                                                </tr>
+                                            }
+
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="2"> Not Webinar available</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="subscribe-form">
+        <h3>Subscribe to our mailing list for special offers and promotions.</h3>
+        @try
+        {
+
+            @Html.Action("Subscribe", "Comman", new { })
+
+        }
+        catch (Exception ex)
+        {
+
+
+        }
+        @*<div class="input-group input-group-lg">
+                <input type="text" class="form-control" placeholder="Your Email" aria-label="" aria-describedby="">
+                <div class="input-group-append" id="button-addon4">
+                    <button class="btn btn-outline-secondary" type="button">Subscribe</button>
+                </div>
+            </div>*@
+    </div>
+</section><!-- #about -->
+<!-- Modal -->
+<div class="modal fade" id="webinorRegistraion" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Webinar Registration</h5>
+                <button type="button" id="webiclose" class="close" data-dismiss="modal" aria-label="Close" onclick="closeWebReg()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="_webinorRegistraion">
+
+            </div>
+            @*<div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Save changes</button>
+                </div>*@
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="webinorReqRegistraion" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Webinar Request Registration</h5>
+                <button type="button" id="webiclose1" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="_webinorReqRegistraion">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="webinorDetails" tabindex="-1" role="dialog" aria-labelledby="webinorRegistraionModalLabel" aria-hidden="true">
+
+</div>
+
+<style>
+    @@import url("https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css");
+
+    .a:before {
+        font-family: FontAwesome;
+        content: "\f068";
+    }
+
+    .a.collapsed:before {
+        content: "\f067";
+    }
+</style>
+
+<script>
+    function OnSubscribeSuccess(res) {
+        $("#Email").val("");
+        bootbox.alert(res.Message);
+    }
+    function OnWebSuccess(res) {
+
+        if (res.IsStatus) {
+            window.location.href = '@Url.Action("Thankyou", "Home")';
+        } else {
+            bootbox.alert(res.Message);
+            $("#btnsubmit").show();
+            $("#_btnNewSub").hide();
+
+        }
+    }
+    function OnWebBegin() {
+        $("#btnsubmit").hide();
+        $("#_btnNewSub").show();
+    }
+
+    function WebRegForm(input,input1) {
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: '/home/MicrosoftSecurityWorkhopRegForm',
+                data: { country: '@Country'}, //input parameters to action
+                async: false,
+                beforeSend: function () {
+                    //var img = '<img src="../img/ajax-loader.gif" />';
+                    //$('#frmEnquery').html(img);
+                },
+                success: function (data) {
+                    // $('#div-result') -> div in the main view
+                    $('#_webinorRegistraion').html("");
+                    $('#_webinorRegistraion').html(data);
+                    $('#Id').val(input);
+                    $('#lbldates').html(input1);
+                    //$("#CityId").hide();
+                    //$("#ZoneId").hide();
+                    //$("#Remark").hide();
+
+                }
+            });
+
+    }
+    function closeWebReg() {
+        $('#_webinorRegistraion').html("");
+        $("#webMoreclose").click();
+    }
+
+</script>
